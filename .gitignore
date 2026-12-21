@@ -1,0 +1,32 @@
+# OS / editores
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Claude Code (configuración local)
+.claude/settings.local.json
+
+# Secretos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Java / Spring
+target/
+build/
+.gradle/
+*.log
+
+# Node / web / mobile
+node_modules/
+dist/
+.expo/
+*.tsbuildinfo
+
+# Medios locales de prueba
+media/
+*.mp4
+*.mkv
