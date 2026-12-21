@@ -58,6 +58,10 @@ namespace Nbp.EditorTools
 
             EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
 
+            // Los mensajes normales sin traza de pila: log más limpio y un poco menos de trabajo en el teléfono.
+            PlayerSettings.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
+            PlayerSettings.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);
+
             // Solo el Input System nuevo (táctil y teclado de pruebas en el editor).
             var player = Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings");
             var so = new SerializedObject(player);
@@ -165,7 +169,9 @@ namespace Nbp.EditorTools
             sistema.AddComponent<Nbp.MedidorFps>();
 
             EditorSceneManager.SaveScene(scene, TestScene);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(TestScene, true) };
+            // la escena de prueba solo es la principal si todavía no existe la biblioteca
+            if (EditorBuildSettings.scenes.Length == 0)
+                EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(TestScene, true) };
         }
     }
 }

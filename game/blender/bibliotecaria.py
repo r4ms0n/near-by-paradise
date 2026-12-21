@@ -68,3 +68,4 @@ arete = [sphere(f"arete_{s}", 0.035, (s * 0.29, 1.82, 0), mat("sol"), pivot=neck
 nbp.parent(join([cara, *rizos, chongo, *lentes, *mejillas, sonrisa, *arete], "head"), root)
 
 nbp.export(OUT, "bibliotecaria", merge=False)
+nbp.export_fbx(nbp.UNITY_MODELS, "bibliotecaria")

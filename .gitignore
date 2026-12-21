@@ -49,4 +49,6 @@ dist/
 # Medios locales de prueba
 media/
 *.mp4
+# video de prueba del juego (generado con FFmpeg, sin derechos de terceros)
+!game/unity/Assets/StreamingAssets/videos/prueba.mp4
 *.mkv

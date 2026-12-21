@@ -32,6 +32,7 @@ namespace Nbp
 
         void OnGUI()
         {
+            if (!Debug.isDebugBuild) return;   // en la versión final solo va al log
             var estilo = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(Screen.height * 0.035f) };
             estilo.normal.textColor = Color.white;
             var safe = Screen.safeArea;
