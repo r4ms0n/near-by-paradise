@@ -18,6 +18,8 @@ namespace Nbp
 
         /// Dejó huellas en el último minuto.
         public bool Recientes => Time.time - ultimaHuella < 60f;
+        /// Todavía trae los zapatos mojados.
+        public bool Mojada => pasosRestantes > 0;
 
         void Awake() => I = this;
 

@@ -13,6 +13,10 @@ namespace Nbp
         float peor;
         string texto = "";
 
+        /// Últimos valores medidos (ventana de 2 s), para los recorridos automáticos.
+        public static float Fps { get; private set; }
+        public static float PeorMs { get; private set; }
+
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
@@ -22,6 +26,8 @@ namespace Nbp
             if (acumulado >= 2f)
             {
                 float fps = cuadros / acumulado;
+                Fps = fps;
+                PeorMs = peor * 1000f;
                 texto = $"{fps:F0} fps · peor {peor * 1000f:F0} ms · {CalidadDispositivo.Nombres[CalidadDispositivo.Nivel]}";
                 Debug.Log($"[NBP] fps={fps:F1} peorMs={peor * 1000f:F0} nivel={CalidadDispositivo.Nombres[CalidadDispositivo.Nivel]}");
                 acumulado = 0;

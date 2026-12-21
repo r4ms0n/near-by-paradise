@@ -13,6 +13,8 @@ namespace Nbp
         [Tooltip("Material URP Unlit para la pantalla")]
         public Material materialPantalla;
         public string archivo = "videos/prueba.mp4";
+        [Tooltip("Preparar el video al arrancar (la TV de la biblioteca). Las demás lo preparan al prenderlas.")]
+        public bool prepararAlInicio = true;
 
         public VideoPlayer Video { get; private set; }
         public RenderTexture Imagen { get; private set; }
@@ -44,7 +46,7 @@ namespace Nbp
             Video.audioOutputMode = VideoAudioOutputMode.Direct;
             Video.errorReceived += (_, msg) => Debug.LogWarning($"[NBP] video: {msg}");
             Video.prepareCompleted += v => Debug.Log($"[NBP] video listo: {v.width}x{v.height} · {v.length:F0}s");
-            Video.Prepare();
+            if (prepararAlInicio) Video.Prepare();
         }
 
         public override string Accion => Video != null && Video.isPlaying ? "Ver en grande" : "Prender la TV";

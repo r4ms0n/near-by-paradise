@@ -13,7 +13,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.normpath(os.path.join(HERE, "..", "web", "public", "models"))
 BLENDER = os.environ.get("BLENDER", "/Applications/Blender.app/Contents/MacOS/Blender")
-SCRIPTS = ["exterior.py", "biblioteca.py", "bibliotecaria.py"]
+SCRIPTS = ["exterior.py", "biblioteca.py", "bibliotecaria.py", "kinder.py"]
 
 ok = True
 for script in SCRIPTS:

@@ -256,6 +256,58 @@ def merge_static():
         _finish(f"static_{mname}", bm, Vector((0, 0, 0)), _MATS.get(mname) or bpy.data.materials[mname], False)
 
 
+def muro(name, a, b, fijo, alto, material, eje="x", grosor=0.25, huecos=()):
+    """Muro recto con huecos para puertas.
+    eje="x": corre de x=a a x=b sobre z=fijo.  eje="z": corre de z=a a z=b sobre x=fijo.
+    huecos = [(inicio, fin, alto_dintel)]: el hueco va del piso al dintel; arriba queda muro."""
+    tramos, pos = [], a
+    for ha, hb, dintel in sorted(huecos):
+        if ha > pos:
+            tramos.append((pos, ha, 0.0))
+        tramos.append((ha, hb, dintel))
+        pos = hb
+    if b > pos:
+        tramos.append((pos, b, 0.0))
+    piezas = []
+    for i, (t0, t1, base) in enumerate(tramos):
+        largo, alto_tramo = t1 - t0, alto - base
+        if largo < 0.01 or alto_tramo < 0.01:
+            continue
+        c, y = (t0 + t1) / 2, base + alto_tramo / 2
+        if eje == "x":
+            piezas.append(box(f"{name}_{i}", (largo, alto_tramo, grosor), (c, y, fijo), material))
+        else:
+            piezas.append(box(f"{name}_{i}", (grosor, alto_tramo, largo), (fijo, y, c), material))
+    return piezas
+
+
+def puerta(name, eje, fijo, centro, ancho, alto, material, dentro, y0=0.0, grosor=0.06, jaladera=None):
+    """Hoja de puerta con el pivote en la bisagra (Unity la gira sobre ese punto).
+    `dentro` es un punto del lado hacia el que abre: Unity lo usa para decidir el sentido del giro.
+    eje="x": la puerta está en un muro que corre en x (sobre z=fijo); eje="z": en un muro que corre en z."""
+    if eje == "x":
+        bisagra = (centro - ancho / 2 + 0.02, y0 + alto / 2, fijo)
+        hoja = box(f"{name}_hoja", (ancho - 0.04, alto, grosor), (centro, y0 + alto / 2, fijo), material,
+                   pivot=bisagra, dynamic=True)
+        jal = box(f"{name}_jaladera", (0.06, 0.28, grosor + 0.1), (centro + ancho / 2 - 0.18, y0 + min(1.0, alto * 0.55), fijo),
+                  jaladera or mat("sol"), pivot=bisagra, dynamic=True)
+    else:
+        bisagra = (fijo, y0 + alto / 2, centro - ancho / 2 + 0.02)
+        hoja = box(f"{name}_hoja", (grosor, alto, ancho - 0.04), (fijo, y0 + alto / 2, centro), material,
+                   pivot=bisagra, dynamic=True)
+        jal = box(f"{name}_jaladera", (grosor + 0.1, 0.28, 0.06), (fijo, y0 + min(1.0, alto * 0.55), centro + ancho / 2 - 0.18),
+                  jaladera or mat("sol"), pivot=bisagra, dynamic=True)
+    ob = join([hoja, jal], name)
+    empty(f"{name}_dentro", dentro)
+    return ob
+
+
+def rect_marcadores(name, x0, z0, x1, z1):
+    """Dos puntos con nombre (`<name>_a` y `<name>_b`) que marcan un rectángulo en el piso para Unity."""
+    empty(f"{name}_a", (min(x0, x1), 0, min(z0, z1)))
+    empty(f"{name}_b", (max(x0, x1), 0, max(z0, z1)))
+
+
 def parent(child, root):
     bpy.context.view_layer.update()
     child.parent = root

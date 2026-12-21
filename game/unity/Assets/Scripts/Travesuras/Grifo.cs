@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Nbp
 {
@@ -19,6 +20,7 @@ namespace Nbp
         public Charco Charco { get; private set; }
 
         GameObject chorro;
+        System.Func<EventoTravesura?> fuente;
         AudioSource sonido;
         float reloj;
 
@@ -35,6 +37,9 @@ namespace Nbp
             chorro.SetActive(false);
 
             Charco = Charco.Crear(puntoCharco.position, materialAgua);
+            // lo creado al vuelo va a la escena de la biblioteca, para que se vaya con ella al descargarse
+            SceneManager.MoveGameObjectToScene(chorro, gameObject.scene);
+            SceneManager.MoveGameObjectToScene(Charco.gameObject, gameObject.scene);
 
             sonido = gameObject.AddComponent<AudioSource>();
             sonido.clip = Sonidos.Agua();
@@ -44,7 +49,14 @@ namespace Nbp
             sonido.maxDistance = 16f;
             sonido.volume = 0.7f;
 
-            GestorTravesuras.I.RegistrarEnCurso(() => Abierto ? Evento() : null);
+            fuente = () => Abierto ? Evento() : null;
+            GestorTravesuras.I.RegistrarEnCurso(fuente);
+        }
+
+        void OnDestroy()
+        {
+            Abierto = false;
+            if (GestorTravesuras.I != null) GestorTravesuras.I.QuitarEnCurso(fuente);
         }
 
         public override string Accion => Abierto ? "Cerrar el grifo" : "Abrir el grifo";

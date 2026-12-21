@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Atajos del proyecto Unity de la biblioteca 3D (Android).
+# Atajos del proyecto Unity del kinder 3D (Android).
 # Uso: game/unity/nbp.sh <comando>
 #   setup    configura el proyecto (Android, calidad, escena de prueba)
-#   escena   arma la escena jugable de la biblioteca (después de exportar desde Blender)
+#   escena   arma el kinder: escena principal y una escena por zona (después de exportar desde Blender)
 #   test     corre las pruebas de Unity (EditMode)
 #   build    compila el APK (agrega --dev para build de desarrollo)
 #   install  instala el APK en el teléfono conectado por USB
@@ -10,6 +10,10 @@
 #   fps      muestra en vivo los fps que reporta el juego
 #   shot     guarda una captura del teléfono en game/unity/Builds/captura.png
 #   all      build + install + run
+#   prueba   corre un recorrido automático en el teléfono y muestra su log:
+#              nbp.sh prueba recorrido   (guarda una captura por parada en Builds/recorrido/)
+#              nbp.sh prueba muebles | dianoche | travesura | tv | objetos
+#            se le pueden pasar extras: nbp.sh prueba travesura --es nbpSens 2
 set -euo pipefail
 
 UNITY_VERSION="${UNITY_VERSION:-6000.7.1f1}"
@@ -31,7 +35,7 @@ unity() {
 
 case "${1:-}" in
   setup)   unity setup -executeMethod Nbp.EditorTools.NbpSetup.ConfigureAll -quit ;;
-  escena)  unity escena -executeMethod Nbp.EditorTools.NbpRebanada.Crear -quit ;;
+  escena)  unity escena -executeMethod Nbp.EditorTools.NbpKinder.Crear -quit ;;
   test)    "$UNITY" -batchmode -nographics -projectPath "$HERE" -runTests -testPlatform EditMode \
              -testResults "$LOGS/pruebas.xml" -logFile "$LOGS/pruebas.log" || true
            python3 - "$LOGS/pruebas.xml" <<'EOF'
@@ -50,5 +54,21 @@ EOF
   fps)     "$ADB" logcat -c; echo "Leyendo fps (Ctrl+C para salir)…"; "$ADB" logcat -s Unity:I | grep --line-buffered "\[NBP\]" ;;
   shot)    "$ADB" exec-out screencap -p > "$HERE/Builds/captura.png"; echo "$HERE/Builds/captura.png" ;;
   all)     "$0" build; "$0" install; "$0" run ;;
-  *)       sed -n '2,14p' "$0"; exit 1 ;;
+  prueba)  shift; esc="${1:-recorrido}"; shift || true
+           log="$LOGS/prueba-$esc.log"; caps="$HERE/Builds/recorrido"
+           [[ "$esc" == recorrido ]] && rm -rf "$caps" && mkdir -p "$caps"
+           "$ADB" shell am force-stop "$APP"; "$ADB" logcat -c
+           "$ADB" logcat -s Unity:I > "$log" & lc=$!
+           trap 'kill $lc 2>/dev/null' EXIT
+           "$ADB" shell am start -n "$APP/com.unity3d.player.UnityPlayerGameActivity" --es nbpPrueba "$esc" "$@" >/dev/null
+           tail -f "$log" | while IFS= read -r l; do
+             [[ "$l" == *"[NBP]"* ]] || continue
+             echo "${l#*Unity   : }"
+             case "$l" in
+               *"prueba: captura "*) n="${l##*captura }"; n="${n//[^A-Za-z0-9_]/}"; "$ADB" exec-out screencap -p > "$caps/$n.png" ;;
+               *"prueba: termina"*) break ;;
+             esac
+           done
+           [[ "$esc" == recorrido ]] && echo "Capturas en $caps" || true ;;
+  *)       sed -n '2,18p' "$0"; exit 1 ;;
 esac
