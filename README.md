@@ -1,15 +1,20 @@
 # Near By Paradise
 
-Plataforma multimedia educativa para preescolar: videos didácticos, películas, álbumes de fotos del centro y juegos infantiles, todo organizado por categorías y con una experiencia viva, animada y tematizada para niños.
+Plataforma multimedia para preescolar con dos portales:
+
+- **Near By Paradise:** videos didácticos, películas, álbumes del centro y una biblioteca 3D tipo videojuego para los niños.
+- **Near By Explode:** formación y mejores prácticas para profesores, administrada por dirección.
 
 > Estado: **Fase 0 — Diseño y arquitectura**
 
 ## Documentación
 
-- [Propuesta de arquitectura](docs/arquitectura.md)
-- [Identidad visual y paleta](docs/identidad-visual.md)
 - [Requerimientos](docs/requerimientos.md)
+- [Propuesta de arquitectura](docs/arquitectura.md)
+- [Identidad visual y paletas](docs/identidad-visual.md)
+- [Biblioteca 3D (modo juego)](docs/juego-biblioteca.md) — demo jugable en [game/](game/README.md)
 - [Roadmap](docs/roadmap.md)
+- [Wireframes Fase 0](docs/wireframes/index.html) — navegables; abrir el archivo en el navegador
 
 ## Estructura del repositorio (planeada)
 
