@@ -2,6 +2,7 @@
 # Atajos del proyecto Unity de la biblioteca 3D (Android).
 # Uso: game/unity/nbp.sh <comando>
 #   setup    configura el proyecto (Android, calidad, escena de prueba)
+#   escena   arma la escena jugable de la biblioteca (después de exportar desde Blender)
 #   test     corre las pruebas de Unity (EditMode)
 #   build    compila el APK (agrega --dev para build de desarrollo)
 #   install  instala el APK en el teléfono conectado por USB
@@ -30,6 +31,7 @@ unity() {
 
 case "${1:-}" in
   setup)   unity setup -executeMethod Nbp.EditorTools.NbpSetup.ConfigureAll -quit ;;
+  escena)  unity escena -executeMethod Nbp.EditorTools.NbpRebanada.Crear -quit ;;
   test)    "$UNITY" -batchmode -nographics -projectPath "$HERE" -runTests -testPlatform EditMode \
              -testResults "$LOGS/pruebas.xml" -logFile "$LOGS/pruebas.log" || true
            python3 - "$LOGS/pruebas.xml" <<'EOF'
@@ -48,5 +50,5 @@ EOF
   fps)     "$ADB" logcat -c; echo "Leyendo fps (Ctrl+C para salir)…"; "$ADB" logcat -s Unity:I | grep --line-buffered "\[NBP\]" ;;
   shot)    "$ADB" exec-out screencap -p > "$HERE/Builds/captura.png"; echo "$HERE/Builds/captura.png" ;;
   all)     "$0" build; "$0" install; "$0" run ;;
-  *)       sed -n '2,13p' "$0"; exit 1 ;;
+  *)       sed -n '2,14p' "$0"; exit 1 ;;
 esac
