@@ -1,0 +1,14 @@
+{
+  "name": "Nbp.Tests.EditMode",
+  "rootNamespace": "Nbp.Tests",
+  "references": [
+    "Nbp",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+  "autoReferenced": false
+}

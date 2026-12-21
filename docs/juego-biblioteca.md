@@ -2,6 +2,8 @@
 
 Experiencia tipo videojuego **en primera persona** en el navegador, accesible desde PC, tablet y celular. La maestra o el maestro recorre el kinder viendo con sus propios ojos: busca un video en la biblioteca, lo lleva a su aula y lo reproduce en la TV para sus alumnos.
 
+> **Cambio de plataforma (21 dic 2026):** para lograr un juego más realista tipo mundo abierto, con física, objetos que se toman y se lanzan, y travesuras con testigos, el juego pasa a **Unity 6 como app para teléfonos Android**. En iPhone se usan los portales web. Blender sigue siendo la herramienta de modelado, y la demo web (Three.js) queda como prototipo que validó el diseño. Proyecto y resultados en el teléfono de referencia: [game/unity/README.md](../game/unity/README.md).
+>
 > **Decisión del kinder:** todo el juego es en primera persona. No hace falta modelo de la maestra; sí se ve quién atiende (Rosi, la bibliotecaria) y, más adelante, los alumnos.
 
 ## 1. Recomendación tecnológica
