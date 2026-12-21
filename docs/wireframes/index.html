@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Near By Paradise · Wireframes Fase 0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700;800&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Near By Paradise */
+  --cielo:#3DA5F5;--sol:#FFC93C;--fresa:#FF6B6B;--menta:#5BC17F;--lila:#A78BFA;--mango:#FF9F45;
+  --crema:#FFF8EC;--tinta:#2B2D42;--noche:#1B1E3C;
+  --sol-d:#4A3500;--menta-d:#0E3B20;--lila-d:#2A1A66;--mango-d:#4A2300;--fresa-d:#5C1212;
+  --cielo-t:#D6ECFD;--sol-t:#FFF1C4;--fresa-t:#FFDCDC;--menta-t:#D7F2E0;--lila-t:#ECE6FE;--mango-t:#FFE6CF;
+  /* Near By Explode */
+  --miel:#E3A832;--ambar:#C98A2E;--lodo:#7D5E40;--arcilla:#A3774F;--tostado:#D8C09A;--cacao:#4A3628;
+  --miel-t:#3A2C12;--ambar-t:#35260F;--lodo-t:#2E241A;--arcilla-t:#35261B;--tostado-t:#3A3224;--cacao-t:#261C15;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;background:#E8E2D6;color:var(--tinta)}
+h1,h2,h3,.display{font-family:'Fredoka','Nunito',sans-serif;font-weight:500;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+
+/* ---------- Visor ---------- */
+.toolbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 20px;background:#fff;border-bottom:1px solid #d9d2c4}
+.brand{font-family:'Fredoka';font-weight:600;font-size:18px;line-height:1.1}
+.brand small{display:block;font-family:'Nunito';font-weight:700;font-size:12px;color:#7a7768}
+.seg{display:flex;flex-wrap:wrap;gap:3px;background:#F2EDE3;padding:4px;border-radius:12px;transition:opacity .3s}
+.seg button{border:0;background:transparent;padding:6px 10px;border-radius:9px;font-size:13px;font-weight:700;color:#5d5a4f}
+.seg button.on{background:#fff;color:var(--tinta);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+body.portal-nbe .seg.theme-seg{opacity:.35;pointer-events:none}
+.spacer{flex:1}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;padding:24px;max-width:1600px;margin:0 auto;align-items:start}
+@media (max-width:1100px){.stage{grid-template-columns:minmax(0,1fr)}}
+.notes{position:sticky;top:84px;background:#fff;border-radius:16px;padding:18px 20px;border:1px solid #ddd5c5}
+.note-group{display:none}.note-group.active{display:block}
+.notes h3{font-size:19px}
+.notes p.sub{margin:4px 0 14px;font-size:13px;color:#6b685c;line-height:1.45}
+.notes ol{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.notes li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14px;line-height:1.45}
+.notes li b{display:block}
+.notes .resp{margin-top:14px;padding-top:12px;border-top:1px dashed #ddd5c5;font-size:13px;color:#5d5a4f;line-height:1.45}
+.notes .resp + .resp{margin-top:8px;padding-top:0;border-top:0}
+
+/* ---------- Tokens del producto (dentro del marco) ---------- */
+.frame{
+  --bg:#FFF8EC;--surface:#FFFDF8;--surface-2:#FFF3DF;--text:#2B2D42;--text-2:#5d5a4f;--line:#F1E6D0;--chip-line:#EADFC9;
+  --primary:var(--cielo);--primary-sh:#2A86CF;--on-primary:#0B2A4A;--primary-t:#D6ECFD;--link:#0B3A66;
+  --cta:var(--fresa);--cta-sh:#D94F4F;--on-cta:#fff;--input:#FFF8EC;--shadow:rgba(43,45,66,.10);
+  --hero:#D6ECFD;--album-hero:#FFE6CF;--album-text:#6b4a2a;--accent2:var(--mango);
+  --cine:#1B1E3C;--scrub:var(--sol);--on-scrub:var(--sol-d);
+  --err-bg:#FFDCDC;--err-text:#5C1212;
+  --login-bg:var(--cielo);--logo-a:var(--cielo);--logo-b:var(--fresa);
+  --head-font:'Fredoka';
+}
+body.theme-noche .frame{
+  --bg:#0E0F13;--surface:#181A21;--surface-2:#20232C;--text:#F1EDE4;--text-2:#A9A6B4;--line:#262934;--chip-line:#30333F;
+  --primary-t:#15304A;--link:#9CD2FF;--input:#121419;--shadow:rgba(0,0,0,.45);
+  --hero:#142536;--album-hero:#2A2017;--album-text:#E8C9A6;
+  --cine:#0A0C16;--err-bg:#3A1E1E;--err-text:#FFB4B4;--login-bg:#0F1430;
+  --cielo-t:#16304A;--sol-t:#38301A;--fresa-t:#3B2124;--menta-t:#173526;--lila-t:#27213F;--mango-t:#3A2818;
+}
+body.portal-nbe .frame{
+  --bg:#13100D;--surface:#1D1814;--surface-2:#28211B;--text:#F2E8D8;--text-2:#B5A48B;--line:#342A21;--chip-line:#3D3128;
+  --primary:var(--miel);--primary-sh:#A97A1C;--on-primary:#2B1D08;--primary-t:#3A2C12;--link:#F2C76E;
+  --cta:var(--miel);--cta-sh:#A97A1C;--on-cta:#2B1D08;--input:#171310;--shadow:rgba(0,0,0,.5);
+  --hero:#2A2016;--album-hero:#2A2016;--album-text:#D8C09A;--accent2:var(--miel);
+  --cine:#0E0B09;--scrub:var(--miel);--on-scrub:#2B1D08;
+  --err-bg:#3A1E1E;--err-text:#FFB4B4;--login-bg:#120F0C;--logo-a:var(--miel);--logo-b:#B8875A;
+  --head-font:'Outfit';
+}
+.frame{width:100%;max-width:1200px;margin:0 auto;background:var(--bg);color:var(--text);border:8px solid var(--tinta);border-radius:20px;overflow:hidden;transition:max-width .5s cubic-bezier(.3,1.3,.5,1),border-radius .5s,background .5s}
+.frame.mobile{max-width:390px;border-width:10px;border-radius:40px}
+.frame h1,.frame h2,.frame h3,.frame .display,.frame .logo,.frame .cat b{font-family:var(--head-font),'Nunito',sans-serif}
+.frame-inner{container-type:inline-size;position:relative}
+.screen{display:none;min-height:780px;flex-direction:column}
+.screen.active{display:flex;animation:screenIn .4s ease both}
+.frame *{transition-property:background-color,border-color,color;transition-duration:.35s}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.pin{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--tinta);color:#fff;font:800 12px/1 'Nunito',sans-serif;border:2px solid #fff;box-shadow:0 0 0 2px var(--tinta);vertical-align:middle;margin-left:6px}
+.pin.abs{position:absolute;top:10px;right:10px;margin:0;z-index:6}
+.notes .pin{margin:0}
+body.pins-off .frame .pin{display:none}
+body:not(.is-admin) .admin-only{display:none!important}
+body.portal-nbe .nbp-only{display:none!important}
+body:not(.portal-nbe) .nbe-only{display:none!important}
+body.theme-noche .day-only{display:none!important}
+body:not(.theme-noche) .night-only{display:none!important}
+
+/* ---------- Piezas comunes ---------- */
+.appbar{display:flex;align-items:center;gap:14px;padding:14px 24px;background:var(--surface);border-bottom:3px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:20px;white-space:nowrap}
+.logo .mark{width:36px;height:36px;border-radius:50% 50% 50% 12px;background:var(--primary);display:grid;place-items:center;color:var(--on-primary);font-size:18px;animation:bob 3s ease-in-out infinite}
+body.portal-nbe .logo .mark{border-radius:10px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.logo .a{color:var(--logo-a)}.logo .b{color:var(--logo-b)}
+.search{flex:1;max-width:400px;display:flex;align-items:center;gap:8px;background:var(--input);border:2px solid var(--line);border-radius:999px;padding:9px 16px;color:var(--text-2);font-size:14px;min-width:0}
+.search span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.links{display:flex;gap:4px;margin-left:auto}
+.links a{padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;color:var(--text-2);cursor:pointer;white-space:nowrap}
+.links a.on{background:var(--primary-t);color:var(--link)}
+.theme-btn{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:var(--surface-2);font-size:18px;display:grid;place-items:center;flex:none;transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+.theme-btn:hover{transform:rotate(-20deg) scale(1.1)}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--sol);display:grid;place-items:center;font-weight:800;color:var(--sol-d);flex:none;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--sol)}
+body.portal-nbe .avatar{background:var(--miel);color:#2B1D08;box-shadow:0 0 0 2px var(--miel)}
+.role-badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--primary-t);color:var(--link)}
+.bottomnav{display:none}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font-weight:800;font-size:15px;color:var(--on-cta);background:var(--cta);box-shadow:0 5px 0 var(--cta-sh);transition:transform .18s cubic-bezier(.3,1.6,.5,1);white-space:nowrap}
+.btn:hover{transform:translateY(-2px) scale(1.04)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--cta-sh)}
+.btn.block{width:100%}
+.btn.ghost{background:var(--surface);color:var(--text);box-shadow:0 4px 0 var(--chip-line);border:2px solid var(--chip-line)}
+.btn.primary{background:var(--primary);color:var(--on-primary);box-shadow:0 5px 0 var(--primary-sh)}
+
+.mascot{width:96px;height:96px;border-radius:50%;border:3px dashed var(--text);background:var(--surface);display:grid;place-content:center;text-align:center;font:800 11px/1.1 'Nunito',sans-serif;color:var(--text);animation:bob 3s ease-in-out infinite;flex:none}
+.mascot::before{content:"🐦";display:block;font-size:30px;margin-bottom:2px}
+body.portal-nbe .mascot{border-radius:22px;border-color:var(--miel)}
+body.portal-nbe .mascot::before{content:"🐝"}
+.mascot.sm{width:64px;height:64px;font-size:9px}.mascot.sm::before{font-size:20px}
+
+.content{flex:1;padding:24px;display:grid;grid-template-columns:minmax(0,1fr);gap:30px;align-content:start;position:relative;min-width:0}
+.content > *{min-width:0}
+.section-h{display:flex;align-items:center;gap:4px;margin-bottom:14px}
+.section-h h2{font-size:22px}
+.section-h .more{margin-left:auto;font-weight:800;color:var(--link);font-size:14px}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:18px;overflow-x:auto;padding:2px 2px 10px}
+
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--surface);border:2px solid var(--chip-line);font-weight:800;font-size:13px;white-space:nowrap;color:var(--text);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.chip:hover{transform:scale(1.07)}
+.chip.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+.c-menta{background:var(--menta);color:var(--menta-d)}.c-cielo{background:var(--cielo);color:#06243F}
+.c-lila{background:var(--lila);color:var(--lila-d)}.c-mango{background:var(--mango);color:var(--mango-d)}
+.c-sol{background:var(--sol);color:var(--sol-d)}.c-fresa{background:var(--fresa);color:#3A0808}
+.c-miel{background:var(--miel);color:#2B1D08}.c-ambar{background:var(--ambar);color:#221402}
+.c-lodo{background:var(--lodo);color:#F6E9D6}.c-arcilla{background:var(--arcilla);color:#FFF3E2}
+.c-tostado{background:var(--tostado);color:#3A2A14}.c-cacao{background:var(--cacao);color:#F2E2C9;box-shadow:inset 0 0 0 2px #6A5038}
+.t-menta{background:var(--menta-t)}.t-cielo{background:var(--cielo-t)}.t-lila{background:var(--lila-t)}
+.t-mango{background:var(--mango-t)}.t-sol{background:var(--sol-t)}.t-fresa{background:var(--fresa-t)}
+.t-miel{background:var(--miel-t)}.t-ambar{background:var(--ambar-t)}.t-lodo{background:var(--lodo-t)}
+.t-arcilla{background:var(--arcilla-t)}.t-tostado{background:var(--tostado-t)}.t-cacao{background:var(--cacao-t)}
+
+/* Tarjeta de video */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.vcard{background:var(--surface);border-radius:20px;overflow:hidden;box-shadow:0 5px 0 var(--shadow);transition:transform .25s cubic-bezier(.3,1.6,.5,1);position:relative;cursor:pointer;border:1px solid var(--line)}
+.vcard:hover{transform:translateY(-5px) rotate(-.6deg)}
+.thumb{position:relative;aspect-ratio:16/9;display:grid;place-items:center;font-size:46px}
+.thumb .dur{position:absolute;right:8px;bottom:8px;background:rgba(15,15,25,.85);color:#fff;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px}
+.thumb .seen{position:absolute;left:8px;bottom:8px;background:var(--primary);color:var(--on-primary);font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
+.playhint{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .2s;background:rgba(15,15,25,.25)}
+.playhint i{width:54px;height:54px;border-radius:50%;background:var(--cta);color:var(--on-cta);display:grid;place-items:center;font-style:normal;font-size:20px;transform:scale(.6);transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
+.vcard:hover .playhint{opacity:1}.vcard:hover .playhint i{transform:scale(1)}
+.progress{height:6px;background:var(--line)}.progress>span{display:block;height:100%;background:var(--cta);border-radius:0 999px 999px 0}
+.vbody{padding:12px 14px 14px}
+.vbody b{display:block;font-size:15px;line-height:1.3}
+.card-menu{position:absolute;top:8px;left:8px;width:34px;height:34px;border-radius:50%;background:var(--surface);color:var(--text);border:0;font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.2);z-index:4}
+
+/* ---------- 1. Inicio de sesión ---------- */
+.login{position:relative;flex:1;background:var(--login-bg);display:grid;place-items:center;overflow:hidden;padding:110px 16px 120px;transition:background .6s}
+.sun{position:absolute;top:44px;right:8%;width:96px;height:96px;border-radius:50%;background:var(--sol);box-shadow:0 0 0 16px rgba(255,201,60,.35),0 0 0 32px rgba(255,201,60,.15);animation:pulse 4s ease-in-out infinite}
+.moon{position:absolute;top:50px;right:9%;width:84px;height:84px;border-radius:50%;background:#F4F0DC;box-shadow:0 0 50px rgba(244,240,220,.35);animation:pulse 5s ease-in-out infinite}
+.moon::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#E2DCC2;top:24px;left:20px;box-shadow:26px 18px 0 -4px #E2DCC2,10px 36px 0 -6px #E2DCC2}
+.cloud{position:absolute;left:0;width:140px;height:44px;background:#fff;border-radius:999px;animation:drift 38s linear infinite;opacity:.95}
+.cloud::before{content:"";position:absolute;width:64px;height:64px;border-radius:50%;background:inherit;top:-30px;left:22px}
+.cloud::after{content:"";position:absolute;width:46px;height:46px;border-radius:50%;background:inherit;top:-20px;left:72px}
+.night-only .cloud{background:#2A3160;opacity:.5}
+.sky-star{position:absolute;color:#FFF4C2;font-size:12px;animation:twinkle 3s ease-in-out infinite}
+.hill{position:absolute;border-radius:50%}
+.hex{position:absolute;width:90px;height:100px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--miel);opacity:.12;animation:floaty 9s ease-in-out infinite}
+.glow{position:absolute;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(227,168,50,.22),transparent 65%);left:50%;top:50%;transform:translate(-50%,-50%)}
+.login-card{position:relative;z-index:2;width:100%;max-width:400px;background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:26px 28px 30px;box-shadow:0 10px 0 rgba(0,0,0,.14);text-align:center}
+.login-card .mascot{margin:-80px auto 14px;width:110px;height:110px}
+.login-card h1{font-size:27px}
+.login-card p{margin:4px 0 6px;color:var(--text-2)}
+.portal-switch{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border:1px solid var(--line);border-radius:18px;padding:5px;margin:0 0 18px}
+.portal-switch button{position:relative;z-index:1;border:0;background:transparent;padding:9px 6px;border-radius:14px;font-weight:800;font-size:14px;color:var(--text-2);transition:color .3s}
+.portal-switch button small{display:block;font-size:11px;font-weight:700;opacity:.85}
+.portal-switch button.on{color:var(--on-cta)}
+.portal-switch .knob{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:14px;background:var(--cta);box-shadow:0 3px 0 var(--cta-sh);transition:transform .5s cubic-bezier(.3,1.5,.5,1),background .4s}
+body.portal-nbe .portal-switch .knob{transform:translateX(100%)}
+.field{display:block;text-align:left;margin-top:14px;font-weight:800;font-size:13px}
+.field .input{display:flex;align-items:center;gap:8px;margin-top:6px;border:2.5px solid var(--chip-line);border-radius:16px;padding:13px 14px;font-weight:600;color:var(--text-2);background:var(--input)}
+.field .input.focus{border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-t)}
+.hint{margin-top:14px;font-size:13px;color:var(--text-2)}
+.errorbox{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--err-bg);color:var(--err-text);font-size:13px;font-weight:700;text-align:left;display:flex;gap:8px;align-items:center}
+
+/* ---------- 2. Inicio ---------- */
+.hero{display:flex;align-items:center;gap:22px;background:var(--hero);border-radius:30px;padding:22px 28px;position:relative;overflow:hidden}
+.hero h1{font-size:30px;line-height:1.15}
+.hero p{margin:6px 0 0;color:var(--text-2);font-weight:600}
+.hero .bubble{position:absolute;right:26px;top:22px;font-size:46px;animation:bob 4s ease-in-out infinite}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.cat{position:relative;border-radius:26px;padding:18px 16px 16px;min-height:146px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 0 var(--shadow);transition:transform .3s cubic-bezier(.3,1.7,.5,1);cursor:pointer;overflow:hidden}
+.cat:hover{transform:translateY(-7px) rotate(-2.5deg)}
+.cat .ico{font-size:42px;line-height:1;display:inline-block}
+.cat:hover .ico{animation:wiggle .6s ease}
+.cat b{font-weight:600;font-size:20px;display:block}
+.cat small{font-weight:800;opacity:.85}
+.cat.locked{background:#1B1E3C;color:#fff;border:2px solid rgba(255,201,60,.55)}
+.cat.locked .sparkle{position:absolute;color:var(--sol);font-size:14px;animation:twinkle 2s ease-in-out infinite}
+.fab{position:absolute;right:24px;bottom:24px;z-index:5}
+
+/* ---------- 3. Categoría ---------- */
+.cat-head{padding:22px 24px 34px;display:flex;align-items:center;gap:18px;position:relative;border-radius:0 0 40px 40px}
+.back{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.75);color:#1a1a1a;display:grid;place-items:center;font-size:20px;border:0;flex:none;font-weight:800;transition:transform .2s}
+.back:hover{transform:translateX(-3px)}
+.cat-head .big{font-size:60px;line-height:1;animation:bob 3s ease-in-out infinite}
+.cat-head h1{font-size:36px;line-height:1.1}
+.cat-head p{margin:4px 0 0;font-weight:700}
+.cat-head .mascot{margin-left:auto}
+.filters{display:flex;flex-direction:column;gap:12px}
+.filters .label{font-size:12px;font-weight:800;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em;margin-right:4px}
+.select{margin-left:auto;padding:8px 14px;border-radius:14px;background:var(--surface);border:2px solid var(--chip-line);font-weight:800;font-size:13px}
+
+/* ---------- 4. Reproductor ---------- */
+.player-screen{flex:1;background:var(--cine);color:#fff;padding:18px 24px 28px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden}
+.star{position:absolute;color:var(--sol);font-size:12px;animation:twinkle 3s ease-in-out infinite;opacity:.6}
+.p-top{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+.p-top .back,.car-top .back{background:rgba(255,255,255,.12);color:#fff}
+.p-top .crumb{font-weight:800;opacity:.8}
+.lockbtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;border:0;background:var(--sol);color:var(--sol-d);font-weight:800}
+.speed{margin-left:auto;display:inline-flex;gap:4px;background:rgba(255,255,255,.08);border-radius:999px;padding:4px}
+.speed span{padding:6px 12px;border-radius:999px;font-weight:800;font-size:13px}
+.speed span.on{background:var(--miel);color:#2B1D08}
+.p-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;position:relative;z-index:2}
+.video{position:relative;aspect-ratio:16/9;background:rgba(0,0,0,.35);border-radius:26px;overflow:hidden;display:grid;place-items:center;border:3px solid rgba(255,255,255,.08)}
+.video .scene{font-size:96px;opacity:.35}
+.bigplay{position:absolute;width:100px;height:100px;border-radius:50%;background:var(--cta);display:grid;place-items:center;font-size:40px;border:0;color:var(--on-cta);animation:ring 2s infinite}
+.peek{position:absolute;left:20px;top:20px;display:flex;align-items:flex-end;gap:8px}
+.peek .mascot{width:70px;height:70px;font-size:9px;background:#fff;color:var(--tinta);border-color:var(--tinta)}
+.peek .mascot::before{font-size:22px}
+.say{background:#fff;color:var(--tinta);font-weight:800;padding:8px 12px;border-radius:16px 16px 16px 4px;font-size:13px;animation:bob 2.5s ease-in-out infinite}
+.controls{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(15,15,25,.85);border-radius:20px;padding:12px 14px 10px;display:grid;gap:10px}
+.scrub{position:relative;height:10px;background:rgba(255,255,255,.2);border-radius:999px;margin:0 4px}
+.scrub .fill{width:38%;background:var(--scrub);height:100%;border-radius:inherit}
+.scrub .chapter{position:absolute;top:0;width:3px;height:100%;background:var(--cine)}
+.scrub .knob{position:absolute;left:38%;top:50%;width:24px;height:24px;background:#fff;border:5px solid var(--scrub);border-radius:50%;transform:translate(-50%,-50%)}
+.scrub .preview{position:absolute;left:62%;bottom:20px;transform:translateX(-50%);width:128px;background:#fff;color:var(--tinta);border-radius:12px;padding:4px;font-size:11px;font-weight:800;text-align:center}
+.scrub .preview div{aspect-ratio:16/9;border-radius:8px;display:grid;place-items:center;font-size:26px;margin-bottom:3px;background:#EEE}
+.ctrl-row{display:flex;align-items:center;gap:10px}
+.cbtn{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.12);border:0;color:#fff;font-size:17px;display:grid;place-items:center;flex:none;transition:transform .2s cubic-bezier(.3,1.7,.5,1)}
+.cbtn:hover{transform:scale(1.12)}
+.cbtn.main{width:56px;height:56px;background:var(--cta);color:var(--on-cta);font-size:22px}
+.time{font-weight:800;font-size:13px;opacity:.85;white-space:nowrap}
+.ctrl-row .push{margin-left:auto}
+.p-info h1{font-size:28px}
+.p-info p{margin:8px 0 0;opacity:.8;line-height:1.5}
+.queue h3{font-size:18px;margin-bottom:12px;display:flex;align-items:center}
+.qitem{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center;padding:8px;border-radius:16px;background:rgba(255,255,255,.06);margin-bottom:10px;cursor:pointer;transition:background .2s}
+.qitem:hover{background:rgba(255,255,255,.12)}
+.qitem .mini{aspect-ratio:16/9;border-radius:12px;display:grid;place-items:center;font-size:28px;position:relative}
+.qitem b{font-size:14px;line-height:1.3;display:block}
+.qitem small{opacity:.7;font-weight:700}
+.qitem.next{outline:3px solid var(--scrub)}
+.countdown{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,15,25,.55);border-radius:12px;font-family:'Fredoka';font-size:22px;font-weight:600;color:#fff}
+
+/* ---------- 5. Álbum ---------- */
+.album-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;background:var(--album-hero);border-radius:30px;padding:22px 26px}
+.crumbs{font-size:13px;font-weight:800;color:var(--album-text);margin-bottom:6px;opacity:.85}
+.album-head h1{font-size:32px;line-height:1.1}
+.album-head p{margin:6px 0 0;font-weight:700;color:var(--album-text)}
+.album-head .actions{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap}
+.masonry{columns:4 170px;column-gap:14px}
+.photo{break-inside:avoid;margin-bottom:14px;border-radius:20px;display:grid;place-items:center;font-size:34px;animation:pop .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 70ms);transition:transform .25s cubic-bezier(.3,1.6,.5,1);cursor:pointer}
+.photo:hover{transform:scale(1.04) rotate(1deg)}
+.astack{position:relative;aspect-ratio:4/3;margin:10px 10px 12px}
+.astack span{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;font-size:36px;box-shadow:0 4px 0 var(--shadow)}
+.astack span:nth-child(1){transform:rotate(-6deg)}
+.astack span:nth-child(2){transform:rotate(4deg)}
+.album-card{cursor:pointer;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.album-card:hover{transform:translateY(-5px)}
+.album-card b{font-size:15px;display:block}.album-card small{color:var(--text-2);font-weight:700}
+.dropzone{border:3px dashed var(--accent2);border-radius:22px;padding:18px;text-align:center;font-weight:800;color:var(--text);background:var(--surface)}
+
+/* ---------- 6. Carrusel ---------- */
+.car-screen{flex:1;background:var(--cine);color:#fff;display:flex;flex-direction:column;padding:18px 24px 26px;gap:16px;position:relative}
+.car-top{display:flex;align-items:center;gap:12px}
+.car-top h2{font-size:20px}
+.car-top .count{margin-left:auto;font-weight:800;opacity:.8}
+.car-stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;gap:18px;min-height:400px;overflow:hidden}
+.slide{border-radius:26px;aspect-ratio:4/3;display:grid;place-items:center;font-size:64px;flex:none;overflow:hidden;position:relative}
+.slide.side{width:20%;opacity:.4;transform:scale(.85)}
+.slide.main{width:58%;box-shadow:0 14px 0 rgba(0,0,0,.25)}
+.slide.main .kb{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;animation:kenburns 9s ease-in-out infinite alternate}
+.caption{position:absolute;left:16px;bottom:16px;background:rgba(15,15,25,.8);padding:8px 14px;border-radius:14px;font-weight:800;font-size:14px}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:58px;height:58px;border-radius:50%;background:#fff;color:var(--tinta);font-size:24px;border:0;z-index:3;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.3,1.7,.5,1)}
+.arrow:hover{transform:translateY(-50%) scale(1.12)}
+.arrow.l{left:6px}.arrow.r{right:6px}
+.autoplay-bar{height:6px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden}
+.autoplay-bar span{display:block;height:100%;background:var(--scrub);animation:fillbar 5s linear infinite}
+.tstrip{display:flex;gap:10px;overflow-x:auto;padding:6px 4px;justify-content:center}
+.tstrip .t{width:86px;aspect-ratio:4/3;border-radius:12px;flex:none;opacity:.55;display:grid;place-items:center;font-size:22px;cursor:pointer;transition:opacity .2s,transform .2s}
+.tstrip .t:hover{opacity:.9;transform:translateY(-3px)}
+.tstrip .t.on{opacity:1;outline:3px solid var(--scrub);outline-offset:3px}
+.car-controls{display:flex;justify-content:center;gap:12px;align-items:center;flex-wrap:wrap}
+.car-controls .cbtn{width:50px;height:50px}
+.pill{padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.12);font-weight:800;font-size:13px;border:0;color:#fff}
+.pill.on{background:var(--scrub);color:var(--on-scrub)}
+
+/* ---------- 7. Generador de miniaturas ---------- */
+.page-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.page-h h1{font-size:30px}
+.page-h p{width:100%;margin:2px 0 0;color:var(--text-2);font-weight:600}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px 18px;display:grid;gap:18px}
+.panel h3{font-size:15px;margin-bottom:8px;display:flex;align-items:center}
+.canvas{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;box-shadow:0 8px 0 var(--shadow);container-type:inline-size;--tpl:var(--menta)}
+.canvas .bgframe{position:absolute;inset:0;display:grid;place-items:center;font-size:30cqw;transition:background .3s}
+.canvas .ttl{position:absolute;left:6%;bottom:9%;max-width:68%;font-family:'Fredoka';font-weight:600;font-size:5.2cqw;line-height:1.1;padding:2.2cqw 3.4cqw;border-radius:4cqw;background:#fff;color:#2B2D42;outline:2px dashed var(--primary);outline-offset:6px;box-shadow:0 1.2cqw 0 rgba(0,0,0,.18);transition:all .35s cubic-bezier(.3,1.4,.5,1)}
+.canvas .ttl::after{content:"✥ mover";position:absolute;top:-30px;left:0;font:800 11px 'Nunito';color:#fff;background:var(--primary);padding:2px 8px;border-radius:999px}
+.canvas .cbadge{position:absolute;left:6%;top:8%;font-size:2.6cqw;padding:.8cqw 2.2cqw}
+.canvas .stk{position:absolute;right:6%;bottom:8%;font-size:10cqw;animation:bob 3s ease-in-out infinite}
+.canvas .brandmark{position:absolute;right:4%;top:7%;font:600 2.2cqw 'Fredoka';background:rgba(0,0,0,.45);color:#fff;padding:.6cqw 1.8cqw;border-radius:999px}
+.canvas.tpl-franja .ttl{left:0;top:0;bottom:0;max-width:46%;border-radius:0;display:flex;align-items:center;background:var(--tpl);color:#1a1a1a;box-shadow:none}
+.canvas.tpl-marco{box-shadow:inset 0 0 0 2.4cqw var(--tpl),0 8px 0 var(--shadow)}
+.canvas.tpl-marco .ttl{background:var(--tpl);color:#1a1a1a}
+.canvas.tpl-limpio .ttl{display:none}
+body.portal-nbe .canvas .ttl{font-family:'Outfit';background:#15110E;color:#F6EBDA;border-radius:1.2cqw;border-left:1.4cqw solid var(--miel)}
+body.portal-nbe .canvas.tpl-franja .ttl,body.portal-nbe .canvas.tpl-marco .ttl{background:var(--tpl);color:#1a1208;border-left:0}
+.frames{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-top:22px}
+.fr{aspect-ratio:16/9;border-radius:10px;display:grid;place-items:center;font-size:20px;position:relative;cursor:pointer;opacity:.65;border:0;transition:opacity .2s,transform .2s}
+.fr:hover{opacity:1;transform:translateY(-3px)}
+.fr.on{opacity:1;outline:3px solid var(--primary);outline-offset:2px}
+.fr .best{position:absolute;top:-9px;right:-6px;font-size:10px;background:var(--sol);color:var(--sol-d);border-radius:999px;padding:1px 6px;font-weight:800}
+.fr small{position:absolute;bottom:3px;left:4px;font-size:10px;font-weight:800;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:0 4px}
+.scrubber{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:800;font-size:13px;color:var(--text-2)}
+.scrubber input{flex:1;accent-color:var(--primary)}
+.tpls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tplb{border:2px solid var(--chip-line);background:var(--surface-2);border-radius:14px;padding:8px;font-weight:800;font-size:12px;color:var(--text);text-align:left}
+.tplb.on{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-t)}
+.tplb i{display:block;aspect-ratio:16/9;border-radius:8px;margin-bottom:6px;background:var(--line);position:relative;overflow:hidden}
+.tplb i::after{content:"";position:absolute;background:var(--text-2);opacity:.6}
+.tplb[data-tpl="burbuja"] i::after{left:8%;bottom:12%;width:50%;height:26%;border-radius:6px}
+.tplb[data-tpl="franja"] i::after{left:0;top:0;bottom:0;width:42%}
+.tplb[data-tpl="marco"] i{box-shadow:inset 0 0 0 4px var(--text-2)}
+.tplb[data-tpl="limpio"] i::after{left:8%;top:12%;width:22%;height:16%;border-radius:999px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:32px;height:32px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--chip-line);transition:transform .2s}
+.sw:hover{transform:scale(1.12)}
+.sw.on{box-shadow:0 0 0 3px var(--primary)}
+.tinput{width:100%;border:2px solid var(--chip-line);background:var(--input);border-radius:12px;padding:10px 12px;font:700 14px 'Nunito';color:var(--text)}
+.stickers{display:flex;gap:8px}
+.stk-b{width:44px;height:44px;border-radius:12px;background:var(--surface-2);border:2px solid var(--chip-line);font-size:20px}
+.stk-b.on{border-color:var(--primary)}
+.mini-card{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center}
+.mini-card .mthumb{aspect-ratio:16/9;border-radius:10px;display:grid;place-items:center;font-size:24px;position:relative;overflow:hidden}
+.mini-card .mthumb span{position:absolute;left:5%;bottom:8%;max-width:80%;font:800 8px/1.1 'Nunito';background:#fff;color:#222;padding:2px 4px;border-radius:4px}
+.mini-card b{font-size:13px;line-height:1.3}
+.export small{display:block;margin-top:8px;color:var(--text-2);font-weight:700;font-size:12px;text-align:center}
+
+/* ---------- Animaciones ---------- */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(8deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg) scale(1.15)}75%{transform:rotate(12deg) scale(1.15)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,107,107,.55)}100%{box-shadow:0 0 0 28px rgba(255,107,107,0)}}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(20px)}to{opacity:1;transform:none}}
+@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(calc(100cqw + 40px))}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.18) translate(-3%,-2%)}}
+@keyframes fillbar{from{width:0}to{width:100%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Móvil (según el ancho del marco) ---------- */
+@container (max-width:900px){
+  .p-layout,.tool{grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width:640px){
+  .appbar{padding:12px 14px;gap:8px}
+  .links,.role-badge{display:none}
+  .appbar .logo{flex:1;font-size:17px;min-width:0}
+  .search{flex:0 0 42px;height:42px;padding:0;justify-content:center;max-width:42px}
+  .search span{display:none}
+  .bottomnav{display:flex;justify-content:space-around;background:var(--surface);border-top:3px solid var(--line);padding:8px 0 16px;margin-top:auto}
+  .bottomnav a{display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--text-2);padding:4px 10px;border-radius:14px;cursor:pointer}
+  .bottomnav a span{font-size:22px}
+  .bottomnav a.on{color:var(--link);background:var(--primary-t)}
+  .content{padding:16px;gap:24px}
+  .hero{padding:18px;gap:14px}.hero h1{font-size:22px}.hero .mascot{width:70px;height:70px}.hero .bubble{display:none}
+  .cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .cat{min-height:118px;padding:14px}.cat .ico{font-size:34px}.cat b{font-size:17px}
+  .row{grid-auto-columns:78%}
+  .vgrid{grid-template-columns:minmax(0,1fr)}
+  .fab{bottom:96px;right:16px}
+  .cat-head{padding:16px 16px 26px;gap:12px}.cat-head h1{font-size:26px}.cat-head .big{font-size:44px}.cat-head .mascot{display:none}
+  .filters .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .player-screen{padding:14px 12px 20px}
+  .lockbtn{padding:8px 12px;font-size:13px}
+  .p-top{gap:8px}
+  .p-top .crumb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .speed{margin-left:0;gap:2px;flex:none}.speed span{padding:5px 7px;font-size:12px}
+  .video{border-radius:18px}
+  .video .bigplay,.peek .say{display:none}
+  .controls{left:6px;right:6px;bottom:6px;padding:8px 10px;gap:6px}
+  .cbtn{width:38px;height:38px;font-size:14px}.cbtn.main{width:44px;height:44px}
+  .hide-m{display:none!important}
+  .peek{top:12px;left:12px}.peek .mascot{width:52px;height:52px}
+  .scrub .preview{display:none}
+  .p-info h1{font-size:22px}
+  .album-head{padding:18px}.album-head h1{font-size:24px}.album-head .actions{margin-left:0;width:100%}
+  .masonry{columns:2}
+  .car-screen{padding:14px 12px 20px}
+  .slide.side{display:none}.slide.main{width:100%}
+  .arrow{width:46px;height:46px;font-size:20px}
+  .car-stage{min-height:300px}
+  .tstrip{justify-content:flex-start}
+  .frames{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .page-h h1{font-size:24px}
+}
+</style>
+</head>
+<body class="is-admin">
+
+<header class="toolbar">
+  <div class="brand">Near By Paradise<small>Wireframes · Fase 0</small></div>
+  <nav class="seg" id="tabs" aria-label="Pantallas">
+    <button data-go="login">1 · Sesión</button>
+    <button data-go="inicio">2 · Inicio</button>
+    <button data-go="categoria">3 · Categoría</button>
+    <button data-go="reproductor">4 · Reproductor</button>
+    <button data-go="album">5 · Álbum</button>
+    <button data-go="carrusel">6 · Carrusel</button>
+    <button data-go="miniaturas">7 · Miniaturas</button>
+  </nav>
+  <span class="spacer"></span>
+  <div class="seg" aria-label="Portal">
+    <button data-portal="nbp" class="on">🧒 Paradise</button>
+    <button data-portal="nbe">🎓 Explode</button>
+  </div>
+  <div class="seg theme-seg" aria-label="Tema" title="Near By Explode siempre usa fondo oscuro">
+    <button data-theme="crema" class="on">☀️ Crema</button>
+    <button data-theme="noche">🌙 Noche</button>
+  </div>
+  <div class="seg" aria-label="Rol">
+    <button data-role="profesor">Profesor</button>
+    <button data-role="admin" class="on">Admin</button>
+  </div>
+  <div class="seg" aria-label="Dispositivo">
+    <button data-device="desktop" class="on">💻</button>
+    <button data-device="mobile">📱</button>
+  </div>
+  <div class="seg"><button id="pinsToggle" class="on">Notas</button></div>
+</header>
+
+<main class="stage">
+  <div class="frame" id="frame"><div class="frame-inner">
+
+    <!-- 1. INICIO DE SESIÓN -->
+    <section class="screen" data-screen="login">
+      <div class="login">
+        <div class="nbp-only">
+          <div class="day-only">
+            <div class="sun"></div>
+            <div class="cloud" style="top:70px;animation-delay:-4s"></div>
+            <div class="cloud" style="top:190px;animation-duration:52s;animation-delay:-30s;transform:scale(.7)"></div>
+            <div class="cloud" style="top:330px;animation-duration:46s;animation-delay:-18s"></div>
+            <div class="hill" style="width:70%;height:260px;left:-10%;bottom:-150px;background:var(--menta)"></div>
+            <div class="hill" style="width:70%;height:240px;right:-12%;bottom:-150px;background:#4FAE70"></div>
+          </div>
+          <div class="night-only">
+            <div class="moon"></div>
+            <span class="sky-star" style="top:60px;left:12%">✦</span><span class="sky-star" style="top:140px;left:30%;animation-delay:-1s">✦</span>
+            <span class="sky-star" style="top:90px;left:62%;animation-delay:-2s">✦</span><span class="sky-star" style="top:260px;left:8%;animation-delay:-.6s">✦</span>
+            <span class="sky-star" style="top:220px;right:14%;animation-delay:-1.4s">✦</span><span class="sky-star" style="top:380px;right:30%;animation-delay:-2.3s">✦</span>
+            <div class="cloud" style="top:200px;animation-duration:60s;animation-delay:-20s"></div>
+            <div class="hill" style="width:70%;height:260px;left:-10%;bottom:-150px;background:#1D3B2B"></div>
+            <div class="hill" style="width:70%;height:240px;right:-12%;bottom:-150px;background:#16301F"></div>
+          </div>
+        </div>
+        <div class="nbe-only">
+          <div class="glow"></div>
+          <div class="hex" style="top:40px;left:8%"></div>
+          <div class="hex" style="top:260px;left:16%;transform:scale(.6);animation-delay:-3s"></div>
+          <div class="hex" style="top:90px;right:10%;animation-delay:-5s"></div>
+          <div class="hex" style="bottom:60px;right:22%;animation-delay:-2s"></div>
+          <div class="hex" style="bottom:120px;left:40%;animation-delay:-7s;opacity:.07"></div>
+        </div>
+        <span class="pin abs" style="top:16px;left:16px;right:auto">1</span>
+
+        <div class="login-card">
+          <div class="mascot" data-txt="mascot">Mascota</div>
+          <div class="portal-switch">
+            <span class="knob"></span>
+            <button data-portal="nbp">🧒 Niños<small>Near By Paradise</small></button>
+            <button data-portal="nbe">🎓 Dirección<small>Near By Explode</small></button>
+          </div>
+          <h1><span data-txt="l_title"></span> <span class="pin">2</span></h1>
+          <p data-txt="l_sub"></p>
+          <label class="field">Usuario
+            <span class="input">👤 <span data-txt="l_user"></span></span>
+          </label>
+          <label class="field">Contraseña
+            <span class="input focus">🔒 ••••••••</span>
+          </label>
+          <div class="errorbox">🙈 Ups, esa contraseña no coincide. ¡Inténtalo otra vez! <span class="pin" style="margin-left:auto">4</span></div>
+          <div style="margin-top:20px"><button class="btn block" data-go="inicio">Entrar <span class="pin">3</span></button></div>
+          <div class="hint">¿Olvidaste tu contraseña? Pídele a dirección que la restablezca. <span class="pin">5</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INICIO -->
+    <section class="screen" data-screen="inicio">
+      <div data-appbar="inicio"></div>
+      <div class="content">
+        <div class="hero">
+          <div class="mascot" data-txt="mascot">Mascota</div>
+          <div>
+            <h1><span data-txt="h_greet"></span> <span class="pin">1</span></h1>
+            <p data-txt="h_sub"></p>
+          </div>
+          <span class="bubble" data-txt="h_bubble"></span>
+        </div>
+        <div>
+          <div class="section-h"><h2 data-txt="s_continue"></h2><span class="pin">2</span><span class="more">Ver todo →</span></div>
+          <div class="row" id="home-continue"></div>
+        </div>
+        <div>
+          <div class="section-h"><h2>Categorías</h2><span class="pin">3</span></div>
+          <div class="cats" id="home-cats"></div>
+        </div>
+        <div>
+          <div class="section-h"><h2>Explorar por etiqueta</h2><span class="pin">4</span></div>
+          <div class="chips" id="home-tags"></div>
+        </div>
+        <div>
+          <div class="section-h"><h2>Nuevos esta semana</h2><span class="more">Ver todo →</span></div>
+          <div class="row" id="home-new"></div>
+        </div>
+        <button class="btn primary fab admin-only">＋ Subir contenido <span class="pin">5</span></button>
+      </div>
+      <div data-bottomnav="inicio"></div>
+    </section>
+
+    <!-- 3. CATEGORÍA -->
+    <section class="screen" data-screen="categoria">
+      <div data-appbar="inicio"></div>
+      <div class="cat-head" id="cat-head">
+        <button class="back" data-go="inicio" aria-label="Volver">←</button>
+        <span class="big" data-txt="c_icon"></span>
+        <div>
+          <h1><span data-txt="c_name"></span> <span class="pin">1</span></h1>
+          <p data-txt="c_meta"></p>
+        </div>
+        <div class="mascot sm" data-txt="mascot">Mascota</div>
+      </div>
+      <div class="content">
+        <div class="filters">
+          <div class="chips" id="cat-subs"></div>
+          <div class="chips"><span class="label">Etiquetas</span><span id="cat-tags" class="chips"></span><span class="pin">2</span>
+            <span class="select">Ordenar: Más nuevos ▾</span>
+          </div>
+        </div>
+        <div style="position:relative">
+          <span class="pin abs" style="top:-10px;right:-6px">3</span>
+          <span class="pin abs admin-only" style="top:-10px;left:40px;right:auto">4</span>
+          <div class="vgrid" id="cat-grid"></div>
+        </div>
+      </div>
+      <div data-bottomnav="inicio"></div>
+    </section>
+
+    <!-- 4. REPRODUCTOR -->
+    <section class="screen" data-screen="reproductor">
+      <div class="player-screen">
+        <div class="nbp-only">
+          <span class="star" style="top:30px;left:30%">✦</span><span class="star" style="top:90px;right:12%;animation-delay:-1s">✦</span>
+          <span class="star" style="bottom:120px;left:8%;animation-delay:-2s">✦</span><span class="star" style="bottom:40px;right:40%;animation-delay:-.5s">✦</span>
+        </div>
+        <div class="p-top">
+          <button class="back" data-go="categoria" aria-label="Volver">←</button>
+          <span class="crumb" data-txt="c_name"></span>
+          <button class="lockbtn nbp-only">🔒 Bloquear controles <span class="pin">4</span></button>
+          <span class="speed nbe-only"><span>1×</span><span class="on">1.25×</span><span>1.5×</span><span>2×</span><span class="pin">4</span></span>
+        </div>
+        <div class="p-layout">
+          <div style="display:grid;gap:18px">
+            <div class="video">
+              <span class="scene" data-txt="p_scene"></span>
+              <button class="bigplay" aria-label="Reproducir">▶</button>
+              <div class="peek nbp-only"><div class="mascot">Mascota</div><span class="say">¡Pausa! ¿Seguimos?</span><span class="pin">1</span></div>
+              <div class="controls">
+                <div class="scrub">
+                  <div class="fill"></div>
+                  <span class="chapter" style="left:25%"></span><span class="chapter" style="left:55%"></span><span class="chapter" style="left:80%"></span>
+                  <div class="knob"></div>
+                  <div class="preview"><div data-txt="p_scene"></div>Capítulo 3 · 3:48</div>
+                </div>
+                <div class="ctrl-row">
+                  <button class="cbtn" aria-label="Retroceder 10 segundos">↺</button>
+                  <button class="cbtn main" aria-label="Pausa">❚❚</button>
+                  <button class="cbtn" aria-label="Adelantar 10 segundos">↻</button>
+                  <span class="time">2:21 / 6:12</span>
+                  <span class="pin">2</span>
+                  <span class="push"></span>
+                  <button class="cbtn hide-m" aria-label="Volumen">🔊</button>
+                  <button class="cbtn hide-m" aria-label="Subtítulos">CC</button>
+                  <button class="cbtn hide-m" aria-label="Calidad">⚙</button>
+                  <button class="cbtn" aria-label="Pantalla completa">⛶</button>
+                  <span class="pin hide-m">3</span>
+                </div>
+              </div>
+            </div>
+            <div class="p-info">
+              <h1 data-txt="p_title"></h1>
+              <div class="tags" id="p-tags"></div>
+              <p data-txt="p_desc"></p>
+            </div>
+          </div>
+          <aside class="queue">
+            <h3>A continuación <span class="pin">5</span></h3>
+            <div id="queue"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ÁLBUM -->
+    <section class="screen" data-screen="album">
+      <div data-appbar="album"></div>
+      <div class="content">
+        <div class="album-head">
+          <div>
+            <div class="crumbs" data-txt="a_crumb"></div>
+            <h1 data-txt="a_title"></h1>
+            <p data-txt="a_meta"></p>
+          </div>
+          <div class="actions">
+            <button class="btn ghost admin-only">＋ Agregar fotos <span class="pin">3</span></button>
+            <button class="btn" data-go="carrusel">▶ Ver como carrusel <span class="pin">2</span></button>
+          </div>
+        </div>
+        <div class="dropzone admin-only">📤 Arrastra aquí las fotos o súbelas desde la app móvil</div>
+        <div>
+          <div class="section-h"><h2>Fotos</h2><span class="pin">1</span></div>
+          <div class="masonry" id="masonry"></div>
+        </div>
+        <div>
+          <div class="section-h"><h2>Otros álbumes</h2><span class="pin">4</span><span class="more">Ver todos →</span></div>
+          <div class="row" id="albums-row"></div>
+        </div>
+      </div>
+      <div data-bottomnav="album"></div>
+    </section>
+
+    <!-- 6. CARRUSEL -->
+    <section class="screen" data-screen="carrusel">
+      <div class="car-screen">
+        <div class="car-top">
+          <button class="back" data-go="album" aria-label="Cerrar carrusel">✕</button>
+          <h2 data-txt="a_title"></h2>
+          <span class="count">12 / 48</span>
+        </div>
+        <div class="car-stage" id="car-stage"></div>
+        <div class="autoplay-bar"><span></span></div>
+        <div style="position:relative"><span class="pin abs" style="top:-6px;right:0">3</span><div class="tstrip" id="tstrip"></div></div>
+        <div class="car-controls">
+          <button class="cbtn main" aria-label="Pausar presentación">❚❚</button>
+          <button class="pill on">Automático · 5 s</button>
+          <button class="pill">🎵 Música</button>
+          <button class="pill hide-m">⛶ Modo presentación</button>
+          <span class="pin">4</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. GENERADOR DE MINIATURAS -->
+    <section class="screen" data-screen="miniaturas">
+      <div data-appbar="admin"></div>
+      <div class="content">
+        <div class="page-h">
+          <h1>Generador de miniaturas</h1><span class="role-badge" style="display:inline-block">Solo admin</span>
+          <p>Video: <b data-txt="p_title"></b></p>
+        </div>
+        <div class="tool">
+          <div>
+            <div class="canvas" id="canvas">
+              <div class="bgframe" id="cv-bg"></div>
+              <span class="tag cbadge" id="cv-badge"></span>
+              <span class="brandmark" id="cv-brand"></span>
+              <div class="stk" id="cv-stk"></div>
+              <div class="ttl" id="cv-ttl"></div>
+              <span class="pin abs" style="top:10px;left:10px;right:auto">2</span>
+            </div>
+            <div class="frames" id="frames"></div>
+            <div class="scrubber">Elegir otro segundo <input type="range" min="0" max="372" value="141" step="1" aria-label="Segundo del video"> <span>2:21</span><span class="pin">1</span></div>
+          </div>
+          <aside class="panel">
+            <div><h3>Plantilla <span class="pin">3</span></h3><div class="tpls" id="tpls"></div></div>
+            <div><h3>Texto</h3><input class="tinput" id="cv-input" data-share-edit="titulo-miniatura" aria-label="Texto de la miniatura"></div>
+            <div><h3>Color</h3><div class="swatches" id="swatches"></div></div>
+            <div><h3>Sticker</h3><div class="stickers" id="stickers"></div></div>
+            <div><h3>Así se verá <span class="pin">4</span></h3>
+              <div class="mini-card"><div class="mthumb" id="mini-thumb"></div><b data-txt="p_title"></b></div>
+            </div>
+            <div class="export"><button class="btn block">Guardar miniatura <span class="pin">5</span></button><small>WebP 1280×720 y 640×360 · se guarda en la NAS</small></div>
+          </aside>
+        </div>
+      </div>
+      <div data-bottomnav="admin"></div>
+    </section>
+
+  </div></div>
+
+  <!-- NOTAS -->
+  <aside class="notes" id="notes">
+    <div class="note-group" data-notes="login">
+      <h3>Inicio de sesión</h3>
+      <p class="sub">Un solo acceso para los dos portales. Los niños nunca inician sesión.</p>
+      <ol>
+        <li><span class="pin">1</span><span><b>Fondo según portal y tema</b>Paradise de día: cielo con sol y nubes. De noche: luna y estrellas para no deslumbrar. Explode: fondo oscuro con hexágonos color miel.</span></li>
+        <li><span class="pin">2</span><span><b>Switch de portal</b>Niños (Near By Paradise) o Dirección (Near By Explode). El fondo y la paleta cambian en vivo al moverlo.</span></li>
+        <li><span class="pin">3</span><span><b>Botón con rebote</b>Al entrar, la tarjeta sale volando y el inicio del portal elegido entra con transición.</span></li>
+        <li><span class="pin">4</span><span><b>Errores amables</b>Mensaje cálido, la tarjeta se sacude suave. Bloqueo temporal tras varios intentos.</span></li>
+        <li><span class="pin">5</span><span><b>Sin registro público</b>Las cuentas y los permisos por portal los asigna el administrador.</span></li>
+      </ol>
+      <div class="resp">🧒 La mascota sigue el cursor con la mirada y se tapa los ojos al escribir la contraseña (Rive). En Explode la reemplaza un emblema sobrio.</div>
+    </div>
+
+    <div class="note-group" data-notes="inicio">
+      <h3>Inicio</h3>
+      <p class="sub">Lo primero que se ve tras entrar. Misma estructura en ambos portales, distinto contenido y paleta.</p>
+      <ol>
+        <li><span class="pin">1</span><span><b>Saludo según la hora</b>Buenos días / tardes / noches, nombre y grupo.</span></li>
+        <li><span class="pin">2</span><span><b>Seguir viendo</b>Retoma videos a medias. En Explode funciona como «Continúa tu capacitación».</span></li>
+        <li><span class="pin">3</span><span><b>Categorías vivas</b>Cada una con su color. Saltan al pasar el dedo o el mouse. En Paradise, «Premio secreto» queda bloqueada para la biblioteca 3D.</span></li>
+        <li><span class="pin">4</span><span><b>Hashtags</b>Atajos que abren la búsqueda filtrada.</span></li>
+        <li><span class="pin">5</span><span><b>Solo admin</b>Subir videos o fotos y crear categorías del portal en el que está.</span></li>
+        <li><span class="pin">6</span><span><b>Tema crema / noche</b>Botón ☀️/🌙 en la barra. Por defecto sigue el modo del sistema y cambia a noche después de las 7 p. m.</span></li>
+      </ol>
+      <div class="resp">📱 En móvil: categorías en 2 columnas, filas deslizables, búsqueda como ícono y navegación inferior.</div>
+    </div>
+
+    <div class="note-group" data-notes="categoria">
+      <h3>Categoría</h3>
+      <p class="sub">Exploración de una categoría con subcategorías y filtro por etiquetas.</p>
+      <ol>
+        <li><span class="pin">1</span><span><b>Transición compartida</b>La tarjeta de la categoría se expande hasta convertirse en este encabezado (Motion layout).</span></li>
+        <li><span class="pin">2</span><span><b>Filtros combinables</b>Subcategoría + etiquetas + orden. Las tarjetas se reacomodan con animación al filtrar.</span></li>
+        <li><span class="pin">3</span><span><b>Tarjetas de video</b>Miniatura, duración, avance y «Visto». Al pasar el mouse aparece el botón de play y una vista previa corta.</span></li>
+        <li><span class="pin">4</span><span><b>Solo admin</b>Menú ⋯ en cada tarjeta: editar, mover de categoría, cambiar etiquetas, regenerar miniatura, borrar.</span></li>
+      </ol>
+      <div class="resp">📱 En móvil: una columna de tarjetas grandes y filtros deslizables en horizontal.</div>
+    </div>
+
+    <div class="note-group" data-notes="reproductor">
+      <h3>Reproductor propio</h3>
+      <p class="sub">Modo cine. El mismo componente sirve a los dos portales y a la TV de la biblioteca 3D.</p>
+      <ol>
+        <li><span class="pin">1</span><span><b>Pausa con mascota</b>(Paradise) Al pausar se asoma la mascota con un globo de diálogo.</span></li>
+        <li><span class="pin">2</span><span><b>Controles grandes</b>Mínimo 44 px, ±10 s, play central con anillo animado. Se ocultan solos tras 3 s.</span></li>
+        <li><span class="pin">3</span><span><b>Barra con capítulos</b>Marcas de capítulo y miniatura al arrastrar (sprites de FFmpeg). Volumen, subtítulos, calidad HLS y pantalla completa.</span></li>
+        <li><span class="pin">4</span><span><b>Según portal</b>Paradise: bloqueo para niños (se desbloquea manteniendo 3 s). Explode: velocidad de reproducción y «marcar como completado».</span></li>
+        <li><span class="pin">5</span><span><b>A continuación</b>Cola de la misma categoría con cuenta regresiva; se puede cancelar.</span></li>
+      </ol>
+      <div class="resp">📱 En móvil: volumen, subtítulos y calidad pasan a un menú y la cola baja debajo del video.</div>
+    </div>
+
+    <div class="note-group" data-notes="album">
+      <h3>Álbum de fotos</h3>
+      <p class="sub">Paradise: actividades del centro. Explode: capacitaciones y consejos técnicos.</p>
+      <ol>
+        <li><span class="pin">1</span><span><b>Mosaico en cascada</b>Las fotos aparecen una tras otra con un pequeño salto. Al tocar una se abre en grande.</span></li>
+        <li><span class="pin">2</span><span><b>Ver como carrusel</b>Lanza la presentación a pantalla completa desde la foto elegida.</span></li>
+        <li><span class="pin">3</span><span><b>Solo admin</b>Agregar fotos arrastrando o desde la app móvil. Se eliminan metadatos GPS al subir.</span></li>
+        <li><span class="pin">4</span><span><b>Otros álbumes</b>Portadas apiladas tipo fotos impresas; se abren con un abanico.</span></li>
+      </ol>
+      <div class="resp">📱 En móvil: mosaico en 2 columnas y botones a todo lo ancho.</div>
+    </div>
+
+    <div class="note-group" data-notes="carrusel">
+      <h3>Carrusel</h3>
+      <p class="sub">Presentación del álbum: para el salón, juntas con padres o festivales.</p>
+      <ol>
+        <li><span class="pin">1</span><span><b>Deslizar</b>Flechas grandes, teclado y gesto de deslizar. Fotos vecinas se asoman a los lados.</span></li>
+        <li><span class="pin">2</span><span><b>Efecto Ken Burns</b>Zoom lento sobre la foto actual con su pie de foto.</span></li>
+        <li><span class="pin">3</span><span><b>Tira de miniaturas</b>Para saltar a cualquier foto; la barra de color marca el tiempo de la reproducción automática.</span></li>
+        <li><span class="pin">4</span><span><b>Opciones</b>Automático con velocidad, música de fondo opcional y modo presentación (oculta todo menos la foto).</span></li>
+      </ol>
+      <div class="resp">📱 En móvil: solo la foto principal, se navega deslizando.</div>
+    </div>
+
+    <div class="note-group" data-notes="miniaturas">
+      <h3>Generador de miniaturas</h3>
+      <p class="sub">Para Paradise y Explode. Prueba las plantillas, colores y el texto: el lienzo responde.</p>
+      <ol>
+        <li><span class="pin">1</span><span><b>Fotogramas sugeridos</b>Al subir el video, FFmpeg propone 8 cuadros (cambios de escena, nitidez, sin cuadros negros). ⭐ marca el recomendado. También se puede elegir cualquier segundo.</span></li>
+        <li><span class="pin">2</span><span><b>Lienzo editable</b>Capas que se arrastran y escalan: fotograma, título, etiqueta, sticker y marca del portal (Konva sobre canvas).</span></li>
+        <li><span class="pin">3</span><span><b>Plantillas por portal</b>Paradise: redondas y coloridas. Explode: sobrias, en miel y lodo, con tipografía Outfit.</span></li>
+        <li><span class="pin">4</span><span><b>Vista previa real</b>Cómo se verá en la tarjeta de video antes de guardar.</span></li>
+        <li><span class="pin">5</span><span><b>Exportar</b>WebP en 2 tamaños a la NAS y se asigna al video. Si nadie la edita, se genera sola con el cuadro recomendado y la plantilla por defecto.</span></li>
+      </ol>
+      <div class="resp">📱 En móvil (app de gestión): mismo flujo, con el panel debajo del lienzo.</div>
+    </div>
+  </aside>
+</main>
+
+<script>
+const P = {
+  nbp: {
+    brand: 'Near By <span class="a">Para</span><span class="b">dise</span>', mark: '✿',
+    t: {
+      mascot: 'Mascota', l_title: '¡Hola de nuevo!', l_sub: 'Entra para descubrir el paraíso', l_user: 'maestra.ana',
+      h_greet: '¡Buenos días, Maestra Ana!', h_sub: '¿Qué aprendemos hoy con el grupo de Kínder 2?', h_bubble: '☀️',
+      s_continue: 'Seguir viendo', c_icon: '🔢', c_name: 'Números', c_meta: '24 videos · 4 subcategorías',
+      p_title: 'Contamos hasta 10 con ranitas', p_scene: '🐸',
+      p_desc: 'Diez ranitas saltan de hoja en hoja para aprender a contar. Ideal para el grupo de Kínder 1 y 2.',
+      a_crumb: 'Álbumes / Eventos 2026', a_title: 'Festival de Primavera', a_meta: '21 de marzo de 2026 · 48 fotos'
+    },
+    cats: [['Números','🔢','menta',24],['Letras','🔤','cielo',31],['Música','🎵','lila',18],['Ciencia','🔬','mango',12],['Cuentos','📖','sol',27],['Valores','🤝','fresa',9]],
+    locked: true, catColor: 'menta',
+    tagc: {EDUCACION:'menta',DIVERSION:'mango',MUSICA:'lila',CUENTOS:'sol',CIENCIA:'cielo',NUMEROS:'cielo',LETRAS:'fresa',VALORES:'fresa'},
+    videos: [
+      ['Contamos hasta 10 con ranitas','🐸','menta','6:12',['EDUCACION','NUMEROS'],38],
+      ['La canción de las vocales','🎵','lila','3:45',['MUSICA','LETRAS'],72],
+      ['¿Por qué llueve?','🌧️','cielo','5:30',['CIENCIA','EDUCACION'],15],
+      ['El osito que no quería dormir','🧸','sol','8:10',['CUENTOS'],0],
+      ['Baile de los animales','🐘','mango','3:05',['DIVERSION','MUSICA'],0],
+      ['Los colores del arcoíris','🌈','fresa','4:48',['EDUCACION'],0],
+      ['Planetas para peques','🪐','lila','7:02',['CIENCIA'],0]],
+    catVideos: [
+      ['Contamos hasta 10 con ranitas','🐸','6:12',['EDUCACION'],38],['Formas en el parque','🔺','4:20',['EDUCACION'],-1],
+      ['Sumas con manzanas','🍎','5:02',['EDUCACION'],0],['El tren de los números','🚂','3:40',['MUSICA','DIVERSION'],-1],
+      ['Grande, mediano y pequeño','🐻','4:05',['EDUCACION'],0],['Contamos estrellas','⭐','2:58',['DIVERSION'],0],
+      ['Figuras que bailan','🟣','3:33',['MUSICA'],0],['Restas con globos','🎈','5:15',['EDUCACION'],0]],
+    subcats: ['Todos','Contar 1–10','Formas','Sumas','Tamaños'], filterTags: ['EDUCACION','DIVERSION','MUSICA'], playerTags: ['EDUCACION','NUMEROS'],
+    photos: [['🎈','sol',200],['🌷','menta',150],['💃','mango',240],['🎨','lila',170],['🧸','fresa',210],['🌞','sol',140],['🎭','cielo',230],['🦋','lila',160],['🍉','fresa',190],['🌻','sol',250],['🎤','cielo',150],['🥁','mango',200]],
+    caption: 'Bailable de los girasoles',
+    albums: [['Día del Niño','🎉','cielo',36],['Visita a la granja','🐄','menta',52],['Navidad 2025','🎄','fresa',64],['Taller de arte','🖍️','lila',22],['Graduación','🎓','sol',80]],
+    tpls: [['burbuja','Burbuja'],['franja','Franja'],['marco','Marco'],['limpio','Limpio']],
+    swatches: ['menta','cielo','fresa','lila','mango','sol'], stickers: ['🐦','⭐','🌈','🆕'],
+    frames: ['🌿','🐸','🐸','💧','🔟','🍃','🐸','🌞'], best: 2
+  },
+  nbe: {
+    brand: 'Near By <span class="a">Ex</span><span class="b">plode</span>', mark: '⬢',
+    t: {
+      mascot: 'Emblema', l_title: 'Bienvenida, equipo docente', l_sub: 'Tu espacio de formación y mejores prácticas', l_user: 'maestra.ana',
+      h_greet: 'Buenas noches, Maestra Ana', h_sub: 'Tienes 2 cursos en progreso y 3 videos nuevos de dirección.', h_bubble: '🐝',
+      s_continue: 'Continúa tu capacitación', c_icon: '👥', c_name: 'Manejo de grupo', c_meta: '18 videos · 4 subcategorías',
+      p_title: 'Rutinas que calman al grupo', p_scene: '👩‍🏫',
+      p_desc: 'Estrategias de 5 minutos para iniciar el día y volver a la calma después del recreo. Incluye material descargable.',
+      a_crumb: 'Álbumes / Formación 2026', a_title: 'Consejo Técnico · Agosto', a_meta: '29 de agosto de 2026 · 32 fotos'
+    },
+    cats: [['Mejores prácticas','🧭','miel',22],['Manejo de grupo','👥','ambar',18],['Inclusión','🤝','lodo',11],['Desarrollo infantil','🌱','arcilla',15],['Comunicación con padres','💬','tostado',9],['Bienestar docente','🧘','cacao',7]],
+    locked: false, catColor: 'ambar',
+    tagc: {MEJORESPRACTICAS:'miel',CAPACITACION:'ambar',INCLUSION:'lodo',NORMATIVA:'tostado',BIENESTAR:'arcilla',PADRES:'cacao'},
+    videos: [
+      ['Rutinas que calman al grupo','👩‍🏫','ambar','12:40',['MEJORESPRACTICAS','CAPACITACION'],45],
+      ['Inclusión: TEA en el aula','🤝','lodo','18:05',['INCLUSION'],20],
+      ['Evaluación formativa en preescolar','📋','miel','22:10',['CAPACITACION','NORMATIVA'],0],
+      ['Cómo hablar con padres en desacuerdo','💬','tostado','14:30',['PADRES'],0],
+      ['Primeros auxilios básicos','⛑️','arcilla','25:00',['CAPACITACION'],0],
+      ['Autocuidado docente','🧘','cacao','9:45',['BIENESTAR'],0]],
+    catVideos: [
+      ['Rutinas que calman al grupo','👩‍🏫','12:40',['MEJORESPRACTICAS'],45],['Transiciones sin gritos','🔔','8:20',['MEJORESPRACTICAS'],-1],
+      ['Límites claros y amorosos','🧩','15:10',['CAPACITACION'],0],['El rincón de la calma','🛋️','6:55',['BIENESTAR'],-1],
+      ['Juego libre con intención','🧸','11:30',['CAPACITACION'],0],['Asambleas de grupo','🗣️','10:05',['MEJORESPRACTICAS'],0],
+      ['Conducta: prevenir antes que corregir','🛡️','19:40',['CAPACITACION'],0],['Música para las transiciones','🎶','7:15',['MEJORESPRACTICAS'],0]],
+    subcats: ['Todos','Rutinas','Conducta','Transiciones','Juego libre'], filterTags: ['MEJORESPRACTICAS','CAPACITACION','BIENESTAR'], playerTags: ['MEJORESPRACTICAS','CAPACITACION'],
+    photos: [['📋','miel',200],['👩‍🏫','ambar',150],['☕','lodo',240],['🧩','arcilla',170],['📚','tostado',210],['🗂️','cacao',140],['🎓','miel',230],['💡','ambar',160],['🤝','lodo',190],['🖍️','arcilla',250],['📝','tostado',150],['🌱','cacao',200]],
+    caption: 'Mesa de trabajo: planeación por campos formativos',
+    albums: [['Capacitación de verano','☀️','miel',40],['Taller de inclusión','🤝','lodo',26],['Convivencia docente','☕','arcilla',33],['Visita de supervisión','📋','tostado',18],['Cierre de ciclo','🎓','ambar',57]],
+    tpls: [['burbuja','Cita'],['franja','Ejecutiva'],['marco','Marco miel'],['limpio','Limpia']],
+    swatches: ['miel','ambar','lodo','arcilla','tostado','cacao'], stickers: ['🐝','⭐','🏅','🆕'],
+    frames: ['👩‍🏫','📋','👩‍🏫','🧒','🎶','👩‍🏫','☕','🛋️'], best: 2
+  }
+};
+
+let portal = 'nbp';
+const D = () => P[portal];
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const tag = g => `<span class="tag c-${D().tagc[g] || 'miel'}">#${g}</span>`;
+const vcard = ([t, e, c, d, g, p]) => `
+  <article class="vcard" data-go="reproductor">
+    <button class="card-menu admin-only" aria-label="Opciones" onclick="event.stopPropagation()">⋯</button>
+    <div class="thumb t-${c}">${e}<span class="dur">${d}</span>${p === -1 ? '<span class="seen">Visto ✓</span>' : ''}
+      <div class="playhint"><i>▶</i></div></div>
+    ${p > 0 ? `<div class="progress"><span style="width:${p}%"></span></div>` : ''}
+    <div class="vbody"><b>${t}</b><div class="tags">${g.map(tag).join('')}</div></div>
+  </article>`;
+const appbar = a => `
+  <div class="appbar">
+    <div class="logo"><span class="mark">${D().mark}</span><span>${D().brand}</span></div>
+    <div class="search">🔍 <span>Buscar videos o #etiquetas…</span></div>
+    <nav class="links">
+      <a class="${a === 'inicio' ? 'on' : ''}" data-go="inicio">Inicio</a>
+      <a class="${a === 'album' ? 'on' : ''}" data-go="album">Álbumes</a>
+      <a class="nbp-only">Biblioteca 3D ✨</a>
+      <a class="admin-only ${a === 'admin' ? 'on' : ''}" data-go="miniaturas">Administrar</a>
+    </nav>
+    <span class="role-badge admin-only">ADMIN</span>
+    <button class="theme-btn nbp-only" data-theme-toggle aria-label="Cambiar tema">${document.body.classList.contains('theme-noche') ? '☀️' : '🌙'}</button>
+    ${a === 'inicio' ? '<span class="pin nbp-only" style="margin-left:-8px">6</span>' : ''}
+    <div class="avatar">AM</div>
+  </div>`;
+const bottomnav = a => `
+  <nav class="bottomnav">
+    <a class="${a === 'inicio' ? 'on' : ''}" data-go="inicio"><span>🏠</span>Inicio</a>
+    <a><span>🔍</span>Buscar</a>
+    <a class="${a === 'album' ? 'on' : ''}" data-go="album"><span>🖼️</span>Álbumes</a>
+    <a class="nbp-only"><span>📚</span>Biblioteca</a>
+    <a class="admin-only ${a === 'admin' ? 'on' : ''}" data-go="miniaturas"><span>⚙️</span>Admin</a>
+  </nav>`;
+
+function render() {
+  const d = D();
+  $$('[data-txt]').forEach(el => { if (d.t[el.dataset.txt] !== undefined) el.textContent = d.t[el.dataset.txt]; });
+  $$('[data-appbar]').forEach(el => el.innerHTML = appbar(el.dataset.appbar));
+  $$('[data-bottomnav]').forEach(el => el.innerHTML = bottomnav(el.dataset.bottomnav));
+  $('#home-continue').innerHTML = d.videos.filter(v => v[5] > 0).map(vcard).join('');
+  $('#home-new').innerHTML = d.videos.filter(v => v[5] === 0).map(vcard).join('');
+  $('#home-cats').innerHTML = d.cats.map(([n, i, c, k]) => `
+    <div class="cat c-${c}" data-go="categoria"><span class="ico">${i}</span><div><b>${n}</b><small>${k} videos</small></div></div>`).join('') +
+    (d.locked ? `<div class="cat locked"><span class="sparkle" style="top:14px;right:16px">✦</span><span class="sparkle" style="top:40px;right:40px;animation-delay:-1s">✦</span>
+      <span class="ico">🚪</span><div><b>Premio secreto</b><small>🔒 Se abre en la biblioteca 3D</small></div></div>` : '');
+  $('#home-tags').innerHTML = Object.keys(d.tagc).map(g => `<span class="chip">#${g}</span>`).join('');
+  $('#cat-head').className = `cat-head c-${d.catColor}`;
+  $('#cat-subs').innerHTML = '<span class="label">Subcategoría</span>' + d.subcats.map((s, i) => `<span class="chip ${i ? '' : 'on'}">${s}</span>`).join('');
+  $('#cat-tags').innerHTML = d.filterTags.map(g => `<span class="chip">#${g}</span>`).join('');
+  const cv = d.catVideos.map(([t, e, du, g, p]) => [t, e, d.catColor, du, g, p]);
+  $('#cat-grid').innerHTML = cv.map(vcard).join('');
+  $('#p-tags').innerHTML = d.playerTags.map(tag).join('');
+  $('#queue').innerHTML = cv.slice(1, 5).map(([t, e, c, du], i) => `
+    <div class="qitem ${i === 0 ? 'next' : ''}" data-go="reproductor"><div class="mini t-${c}">${e}${i === 0 ? '<span class="countdown">5</span>' : ''}</div>
+    <div><b>${t}</b><small>${du}</small></div></div>`).join('');
+  $('#masonry').innerHTML = d.photos.map(([e, c, h], i) => `<div class="photo t-${c}" style="height:${h}px;--i:${i}" data-go="carrusel">${e}</div>`).join('');
+  $('#albums-row').innerHTML = d.albums.map(([n, e, c, k]) => `
+    <div class="album-card"><div class="astack"><span class="t-${c}" style="opacity:.6"></span><span class="t-${c}" style="opacity:.8"></span><span class="t-${c}">${e}</span></div>
+    <b>${n}</b><small>${k} fotos</small></div>`).join('');
+  const ph = d.photos;
+  $('#car-stage').innerHTML = `
+    <div class="slide side t-${ph[3][1]}">${ph[3][0]}</div>
+    <div class="slide main t-${ph[2][1]}"><div class="kb">${ph[2][0]}</div><span class="caption">${d.caption}</span><span class="pin abs">2</span></div>
+    <div class="slide side t-${ph[1][1]}">${ph[1][0]}</div>
+    <button class="arrow l" aria-label="Anterior">‹</button><button class="arrow r" aria-label="Siguiente">›</button>
+    <span class="pin abs" style="top:auto;bottom:10px;right:50%">1</span>`;
+  $('#tstrip').innerHTML = ph.map(([e, c], i) => `<div class="t t-${c} ${i === 2 ? 'on' : ''}">${e}</div>`).join('');
+  renderThumbTool();
+}
+
+// ----- Generador de miniaturas -----
+const tool = {tpl: 'burbuja', color: null, frame: null, sticker: 0, text: null};
+function renderThumbTool() {
+  const d = D();
+  if (!d.swatches.includes(tool.color)) tool.color = d.swatches[0];
+  if (tool.frame === null || tool.frame >= d.frames.length) tool.frame = d.best;
+  if (tool.text === null || tool.portal !== portal) tool.text = d.t.p_title;
+  tool.portal = portal;
+  $('#tpls').innerHTML = d.tpls.map(([k, n]) => `<button class="tplb ${tool.tpl === k ? 'on' : ''}" data-tpl="${k}"><i></i>${n}</button>`).join('');
+  $('#swatches').innerHTML = d.swatches.map(s => `<button class="sw ${tool.color === s ? 'on' : ''}" data-sw="${s}" style="background:var(--${s})" aria-label="Color ${s}"></button>`).join('');
+  $('#stickers').innerHTML = d.stickers.map((s, i) => `<button class="stk-b ${tool.sticker === i ? 'on' : ''}" data-stk="${i}">${s}</button>`).join('');
+  $('#frames').innerHTML = d.frames.map((e, i) => `<button class="fr t-${tool.color} ${tool.frame === i ? 'on' : ''}" data-fr="${i}">${e}${i === d.best ? '<span class="best">⭐</span>' : ''}<small>${['0:12','0:48','2:21','2:55','3:30','4:02','4:47','5:40'][i]}</small></button>`).join('');
+  $('#cv-input').value = tool.text;
+  paintCanvas();
+}
+function paintCanvas() {
+  const d = D();
+  const c = $('#canvas');
+  c.className = `canvas tpl-${tool.tpl}`;
+  c.style.setProperty('--tpl', `var(--${tool.color})`);
+  $('#cv-bg').className = `bgframe t-${tool.color}`;
+  $('#cv-bg').textContent = d.frames[tool.frame];
+  $('#cv-ttl').textContent = tool.text;
+  $('#cv-badge').className = `tag cbadge c-${tool.color}`;
+  $('#cv-badge').textContent = '#' + d.playerTags[0];
+  $('#cv-brand').innerHTML = portal === 'nbp' ? 'Near By Paradise' : 'Near By Explode';
+  $('#cv-stk').textContent = d.stickers[tool.sticker];
+  $('#mini-thumb').className = `mthumb t-${tool.color}`;
+  $('#mini-thumb').innerHTML = `${d.frames[tool.frame]}${tool.tpl === 'limpio' ? '' : `<span></span>`}`;
+  $('#mini-thumb span') && ($('#mini-thumb span').textContent = tool.text);
+}
+$('#cv-input').addEventListener('input', e => { tool.text = e.target.value; paintCanvas(); });
+
+// ----- Navegación y controles del visor -----
+const SCREENS = ['login','inicio','categoria','reproductor','album','carrusel','miniaturas'];
+function show(id) {
+  if (!SCREENS.includes(id)) id = 'login';
+  $$('.screen').forEach(s => s.classList.toggle('active', s.dataset.screen === id));
+  $$('.note-group').forEach(n => n.classList.toggle('active', n.dataset.notes === id));
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === id));
+}
+function setPortal(p) {
+  portal = p;
+  document.body.classList.toggle('portal-nbe', p === 'nbe');
+  $$('[data-portal]').forEach(b => b.classList.toggle('on', b.dataset.portal === p));
+  document.title = (p === 'nbe' ? 'Near By Explode' : 'Near By Paradise') + ' · Wireframes Fase 0';
+  render();
+}
+function setTheme(t) {
+  document.body.classList.toggle('theme-noche', t === 'noche');
+  $$('[data-theme]').forEach(b => b.classList.toggle('on', b.dataset.theme === t));
+  $$('[data-theme-toggle]').forEach(b => b.textContent = t === 'noche' ? '☀️' : '🌙');
+}
+document.addEventListener('click', e => {
+  const el = sel => e.target.closest(sel);
+  if (el('[data-go]')) { location.hash = el('[data-go]').dataset.go; window.scrollTo({top: 0, behavior: 'smooth'}); }
+  if (el('[data-portal]')) setPortal(el('[data-portal]').dataset.portal);
+  if (el('[data-theme]')) setTheme(el('[data-theme]').dataset.theme);
+  if (el('[data-theme-toggle]')) setTheme(document.body.classList.contains('theme-noche') ? 'crema' : 'noche');
+  if (el('[data-device]')) {
+    $('#frame').classList.toggle('mobile', el('[data-device]').dataset.device === 'mobile');
+    $$('[data-device]').forEach(b => b.classList.toggle('on', b === el('[data-device]')));
+  }
+  if (el('[data-role]')) {
+    document.body.classList.toggle('is-admin', el('[data-role]').dataset.role === 'admin');
+    $$('[data-role]').forEach(b => b.classList.toggle('on', b === el('[data-role]')));
+  }
+  if (el('[data-tpl]')) { tool.tpl = el('[data-tpl]').dataset.tpl; renderThumbTool(); }
+  if (el('[data-sw]')) { tool.color = el('[data-sw]').dataset.sw; renderThumbTool(); }
+  if (el('[data-fr]')) { tool.frame = +el('[data-fr]').dataset.fr; renderThumbTool(); }
+  if (el('[data-stk]')) { tool.sticker = +el('[data-stk]').dataset.stk; renderThumbTool(); }
+  if (e.target.id === 'pinsToggle') { e.target.classList.toggle('on'); document.body.classList.toggle('pins-off'); }
+});
+window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+// Parámetros: index.html?portal=nbe&theme=noche&device=mobile&role=profesor#inicio
+const q = new URLSearchParams(location.search);
+setTheme(q.get('theme') === 'noche' ? 'noche' : 'crema');
+setPortal(q.get('portal') === 'nbe' ? 'nbe' : 'nbp');
+if (q.get('device') === 'mobile') $('[data-device="mobile"]').click();
+if (q.get('role') === 'profesor') $('[data-role="profesor"]').click();
+show(location.hash.slice(1) || 'login');
+</script>
+</body>
+</html>
