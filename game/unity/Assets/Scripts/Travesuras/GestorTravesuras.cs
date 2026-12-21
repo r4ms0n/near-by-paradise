@@ -22,10 +22,13 @@ namespace Nbp
 
         public void RegistrarEnCurso(System.Func<EventoTravesura?> fuente) => enCurso.Add(fuente);
 
+        /// Al descargarse una zona, sus travesuras en curso dejan de existir.
+        public void QuitarEnCurso(System.Func<EventoTravesura?> fuente) => enCurso.Remove(fuente);
+
         /// Una travesura acaba de pasar: cada testigo tira su dado.
         public void Reportar(EventoTravesura e)
         {
-            foreach (var t in FindObjectsByType<Testigo>(FindObjectsSortMode.None))
+            foreach (var t in FindObjectsByType<Testigo>())
             {
                 var r = Evaluar(t, e);
                 if (r != Deteccion.Nada) t.Reaccionar(r, e);

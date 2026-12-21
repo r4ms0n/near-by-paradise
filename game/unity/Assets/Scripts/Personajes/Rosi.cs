@@ -50,6 +50,8 @@ namespace Nbp
 
         void Start()
         {
+            // la biblioteca es una zona que se carga aparte: la maestra vive en la escena principal
+            if (jugador == null && ControladorPrimeraPersona.I != null) jugador = ControladorPrimeraPersona.I.transform;
             proximaRonda = Time.time + Aleatorio(rondaCadaSegundos.x, rondaCadaSegundos.y);
             Decir("¡Hola, maestra Ana! Bienvenida a la biblioteca.");
         }

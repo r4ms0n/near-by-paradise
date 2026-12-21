@@ -18,8 +18,8 @@ namespace Nbp.EditorTools
             m.animationType = ModelImporterAnimationType.None;
             m.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             m.importNormals = ModelImporterNormals.Import;
-            // La biblioteca lleva colisiones exactas (paredes, estantes, mostrador); los personajes no.
-            m.addCollider = assetPath.EndsWith("biblioteca_pb.fbx");
+            // La biblioteca y el kinder llevan colisiones exactas (paredes, muebles, juegos); los personajes no.
+            m.addCollider = assetPath.EndsWith("biblioteca_pb.fbx") || System.IO.Path.GetFileName(assetPath).StartsWith("kinder_");
             m.meshCompression = ModelImporterMeshCompression.Medium;
             m.isReadable = false;
         }

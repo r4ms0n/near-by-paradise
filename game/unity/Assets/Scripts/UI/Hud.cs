@@ -17,12 +17,13 @@ namespace Nbp
 
         RectTransform raiz, baseJoystick, puntaJoystick, joystickGuia;
         Button botonAccion, botonLanzar;
-        Text textoAccion, textoAviso, textoObjetivo, textoEstrellas;
+        Text textoAccion, textoAviso, textoObjetivo, textoEstrellas, textoReloj, textoLugar;
         GameObject panelAviso, panelObjetivo, panelVideo;
         RawImage imagenVideo;
         Text textoPausa;
         Television tvActual;
-        float avisoHasta;
+        float avisoHasta, lugarHasta;
+        GameObject panelLugar;
 
         void Awake()
         {
@@ -66,6 +67,9 @@ namespace Nbp
             panelObjetivo.SetActive(pendiente != null);
             if (pendiente != null) textoObjetivo.text = "Consecuencia: " + pendiente;
             textoEstrellas.text = $"Estrellas: {Consecuencias.Estrellas}";
+            var reloj = CicloDiaNoche.I != null ? CicloDiaNoche.I.Reloj : null;
+            if (reloj != null) textoReloj.text = $"{reloj.NombreDia} {reloj.Texto} · {HorarioEscolar.Nombre(reloj.Periodo)}";
+            panelLugar.SetActive(Time.time < lugarHasta && !panelAviso.activeSelf);
             if (panelVideo.activeSelf && tvActual != null) textoPausa.text = tvActual.Video.isPlaying ? "Pausa" : "Seguir";
         }
 
@@ -74,6 +78,14 @@ namespace Nbp
             textoAviso.text = texto;
             avisoHasta = Time.time + segundos;
             Debug.Log($"[NBP] aviso: {texto}");
+        }
+
+        /// Nombre del lugar al entrar (por ejemplo «Baño de niñas»).
+        public void Lugar(string nombre)
+        {
+            textoLugar.text = nombre;
+            lugarHasta = Time.time + 2.5f;
+            Debug.Log($"[NBP] lugar: {nombre}");
         }
 
         public void MostrarVideo(Television tv)
@@ -125,7 +137,10 @@ namespace Nbp
             botonLanzar.onClick.AddListener(() => manos.Lanzar());
 
             panelAviso = Panel("Aviso", raiz, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(1100, 110), new Color(0.17f, 0.18f, 0.26f, 0.88f), out textoAviso, 36, Color.white).gameObject;
-            panelObjetivo = Panel("Objetivo", raiz, new Vector2(0, 1), new Vector2(380, -70), new Vector2(700, 120), Graficos.Crema, out textoObjetivo, 32, Graficos.Tinta).gameObject;
+            panelObjetivo = Panel("Objetivo", raiz, new Vector2(0, 1), new Vector2(380, -170), new Vector2(700, 120), Graficos.Crema, out textoObjetivo, 32, Graficos.Tinta).gameObject;
+            Panel("Reloj", raiz, new Vector2(0, 1), new Vector2(250, -60), new Vector2(440, 80), Graficos.Crema, out textoReloj, 30, Graficos.Tinta);
+            panelLugar = Panel("Lugar", raiz, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(700, 100), new Color(1f, 0.79f, 0.24f, 0.92f), out textoLugar, 40, Graficos.Tinta).gameObject;
+            panelLugar.SetActive(false);
             Panel("Estrellas", raiz, new Vector2(1, 1), new Vector2(-170, -60), new Vector2(280, 80), Graficos.Crema, out textoEstrellas, 32, Graficos.Tinta);
 
             // video a pantalla completa

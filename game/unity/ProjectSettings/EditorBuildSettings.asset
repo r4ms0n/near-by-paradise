@@ -6,6 +6,21 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Biblioteca.unity
-    guid: 29ecf2a2247f046e7ba42e3d6167c0e2
+    path: Assets/Scenes/Kinder.unity
+    guid: f96a843c5391940b28a118a01013606c
+  - enabled: 1
+    path: Assets/Scenes/Zonas/Biblioteca.unity
+    guid: 954e825d8deab4c549cbf9eb82b5b62e
+  - enabled: 1
+    path: Assets/Scenes/Zonas/Banos.unity
+    guid: f2d5db1082d544c11a319408b582b1e7
+  - enabled: 1
+    path: Assets/Scenes/Zonas/Salones.unity
+    guid: fd2926189fa774701bcff47a6536233a
+  - enabled: 1
+    path: Assets/Scenes/Zonas/Alberca.unity
+    guid: ecdf75ac5681f40309063612c277e2bd
+  - enabled: 1
+    path: Assets/Scenes/Zonas/Administracion.unity
+    guid: d5796afbc44a4405ab4d5ce416a0f5f4
   m_configObjects: {}
