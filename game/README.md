@@ -47,6 +47,7 @@ game/
 │   ├── exterior.py          # fachada, puertas, jardín, juegos, bandera, nubes, banqueta
 │   ├── biblioteca.py        # planta baja: estantes, mostrador, PC, registro, elevador, techo con lámparas
 │   ├── bibliotecaria.py     # Rosi (piezas con pivotes para animarla)
+│   ├── kinder.py            # kinder completo para Unity: patio, juegos, baños, salones, alberca, administración (un FBX por zona)
 │   └── build_all.py         # genera todo
 └── web/                     # Vite + React + React Three Fiber
     ├── public/models/*.glb  # modelos exportados por Blender
