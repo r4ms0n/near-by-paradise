@@ -1,0 +1,133 @@
+# Juego · Fase 2 — El kinder completo
+
+Requerimientos del directivo (retro del 21 de diciembre de 2026, tras ver la rebanada jugable) y propuesta de diseño para implementarlos en Unity (Android). Base técnica actual: [game/unity/README.md](../game/unity/README.md).
+
+**Propósito pedagógico:** que las maestras nuevas reconozcan las conductas reales del kinder (travesuras, accidentes, descuidos) mientras recorren el juego, sepan **a quién corresponde**, **levanten la queja en dirección**, **limpien** y **apliquen la sanción**. Los niños también juegan, así que todo debe ser apto para ellos.
+
+## 1. Requerimientos (tal como los pidió el directivo)
+
+1. **El kinder es totalmente explorable**: pasto, juegos manipulables, easter eggs y lugares secretos.
+2. **Baños públicos** para niños, niñas y maestras (además del de la biblioteca). Ahí ocurre la mayoría de las travesuras:
+   - Gastar todo el rollo de papel y mojarlo.
+   - Dejar los papeles sucios en el piso junto al inodoro en lugar de la basura.
+   - Hacer sus necesidades en el piso, fuera del inodoro.
+   - Otras problemáticas por definir.
+3. **Alberca techada** con clase de natación, donde se vea a los niños tomando la clase.
+   - La maestra de natación a veces manda a un niño en traje de baño a la biblioteca por un video.
+   - El niño se enfría y no alcanza a llegar al baño: **Ivette, la cuidadora de la biblioteca**, encuentra charcos de orina en los pasillos.
+   - También encuentra libros o discos tirados o rayados con crayones.
+   - **No pasa todos los días**: debe ser un **evento aleatorio**.
+4. Cuando la maestra **descubre** un accidente (baño o biblioteca) se escucha una voz femenina: **«¡Iuggg! Alguien se hizo pipí»** o **«…popo»**. Eso pasa antes de levantar la queja y limpiar.
+5. **El evento debe permitir saber quién fue** (lo pidió la mesa de maestros). Sin eso no se puede sancionar a nadie.
+6. **Flujo de consecuencia:**
+   1. La maestra va a **dirección** a levantar la queja.
+   2. **Limpia** el desastre.
+   3. Lleva al niño a la **sala audiovisual** y le pone el **video del cuarto de las sentencias**. **Solo dirección tiene la clave, válida para 3 veces**, y el video se reproduce **3 veces** como sanción.
+   - Es un kinder de puras **maestras**.
+7. **Muebles manipulables**: lavabo, puertas, inodoro y demás. También el **timbre del receso**, porque tocarlo es otra travesura común.
+8. **Travesuras en los salones**, como las de arriba.
+9. **Botón de pánico de la alberca**: los niños lo presionan y la alberca se vacía.
+10. **Ciclo de día y noche**, con el tiempo transcurriendo.
+11. **Sonidos ambientales.**
+
+## 2. Lineamientos de contenido (obligatorios)
+
+El juego lo usan maestras y también niños. Además, la app se distribuye. Por eso:
+
+- **Los accidentes se muestran por sus consecuencias, nunca el acto.** No se modela ni se anima a ningún niño desvistiéndose ni haciendo sus necesidades, ni con orina o excremento saliendo por la ropa o el traje de baño, tampoco a lo lejos.
+  - Lo que sí se ve **en cámara y a distancia**: el niño **se detiene unos segundos** en un punto del pasillo o del baño sin ninguna señal (como en la vida real, no tiembla ni avisa) y luego **se va como si nada**.
+  - En ese **mismo punto** aparece después la **evidencia**: charco o «popo» estilo caricatura, más el goteo normal de un niño que sale de la alberca.
+  - La maestra que lo vio detenerse ahí puede relacionarlo. Lo mismo si lo ve otro testigo, o si lo registra la bitácora o la cámara del pasillo en dirección.
+  - La evidencia es estilizada (caricatura), nunca realista.
+- **Saber quién fue** se resuelve con **evidencia y testigos**, no mostrando el acto (ver sección 4). Como mecánica es mejor: la maestra aprende a observar.
+- **Trajes de baño** de los niños: modestos y propios de clases infantiles (licra o traje completo).
+- **Personas reales:** si los personajes llevan nombre real (Ivette, la directora…), se necesita su **consentimiento**. Lo mismo si su voz o imagen sirve de referencia.
+- **Sin estereotipos:** las conductas se presentan como comunes en preescolar y se atienden con supervisión. No se atribuyen en el juego a la comunidad ni a su origen.
+- Clasificación objetivo: apto para todo público (equivalente a PEGI 3 / ESRB E).
+
+## 3. Mundo
+
+| Zona | Contenido | Interacciones |
+|---|---|---|
+| Entrada y jardín | Ya existe en Blender (exterior) | Puertas, bancas |
+| **Patio y juegos** | Pasto, árboles, arenero, columpios, resbaladilla, sube y baja, pasamanos | Columpios empujables, pelotas, sube y baja con física |
+| **Baños públicos** | Niños, niñas y maestras; cubículos, lavabos, dispensador de papel, basura | Puertas de cubículo, jalar la cadena, abrir llaves, sacar papel, tirar a la basura |
+| **Salones** | Mesas, sillas, pizarrón, crayones, juguetes, TV | Objetos con física, crayones que rayan |
+| **Alberca techada** | Clase de natación con niños nadando, gradas, regaderas, **botón de pánico** | Botón que vacía la alberca, toallas, flotadores |
+| Biblioteca | Ya existe; **Ivette** como cuidadora | Todo lo de la rebanada actual |
+| **Dirección** | Escritorio de la directora | **Levantar queja**, recibir la clave de 3 usos |
+| **Sala audiovisual** | TV grande, sillas | Reproducir el video de sanción 3 veces |
+| **Cuarto de las sentencias** | Cerrado con clave | Guarda el video de sanción |
+| Pasillos y timbre | Timbre del receso | Tocarlo (travesura) |
+| Secretos | Easter eggs y lugares ocultos | Se conectan con las salas secretas y pistas de la biblioteca ([juego-biblioteca.md](juego-biblioteca.md)) |
+
+**Día y noche:**
+- Un reloj de juego configurable, por ejemplo 1 día = 24 minutos reales.
+- Horario escolar: entrada, clases, natación, receso con timbre, salida, y de noche el kinder vacío.
+- Sol en tiempo real con sondas de luz, luces de lámparas de noche, y cielo y ambiente que cambian.
+
+**Sonido ambiental** por zona y por hora:
+- Patio: niños jugando y pájaros. Alberca: eco y chapoteo. Baños: goteo. Biblioteca: silencio. Noche: grillos.
+- Pasos según la superficie, puertas, timbre y voces.
+
+## 4. Eventos aleatorios y evidencia (cómo saber quién fue)
+
+Un **director de eventos** decide al azar qué pasa, según la hora y la zona, con probabilidades configurables por dirección:
+
+| Evento | Cuándo | Culpable | Evidencia |
+|---|---|---|---|
+| Encargo de la alberca a la biblioteca | Durante la clase de natación | Niño en traje de baño | Huellas mojadas; el niño no da señales |
+| Accidente en un pasillo de la biblioteca | Durante el encargo, al azar | Ese niño | Se le ve a lo lejos detenerse unos segundos en el pasillo y seguir; en ese punto queda el charco. Lo encuentra Ivette o la maestra; testigos, bitácora y cámara del pasillo |
+| Libros o discos tirados o rayados | Cualquier visita infantil | El niño que estuvo ahí | Crayón del color del niño, registro de quién entró |
+| Rollo de papel gastado y mojado | Recreo, baños | Niño en el baño | Agua, papel; el niño sale con las manos mojadas |
+| Papeles sucios en el piso | Baños | Niño en el baño | Lo encuentra el intendente o la maestra |
+| Necesidades fuera del inodoro | Baños, salones | Niño que estuvo ahí | Fuera de cámara; huellas y testigos |
+| Timbre fuera de horario | Pasillos | Niño cerca del timbre | Testigos (sistema actual de testigos) |
+| Botón de pánico | Alberca | Niño cerca del botón | La alberca se vacía; testigos |
+
+Cada evento guarda **quién estuvo, dónde y cuándo**: una bitácora interna del juego. Para identificar al culpable, la maestra junta evidencia: las huellas, quién salió del baño o qué niño estaba en la biblioteca, y los testigos. **El sistema de testigos de la rebanada actual se reutiliza.**
+
+## 5. Flujo de la maestra al descubrir un accidente
+
+1. **Descubre** el evento y suena la voz: «¡Iuggg! Alguien se hizo pipí» o «…popo».
+2. **Identifica** al niño con la evidencia.
+3. **Dirección:** levanta la queja (qué, dónde y quién) y recibe la **clave del cuarto de las sentencias, válida para 3 reproducciones**.
+4. **Limpia:** minijuego con cubeta, trapeador, guantes y bolsa.
+5. **Sala audiovisual:** lleva al niño, que la sigue de la mano, y reproduce el video de sanción **3 veces**. No se puede adelantar y hay un contador de 1 de 3 a 3 de 3.
+6. El evento se cierra y queda en el registro de dirección. Más adelante puede enviarse al backend como **reporte de incidentes**.
+
+## 6. Recursos necesarios
+
+- **Voz «¡Iuggg!…» — decisión: la graba una maestra**, con su consentimiento por escrito.
+  - Mientras llega la grabación, el juego usa un aviso de texto en pantalla, sin voz sintética.
+  - Archivos esperados en `game/unity/Assets/Audio/Voces/fuente/`: `iuggg-pipi` y `iuggg-popo`, en cualquier formato del celular.
+  - Se recortan, se normalizan y se convierten con FFmpeg a `game/unity/Assets/Audio/Voces/`.
+- **Video de sanción**: lo define dirección. Probablemente un video sobre higiene y respeto a los espacios.
+- **Sonidos ambientales:** propios o de bancos CC0. Descargarlos requiere tu permiso.
+- **Personajes realistas:** MPFB2 en Blender (niñas, niños, maestras, Ivette, directora) con animaciones de Mixamo.
+
+## 7. Rendimiento en el teléfono (OPPO CPH2205, 30 fps)
+
+- **Carga por zonas:** escenas aditivas que se cargan y descargan al caminar, y oclusión precalculada.
+- **Pasto:** tarjetas instanciadas con densidad según el nivel de calidad.
+- **NPCs:** límite de niños animados en pantalla (por ejemplo 12) y detalle reducido a distancia.
+- **Shaders precalentados** al arrancar (pendiente conocido de la rebanada).
+
+## 8. Plan por entregas
+
+| Entrega | Alcance |
+|---|---|
+| F2.1 ✅ | Kinder completo explorable (bloques en Blender por script): patio con pasto y juegos, baños públicos, salones, alberca techada, dirección, sala audiovisual, cuarto de las sentencias. Día y noche. Sonido ambiental por zona. Muebles manipulables. **Hecho** (ver [game/unity/README.md](../game/unity/README.md)): carga por zonas, 30 fps en el OPPO, sonidos provisionales generados por código. |
+| F2.2 | Director de eventos aleatorios, travesuras de baños y salones, evidencia y bitácora, voz «¡Iuggg!». |
+| F2.3 | Dirección (queja y clave de 3 usos), minijuego de limpieza, sanción en la sala audiovisual ×3. |
+| F2.4 | Alberca: clase de natación, encargo a la biblioteca, accidente en pasillo, Ivette, libros y discos tirados o rayados, botón de pánico. |
+| F2.5 | Personajes realistas, easter eggs y lugares secretos, timbre, pulido de sonido. |
+
+## 9. Preguntas para el directivo
+
+- ¿«Cuarto de las sentencias» y «sala audiovisual» son lugares distintos (el video se guarda en uno y se ve en el otro) o es el mismo cuarto?
+- La clave de 3 usos: ¿es por niño, por queja o por día?
+- ¿Qué video de sanción se usará y quién lo provee?
+- ¿Cuántos salones, baños y niños por grupo tiene el kinder real? ¿Hay un plano o fotos de referencia?
+- ¿Consentimiento de Ivette (y de quien preste su voz) para usar su nombre y voz?
+- ¿Quién ve el registro de quejas del juego: solo dirección o también la maestra?
