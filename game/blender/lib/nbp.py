@@ -290,3 +290,19 @@ def export(out_dir, base, layout_extra=None, merge=True):
     tris = sum(len(p.vertices) - 2 for o in bpy.data.objects if o.type == "MESH" for p in o.data.polygons)
     meshes = sum(1 for o in bpy.data.objects if o.type == "MESH")
     print(f"[nbp] {base}: {meshes} mallas, ~{tris} triángulos -> {glb}")
+
+
+UNITY_MODELS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                             "..", "..", "unity", "Assets", "Modelos"))
+
+
+def export_fbx(out_dir, base):
+    """Exporta la escena a FBX para Unity (Y arriba, -Z adelante, transformaciones horneadas)."""
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, f"{base}.fbx")
+    bpy.ops.export_scene.fbx(filepath=path, use_selection=False, object_types={"MESH", "EMPTY"},
+                             apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
+                             axis_forward="-Z", axis_up="Y", bake_space_transform=True,
+                             mesh_smooth_type="FACE", use_mesh_modifiers=True, add_leaf_bones=False,
+                             bake_anim=False)
+    print(f"[nbp] {base}: FBX para Unity -> {path}")

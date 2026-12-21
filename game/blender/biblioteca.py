@@ -177,7 +177,7 @@ for i in range(4):
         rot_y=i * 0.4)
 
 # plantas en macetas
-for i, (x, z) in enumerate(((-14.5, 20), (14.5, 20), (-14.5, -20.5), (14.5, -20.5), (-3.5, 20.5), (3.5, 20.5))):
+for i, (x, z) in enumerate(((-9.6, 20.5), (14.5, 20), (-14.5, -20.5), (14.5, -20.5), (-3.5, 20.5), (3.5, 20.5))):
     cylinder(f"maceta_{i}", 0.45, 0.7, (x, 0, z), mat("mango"), verts=10, r_top=0.55, solid=True)
     sphere(f"planta_{i}_a", 0.7, (x, 1.2, z), mat("hoja2"))
     sphere(f"planta_{i}_b", 0.5, (x + 0.3, 1.6, z - 0.2), mat("hoja3"))
@@ -196,6 +196,39 @@ box("elev_letrero", (2.6, 0.5, 0.06), (EX, 4.4, EZ + 0.33), mat("sol"))
 text("elev_letrero_txt", "Elevador", 0.3, (EX, 4.38, EZ + 0.38), mat("tinta"), extrude=0.01)
 nbp.solid_rect(EX - 1.8, EZ, EX + 1.8, EZ + 0.6)
 
+# ---------------------------------------------------------------- baño (esquina frontal izquierda)
+BX0, BX1, BZ0, BZ1 = X0, -11.0, 16.5, Z1
+BANO_PUERTA_Z0, BANO_PUERTA_Z1 = 18.0, 19.3
+box("bano_piso", (BX1 - BX0, 0.02, BZ1 - BZ0), ((BX0 + BX1) / 2, 0.011, (BZ0 + BZ1) / 2), mat("azulejo", "D6ECFD", rough=0.3))
+box("bano_muro_sur", (BX1 - BX0 + 0.2, WALL_H, 0.2), ((BX0 + BX1) / 2, WALL_H / 2, BZ0), mat("muro"))
+box("bano_muro_este_a", (0.2, WALL_H, BANO_PUERTA_Z0 - BZ0), (BX1, WALL_H / 2, (BZ0 + BANO_PUERTA_Z0) / 2), mat("muro"))
+box("bano_muro_este_b", (0.2, WALL_H, BZ1 - BANO_PUERTA_Z1), (BX1, WALL_H / 2, (BANO_PUERTA_Z1 + BZ1) / 2), mat("muro"))
+box("bano_dintel", (0.2, WALL_H - 2.5, BANO_PUERTA_Z1 - BANO_PUERTA_Z0), (BX1, 2.5 + (WALL_H - 2.5) / 2, (BANO_PUERTA_Z0 + BANO_PUERTA_Z1) / 2), mat("muro"))
+nbp.solid_rect(BX0, BZ0 - 0.1, BX1 + 0.1, BZ0 + 0.1)
+nbp.solid_rect(BX1 - 0.1, BZ0, BX1 + 0.1, BANO_PUERTA_Z0)
+nbp.solid_rect(BX1 - 0.1, BANO_PUERTA_Z1, BX1 + 0.1, BZ1)
+box("bano_letrero", (0.06, 0.45, 1.3), (BX1 + 0.12, 2.85, (BANO_PUERTA_Z0 + BANO_PUERTA_Z1) / 2), mat("cielo"))
+text("bano_letrero_txt", "Baños", 0.28, (BX1 + 0.16, 2.83, (BANO_PUERTA_Z0 + BANO_PUERTA_Z1) / 2), mat("blanco"), extrude=0.01, facing="x")
+# lavabo con espejo (el grifo se abre en Unity: travesura del agua)
+LAV_X, LAV_Z = BX0 + 0.45, 19.6
+box("lavabo_pie", (0.35, 0.8, 0.35), (LAV_X, 0.4, LAV_Z), mat("blanco"), bevel=0.04, solid=True)
+box("lavabo", (0.6, 0.18, 0.8), (LAV_X + 0.05, 0.88, LAV_Z), mat("blanco"), bevel=0.06)
+box("lavabo_hueco", (0.4, 0.02, 0.55), (LAV_X + 0.08, 0.975, LAV_Z), mat("gris_osc"))
+box("espejo", (0.05, 0.9, 0.8), (BX0 + 0.05, 1.75, LAV_Z), mat("vidrio", rough=0.05))
+box("espejo_marco", (0.04, 1.0, 0.9), (BX0 + 0.03, 1.75, LAV_Z), mat("sol"))
+# excusado
+WC_X, WC_Z = BX0 + 0.5, 21.2
+box("wc_base", (0.45, 0.42, 0.6), (WC_X + 0.1, 0.21, WC_Z), mat("blanco"), bevel=0.06, solid=True)
+box("wc_tanque", (0.25, 0.55, 0.55), (WC_X - 0.18, 0.62, WC_Z), mat("blanco"), bevel=0.04)
+box("wc_tapa", (0.48, 0.05, 0.62), (WC_X + 0.1, 0.45, WC_Z), mat("cielo"))
+box("bano_jabon", (0.12, 0.06, 0.08), (LAV_X + 0.1, 0.99, LAV_Z + 0.32), mat("fresa"))
+
+# ---------------------------------------------------------------- TV del rincón de lectura (reproduce MP4 en Unity)
+TV_X, TV_Z, TV_Y = X0 + 0.12, 3.0, 2.3
+box("tv_marco", (0.12, 1.15, 1.95), (TV_X, TV_Y, TV_Z), mat("tinta"), bevel=0.03)
+box("tv_pantalla", (0.02, 0.98, 1.76), (TV_X + 0.07, TV_Y, TV_Z), mat("tv_pantalla", "1B1E3C", rough=0.2), dynamic=True)
+box("tv_mueble", (0.6, 0.7, 2.2), (X0 + 0.32, 0.35, TV_Z), mat("madera"), bevel=0.04, solid=True)
+
 nbp.export(OUT, "biblioteca_pb", {
     "zone": "biblioteca_pb",
     "floor": "PB",
@@ -211,3 +244,46 @@ nbp.export(OUT, "biblioteca_pb", {
     },
     "elevator": {"left": "elev_L", "right": "elev_R"},
 })
+
+# ---------------------------------------------------------------- solo para Unity
+# Lo que sigue no va al .glb de la demo web: puertas que se abren, grifo y puntos de
+# referencia con nombre (Unity los busca por nombre, así no hay que convertir coordenadas).
+for side, sx in (("L", -1), ("R", 1)):
+    hinge = (sx * 1.5, 1.65, Z1 + 0.02)
+    hoja = box(f"puerta_entrada_{side}_hoja", (1.48, 3.3, 0.08), (sx * 0.76, 1.65, Z1 + 0.02), mat("cielo"), pivot=hinge, dynamic=True)
+    vid = box(f"puerta_entrada_{side}_vidrio", (0.9, 1.5, 0.1), (sx * 0.76, 2.1, Z1 + 0.02), mat("vidrio", rough=0.1), pivot=hinge, dynamic=True)
+    jal = box(f"puerta_entrada_{side}_jaladera", (0.08, 0.5, 0.14), (sx * 0.2, 1.3, Z1 + 0.02), mat("sol"), pivot=hinge, dynamic=True)
+    join([hoja, vid, jal], f"puerta_entrada_{side}")
+
+bano_hinge = (BX1, 1.2, BANO_PUERTA_Z0)
+bano_hoja = box("puerta_bano_hoja", (0.06, 2.4, BANO_PUERTA_Z1 - BANO_PUERTA_Z0 - 0.04), (BX1, 1.2, (BANO_PUERTA_Z0 + BANO_PUERTA_Z1) / 2),
+                mat("menta"), pivot=bano_hinge, dynamic=True)
+bano_jal = sphere("puerta_bano_jaladera", 0.06, (BX1 + 0.06, 1.1, BANO_PUERTA_Z1 - 0.2), mat("sol"), pivot=bano_hinge, dynamic=True)
+join([bano_hoja, bano_jal], "puerta_bano")
+
+grifo = [cylinder("grifo_base", 0.035, 0.18, (LAV_X - 0.17, 0.97, LAV_Z), mat("gris", metal=0.6, rough=0.3), verts=10, dynamic=True),
+         box("grifo_tubo", (0.16, 0.04, 0.04), (LAV_X - 0.1, 1.14, LAV_Z), mat("gris", metal=0.6, rough=0.3), dynamic=True),
+         sphere("grifo_perilla", 0.035, (LAV_X - 0.17, 1.17, LAV_Z + 0.08), mat("fresa"), dynamic=True)]
+join(grifo, "grifo_bano")
+
+PUNTOS = {
+    "spawn_jugador": (0, 0, 19.2),
+    "npc_bibliotecaria": (ROSI_X, 0.28, CZ - 1.0),
+    "salida_agua": (LAV_X - 0.02, 1.12, LAV_Z),
+    "punto_charco": (LAV_X + 0.7, 0.03, LAV_Z),
+    "spawn_pelotas": (-9.0, 0.8, 6.0),
+    "spawn_libros": (-10.0, 0.75, 3.0),
+    "spawn_cojines": (-7.6, 0.6, 3.2),
+    "spawn_cubeta": (BX1 - 0.6, 0.3, BZ0 + 0.6),
+    # ruta de Rosi del mostrador al baño (rondas e investigaciones)
+    "ruta_rosi_0": (ROSI_X, 0, CZ - 1.0),
+    "ruta_rosi_1": (4.3, 0, CZ - 1.2),
+    "ruta_rosi_2": (4.3, 0, CZ + 2.0),
+    "ruta_rosi_3": (-8.5, 0, 18.6),
+    "ruta_rosi_4": (-10.3, 0, 18.65),
+    "ruta_rosi_5": (-13.0, 0, 19.0),
+}
+for nombre, pos in PUNTOS.items():
+    nbp.empty(nombre, pos)
+
+nbp.export_fbx(nbp.UNITY_MODELS, "biblioteca_pb")
