@@ -20,6 +20,10 @@ build/
 .gradle/
 *.log
 
+# Python (scripts de Blender)
+__pycache__/
+*.pyc
+
 # Node / web / mobile
 node_modules/
 dist/
