@@ -20,6 +20,22 @@ build/
 .gradle/
 *.log
 
+# Unity (se regenera al abrir el proyecto)
+game/unity/[Ll]ibrary/
+game/unity/[Tt]emp/
+game/unity/[Oo]bj/
+game/unity/[Ll]ogs/
+game/unity/[Bb]uilds/
+game/unity/[Uu]ser[Ss]ettings/
+game/unity/MemoryCaptures/
+game/unity/*.csproj
+game/unity/*.sln
+game/unity/*.slnx
+game/unity/.vs/
+game/unity/.utmp/
+*.apk
+*.aab
+
 # Python (scripts de Blender)
 __pycache__/
 *.pyc

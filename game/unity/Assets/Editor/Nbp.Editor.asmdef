@@ -1,0 +1,10 @@
+{
+  "name": "Nbp.Editor",
+  "rootNamespace": "Nbp.EditorTools",
+  "references": [
+    "Nbp",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
+  ],
+  "includePlatforms": ["Editor"]
+}
