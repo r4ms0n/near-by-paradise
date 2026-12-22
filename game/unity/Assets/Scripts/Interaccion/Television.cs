@@ -50,6 +50,16 @@ namespace Nbp
             Pantalla();
         }
 
+        /// Si cortan la luz del edificio, se apaga.
+        void Update() { if (Encendida && !Energia.HayEn(transform.position)) Apagar(); }
+
+        bool SinCorriente()
+        {
+            if (Energia.HayEn(transform.position)) return false;
+            Hud.I?.Aviso("No prende: no hay corriente.");
+            return true;
+        }
+
         void OnDestroy()
         {
             if (Imagen != null) { Imagen.Release(); Destroy(Imagen); }
@@ -101,6 +111,7 @@ namespace Nbp
         {
             if (Encendida && conDisco) { Hud.I.MostrarVideo(this); return; }
             if (Encendida) { Apagar(); return; }
+            if (SinCorriente()) return;
             Encendida = true;
             if (conDisco) Seguir(); else { Pantalla(); Hud.I?.Aviso("Sin señal: pon un disco en el DVD.", 2.5f); }
         }

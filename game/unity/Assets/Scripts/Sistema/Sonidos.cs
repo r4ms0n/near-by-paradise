@@ -229,6 +229,7 @@ namespace Nbp
             Escena.Amarillo => Grabado("chorrito") ?? Clip("chorrito", Chorrito, false),
             Escena.Cafe => Grabado("pujido") ?? Clip("pujido", Pujido, false),
             Escena.Diarrea => Clip("diarrea", Suelta, false),
+            Escena.Catastrofe => Clip("catastrofe", Todo, false),
             Escena.Cambio => Grabado("cierre") ?? Clip("cambio", CambioDeRopa, false),
             Escena.Toalla => Clip("quitar_toalla", () =>
             {
@@ -311,8 +312,59 @@ namespace Nbp
                 for (int i = 0, o = (int)(t0 * F); i < p.Length && o + i < d.Length; i++) d[o + i] += p[i] * v;
             }
             Burbujas(d, azar, 0.3f, 3.4f, 150, 110f, 420f, 0.34f);
+            // ella: dos quejidos cortos con la boca abierta, no el pujido de lo sólido
+            Quejido(d, azar, 0.05f, 0.30f, 330f, 290f, 0.55f);
+            Quejido(d, azar, 1.35f, 0.55f, 300f, 350f, 0.5f);
             Burbujas(d, azar, 3.3f, 0.8f, 5, 300f, 620f, 0.5f);
             return d;
+        }
+
+        /// Lo sólido y lo líquido al mismo tiempo: un alarido que se quiebra, truenos encimados, chorro y salpicaduras contra las paredes.
+        static float[] Todo()
+        {
+            var d = new float[(int)(F * 6.2f)];
+            var azar = new System.Random(191);
+            foreach (var (t0, cual, v) in new[] { (0.35f, 2, 1f), (0.85f, 0, 1f), (1.35f, 4, 0.9f), (1.9f, 1, 1f), (2.6f, 5, 1f), (3.2f, 0, 0.9f), (4.1f, 3, 0.6f) })
+            {
+                var p = GenerarPedo(cual % PedosGenerados);
+                for (int i = 0, o = (int)(t0 * F); i < p.Length && o + i < d.Length; i++) d[o + i] += p[i] * v;
+            }
+            var chorro = Chorrito();
+            for (int i = 0, o = (int)(0.6f * F); i < chorro.Length && o + i < d.Length; i++) d[o + i] += chorro[i] * 0.8f;
+            Burbujas(d, azar, 0.3f, 4.2f, 260, 95f, 460f, 0.36f);
+            for (int k = 0; k < 11; k++)                         // cada una pega en algo: «plaf»
+            {
+                float t0 = 0.7f + k * 0.34f + (float)azar.NextDouble() * 0.12f, cae = 20f + 14f * (float)azar.NextDouble(), v = 0.35f + 0.35f * (float)azar.NextDouble(), lp = 0;
+                for (int i = 0, o = (int)(t0 * F); i < F / 5 && o + i < d.Length; i++)
+                {
+                    float t = i / (float)F;
+                    lp += ((float)(azar.NextDouble() * 2 - 1) - lp) * 0.38f;
+                    d[o + i] += (lp + Mathf.Sin(t * 2f * Mathf.PI * (150f - 300f * t)) * 0.7f) * Mathf.Exp(-t * cae) * Mathf.Clamp01(t / 0.003f) * v;
+                }
+            }
+            Quejido(d, azar, 0.05f, 0.45f, 300f, 420f, 0.8f);
+            Quejido(d, azar, 0.95f, 1.5f, 430f, 300f, 0.85f);
+            Quejido(d, azar, 3.0f, 0.9f, 360f, 250f, 0.6f);
+            Quejido(d, azar, 5.0f, 0.9f, 240f, 190f, 0.45f);     // y el suspiro
+            Burbujas(d, azar, 4.8f, 1.2f, 8, 300f, 640f, 0.5f);
+            return d;
+        }
+
+        /// La maestra con la boca abierta: «¡ay!», «aaah». Tiembla más mientras más dura.
+        static void Quejido(float[] d, System.Random azar, float t0, float dura, float f0, float f1, float nivel)
+        {
+            var a = new Pasabanda(); a.Ajustar(820f, 4f);
+            var b = new Pasabanda(); b.Ajustar(1350f, 6f);
+            var c = new Pasabanda(); c.Ajustar(2900f, 7f);
+            float fase = 0, tiembla = 0;
+            for (int i = 0, o = (int)(t0 * F); i < dura * F && o + i < d.Length; i++)
+            {
+                float t = i / (float)F, u = t / dura;
+                tiembla += ((float)(azar.NextDouble() * 2 - 1) - tiembla) * 0.012f;
+                fase += Mathf.Lerp(f0, f1, u) * (1f + 0.03f * Mathf.Sin(t * 2f * Mathf.PI * 6.5f) * u + tiembla * 0.4f) / F;
+                float pulso = Mathf.Pow(Mathf.Repeat(fase, 1f), 2.4f) * 2f - 0.6f, aire = (float)(azar.NextDouble() * 2 - 1) * 0.10f;
+                d[o + i] += (a.Paso(pulso + aire) * 1.3f + b.Paso(pulso + aire) * 0.9f + c.Paso(pulso + aire) * 0.35f) * Mathf.Clamp01(u / 0.10f) * Mathf.Clamp01((1f - u) / 0.25f) * nivel;
+            }
         }
 
         /// Burbujas sueltas que suben de tono al reventar.
@@ -382,6 +434,158 @@ namespace Nbp
             }
             return d;
         }, false);
+
+        /// La bomba de agua: motor eléctrico con su vibración y el agua que empuja.
+        public static AudioClip Motor() => Clip("motor", () =>
+        {
+            var d = new float[F * 3];
+            var azar = new System.Random(98);
+            float fase = 0, lp = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)F;
+                fase += 58f * (1f + 0.004f * Mathf.Sin(t * 2f * Mathf.PI * 0.67f)) / F;
+                lp += ((float)(azar.NextDouble() * 2 - 1) - lp) * 0.12f;
+                float w = fase * 2f * Mathf.PI;
+                d[i] = (Mathf.Sin(w) * 0.5f + Mathf.Sin(w * 2f) * 0.42f + Mathf.Sin(w * 4f + 0.7f) * 0.22f + Mathf.Sin(w * 7f) * 0.09f) * (0.85f + 0.15f * Mathf.Sin(t * 2f * Mathf.PI * 11.7f)) + lp * 0.45f;
+            }
+            return d;
+        }, true);
+
+        /// El motor que agarra vuelo: un tirón, el zumbido que sube y el agua que entra al tubo.
+        public static AudioClip Arranque() => Clip("arranque", () =>
+        {
+            var d = new float[(int)(F * 1.6f)];
+            var azar = new System.Random(99);
+            Golpe(d, 0.005f, 1f, new[] { (95f, 16f, 0.9f), (410f, 45f, 0.5f), (1250f, 90f, 0.3f) }, 0.6f, azar);
+            float fase = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)F;
+                fase += Mathf.Lerp(16f, 58f, Mathf.Clamp01(t / 1.3f)) / F;
+                float w = fase * 2f * Mathf.PI;
+                d[i] += (Mathf.Sin(w * 2f) * 0.4f + Mathf.Sin(w * 4f) * 0.25f) * Mathf.Clamp01(t / 0.1f) * Mathf.Clamp01((1.6f - t) / 0.4f) * 0.7f;
+            }
+            Burbujas(d, azar, 0.5f, 0.9f, 26, 140f, 520f, 0.35f);
+            return d;
+        }, false);
+
+        static float[] Soplo(float seg, float brillo, int semilla, Func<float, float> forma)
+        {
+            var d = new float[(int)(F * seg)];
+            var azar = new System.Random(semilla);
+            var b = new Pasabanda(); b.Ajustar(brillo, 0.8f);
+            for (int i = 0; i < d.Length; i++) d[i] = b.Paso((float)(azar.NextDouble() * 2 - 1)) * forma(i / (float)F);
+            return d;
+        }
+
+        /// Vapor o extintor: sale con fuerza y se va acabando.
+        public static AudioClip Vapor() => Clip("vapor", () => Soplo(2.2f, 5200f, 101, t => Mathf.Clamp01(t / 0.03f) * Mathf.Exp(-t * 1.5f)), false);
+
+        /// El quemador al prender: «fuuum».
+        public static AudioClip Encendido() => Clip("encendido", () => Soplo(1.1f, 260f, 102, t => Mathf.Clamp01(t / 0.12f) * Mathf.Exp(-t * 3.4f) * 1.6f), false);
+
+        /// Fuego de la caldera, parejo y grave.
+        public static AudioClip Fuego() => Clip("fuego", () => Soplo(4f, 190f, 103, t => 0.75f + 0.25f * Mathf.Sin(t * 2f * Mathf.PI * 5.5f) * Mathf.Sin(t * 2f * Mathf.PI * 0.75f)), true);
+
+        /// Aspas del extractor.
+        public static AudioClip Aspas() => Clip("aspas", () => Soplo(2f, 420f, 104, t => 0.45f + 0.55f * Mathf.Pow(Mathf.Abs(Mathf.Sin(t * Mathf.PI * 14f)), 3f)), true);
+
+        /// Válvula de seguridad: silbato de tren chiquito.
+        public static AudioClip Silbato() => Clip("silbato", () =>
+        {
+            var d = Soplo(2.8f, 3600f, 105, t => Mathf.Clamp01(t / 0.05f) * Mathf.Clamp01((2.8f - t) / 0.8f) * 0.35f);
+            float a = 0, b = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)F, sube = Mathf.Lerp(0.82f, 1f, Mathf.Clamp01(t / 0.25f)) * (1f + 0.006f * Mathf.Sin(t * 2f * Mathf.PI * 7f)), env = Mathf.Clamp01(t / 0.08f) * Mathf.Clamp01((2.8f - t) / 0.9f);
+                a += 1480f * sube / F; b += 1865f * sube / F;
+                d[i] += (Mathf.Sin(a * 2f * Mathf.PI) + Mathf.Sin(b * 2f * Mathf.PI) * 0.8f) * env * 0.4f;
+            }
+            return d;
+        }, false);
+
+        /// Zumbido de transformador: 120 Hz y sus armónicas.
+        public static AudioClip Zumbido() => Clip("zumbido", () =>
+        {
+            var d = new float[F * 2];
+            for (int i = 0; i < d.Length; i++) { float w = i / (float)F * 2f * Mathf.PI * 60f; d[i] = Mathf.Sin(w * 2f) * 0.7f + Mathf.Sin(w * 4f) * 0.35f + Mathf.Sin(w * 6f) * 0.22f + Mathf.Sin(w * 10f) * 0.10f; }
+            return d;
+        }, true);
+
+        /// Toque: chispazo y tres rebotes.
+        public static AudioClip Chispa() => Clip("chispa", () =>
+        {
+            var azar = new System.Random(106);
+            return Soplo(0.9f, 3900f, 107, t => (Mathf.Repeat(t, 0.23f) < 0.11f ? 1f : 0.05f) * (azar.NextDouble() < 0.4 ? 1.5f : 0.2f) * Mathf.Exp(-t * 2.6f));
+        }, false);
+
+        /// Golpe en una carcasa hueca de metal.
+        public static AudioClip Golpazo() => Clip("golpazo", () =>
+        {
+            var d = new float[(int)(F * 1.1f)];
+            Golpe(d, 0.003f, 1f, new[] { (172f, 5f, 0.8f), (389f, 7f, 0.6f), (701f, 10f, 0.4f), (1240f, 16f, 0.25f) }, 0.5f, new System.Random(108));
+            return d;
+        }, false);
+
+        /// Volante oxidado: rechina a tirones.
+        public static AudioClip Rechinido() => Clip("rechinido", () =>
+        {
+            var d = new float[(int)(F * 1.3f)];
+            var azar = new System.Random(109);
+            float fase = 0, tiembla = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)F, u = Mathf.Repeat(t, 0.42f) / 0.42f;
+                tiembla += ((float)(azar.NextDouble() * 2 - 1) - tiembla) * 0.05f;
+                fase += (620f + 380f * u + 240f * tiembla) / F;
+                float s = Mathf.Repeat(fase, 1f) * 2f - 1f;
+                d[i] = (s * 0.4f + Mathf.Sin(fase * 2f * Mathf.PI) * 0.6f) * Mathf.Sin(u * Mathf.PI) * (0.6f + 0.4f * Mathf.Sin(t * 2f * Mathf.PI * 47f)) * Mathf.Clamp01((1.3f - t) / 0.15f);
+            }
+            return d;
+        }, false);
+
+        /// Agua que se devuelve por el filtro.
+        public static AudioClip Gorgoteo() => Clip("gorgoteo", () =>
+        {
+            var d = Soplo(3.4f, 700f, 110, t => Mathf.Clamp01(t / 0.3f) * Mathf.Clamp01((3.4f - t) / 0.8f) * 0.5f);
+            Burbujas(d, new System.Random(111), 0.1f, 3.0f, 170, 120f, 560f, 0.34f);
+            return d;
+        }, false);
+
+        /// Música del radio del cuarto de máquinas: una cumbia sencilla compuesta para el juego, con sonido de bocina chica.
+        public static AudioClip Cumbia() => Clip("cumbia", () =>
+        {
+            const float paso = 0.165f;                             // semicorchea a unos 91 golpes por minuto
+            int[] bajo = { 45, 0, 0, 0, 52, 0, 45, 0, 43, 0, 0, 0, 50, 0, 43, 0, 41, 0, 0, 0, 48, 0, 41, 0, 40, 0, 0, 0, 47, 0, 40, 0 };
+            int[] canto = { 69, 0, 72, 0, 76, 0, 74, 72, 71, 0, 74, 0, 79, 0, 0, 0, 77, 0, 76, 0, 72, 0, 69, 0, 68, 0, 71, 0, 76, 0, 0, 0 };
+            var d = new float[(int)(F * paso * 64)];
+            var azar = new System.Random(112);
+            void Nota(int cual, int midi, float dura, float nivel, bool acordeon)
+            {
+                float f = 440f * Mathf.Pow(2f, (midi - 69) / 12f), fase = 0;
+                for (int i = 0, o = (int)(cual * paso * F); i < dura * F && o + i < d.Length; i++)
+                {
+                    float t = i / (float)F;
+                    fase += f / F;
+                    float p = Mathf.Repeat(fase, 1f), y = acordeon ? (p < 0.5f ? 0.5f : -0.5f) + (Mathf.Repeat(fase * 1.006f, 1f) < 0.5f ? 0.4f : -0.4f) : Mathf.Sin(p * 2f * Mathf.PI) + 0.4f * Mathf.Sin(p * 4f * Mathf.PI);
+                    d[o + i] += y * nivel * Mathf.Clamp01(t / 0.012f) * Mathf.Clamp01((dura - t) / 0.05f) * (acordeon ? 1f : Mathf.Exp(-t * 3f));
+                }
+            }
+            for (int k = 0; k < 64; k++)
+            {
+                if (bajo[k % 32] > 0) Nota(k, bajo[k % 32], paso * 2.6f, 0.55f, false);
+                if (canto[k % 32] > 0) Nota(k, canto[k % 32] + (k >= 32 && k % 32 > 23 ? 3 : 0), paso * 1.7f, 0.20f, true);
+                // güiro: «chh, chi-chi»
+                if (k % 4 != 1)
+                    for (int i = 0, o = (int)(k * paso * F), n = (int)(F * (k % 4 == 0 ? 0.11f : 0.05f)); i < n && o + i < d.Length; i++)
+                        d[o + i] += (float)(azar.NextDouble() * 2 - 1) * (i / (F / 95) % 2 == 0 ? 0.20f : 0.04f) * (1f - i / (float)n);
+                if (k % 8 == 4) Golpe(d, k * paso, 0.45f, new[] { (210f, 22f, 0.8f), (330f, 30f, 0.4f) }, 0.3f, azar);
+            }
+            var chica = new Pasabanda(); chica.Ajustar(1150f, 0.6f);
+            for (int i = 0; i < d.Length; i++) d[i] = chica.Paso(d[i]) + ((float)azar.NextDouble() - 0.5f) * 0.02f;
+            return d;
+        }, true);
 
         /// Caja registradora: el cajón y dos campanitas.
         public static AudioClip Caja() => Clip("caja", () =>
@@ -460,28 +664,24 @@ namespace Nbp
             return d;
         }, false);
 
-        /// Timbre eléctrico de escuela: un martillito que golpea la campana muy rápido.
-        public static AudioClip Timbre(float segundos = 2.5f) => Clip($"timbre_{segundos:F1}", () =>
+        public const float DuraTimbre = 3.6f;
+
+        /// Timbre moderno: cuatro notas de vibráfono, como las de un altavoz de escuela.
+        public static AudioClip Timbre() => Clip("timbre", () =>
         {
-            int n = (int)(F * (segundos + 0.3f));
-            var d = new float[n];
-            float[] parciales = { 880f, 2290f, 3870f };
-            float[] fase = new float[3];
-            float energia = 0;
-            for (int i = 0; i < n; i++)
+            var d = new float[(int)(F * DuraTimbre)];
+            foreach (var (t0, f, v) in new[] { (0.02f, 659.3f, 0.9f), (0.50f, 523.3f, 0.85f), (0.98f, 587.3f, 0.9f), (1.46f, 392.0f, 1f) })
             {
-                float t = i / (float)F;
-                if (t < segundos && i % (F / 24) == 0) energia = 1f;   // 24 golpes por segundo
-                energia *= 0.9993f;
-                float s = 0;
-                for (int k = 0; k < 3; k++)
+                int o = (int)(t0 * F);
+                for (int i = 0; o + i < d.Length; i++)
                 {
-                    fase[k] += parciales[k] / F;
-                    s += Mathf.Sin(fase[k] * Mathf.PI * 2) / (k + 1);
+                    float t = i / (float)F, w = 2f * Mathf.PI * f * t;
+                    // cada barra: su nota, la cuarta armónica que se apaga pronto y el golpe del macillo
+                    float y = Mathf.Sin(w) * Mathf.Exp(-t * 1.9f) * (1f + 0.10f * Mathf.Sin(t * 2f * Mathf.PI * 5.2f)) + Mathf.Sin(w * 3.98f) * Mathf.Exp(-t * 7f) * 0.28f + Mathf.Sin(w * 9.1f) * Mathf.Exp(-t * 38f) * 0.16f;
+                    d[o + i] += y * v * Mathf.Clamp01(t / 0.002f) * Mathf.Clamp01((DuraTimbre - t0 - t) / 0.3f);
                 }
-                d[i] = s * energia;
             }
-            return d;
+            return Eco(d, 0.083f, 0.22f);
         }, false);
 
         /// La palanca del tanque: dos golpes secos de metal.

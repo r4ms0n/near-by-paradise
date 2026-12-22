@@ -137,7 +137,7 @@ namespace Nbp
 
         static bool Sentada => Sentarse.I != null && Sentarse.I.Sentada;
 
-        public const string Amarillo = "Amarillo", Cafe = "Café";
+        public const string Amarillo = "Pipí", Cafe = "Popó";
         bool PuedeEnsuciar => PapelEnMano is { SePuedeEnsuciar: true } p && (p.EsToalla || CercaDeUnInodoro);
 
         /// Segunda opción: cortar el papel, sacarlo de la taza, ensuciarlo de amarillo o embarrarlo.

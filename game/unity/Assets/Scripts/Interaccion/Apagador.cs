@@ -28,6 +28,10 @@ namespace Nbp
         public float Nivel { get; private set; } = 1f;
         public bool Luz => !sinLuz.Contains(sala);
         public bool Aire => !sinAire.Contains(sala);
+        /// La que da la caseta de máquinas. El apagador puede estar arriba y aun así no haber luz.
+        bool Corriente => Energia.HayEn(transform.position);
+        bool Alumbra => Luz && Corriente;
+        bool habia = true;
         bool HayVentilador => ventiladores != null && ventiladores.Length > 0;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -64,10 +68,11 @@ namespace Nbp
         }
 
         static float LuzDeDia => CicloDiaNoche.I != null && CicloDiaNoche.I.Reloj != null ? Sol.Luz(CicloDiaNoche.I.Reloj.Hora) : 1f;
-        float Meta => Luz ? 1f : Penumbra(LuzDeDia);
+        float Meta => Alumbra ? 1f : Penumbra(LuzDeDia);
 
         void Update()
         {
+            if (Corriente != habia) Aplicar();
             float meta = Meta;
             if (Mathf.Abs(meta - Nivel) < 0.004f) return;
             Nivel = Mathf.MoveTowards(Nivel, meta, Time.deltaTime * 5f);
@@ -91,9 +96,10 @@ namespace Nbp
 
         void Aplicar()
         {
-            for (int i = 0; i < lamparas.Length; i++) lamparas[i].sharedMaterial = Luz ? tubosPrendidos[i] : tuboApagado;
-            foreach (var t in tubos) t.Corriente(Luz);
-            foreach (var v in ventiladores) v.encendido = Aire;
+            habia = Corriente;
+            for (int i = 0; i < lamparas.Length; i++) lamparas[i].sharedMaterial = Alumbra ? tubosPrendidos[i] : tuboApagado;
+            foreach (var t in tubos) t.Corriente(Alumbra);
+            foreach (var v in ventiladores) v.encendido = Aire && habia;
             // la tecla se inclina hacia un lado o hacia el otro
             if (teclaLuz) teclaLuz.localRotation = reposoLuz * Inclinar(teclaLuz, Luz);
             if (teclaVentilador) teclaVentilador.localRotation = reposoVentilador * Inclinar(teclaVentilador, Aire);
@@ -117,6 +123,7 @@ namespace Nbp
         {
             if (!apagados.Remove(sala)) apagados.Add(sala);
             Aplicar();
+            if (!habia) Hud.I?.Aviso("No hay corriente: la cortaron en el tablero.");
             AudioSource.PlayClipAtPoint(Sonidos.Interruptor(), transform.position, 0.6f);
             Debug.Log($"[NBP] apagador {sala}: {que} {(estaba ? "apagado" : "prendido")}");
         }

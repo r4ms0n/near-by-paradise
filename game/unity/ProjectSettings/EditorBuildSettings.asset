@@ -26,4 +26,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Zonas/Sentencias.unity
     guid: ce05aca34fb42441b83ca0ad20f7e978
+  - enabled: 1
+    path: Assets/Scenes/Zonas/Maquinas.unity
+    guid: 6a458c783a4a942d28324741ec98e1fd
   m_configObjects: {}

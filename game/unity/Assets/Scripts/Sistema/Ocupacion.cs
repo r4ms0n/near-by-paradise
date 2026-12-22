@@ -27,7 +27,7 @@ namespace Nbp
                 case "direccion": return Gente.SoloMaestros;
                 case "audiovisual": return hora is >= 11.5f and < 12f ? Gente.MaestrosYNinos : Gente.Nadie;
                 case "comedor": return hora is >= 11f and < 11.5f ? Gente.SoloMaestros : Gente.Nadie;
-                case "sentencias" or "intendencia" or "vestidor_ninas" or "vestidor_ninos" or "vestidor_maestras": return Gente.Nadie;
+                case "sentencias" or "intendencia" or "maquinas" or "vestidor_ninas" or "vestidor_ninos" or "vestidor_maestras": return Gente.Nadie;
                 default: return clases ? Gente.Nadie : Gente.MaestrosYNinos;      // patio, jardín, pasillo y explanada
             }
         }

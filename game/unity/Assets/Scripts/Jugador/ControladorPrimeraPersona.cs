@@ -20,6 +20,9 @@ namespace Nbp
         public float Ritmo { get; set; } = 1f;
         /// De 0 a 1: se dobla y tiembla (retortijones).
         public float Temblor { get; set; }
+        float sacudida;
+        /// Un golpe de corriente, por ejemplo. De 0 a 1.
+        public void Sacudir(float cuanto) => sacudida = cuanto;
 
         CharacterController cc;
         float yaw, pitch, velocidadVertical, fase;
@@ -65,7 +68,7 @@ namespace Nbp
         void PonerCamara(float alto)
         {
             camara.localPosition = new Vector3(0, alto - Temblor * 0.10f, 0);
-            camara.localRotation = Quaternion.Euler(pitch + Temblor * (7f + Mathf.Sin(Time.time * 38f) * 1.1f), 0, Temblor * Mathf.Sin(Time.time * 23f) * 1.4f);
+            camara.localRotation = Quaternion.Euler(pitch + Temblor * (7f + Mathf.Sin(Time.time * 38f) * 1.1f) + sacudida * Mathf.Sin(Time.time * 71f) * 2.2f, 0, Temblor * Mathf.Sin(Time.time * 23f) * 1.4f + sacudida * Mathf.Sin(Time.time * 97f) * 2.6f);
         }
 
         /// Al chocar con una pelota o una cubeta, la empuja.

@@ -75,6 +75,7 @@ namespace Nbp
             sonido.PlayOneShot(Sonidos.Palanca(), 0.6f);
             if (descompuesto) { Hud.I?.Aviso("No sirve. Hay que echarle agua con la cubeta."); Debug.Log($"[NBP] mueble: {name} descompuesto"); return; }
             if (Tapado) { Hud.I?.Aviso("Está tapado. Lo tiene que destapar la intendenta."); return; }
+            if (!CuartoDeMaquinas.HayAgua(transform.position)) { Hud.I?.Aviso($"No baja: {CuartoDeMaquinas.PorQueNoHay(transform.position)}."); Debug.Log($"[NBP] mueble: {name} sin agua"); return; }
             if (SeTapa(papeles.Sum(p => p.Registro.largo))) { Tapar(); return; }
             StartCoroutine(Descargar());
         }
@@ -145,6 +146,7 @@ namespace Nbp
         {
             Descargando = true;
             Descargas++;
+            CuartoDeMaquinas.Gastar(transform.position, Tinacos.Descarga);
             sonido.PlayOneShot(descarga, 1f);
             Debug.Log($"[NBP] mueble: {name} descarga {Descargas}");
 

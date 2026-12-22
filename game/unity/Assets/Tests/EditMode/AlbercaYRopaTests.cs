@@ -73,9 +73,9 @@ namespace Nbp.Tests
             var d = new DatosPrenda();
             Assert.IsFalse(d.Sucia);
             d.Manchar(EstadoPapel.Pipi);
-            Assert.AreEqual("amarillo", d.Colores);
+            Assert.AreEqual("pipí", d.Colores);
             d.Manchar(EstadoPapel.Popo);
-            Assert.AreEqual("amarillo y café", d.Colores);
+            Assert.AreEqual("pipí y popó", d.Colores);
         }
     }
 

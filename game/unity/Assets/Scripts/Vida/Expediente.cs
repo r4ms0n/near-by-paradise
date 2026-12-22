@@ -6,7 +6,7 @@ namespace Nbp
 {
     public enum Rango { Junior, Mid, Senior }
 
-    /// <summary>Lo que abre cada rango (la caseta y las cámaras llegan con V2).</summary>
+    /// <summary>Lo que abre cada rango: el llavero y la caseta de máquinas, y ver las grabaciones enfrente de la directora.</summary>
     public enum Permiso { Llaves, Caseta, Camaras }
 
     public static class Rangos
@@ -36,7 +36,7 @@ namespace Nbp
             new(Mes, "Maestra ejemplar del mes", "20 días trabajados con 2 quejas o menos"),
             new(Semana, "Semana sin quejas", "5 días trabajados seguidos sin una queja"),
             new(Manos, "Manos limpias", "Lávate las manos 5 veces antes de que te delaten"),
-            new(Salvavidas, "Salvavidas del baño", "Prende la bomba de agua a tiempo (llega con la caseta de máquinas)"),
+            new(Salvavidas, "Salvavidas del baño", "Prende la bomba cuando el tinaco esté por acabarse"),
             new(Fantasma, "La fantasma", "3 maldades que nadie descubrió", secreta: true),
             new(Perfecto, "Crimen perfecto", "10 maldades que nadie descubrió", secreta: true),
             new(Desastre, "Desastre anónimo", "Un accidente enorme del que nadie supo", secreta: true),
@@ -174,6 +174,16 @@ namespace Nbp
 
         /// Se lavó las manos sin que nadie se las viera sucias.
         public void ManosLavadas() { if (++lavadas >= 5) Ganar(Medallas.Manos); }
+
+        /// Prendió la bomba cuando ya casi no quedaba agua.
+        public void SalvoElAgua() => Ganar(Medallas.Salvavidas);
+
+        /// Una hoja menos en el archivero.
+        public void ArrancarQueja()
+        {
+            quejasMes = Mathf.Max(0, quejasMes - 1);
+            quejasTotal = Mathf.Max(0, quejasTotal - 1);
+        }
 
         /// La intendenta limpió algo que nadie descubrió.
         public void Impune(bool enorme)

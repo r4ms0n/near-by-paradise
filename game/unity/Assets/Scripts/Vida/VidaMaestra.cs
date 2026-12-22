@@ -14,7 +14,7 @@ namespace Nbp
         public static VidaMaestra I { get; private set; }
 
         [Serializable]
-        class Guardado { public int version = 1, dia = 1; public float hora; public Digestion digestion = new(); public Expediente expediente = new(); }
+        class Guardado { public int version = 1, dia = 1; public float hora; public Digestion digestion = new(); public Expediente expediente = new(); public Tinacos tinacos = new(); public Caldera caldera = new(); public Grabadora cinta = new(); public List<string> cortados = new() { Energia.Bomba }; public int llave; }
 
         public Digestion Digestion { get; private set; } = new();
         public Expediente Expediente { get; private set; } = new();
@@ -44,7 +44,7 @@ namespace Nbp
                 if (File.Exists(Archivo)) File.Delete(Archivo);
                 Digestion.amarillo = Digestion.cafe = Digestion.Lleno;      // los escenarios de travesuras necesitan con qué
             }
-            else Cargar();
+            else if (!Cargar()) Energia.CerrarEdificios();          // el primer día empieza temprano: la intendenta todavía no prende
             rango = Expediente.Rango;
             antes = MemoriaPapel.Ahora;
         }
@@ -183,23 +183,27 @@ namespace Nbp
             {
                 // primero a un archivo aparte: si la app se cierra a la mitad, el bueno sigue entero
                 string nuevo = Archivo + ".nuevo";
-                File.WriteAllText(nuevo, JsonUtility.ToJson(new Guardado { dia = r.Dia, hora = r.Hora, digestion = Digestion, expediente = Expediente }));
+                File.WriteAllText(nuevo, JsonUtility.ToJson(new Guardado { dia = r.Dia, hora = r.Hora, digestion = Digestion, expediente = Expediente, tinacos = CuartoDeMaquinas.I.Tinacos, caldera = CuartoDeMaquinas.I.Caldera, cinta = SistemaCamaras.I.Cinta, cortados = Energia.Cortados, llave = PuertaCaseta.LlaveDelDia }));
                 if (File.Exists(Archivo)) File.Delete(Archivo);
                 File.Move(nuevo, Archivo);
             }
             catch (IOException e) { Debug.LogWarning($"[NBP] vida: no se pudo guardar: {e.Message}"); }
         }
 
-        void Cargar()
+        bool Cargar()
         {
             string de = File.Exists(Archivo) ? Archivo : Archivo + ".nuevo";
-            if (!File.Exists(de)) return;
+            if (!File.Exists(de)) return false;
             Guardado g;
             try { g = JsonUtility.FromJson<Guardado>(File.ReadAllText(de)); }
-            catch (Exception e) when (e is IOException or ArgumentException) { Debug.LogWarning($"[NBP] vida: no se pudo leer lo guardado: {e.Message}"); return; }
-            if (g == null) return;
+            catch (Exception e) when (e is IOException or ArgumentException) { Debug.LogWarning($"[NBP] vida: no se pudo leer lo guardado: {e.Message}"); return false; }
+            if (g == null) return false;
             Digestion = g.digestion;
             Expediente = g.expediente;
+            CuartoDeMaquinas.I.Restaurar(g.tinacos, g.caldera);
+            SistemaCamaras.I.Restaurar(g.cinta);
+            Energia.Restaurar(g.cortados);
+            PuertaCaseta.LlaveDelDia = g.llave;
             // sigue el mismo día; si se quedó de noche, empieza la mañana siguiente
             var reloj = CicloDiaNoche.I.Reloj;
             var periodo = HorarioEscolar.En(g.hora);
@@ -207,6 +211,7 @@ namespace Nbp
             reloj.Dia = g.dia + (periodo == Periodo.Noche && g.hora > 12f ? 1 : 0);
             CicloDiaNoche.I.PonerHora(periodo == Periodo.Noche ? inicio : g.hora);
             Debug.Log($"[NBP] vida: sigue el {reloj.NombreDia} {reloj.Texto} (día {reloj.Dia}) · ${Expediente.dinero} · {Expediente.Rango} · amarillo {Digestion.amarillo:F0} · café {Digestion.cafe:F0} · riesgo {Digestion.riesgo:F0}");
+            return true;
         }
 
         void OnApplicationPause(bool pausa) { if (pausa) Guardar(); }

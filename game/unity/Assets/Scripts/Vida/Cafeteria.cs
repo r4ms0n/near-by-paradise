@@ -19,7 +19,10 @@ namespace Nbp
         {
             var manos = Manos.I;
             if (manos.Cargando != null) { Hud.I?.Aviso("Primero suelta lo que traes en la mano."); return false; }
+            if (Juana.I != null && !Juana.I.Atiende()) return false;
+            bool enAyunas = VidaMaestra.I.Digestion.EstaEnAyunas(p);
             if (!VidaMaestra.I.Comprar(p)) return false;
+            Juana.I?.Vendio(p, enAyunas);
             Dar(p, muestras.First(m => m.name == "comida_" + p.id));
             return true;
         }

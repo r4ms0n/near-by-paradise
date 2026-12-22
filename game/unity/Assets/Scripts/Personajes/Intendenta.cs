@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Nbp
 {
     /// <summary>
-    /// La intendenta (personaje ficticio). Limpia solo a las 12:00 y a las 16:00: sale de su cuarto, entra a cada baño, y después va
+    /// La intendenta (personaje ficticio). A las 7:50 abre: va al cuarto de máquinas, prende las luces y llena los tinacos. Limpia solo a las 12:00 y a las 16:00: sale de su cuarto, entra a cada baño, y después va
     /// a donde haya otra cochinada en el kinder. Hace cara de asco… y la limpia, porque a ella sí le toca. El resto del día no se le ve.
     /// Vive en la escena principal: camina por todo el kinder aunque los edificios estén descargados.
     /// </summary>
@@ -15,9 +15,15 @@ namespace Nbp
         public static Intendenta I { get; private set; }
 
         /// Último turno que ya cumplió (día × 100 + hora), para no repetirlo si la zona se vuelve a cargar.
-        static int ultimoTurno = -1;
+        static int ultimoTurno = -1, ultimaApertura = -1;
 
         public Transform casa, salida;
+        [Tooltip("Cuarto de máquinas: afuera de la puerta, adentro y frente al tablero")]
+        public Transform maquinasAfuera, maquinasDentro, tablero;
+        public bool Abriendo { get; private set; }
+        public int Aperturas { get; private set; }
+        bool operando;
+        protected override float BrazoOcupado => operando ? 68f : 0f;
         [System.Serializable]
         public class Bano { public string nombre; public Transform afuera, dentro, centro; }
         public Bano[] banos;
@@ -32,7 +38,10 @@ namespace Nbp
         public int Limpiadas { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        public static void Olvidar() => ultimoTurno = -1;
+        public static void Olvidar() => ultimoTurno = ultimaApertura = -1;
+
+        /// ¿Le toca abrir? Entre semana, desde las 7:50.
+        public static bool TocaAbrir(float hora, bool finDeSemana) => !finDeSemana && hora >= CuartoDeMaquinas.Apertura && hora < CuartoDeMaquinas.AperturaHasta;
 
         protected override void Awake()
         {
@@ -56,11 +65,50 @@ namespace Nbp
             base.Update();
             if (rutina != null || CicloDiaNoche.I == null) return;
             var reloj = CicloDiaNoche.I.Reloj;
+            if (CuartoDeMaquinas.ConHorario && TocaAbrir(reloj.Hora, reloj.FinDeSemana) && ultimaApertura != reloj.Dia) { ultimaApertura = reloj.Dia; rutina = StartCoroutine(Abrir()); return; }
             if (!HorarioLimpieza.EnTurno(reloj.Hora, reloj.FinDeSemana)) return;
             int turno = reloj.Dia * 100 + (int)HorarioLimpieza.Horas.Last(h => h <= reloj.Hora);
             if (turno == ultimoTurno) return;
             ultimoTurno = turno;
             rutina = StartCoroutine(Limpiar());
+        }
+
+        /// Sube uno por uno los botones que falten, deja todo listo y se regresa. La bomba se apaga sola cuando termina.
+        IEnumerator Abrir()
+        {
+            Abriendo = true;
+            Debug.Log($"[NBP] Intendenta: va a abrir · {CicloDiaNoche.I.Reloj.Texto}");
+            transform.position = new Vector3(casa.position.x, 0, casa.position.z);
+            Mostrar(true);
+            yield return Caminar(new[] { salida.position }, velocidadCaminar);
+            yield return IrPorElPatio(maquinasAfuera.position);
+            yield return Caminar(new[] { maquinasDentro.position, tablero.position }, velocidadCaminar);
+            yield return Encarar(tablero.position + Vector3.right * 2f);
+            operando = true;
+            yield return new WaitForSeconds(0.6f);
+            int subio = 0;
+            foreach (var c in Energia.PorPrender)
+            {
+                Energia.Poner(c, true);
+                AudioSource.PlayClipAtPoint(Sonidos.Interruptor(), tablero.position + Vector3.up * 1.4f, 0.9f);
+                subio++;
+                yield return new WaitForSeconds(0.45f);
+            }
+            CuartoDeMaquinas.I.DejarListo();
+            bool bombea = Energia.Hay(Energia.Bomba);
+            yield return new WaitForSeconds(0.8f);
+            operando = false;
+            Decir("intendenta-abre");
+            Debug.Log($"[NBP] Intendenta: abrió · subió {subio} botones · bomba {bombea} · {CicloDiaNoche.I.Reloj.Texto}");
+            // se asegura: espera a que se llenen, pero no se queda toda la mañana
+            for (float t = 0; t < 90f && Energia.Hay(Energia.Bomba); t += Time.deltaTime) yield return null;
+            Aperturas++;
+            Abriendo = false;
+            yield return Caminar(new[] { maquinasDentro.position, maquinasAfuera.position }, velocidadCaminar, cerrarAlFinal: true);
+            yield return IrPorElPatio(salida.position);
+            yield return Caminar(new[] { salida.position, casa.position }, velocidadCaminar, cerrarAlFinal: true);
+            Mostrar(false);
+            rutina = null;
         }
 
         IEnumerator Limpiar()

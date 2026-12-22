@@ -47,6 +47,10 @@ namespace Nbp
         public bool EnInterior => ZonaActual != null;
         public bool Ocupado => zonas.Any(z => z.ocupada);
 
+        readonly System.Collections.Generic.HashSet<string> retenidas = new();
+        /// Mantiene cargada una zona aunque la maestra esté lejos (se ve por las cámaras).
+        public void Retener(string id, bool si) { if (si) retenidas.Add(id); else retenidas.Remove(id); }
+
         RectZona[] rectsSalas;
         float revisar;
 
@@ -79,7 +83,7 @@ namespace Nbp
             foreach (var z in zonas)
             {
                 if (z.ocupada) continue;
-                switch (Zonas.Decidir(z.rect.Distancia(p), z.cargada, radioCarga, radioDescarga))
+                switch (Zonas.Decidir(retenidas.Contains(z.id) ? 0f : z.rect.Distancia(p), z.cargada, radioCarga, radioDescarga))
                 {
                     case AccionZona.Cargar: StartCoroutine(Cargar(z)); break;
                     case AccionZona.Descargar: StartCoroutine(Descargar(z)); break;

@@ -62,6 +62,19 @@ namespace Nbp.EditorTools
             ("d_cafe_entrada", new(26.2f, 1.62f, 16.4f), new(21.4f, 1.1f, 11.2f)),
             ("d_cafe_techo_afuera", new(17.0f, 6.5f, 21.5f), new(24f, 2.6f, 13f)),
             ("d_gas_afuera", new(24.2f, 1.6f, 18.9f), new(26.0f, .9f, 17.2f)),
+            ("d_juana", new(24.35f, 1.55f, 12.15f), new(25.75f, 1.18f, 12.04f)),
+            ("d_juana_cara", new(25.05f, 1.52f, 12.35f), new(25.75f, 1.42f, 12.04f)),
+            ("d_monitoreo", new(12.1f, 1.62f, 9.55f), new(13.9f, 1.7f, 9.58f)),
+            ("d_oficina_sur", new(11.4f, 1.62f, 9.3f), new(11.1f, .6f, 11.8f)),
+            ("d_maq_tablero", new(28.10f, 1.60f, -21.75f), new(29.70f, 1.42f, -21.75f)),
+            ("d_maq_agua", new(29.30f, 1.60f, -22.4f), new(27.40f, 1.35f, -23.6f)),
+            ("d_maq_bomba", new(28.75f, 1.55f, -23.9f), new(27.70f, .45f, -25.0f)),
+            ("d_maq_caldera", new(28.30f, 1.60f, -24.9f), new(28.95f, 1.0f, -26.6f)),
+            ("d_maq_banco", new(28.25f, 1.60f, -24.7f), new(29.55f, .95f, -25.4f)),
+            ("d_maq_filtro", new(28.95f, 1.60f, -20.6f), new(27.75f, .75f, -21.5f)),
+            ("d_maq_salida", new(28.40f, 1.62f, -25.6f), new(28.6f, 1.3f, -20.0f)),
+            ("d_maq_techo_afuera", new(22.5f, 7.5f, -4.0f), new(28.5f, 2f, -23f)),
+            ("d_camara_afuera", new(18.9f, 1.9f, 4.6f), new(20.6f, 2.6f, 5.7f)),
             ("d_estantes", new(-21.4f, 1.62f, -9.2f), new(-19.4f, 1.3f, -13.5f)),
         };
 
@@ -88,7 +101,7 @@ namespace Nbp.EditorTools
             {
                 if (filtro.Length > 0 && !filtro.Any(n.Contains)) { continue; }
                 float h = n.Contains("noche") ? 21f : 10f, luz = Sol.Luz(h);
-                bool dentro = !new[] { "entrada", "patio", "juegos", "pasillo", "noche", "explanada", "jardin", "afuera", "sentencias", "clave", "Teclear", "cafeteria_afuera" }.Any(n.Contains);
+                bool dentro = !new[] { "entrada", "patio", "juegos", "pasillo", "noche", "explanada", "jardin", "afuera", "sentencias", "clave", "Teclear", "cafeteria_afuera", "maquinas_afuera" }.Any(n.Contains);
                 ciclo.sol.transform.rotation = luz > 0.1f ? Quaternion.Euler(Sol.Elevacion(h), Sol.Azimut(h), 0) : Quaternion.Euler(55, 35, 0);
                 ciclo.sol.intensity = luz > 0.1f ? 1.25f : 0.22f;
                 CicloDiaNoche.Ambiente(luz, 0f, dentro);

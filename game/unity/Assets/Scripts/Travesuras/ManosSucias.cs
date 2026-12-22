@@ -61,8 +61,8 @@ namespace Nbp
             {
                 if (I == null) return "";
                 var c = new List<string>();
-                if (I.nivel[0] >= Delacion.SeNota) c.Add("amarillo");
-                if (I.nivel[1] >= Delacion.SeNota) c.Add("café");
+                if (I.nivel[0] >= Delacion.SeNota) c.Add("pipí");
+                if (I.nivel[1] >= Delacion.SeNota) c.Add("popó");
                 if (I.nivel[2] >= Delacion.SeNota) c.Add("rojo");
                 return c.Count > 1 ? string.Join(", ", c.GetRange(0, c.Count - 1)) + " y " + c[^1] : string.Join("", c);
             }

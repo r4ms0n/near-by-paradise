@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Nbp
 {
-    public enum Motivo { Amarillo, Cafe, Embarrada, Manos }
+    public enum Motivo { Amarillo, Cafe, Embarrada, Manos, Grabada }
 
     /// <summary>
     /// Quejas que le levantaron a la maestra en dirección. Mientras haya una pendiente tiene que ir a ver a la directora,
@@ -24,7 +24,7 @@ namespace Nbp
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Olvidar() { pendientes.Clear(); Total = 0; }
 
-        public static string Situacion(Motivo m) => m switch { Motivo.Amarillo => "directora-amarillo", Motivo.Cafe => "directora-cafe", Motivo.Manos => "directora-manos", _ => "directora-embarrada" };
+        public static string Situacion(Motivo m) => m switch { Motivo.Amarillo => "directora-amarillo", Motivo.Cafe => "directora-cafe", Motivo.Manos => "directora-manos", Motivo.Grabada => "directora-grabada", _ => "directora-embarrada" };
 
         public static void Levantar(Motivo m, string lugar, string zona)
         {

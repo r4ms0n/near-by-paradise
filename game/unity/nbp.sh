@@ -19,6 +19,7 @@
 #              nbp.sh prueba recorrido   (guarda una captura por parada en Builds/recorrido/)
 #              nbp.sh prueba muebles | papel | cuerpo | embarrar | intendenta | asco | correcciones | dianoche | travesura | tv | objetos | alberca | apagadores | toalla | manos | taza
 #                              vida | diarrea | dinero | guardado (con --es nbpSigue 1) | sentarse
+#                              catastrofe | juana | timbre | camaras | caseta | apertura | direccion
 #            se le pueden pasar extras: nbp.sh prueba travesura --es nbpSens 2
 set -euo pipefail
 

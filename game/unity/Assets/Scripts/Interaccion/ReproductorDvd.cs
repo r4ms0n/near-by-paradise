@@ -39,6 +39,7 @@ namespace Nbp
         public override void Usar(Manos manos)
         {
             if (Ocupado) return;
+            if (!Energia.HayEn(transform.position)) { Hud.I?.Aviso("No prende: no hay corriente."); return; }
             if (Puesto < 0) StartCoroutine(Cambiar(0));
             else if (tv.Reproduciendo) tv.Pausar();
             else tv.Seguir();
@@ -46,7 +47,7 @@ namespace Nbp
 
         public override void Usar2(Manos manos)
         {
-            if (!Ocupado && Puesto >= 0) StartCoroutine(Cambiar(Siguiente(Puesto, discos.Length)));
+            if (!Ocupado && Puesto >= 0 && Energia.HayEn(transform.position)) StartCoroutine(Cambiar(Siguiente(Puesto, discos.Length)));
         }
 
         IEnumerator Cambiar(int cual)

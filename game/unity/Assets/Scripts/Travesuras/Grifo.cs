@@ -62,6 +62,7 @@ namespace Nbp
         public override void Usar(Manos manos)
         {
             if (Abierto) Cerrar();
+            else if (!CuartoDeMaquinas.HayAgua(transform.position)) Hud.I?.Aviso($"Solo sale aire: {CuartoDeMaquinas.PorQueNoHay(transform.position)}.");
             else Abrir();
         }
 
@@ -90,6 +91,8 @@ namespace Nbp
         void Update()
         {
             if (!Abierto) return;
+            CuartoDeMaquinas.Gastar(transform.position, Tinacos.Llave * Time.deltaTime);
+            if (!CuartoDeMaquinas.HayAgua(transform.position)) { Cerrar(); return; }
             Charco.Crecer(Time.deltaTime * 0.045f);
             reloj += Time.deltaTime;
             if (reloj >= intervaloReporte)

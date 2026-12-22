@@ -54,6 +54,8 @@ namespace Nbp
         {
             EnAgua = true;
             Salpicar(0.6f);
+            string agua = CuartoDeMaquinas.I != null ? CuartoDeMaquinas.I.Caldera.AlEntrar : null;
+            if (Vestuario.ConTraje && agua != null) Hud.I?.Aviso(agua);
             if (!Vestuario.ConTraje) Hud.I?.Aviso("¡Te metiste con todo y ropa! Quedaste empapada.");
             Debug.Log($"[NBP] alberca: en el agua · {(Vestuario.ConTraje ? "con traje" : "con ropa")}");
         }

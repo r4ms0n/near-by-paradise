@@ -278,6 +278,79 @@ namespace Nbp
                 "Ya lo limpiaron por usted. Dé las gracias y no lo repita.",
                 "Váyase a su salón, y que sea la última.",
             },
+            ["intendenta-abre"] = new[]
+            {
+                "Luces listas, agua lista… y yo sin mi café.",
+                "A ver, bomba, no me falles hoy.",
+                "Ya quedó. Si se va la luz, no fui yo.",
+            },
+            ["directora-grabada"] = new[]
+            {
+                "Vi la cámara, maestra. Dos veces. Y me tuve que ir por un café.",
+                "¿Usted cree que esas cámaras son de adorno?",
+                "Salió muy bien en el video. Lástima de lo que estaba haciendo.",
+                "Le puse pausa, maestra. Justo en la peor parte.",
+                "La tecnología no perdona, y yo tampoco.",
+            },
+            ["directora-camaras"] = new[]
+            {
+                "Esas grabaciones las veo yo, gracias.",
+                "¿Qué busca ahí, maestra? ¿Algo que borrar?",
+            },
+            ["directora-llaves"] = new[]
+            {
+                "Esas llaves no son suyas. Déjelas donde estaban.",
+                "¿A dónde va con mi llavero?",
+            },
+            ["directora-sinluz"] = new[]
+            {
+                "¿Y ahora qué le pasa al timbre?",
+                "¿Quién apagó esto? ¡Que alguien vaya a máquinas!",
+            },
+            ["juana-saludo"] = new[]
+            {
+                "Pásele, maestra. ¿Qué le sirvo?",
+                "¡Buenas! Hoy los molletes salieron doraditos.",
+                "Ande, siéntese, que trae cara de no haber comido.",
+                "¿Lo de siempre, maestra? ¿O hoy sí se anima con los tacos?",
+            },
+            ["juana-venta"] = new[]
+            {
+                "Aquí tiene, calientito. ¡Provecho!",
+                "Buena elección. Ese lo hice yo.",
+                "Con confianza, maestra: las salsas están en la mesa.",
+                "Le puse un poquito más, no le diga a la directora.",
+            },
+            ["juana-chatarra"] = new[]
+            {
+                "Eso no alimenta, pero cómo gusta, ¿verdad?",
+                "¿Otra vez chatarra? Luego no se queje de la panza.",
+                "Bueno… es su estómago, no el mío.",
+            },
+            ["juana-ayunas"] = new[]
+            {
+                "¿En ayunas? Uy, maestra. Tenga el baño cerca.",
+                "Eso sin comida cae de peso… y sale volando.",
+                "Se lo vendo, pero yo no limpio.",
+            },
+            ["juana-manos"] = new[]
+            {
+                "Con esas manos no le vendo ni agua. ¡Lávese!",
+                "¡Ay, no! ¿Qué agarró? Vaya al lavabo primero.",
+                "En mi barra no se pone eso, maestra.",
+            },
+            ["juana-pedo"] = new[]
+            {
+                "¡Maestra! ¡Que aquí se come!",
+                "Eso no fue la olla de los frijoles…",
+                "Ventile, ventile. ¡Qué barbaridad!",
+            },
+            ["juana-vio"] = new[]
+            {
+                "¡En mi cafetería no! Ahorita mismo le aviso a la directora.",
+                "¡Lo vi todo, maestra! ¡Qué cochinada!",
+                "Yo aquí sirvo comida, ¿cómo se atreve?",
+            },
         };
 
         static readonly Dictionary<string, Queue<int>> pendientes = new();

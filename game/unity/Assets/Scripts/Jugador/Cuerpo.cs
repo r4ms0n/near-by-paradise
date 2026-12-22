@@ -58,6 +58,7 @@ namespace Nbp
             var porQue = PorQueAquiNo();
             if (porQue != null) { Hud.I?.Aviso(porQue + " Espera a otro momento."); return; }
             if (Sentarse.I.Sentada) { Hud.I?.Aviso("Primero levántate."); return; }
+            if (VidaMaestra.I.Digestion.Catastrofe) { proximaVez = Time.time + 8f; Reventar(); return; }
             var enMano = Manos.I.PrendaEnMano;
             if (enMano != null && enMano.Datos.tipo != TipoPrenda.Toalla && !enMano.Datos.Tiene(que)) { proximaVez = Time.time + 2f; enMano.Ensuciar(que); return; }
             if (!VidaMaestra.Puede(que)) return;
@@ -91,6 +92,7 @@ namespace Nbp
         public void Accidente()
         {
             Sentarse.I.Levantarse();
+            if (VidaMaestra.I.Digestion.Catastrofe) { Reventar(); return; }
             bool conTraje = Vestuario.ConTraje;
             Piso(out var donde);                                       // si no hay piso enfrente, donde está parada
             Disimulo.I.Hacer(Escena.Diarrea, () =>
@@ -102,16 +104,40 @@ namespace Nbp
             });
         }
 
+        /// Con las tres barras hasta el tope: sale todo junto y salpica lo que haya cerca. Tampoco se ve; se oye, y queda la evidencia.
+        void Reventar()
+        {
+            Piso(out var donde);
+            var pies = transform.position;
+            bool conTraje = Vestuario.ConTraje;
+            Disimulo.I.Hacer(Escena.Catastrofe, () =>
+            {
+                if (Diarrea.Activa) Diarrea.I.Terminar(enLaTaza: false);
+                VidaMaestra.I.Digestion.Vaciar();
+                foreach (var que in new[] { EstadoPapel.Pipi, EstadoPapel.Popo })
+                {
+                    Ensuciarse(que);
+                    ManosSucias.Ensuciar(que, 0.2f);
+                    if (conTraje) Vestuario.Traje.Manchar(que);
+                }
+                int superficies = Salpicado.Reventar(pies, materiales, Random.Range(1, 1 << 20));
+                Aparece(EstadoPapel.Popo, donde, 1f, enorme: true);
+                Debug.Log($"[NBP] catástrofe: {superficies} superficies salpicadas");
+                Hud.I?.Aviso("¡Catástrofe! Quedó por todos lados…", 4.5f);
+            });
+        }
+
         /// En la taza, como se debe: no deja evidencia si después jala la palanca. alTerminar(enorme).
         public void UsarTaza(System.Action<bool> alTerminar)
         {
             var porQue = PorQueAquiNo();
             if (porQue != null) { Hud.I?.Aviso(porQue + " Ve a otro baño."); return; }
-            bool suelta = Diarrea.Activa, popo = VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Popo);
-            Disimulo.I.Hacer(suelta ? Escena.Diarrea : popo ? Escena.Cafe : Escena.Amarillo, () =>
+            bool todo = VidaMaestra.I.Digestion.Catastrofe, suelta = Diarrea.Activa || todo, popo = VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Popo);
+            Disimulo.I.Hacer(todo ? Escena.Catastrofe : suelta ? Escena.Diarrea : popo ? Escena.Cafe : Escena.Amarillo, () =>
             {
-                if (suelta) Diarrea.I.Terminar(enLaTaza: true);
+                if (Diarrea.Activa) Diarrea.I.Terminar(enLaTaza: true);
                 else foreach (var que in new[] { EstadoPapel.Pipi, EstadoPapel.Popo }) VidaMaestra.Gastar(que, Gasto.Taza);
+                if (todo) VidaMaestra.I.Digestion.Vaciar();
                 alTerminar(suelta);
             });
         }

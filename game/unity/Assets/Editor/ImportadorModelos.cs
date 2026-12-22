@@ -250,8 +250,8 @@ namespace Nbp.EditorTools
             t.maxTextureSize = 1024;
             t.mipmapEnabled = true;
             t.anisoLevel = 4;
-            t.wrapMode = assetPath.Contains("/Lomos/") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Dibujos/") || assetPath.Contains("/tela_") || assetPath.Contains("/Follaje") || assetPath.Contains("/PastoHoja/") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
-            t.alphaIsTransparency = assetPath.Contains("/rastro_") || assetPath.Contains("/tela_") || assetPath.Contains("/charquito") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Follaje");
+            t.wrapMode = assetPath.Contains("/Lomos/") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Dibujos/") || assetPath.Contains("/tela_") || assetPath.Contains("/salpica_") || assetPath.Contains("/Follaje") || assetPath.Contains("/PastoHoja/") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+            t.alphaIsTransparency = assetPath.Contains("/rastro_") || assetPath.Contains("/salpica_") || assetPath.Contains("/tela_") || assetPath.Contains("/charquito") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Follaje");
             if (assetPath.Contains("/Follaje")) { t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = 0.5f; }
             if (assetPath.Contains("_normal.")) t.textureType = TextureImporterType.NormalMap;
             else if (assetPath.EndsWith("_mascara.png") || assetPath.EndsWith("_ao.jpg")) t.sRGBTexture = false;

@@ -45,6 +45,21 @@ namespace Nbp
         public override Gesto Gesto2 => Gesto.Frotar;
         public override void Usar2(Manos manos) => ManosSucias.I.Lavar();
 
+        void Poner(bool abierto)
+        {
+            Abierto = abierto;
+            chorro.Abrir(abierto);
+            if (abierto) sonido.Play(); else sonido.Stop();
+        }
+
+        /// Abierta gasta el tinaco; si se vacía, deja de salir.
+        void Update()
+        {
+            if (!Abierto) return;
+            CuartoDeMaquinas.Gastar(transform.position, (regadera ? Tinacos.Regadera : Tinacos.Llave) * Time.deltaTime);
+            if (!CuartoDeMaquinas.HayAgua(transform.position)) Poner(false);
+        }
+
         public override void Usar(Manos manos)
         {
             if (descompuesto)
@@ -54,9 +69,14 @@ namespace Nbp
                 Debug.Log($"[NBP] mueble: {name} descompuesto");
                 return;
             }
-            Abierto = !Abierto;
-            chorro.Abrir(Abierto);
-            if (Abierto) sonido.Play(); else sonido.Stop();
+            if (!Abierto && !CuartoDeMaquinas.HayAgua(transform.position))
+            {
+                sonido.PlayOneShot(Sonidos.Puerta(), 0.4f);
+                Hud.I?.Aviso($"Solo sale aire: {CuartoDeMaquinas.PorQueNoHay(transform.position)}.");
+                Debug.Log($"[NBP] mueble: {name} sin agua");
+                return;
+            }
+            Poner(!Abierto);
             if (Abierto && regadera) Cuerpo.I?.Enjuagar();
             Debug.Log($"[NBP] mueble: {name} {(Abierto ? "abierto" : "cerrado")}");
         }

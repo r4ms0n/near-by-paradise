@@ -22,6 +22,10 @@ namespace Nbp
         public const float HambrePorHora = 5f, AlivioPorHora = 4f, Hambrienta = 10f;
         /// Revolver dos cosas pesadas en menos de dos horas cae peor que la suma.
         public const float Revoltura = 10f, HorasDeRevoltura = 2f;
+        /// Papaya o café sin nada de comida en la panza.
+        public const float EnAyunas = 20f;
+        /// Con todo así de lleno, lo que sale es una catástrofe.
+        public const float Reboza = 95f;
 
         /// Algo que comió y todavía no termina de bajar.
         [Serializable]
@@ -39,9 +43,24 @@ namespace Nbp
         {
             comida = Mathf.Min(Lleno, comida + p.llena);
             float extra = p.riesgo;
+            if (EstaEnAyunas(p)) extra += EnAyunas;
             if (p.riesgo > 0f && enCamino.Exists(x => x.riesgo > 0f && x.id != p.id && x.edad < HorasDeRevoltura)) extra += Revoltura;
             riesgo = Mathf.Min(Lleno, riesgo + extra);
             enCamino.Add(new Porcion { id = p.id, amarillo = p.amarillo, cafe = p.cafe, riesgo = extra });
+        }
+
+        /// Algo que afloja el estómago y ninguna comida de verdad en las últimas horas.
+        public bool EstaEnAyunas(Platillo p) => p.laxante && !enCamino.Exists(x => x.edad < HorasDeRevoltura && Menu.Por(x.id) is { Asienta: true });
+
+        /// Las tres barras hasta el tope.
+        public bool Catastrofe => amarillo >= Reboza && cafe >= Reboza && riesgo >= Reboza;
+
+        /// Después de la catástrofe no queda nada.
+        public void Vaciar()
+        {
+            Soltar();
+            amarillo = 0f;
+            foreach (var p in enCamino) p.amarillo = 0f;
         }
 
         static float Llegado(float edad, float desde, float hasta) => Mathf.Clamp01((edad - desde) / (hasta - desde));

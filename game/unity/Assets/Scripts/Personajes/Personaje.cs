@@ -39,7 +39,7 @@ namespace Nbp
         protected float agachada;
         /// Sentada en una silla (la directora en su escritorio).
         protected virtual bool Sentada => false;
-        float ascoVisto, agachadaVista;
+        float ascoVisto, agachadaVista, sentadaVista = -1f;
 
         public bool Ocupada => rutina != null;
         public float Asco => ascoVisto;
@@ -247,19 +247,21 @@ namespace Nbp
             agachadaVista = Mathf.MoveTowards(agachadaVista, agachada, Time.deltaTime * 2.5f);
             float susto = Mathf.Sin(Mathf.Clamp01((golpeHasta - t) / 0.7f) * Mathf.PI);
             Pintar(caminando ? Mathf.Sin(fase) : 0f, susto, ascoVisto, agachadaVista, t);
-            if (Sentada && !caminando) Sentar();
+            float meta = Sentada && !caminando ? 1f : 0f;
+            sentadaVista = sentadaVista < 0f ? meta : Mathf.MoveTowards(sentadaVista, meta, Time.deltaTime * 1.8f);      // se levanta y se sienta sin brincar
+            if (sentadaVista > 0f) Sentar(Mathf.SmoothStep(0f, 1f, sentadaVista));
         }
 
         /// Baja la cadera al asiento y dobla cadera y rodillas.
-        void Sentar()
+        void Sentar(float k = 1f)
         {
             var x = Vector3.right;
             float baja = Mathf.Max(0, caderaReposo.y - 0.56f);
-            cadera.position = transform.TransformPoint(caderaReposo + Vector3.down * baja);
+            cadera.position = transform.TransformPoint(caderaReposo + Vector3.down * (baja * k));
             foreach (var (muslo, pierna, pie) in new[] { (musloIzq, pantorrillaIzq, pieIzq), (musloDer, pantorrillaDer, pieDer) })
             {
-                Poner(muslo, Quaternion.AngleAxis(84f, x));
-                Poner(pierna, Quaternion.AngleAxis(-80f, x), muslo);
+                Poner(muslo, Quaternion.AngleAxis(84f * k, x));
+                Poner(pierna, Quaternion.AngleAxis(-80f * k, x), muslo);
                 Poner(pie, Quaternion.identity);
             }
         }

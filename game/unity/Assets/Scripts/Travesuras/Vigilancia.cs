@@ -50,7 +50,7 @@ namespace Nbp
                 descubiertas.Add(e);
                 string lugar = sala?.nombre ?? "el patio";
                 Debug.Log($"[NBP] descubierto: {e.Queja} en {lugar} por {gente}");
-                if (LaAcusan(e.Anonima && !ManosSucias.Hay, e.VistaEnElActo, azar.NextDouble(), GestorTravesuras.I.sensibilidad))
+                if (LaAcusan(e.Anonima && !ManosSucias.Hay, e.VistaEnElActo || SistemaCamaras.I.Cinta.HayPrueba(e.Punto), azar.NextDouble(), GestorTravesuras.I.sensibilidad))
                 {
                     Hud.I?.Aviso($"¡Encontraron lo que dejaste! ({lugar})");
                     Quejas.Levantar(e.Queja.Value, lugar, e.Zona);

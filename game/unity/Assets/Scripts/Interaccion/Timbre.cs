@@ -34,6 +34,7 @@ namespace Nbp
             var reloj = CicloDiaNoche.I != null ? CicloDiaNoche.I.Reloj : null;
             bool enHorario = reloj != null && HorarioEscolar.EsHoraDeTimbre(reloj.Hora, reloj.FinDeSemana);
             Sonar();
+            if (!Energia.Hay(Energia.Timbre)) { Hud.I?.Aviso("No suena: el timbre no tiene corriente."); return; }
             if (enHorario) return;
             FueraDeHorario++;
             Hud.I?.Aviso("¡Riiing! Tocaste el timbre fuera de horario.");
@@ -43,22 +44,30 @@ namespace Nbp
             });
         }
 
+        /// El de cada bloque del día, con el aviso de qué toca.
+        public void SonarPorHorario()
+        {
+            Sonar(automatico: true);
+            if (Energia.Hay(Energia.Timbre)) Hud.I?.Aviso(HorarioEscolar.AvisoDeTimbre(CicloDiaNoche.I.Reloj.Hora));
+        }
+
         public void Sonar(bool automatico = false)
         {
+            if (!Energia.Hay(Energia.Timbre)) { Debug.Log("[NBP] timbre: sin corriente"); return; }
             Sonadas++;
-            float dura = automatico ? 1.2f : 2.5f;
+            float dura = Sonidos.DuraTimbre;
             sonandoHasta = Time.time + dura + 0.1f;
             // el del horario es discreto; el de la travesura se oye en todo el kinder
             sonido.spatialBlend = automatico ? 0.85f : 0.65f;
             sonido.maxDistance = automatico ? 45f : 90f;
-            sonido.PlayOneShot(Sonidos.Timbre(dura), automatico ? 0.45f : 0.9f);
+            sonido.PlayOneShot(Sonidos.Timbre(), automatico ? 0.6f : 0.9f);
             Debug.Log($"[NBP] timbre: {(automatico ? "horario" : "tocado")} · {(CicloDiaNoche.I != null ? CicloDiaNoche.I.Reloj.Texto : "")}");
         }
 
         void Update()
         {
             if (!Sonando) { transform.localRotation = inicial; return; }
-            transform.localRotation = inicial * Quaternion.Euler(0, 0, Mathf.Sin(Time.time * 140f) * 2.5f);
+            transform.localRotation = inicial * Quaternion.Euler(0, 0, Mathf.Sin(Time.time * 60f) * 1.2f);
         }
     }
 }

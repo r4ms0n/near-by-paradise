@@ -58,8 +58,8 @@ namespace Nbp
             if (HorarioEscolar.TimbreEntre(antes, Reloj.Hora, Reloj.FinDeSemana) && Timbre.I != null)
             {
                 TimbresAutomaticos++;
-                Timbre.I.Sonar(automatico: true);
-                Hud.I?.Aviso(HorarioEscolar.AvisoDeTimbre(Reloj.Hora));
+                // lo toca la directora, levantándose; si su oficina no está cargada, se da por hecho
+                if (Directora.I == null || !Directora.I.Toca()) Timbre.I.SonarPorHorario();
             }
             var p = Reloj.Periodo;
             if (p != ultimoPeriodo)
@@ -123,7 +123,7 @@ namespace Nbp
                 if (elev <= 0f) sol.intensity *= nivel;        // la luna no lleva sombras: sin esto alumbraría un cuarto a oscuras
             }
 
-            bool encender = luz < 0.35f;
+            bool encender = luz < 0.35f && Energia.Hay(Energia.Faroles);
             if (encender != FarolesEncendidos || !farolesIniciados)
             {
                 farolesIniciados = true;

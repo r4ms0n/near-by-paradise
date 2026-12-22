@@ -18,7 +18,7 @@ namespace Nbp
             panel.type = Image.Type.Sliced;
             Hud.Centrar(panel.rectTransform, new Vector2(0, 1), new Vector2(195, -196), new Vector2(330, 172));
             var b = panel.gameObject.AddComponent<Barras>();
-            (string, string)[] cuales = { ("Comida", "#5BC17F"), ("Amarillo", "#D9A81E"), ("Café", "#9A6231"), ("Diarrea", "#C98A2B") };
+            (string, string)[] cuales = { ("Comida", "#5BC17F"), ("Pipí", "#D9A81E"), ("Popó", "#9A6231"), ("Diarrea", "#C98A2B") };
             for (int i = 0; i < cuales.Length; i++) b.barras[i] = Una(panel.rectTransform, cuales[i].Item1, Graficos.Hex(cuales[i].Item2), -28f - i * 38.5f);
             return b;
         }

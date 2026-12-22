@@ -21,6 +21,6 @@ namespace Nbp
         public bool Tiene(EstadoPapel e) => e == EstadoPapel.Popo ? cafe : amarillo;
         public void Manchar(EstadoPapel e) { if (e == EstadoPapel.Popo) cafe = true; else if (e == EstadoPapel.Pipi) amarillo = true; }
         public string Colores => Colorear(amarillo, cafe);
-        public static string Colorear(bool amarillo, bool cafe) => amarillo && cafe ? "amarillo y café" : cafe ? "café" : amarillo ? "amarillo" : "nada";
+        public static string Colorear(bool amarillo, bool cafe) => amarillo && cafe ? "pipí y popó" : cafe ? "popó" : amarillo ? "pipí" : "nada";
     }
 }

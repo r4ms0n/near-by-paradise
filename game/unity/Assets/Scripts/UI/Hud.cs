@@ -113,8 +113,9 @@ namespace Nbp
             string traje = Vestuario.ConTraje ? (Vestuario.Traje.Sucia ? "Traje de baño sucio" : "Traje de baño") : null;
             string sucia = Cuerpo.I != null && Cuerpo.I.Sucia ? $"Sucia de {Cuerpo.I.Colores}: usa una toalla" : null;
             string manos = ManosSucias.Hay ? $"Manos sucias de {ManosSucias.Colores}: lávatelas" : null;
+            string camara = SistemaCamaras.I != null && SistemaCamaras.I.LaVe != null ? $"● Te ve la cámara: {SistemaCamaras.I.LaVe.lugar}" : null;
             string todo = null;
-            foreach (var s in new[] { traje, sucia, manos }) if (s != null) todo = todo == null ? s : $"{todo} · {s}";
+            foreach (var s in new[] { camara, traje, sucia, manos }) if (s != null) todo = todo == null ? s : $"{todo} · {s}";
             return todo;
         }
 
@@ -170,7 +171,7 @@ namespace Nbp
                     titulo = $"{p.nombre} · ${p.precio}", detalle = p.Efecto, boton = "Comprar", apagado = p.precio > dinero,
                     alTocar = () => { if (barra.Comprar(p)) CerrarPaneles(); },
                 });
-            Abrir($"Cafetería · traes ${dinero}", filas);
+            Abrir($"Cafetería · traes ${dinero}", filas, columnas: 2);
         }
 
         /// Rango, dinero y medallas: se abre al tocar el letrero del dinero.
@@ -192,12 +193,14 @@ namespace Nbp
 
         static string Cuantos(int n, string que) => n == 1 ? $"1 {que}" : $"{n} {que}s";
 
-        void Abrir(string titulo, System.Collections.Generic.List<PanelLista.Renglon> filas)
+        void Abrir(string titulo, System.Collections.Generic.List<PanelLista.Renglon> filas, int columnas = 1)
         {
             if (Disimulo.I.Activo) return;
-            lista.Mostrar(titulo, filas);
+            lista.Mostrar(titulo, filas, columnas);
             controlador.Bloqueado = true;
         }
+
+        public void AbrirLista(string titulo, System.Collections.Generic.List<PanelLista.Renglon> filas) => Abrir(titulo, filas);
 
         public bool PanelAbierto => lista.Abierto;
 
@@ -267,8 +270,8 @@ namespace Nbp
                 menuCuerpo.Add(b);
             }
             Opcion("Pedo", Graficos.Hex("#5F8F4E"), -275, () => Cuerpo.I.Pedo());
-            Opcion("Amarillo", Amarillo, -445, () => Cuerpo.I.Dejar(EstadoPapel.Pipi));
-            Opcion("Café", Graficos.Hex("#7A4A21"), -615, () => Cuerpo.I.Dejar(EstadoPapel.Popo));
+            Opcion(Manos.Amarillo, Amarillo, -445, () => Cuerpo.I.Dejar(EstadoPapel.Pipi));
+            Opcion(Manos.Cafe, Graficos.Hex("#7A4A21"), -615, () => Cuerpo.I.Dejar(EstadoPapel.Popo));
             Opcion("Toalla sanitaria", Graficos.Hex("#9C4452"), -785, () => Cuerpo.I.QuitarseToalla());
 
             // subtítulos: sin fondo; un contorno oscuro delgado los hace legibles sobre paredes claras

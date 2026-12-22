@@ -25,7 +25,7 @@ namespace Nbp.EditorTools
         static GameObject modelo;
 
         /// Lo que no proyecta sombra: pisos, techos, lámparas, vidrios… (menos trabajo para el teléfono).
-        static readonly Regex SinSombra = new("^static_(lampara|pasto|terreno|arena|farol_luz|vidrio|calca|letra|cartulina|dibujo|garrafon|dvd_led|impermeable|agua|tubo)|^tv_|^agua_|^tecla_");
+        static readonly Regex SinSombra = new("^static_(lampara|pasto|terreno|arena|farol_luz|vidrio|calca|letra|cartulina|dibujo|garrafon|dvd_led|impermeable|agua|tubo)|^tv_|^agua_|^tecla_|^monitor_|^nivel_|^foco_|^palanca_|^gira_");
 
         static readonly Dictionary<string, (string nombre, string zona)> Salas = new()
         {
@@ -37,6 +37,7 @@ namespace Nbp.EditorTools
             ["direccion"] = ("Dirección", "administracion"),
             ["audiovisual"] = ("Sala audiovisual", "administracion"),
             ["sentencias"] = ("Cuarto de las sentencias", "sentencias"),
+            ["maquinas"] = ("Cuarto de máquinas", "maquinas"),
             ["comedor"] = ("Cafetería", "administracion"),
             ["explanada"] = ("Explanada", ""),
             ["vestidor_maestras"] = ("Vestidor de maestras", "alberca"),
@@ -72,6 +73,7 @@ namespace Nbp.EditorTools
                 ["alberca"] = Zona("alberca", $"{Zonas}/Alberca.unity", CrearAlberca),
                 ["administracion"] = Zona("administracion", $"{Zonas}/Administracion.unity", CrearAdministracion),
                 ["sentencias"] = Zona("sentencias", $"{Zonas}/Sentencias.unity", CrearSentencias),
+                ["maquinas"] = Zona("maquinas", $"{Zonas}/Maquinas.unity", CrearZonaMaquinas),
             };
             foreach (var z in solo.Where(z => z != "patio" && !zonas.ContainsKey(z))) throw new System.Exception($"No conozco la zona «{z}»");
             CrearPrincipal(zonas);
@@ -164,6 +166,8 @@ namespace Nbp.EditorTools
             banco.grupos = BancoSonidos.Nombres.Select(q => new BancoSonidos.Grupo { nombre = q, clips = Grabaciones(q) }).Where(g => g.clips.Length > 0).ToArray();
             sistema.AddComponent<AmbienteSonoro>();
             sistema.AddComponent<Vigilancia>();
+            CrearMaquinas(sistema);
+            sistema.AddComponent<SistemaCamaras>();
             sistema.AddComponent<VidaMaestra>();
             maestra.AddComponent<Nbp.Cuerpo>().materiales = MaterialesDePapel();
             CrearIntendenta();
@@ -179,7 +183,7 @@ namespace Nbp.EditorTools
 
             // ---------------------------------------------------------- puertas exteriores, timbre y juegos
             foreach (var t in Todos("puerta_").Where(t => !t.name.EndsWith("_dentro")))
-                PuertaHacia(t, "la puerta", conClave: t.name == "puerta_sentencias");
+                PuertaHacia(t, "la puerta", conClave: t.name == "puerta_sentencias", grados: t.name == "puerta_cafeteria" ? 90f : 100f);
             T("puerta_sentencias").GetComponent<PuertaConClave>().teclado = T("teclado_sentencias");
             Ambientar();
             T("timbre").gameObject.AddComponent<Timbre>();   // solo suena: el botón está en dirección
@@ -359,6 +363,7 @@ namespace Nbp.EditorTools
             Tele(T("tv_audiovisual"));
             Dvds();
             CrearDirectora();
+            CrearOficina();
             CrearCafeteria();
             Marcar<BotonTimbre>(T("boton_timbre"), Vector3.zero, new Vector3(0.12f, 0.2f, 0.16f));
             var cubeta = T("objeto_cubeta").gameObject;
@@ -380,8 +385,118 @@ namespace Nbp.EditorTools
             var caja = Marcar<Cafeteria>(T("caja_cafeteria"), Vector3.zero, new Vector3(0.44f, 0.42f, 0.42f));
             caja.muestras = muestras;
             caja.texto = "Comprar en la caja";
+            CrearJuana(muestras);
             var olvidada = T("comida_" + Menu.Olvidada);
             Marcar<TortaOlvidada>(olvidada, new Vector3(0, 0.07f, 0), new Vector3(0.26f, 0.20f, 0.28f));
+        }
+
+        /// Juana, detrás de la barra y viendo a los clientes. Se puede apuntar a la caja a través de ella.
+        static void CrearJuana(MeshFilter[] muestras)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Modelos/Personajes/juana.fbx"));
+            go.name = "Juana";
+            var p = T("npc_juana").position;
+            go.transform.SetPositionAndRotation(new Vector3(p.x, 0.03f, p.z), Quaternion.Euler(0, 90f, 0));     // los modelos miran hacia su -z: así ve al poniente
+            var cap = go.AddComponent<CapsuleCollider>();
+            cap.center = new Vector3(0, 0.79f, 0); cap.height = 1.58f; cap.radius = 0.26f;
+            go.AddComponent<Testigo>();
+            go.AddComponent<Juana>().voces = Voces("juana");
+            // pedirle a ella es lo mismo que ir a la caja
+            var pedido = go.AddComponent<Cafeteria>();
+            pedido.muestras = muestras;
+            pedido.texto = "Pedirle a Juana";
+        }
+
+        /// Monitoreo y lo demás que se usa en la oficina de la directora.
+        static void CrearOficina()
+        {
+            var m = Marcar<Monitoreo>(T("monitoreo"), Vector3.zero, new Vector3(0.14f, 0.80f, 1.12f));
+            m.pantallas = Enumerable.Range(0, 4).Select(i => T($"monitor_{i}").GetComponent<Renderer>()).ToArray();
+            m.material = NbpRebanada.Unlit("Pantalla TV");
+            foreach (var r in m.pantallas) Object.DestroyImmediate(r.GetComponent<Collider>());
+            void Cosa(string punto, Cosa cual, Vector3 tam) => Marcar<CosaDireccion>(T(punto), Vector3.zero, tam).cosa = cual;
+            Cosa("grabadora", Nbp.Cosa.Grabadora, new Vector3(0.34f, 0.16f, 0.46f));
+            Cosa("telefono_direccion", Nbp.Cosa.Telefono, new Vector3(0.24f, 0.16f, 0.26f));
+            Cosa("expedientes", Nbp.Cosa.Expedientes, new Vector3(0.14f, 0.90f, 0.46f));
+            Cosa("impresora", Nbp.Cosa.Impresora, new Vector3(0.50f, 0.30f, 0.42f));
+            Cosa("caja_fuerte", Nbp.Cosa.CajaFuerte, new Vector3(0.50f, 0.56f, 0.14f));
+            Cosa("microfono", Nbp.Cosa.Microfono, new Vector3(0.18f, 0.30f, 0.20f));
+            Cosa("llavero", Nbp.Cosa.Llavero, new Vector3(0.36f, 0.46f, 0.12f));
+        }
+
+        /// Lo que siempre está: el sistema, de dónde suena la bomba y las bocinas del pasillo.
+        static void CrearMaquinas(GameObject sistema)
+        {
+            sistema.AddComponent<CuartoDeMaquinas>().bomba = T("bomba");
+            foreach (var t in Todos("bocina_").Where(t => t.GetComponent<Renderer>() == null)) t.gameObject.AddComponent<Altavoz>();
+        }
+
+        /// El cuarto de máquinas: un interruptor por circuito, los medidores y todo lo que se usa con la mano.
+        static string CrearZonaMaquinas()
+        {
+            Nueva("kinder_maquinas");
+            var apagado = NbpRebanada.Lit("Foco apagado", "#27402E", 1f, 0.5f);
+            foreach (var t in Todos("interruptor_"))
+            {
+                string id = t.name.Substring("interruptor_".Length);
+                var i = Marcar<Interruptor>(t, new Vector3(0, 0.02f, 0), new Vector3(0.10f, 0.32f, 0.24f));
+                i.circuito = id;
+                i.nombre = id switch { "administracion" => "Oficinas", "banos" => "Baños", "camaras" => "Cámaras", "bomba" => "Bomba de agua", "filtro" => "Filtro de la alberca", "caldera" => "Caldera de la alberca", "general" => "Interruptor general", _ => char.ToUpper(id[0]) + id.Substring(1) };
+                i.palanca = T("palanca_" + id);
+                i.foco = T("foco_" + id).GetComponent<Renderer>();
+                i.apagado = apagado;
+                foreach (var x in new[] { i.palanca, i.foco.transform }) Object.DestroyImmediate(x.GetComponent<Collider>());
+            }
+            foreach (var c in Energia.Circuitos) T("interruptor_" + c);            // avisa si falta alguno
+            void Poner(string punto, TipoAparato tipo, Vector3 tam, string gira = null)
+            {
+                var a = Marcar<Aparato>(T("aparato_" + punto), Vector3.zero, tam);
+                a.tipo = tipo;
+                if (gira == null) return;
+                a.gira = T("gira_" + gira);
+                Object.DestroyImmediate(a.gira.GetComponent<Collider>());
+            }
+            Poner("bomba", TipoAparato.Bomba, new Vector3(0.50f, 0.62f, 1.05f));
+            Poner("valvula_banos", TipoAparato.ValvulaBanos, new Vector3(0.20f, 0.30f, 0.30f), "valvula_banos");
+            Poner("valvula_alberca", TipoAparato.ValvulaAlberca, new Vector3(0.20f, 0.30f, 0.30f), "valvula_alberca");
+            Poner("filtro", TipoAparato.Filtro, new Vector3(0.50f, 0.40f, 0.55f), "filtro");
+            Poner("caldera", TipoAparato.Caldera, new Vector3(0.62f, 0.32f, 0.12f), "caldera");
+            Poner("purga", TipoAparato.Purga, new Vector3(0.22f, 0.24f, 0.32f), "purga");
+            Poner("radio", TipoAparato.Radio, new Vector3(0.22f, 0.26f, 0.40f));
+            Poner("extintor", TipoAparato.Extintor, new Vector3(0.24f, 0.70f, 0.24f));
+            Poner("extractor", TipoAparato.Extractor, new Vector3(0.12f, 0.20f, 0.18f));
+            Poner("trafo", TipoAparato.Transformador, new Vector3(0.14f, 0.90f, 0.60f));
+            var m = new GameObject("Medidores").AddComponent<Medidores>();
+            m.nivelBanos = T("nivel_banos"); m.nivelAlberca = T("nivel_alberca");
+            m.bomba = T("gira_bomba"); m.extractor = T("gira_extractor");
+            m.presionBomba = T("gira_presion_bomba"); m.termometro = T("gira_termometro"); m.presionCaldera = T("gira_presion_caldera");
+            m.mirilla = T("cal_mirilla").GetComponent<Renderer>();
+            m.caldera = T("aparato_caldera"); m.transformador = T("aparato_trafo");
+            foreach (var x in new[] { m.nivelBanos, m.nivelAlberca, m.bomba, m.extractor, m.presionBomba, m.termometro, m.presionCaldera, m.mirilla.transform }) Object.DestroyImmediate(x.GetComponent<Collider>());
+            var llave = T("objeto_llave_inglesa").gameObject;
+            Cuerpo(llave, 0.6f).collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            llave.AddComponent<MeshCollider>().convex = true;
+            llave.AddComponent<Agarrable>().nombre = "la llave inglesa";
+            Ambientar();
+            return GuardarZona($"{Zonas}/Maquinas.unity");
+        }
+
+        static readonly Dictionary<string, string> LugarDeCamara = new() { ["entrada"] = "Entrada", ["pasillo"] = "Pasillo", ["juegos"] = "Patio de juegos", ["explanada"] = "Explanada", ["alberca"] = "Alberca", ["cafeteria"] = "Cafetería" };
+
+        /// Cámaras solo en áreas comunes: si alguna quedara en un baño o vestidor, no se arma la escena.
+        static void Camaras()
+        {
+            foreach (var t in Todos("camara_").Where(t => !t.name.EndsWith("_mira")))
+            {
+                string id = t.name.Substring("camara_".Length);
+                if (!LugarDeCamara.TryGetValue(id, out var lugar)) throw new System.Exception($"La cámara «{id}» no está en la lista de áreas comunes");
+                Object.DestroyImmediate(t.GetComponent<Collider>());
+                var c = t.gameObject.AddComponent<CamaraSeguridad>();
+                c.id = id;
+                c.lugar = lugar;
+                c.mira = T(t.name + "_mira");
+                c.focoApagado = NbpRebanada.Lit("Foco apagado", "#27402E", 1f, 0.5f);
+            }
         }
 
         static string CrearSentencias()
@@ -446,13 +561,13 @@ namespace Nbp.EditorTools
         public static MaterialesPapel MaterialesDePapel() => new()
         {
             limpio = MaterialPapel("limpio", 0.08f), mojado = MaterialPapel("mojado", 0.72f), pipi = MaterialPapel("pipi", 0.35f), popo = MaterialPapel("popo", 0.3f),
-            manchaPipi = MaterialMancha("pipi", 0.75f), manchaPopo = MaterialMancha("popo", 0.45f), rojo = MaterialPapel("rojo", 0.2f), manchaRojo = MaterialMancha("rojo", 0.5f), telaPipi = MaterialTela("pipi"), telaPopo = MaterialTela("popo"), trozo = NbpRebanada.Lit("Trozo", "#5A3617", 1f, 0.42f), charquito = MaterialMancha("charquito", 0.85f),
+            manchaPipi = MaterialMancha("pipi", 0.75f), manchaPopo = MaterialMancha("popo", 0.45f), rojo = MaterialPapel("rojo", 0.2f), manchaRojo = MaterialMancha("rojo", 0.5f), telaPipi = MaterialTela("pipi"), telaPopo = MaterialTela("popo"), trozo = NbpRebanada.Lit("Trozo", "#5A3617", 1f, 0.42f), charquito = MaterialMancha("charquito", 0.85f), salpicaPipi = MaterialMancha("salpica_pipi", 0.8f), salpicaPopo = MaterialMancha("salpica_popo", 0.5f),
         };
 
         static Material MaterialMancha(string como, float brillo)
         {
             var m = NbpRebanada.Lit("Mancha " + como, "#FFFFFF", 0.99f, brillo);      // menos de 1: transparente
-            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Texturas/Papel/{(como == "charquito" ? como : "rastro_" + como)}.png"));
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Texturas/Papel/{(como == "charquito" || como.StartsWith("salpica_") ? como : "rastro_" + como)}.png"));
             EditorUtility.SetDirty(m);
             return m;
         }
@@ -537,7 +652,9 @@ namespace Nbp.EditorTools
             var cap = go.AddComponent<CapsuleCollider>();
             cap.center = new Vector3(0, 0.65f, 0); cap.height = 1.3f; cap.radius = 0.32f;
             go.AddComponent<Testigo>();
-            go.AddComponent<Directora>().voces = Voces("directora");
+            var d = go.AddComponent<Directora>();
+            d.voces = Voces("directora");
+            d.boton = T("boton_timbre");
         }
 
         static void CrearIntendenta()
@@ -553,6 +670,9 @@ namespace Nbp.EditorTools
             p.velocidadCaminar = 1.25f;
             p.casa = casa;
             p.salida = T("intendenta_salida");
+            p.maquinasAfuera = T("maquinas_afuera");
+            p.maquinasDentro = T("maquinas_dentro");
+            p.tablero = T("maquinas_tablero");
             p.vozAsco = Voz("iuggg-intendenta");
             p.voces = Voces("intendenta");
             p.banos = new[] { "maestras", "ninas", "ninos" }.Select(b => new Intendenta.Bano
@@ -662,6 +782,7 @@ namespace Nbp.EditorTools
         public static void Ambientar()
         {
             Asientos();
+            Camaras();
             foreach (var frente in Todos("reloj_").Where(t => t.name.EndsWith("_frente")))
             {
                 var n = frente.name.Substring(0, frente.name.Length - "_frente".Length);
@@ -747,7 +868,7 @@ namespace Nbp.EditorTools
         {
             foreach (var r in modelo.GetComponentsInChildren<Renderer>())
             {
-                if (!r.name.StartsWith("static_") || Regex.IsMatch(r.name, "calca|vidrio|follaje|garrafon")) continue;
+                if (!r.name.StartsWith("static_") || Regex.IsMatch(r.name, "calca|vidrio|follaje|garrafon|letra")) continue;
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.ContributeGI);
                 ((MeshRenderer)r).receiveGI = ReceiveGI.Lightmaps;
             }
@@ -783,7 +904,7 @@ namespace Nbp.EditorTools
             {
                 name = "Interior", bakedGI = true, realtimeGI = false, autoGenerate = false,
                 lightmapper = LightingSettings.Lightmapper.ProgressiveGPU, directionalityMode = LightmapsMode.NonDirectional,
-                lightmapResolution = 16f, lightmapPadding = 3, lightmapMaxSize = 1024, lightmapCompression = LightmapCompression.NormalQuality,
+                lightmapResolution = 16f, lightmapPadding = 3, lightmapMaxSize = 1024, lightmapCompression = LightmapCompression.None,
                 directSampleCount = 32, indirectSampleCount = 256, environmentSampleCount = 128, maxBounces = 3,
                 ao = true, aoMaxDistance = 0.6f, aoExponentIndirect = 1.4f, aoExponentDirect = 0.3f,
             };
@@ -825,7 +946,7 @@ namespace Nbp.EditorTools
             dentro.y = hoja.y = 0;
             float positivo = Vector3.Dot(Quaternion.Euler(0, 90f, 0) * hoja, dentro);
             float negativo = Vector3.Dot(Quaternion.Euler(0, -90f, 0) * hoja, dentro);
-            var p = conClave ? t.gameObject.AddComponent<PuertaConClave>() : t.gameObject.AddComponent<Puerta>();
+            var p = conClave ? t.gameObject.AddComponent<PuertaConClave>() : t.name == "puerta_maquinas" ? t.gameObject.AddComponent<PuertaCaseta>() : t.gameObject.AddComponent<Puerta>();
             p.anguloAbierta = positivo >= negativo ? grados : -grados;
             p.nombre = nombre;
         }

@@ -21,6 +21,7 @@ namespace Nbp.Tests
             {
                 ("agua", 10, 25, 0, 0), ("cafe", 15, 30, 10, 10), ("torta", 35, 0, 30, 5), ("molletes", 30, 0, 25, 5),
                 ("tacos", 25, 0, 35, 25), ("licuado", 30, 20, 35, 40), ("olvidada", 0, 0, 45, 85),
+                ("hotdog", 30, 0, 30, 20), ("papaya", 20, 10, 30, 30), ("refresco", 18, 35, 0, 10),
             };
             foreach (var f in tabla)
             {
@@ -130,6 +131,40 @@ namespace Nbp.Tests
             igual.Comer(Menu.Por("tacos"));
             igual.Comer(Menu.Por("tacos"));
             Assert.AreEqual(50f, igual.riesgo, 0.01f);
+        }
+
+        [Test]
+        public void PapayaOCafeEnAyunasAflojanMas()
+        {
+            foreach (var id in new[] { "papaya", "cafe", "licuado" })
+            {
+                var solo = Vacia(); solo.Comer(Menu.Por(id));
+                Assert.AreEqual(Menu.Por(id).riesgo + Digestion.EnAyunas, solo.riesgo, 0.01f, id);
+                var con = Vacia(); con.Comer(Menu.Por("torta")); float antes = con.riesgo; con.Comer(Menu.Por(id));
+                Assert.Less(con.riesgo - antes, solo.riesgo, id + " con comida cae mejor");
+            }
+            var fruta = Vacia(); fruta.Comer(Menu.Por("sandia"));
+            Assert.AreEqual(Menu.Por("sandia").riesgo, fruta.riesgo, 0.01f);
+        }
+
+        [Test]
+        public void LaCatastrofeNecesitaLasTresBarrasLlenas()
+        {
+            var d = new Digestion { amarillo = 100f, cafe = 100f, riesgo = 100f };
+            Assert.IsTrue(d.Catastrofe);
+            d.riesgo = 60f; Assert.IsFalse(d.Catastrofe);
+            d.riesgo = 100f; d.amarillo = 60f; Assert.IsFalse(d.Catastrofe);
+            d.amarillo = 100f; d.cafe = 60f; Assert.IsFalse(d.Catastrofe);
+            d.cafe = 100f;
+            d.Vaciar();
+            Assert.AreEqual((0f, 0f, 0f), (d.amarillo, d.cafe, d.riesgo));
+        }
+
+        [Test]
+        public void ElPizarronDeBlenderDiceLosMismosPrecios()
+        {
+            var modelo = System.IO.File.ReadAllText("../blender/kinder.py");
+            foreach (var p in Menu.EnVenta) StringAssert.Contains($"(\"{p.id}\", \"{p.nombre}\", {p.precio})", modelo);
         }
 
         [Test]

@@ -20,6 +20,13 @@ namespace Nbp
     ///   vida       sin barra no se puede; comprar, sentarse a comer, que baje y gastarlo
     ///   diarrea    llegar a tiempo a la taza, aguantarse donde hay niños y el accidente
     ///   dinero     entregar al grupo, cobrar, la multa por queja, subir de rango y medallas; «guardado» lo lee en otra corrida (nbpSigue 1)
+    ///   catastrofe con las tres barras llenas en un salón vacío; limpiar una parte
+    ///   juana      saluda, vende, opina y no atiende con las manos sucias
+    ///   timbre     la directora se levanta y lo toca; sin corriente no suena
+    ///   camaras    la graban, la directora la ve al otro día; borrar la cinta a tiempo
+    ///   caseta     cuarto de máquinas: llave, tablero, bomba que se apaga sola, llaves de paso, caldera y demás aparatos
+    ///   apertura   a las 19:30 se apaga todo; a las 7:50 la intendenta lo prende y llena los tinacos
+    ///   direccion  todo lo que se usa en la oficina
     ///   sentarse   todos los asientos del mapa: que se les pueda apuntar, que la vista no quede dentro de nada y que haya dónde pararse
     ///   travesura, tv, objetos   los de la biblioteca (primero camina hasta ella para que cargue)
     /// Todo se reporta en el log con la etiqueta [NBP] prueba.
@@ -67,6 +74,13 @@ namespace Nbp
                 case "diarrea": yield return ProbarDiarrea(); break;
                 case "dinero": yield return ProbarDinero(); break;
                 case "guardado": VerGuardado(); break;
+                case "catastrofe": yield return ProbarCatastrofe(); break;
+                case "juana": yield return ProbarJuana(); break;
+                case "timbre": yield return ProbarTimbre(); break;
+                case "camaras": yield return ProbarCamaras(); break;
+                case "caseta": yield return ProbarCaseta(); break;
+                case "apertura": yield return ProbarApertura(); break;
+                case "direccion": yield return ProbarDireccion(); break;
                 case "sentarse": yield return ProbarAsientos(); break;
                 case "ivette": yield return IrABiblioteca(); yield return VerIvette(); break;
                 default: Log("escenario desconocido"); break;
@@ -1004,9 +1018,11 @@ namespace Nbp
             yield return new WaitForSeconds(3f);
             GestorTravesuras.I.sensibilidad = 2f;
             int quejas = Quejas.Total;
+            ManosSucias.I.Lavar();                                      // con las manos sucias sí la culparían
+            yield return new WaitForSeconds(3f);
             CicloDiaNoche.I.PonerHora(10.6f);
             yield return new WaitForSeconds(2.5f);
-            Log($"en el receso lo encuentran: descubierto {Vigilancia.I.Descubierta(tirado)} · quejas nuevas {Quejas.Total - quejas} (deben ser 0)");
+            Log($"en el receso lo encuentran: descubierto {Vigilancia.I.Descubierta(tirado)} · quejas nuevas {Quejas.Total - quejas} (con las manos limpias deben ser 0)");
             GestorTravesuras.I.sensibilidad = 0f;
 
             // la toalla la limpia y se queda con la mancha
@@ -1072,7 +1088,7 @@ namespace Nbp
             Log("captura menu");
             yield return new WaitForSeconds(3f);
             int antes = Expediente.dinero;
-            FindObjectsByType<UnityEngine.UI.Button>().Where(b => b.name == "Boton").OrderByDescending(b => b.transform.position.y).ElementAt(5).onClick.Invoke();
+            FindObjectsByType<UnityEngine.UI.Button>().First(b => b.name.StartsWith("Boton Licuado")).onClick.Invoke();
             yield return new WaitForSeconds(0.5f);
             Log($"compró {Manos.Cargando?.nombre} · pagó ${antes - Expediente.dinero} · menú abierto {Hud.I.PanelAbierto} · opciones «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»");
             Log("captura licuado_en_la_mano");
@@ -1216,6 +1232,351 @@ namespace Nbp
             Hud.I.CerrarPaneles();
             VidaMaestra.I.Guardar();
             VerGuardado();
+        }
+
+        IEnumerator ProbarCatastrofe()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(15f);
+            yield return IrA("salon_1");
+            Maestra.Teleportar(new Vector3(-25.45f, 0.05f, -7.2f), new Vector3(-25.45f, 1.2f, -6f));      // junto a la puerta, el pizarrón y las bancas
+            Digestion.amarillo = Digestion.cafe = Digestion.riesgo = 100f;
+            yield return new WaitForSeconds(0.6f);
+            Log($"barras: {Barras} · catástrofe {Digestion.Catastrofe}");
+            Log("captura barras_llenas");
+            yield return new WaitForSeconds(3f);
+            Cuerpo.I.Dejar(EstadoPapel.Popo);
+            yield return new WaitForSeconds(2.5f);
+            Log("captura catastrofe_disimulo");
+            while (Disimulo.I.Activo) yield return null;
+            yield return null;
+            var yo = Maestra.transform.position;
+            float lejos = Salpicado.Todos.Count == 0 ? 0f : Salpicado.Todos.SelectMany(s => s.GetComponents<BoxCollider>()).Max(c => Vector3.Distance(c.bounds.center, yo + Vector3.up * 0.8f));
+            Log($"superficies [{string.Join(", ", Salpicado.Todos.Select(s => $"{s.name.Substring(10)} {s.Manchas}"))}] · la más lejana a {lejos:F1} m · en el piso {Necesidad.Todas.Count} · {Barras} · {MedidorFps.Fps:F1} fps");
+            foreach (var (que, mira) in new[] { ("puerta", new Vector3(-25.6f, 1.0f, -6f)), ("piso", new Vector3(-25.2f, 0f, -8.4f)), ("pared", new Vector3(-26.9f, 1.0f, -7.6f)) })
+            {
+                Maestra.Teleportar(new Vector3(-24.9f, 0.05f, -8.1f), mira);
+                yield return new WaitForSeconds(0.6f);
+                Log($"captura catastrofe_{que}");
+                yield return new WaitForSeconds(3f);
+            }
+            if (Salpicado.Todos.Count == 0) yield break;
+            var uno = Salpicado.Todos[0];
+            int antes = Salpicado.Todos.Count, t = 0;
+            Maestra.Teleportar(yo, uno.GetComponent<BoxCollider>().bounds.center);
+            yield return new WaitForSeconds(0.4f);
+            Log($"frente a una: «{Manos.TextoAccion}»");
+            while (uno != null && t < 10) { uno.Usar(Manos); t++; yield return new WaitForSeconds(0.3f); }
+            Log($"limpiar una superficie: {t} tallones · de {antes} a {Salpicado.Todos.Count}");
+            // que la intendenta también pueda
+            CicloDiaNoche.I.PonerHora(16f);
+            yield return null;
+            Time.timeScale = 5f;
+            float limite = Time.time + 400f;
+            while (Intendenta.I.EnTurno && Time.time < limite) yield return null;
+            Time.timeScale = 1f;
+            Log($"después del turno de las 16:00: superficies {Salpicado.Todos.Count} · en el piso {Necesidad.Todas.Count}");
+        }
+
+        IEnumerator ProbarJuana()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(9f);
+            yield return IrA("cafeteria_barra");
+            Digestion.riesgo = 0f;
+            Digestion.enCamino.Clear();
+            var caja = Buscar<Cafeteria>("caja_cafeteria");
+            Maestra.Teleportar(new Vector3(23.9f, 0.05f, -12.05f), Juana.I.transform.position + Vector3.up * 1.25f);
+            yield return new WaitForSeconds(1.4f);
+            Log($"Juana presente {Juana.I.Presente} · frente a la caja: «{Manos.TextoAccion}»");
+            Log("captura juana");
+            yield return new WaitForSeconds(3f);
+            bool compro = caja.Comprar(Menu.Por("papaya"));
+            yield return new WaitForSeconds(0.6f);
+            Log($"papaya: vendida {compro} · ventas {Juana.I.Ventas}");
+            Log("captura juana_vende");
+            yield return new WaitForSeconds(3f);
+            Manos.Accion2();
+            yield return new WaitForSeconds(3.2f);
+            Log($"papaya en ayunas: riesgo {Digestion.riesgo:F0} (deben ser {Menu.Por("papaya").riesgo + Digestion.EnAyunas:F0})");
+            Hud.I.AbrirMenu(caja);
+            yield return new WaitForSeconds(0.5f);
+            Log("captura menu_nuevo");
+            yield return new WaitForSeconds(3f);
+            Hud.I.CerrarPaneles();
+            ManosSucias.Ensuciar(EstadoPapel.Popo, 0.5f);
+            yield return new WaitForSeconds(0.3f);
+            Log($"con las manos sucias: vendida {caja.Comprar(Menu.Por("agua"))} (debe ser False)");
+            CicloDiaNoche.I.PonerHora(17f);
+            yield return new WaitForSeconds(0.5f);
+            Log($"a las 17:00: presente {Juana.I.Presente} · autoservicio {caja.Comprar(Menu.Por("agua"))}");
+        }
+
+        IEnumerator ProbarTimbre()
+        {
+            var ciclo = CicloDiaNoche.I;
+            ciclo.PonerHora(10.45f);
+            yield return IrA("direccion");
+            Maestra.Teleportar(new Vector3(10.4f, 0.05f, -9.0f), new Vector3(12.9f, 1.1f, -11f));
+            yield return new WaitForSeconds(1f);
+            var sentada = Directora.I.transform.position;
+            int antes = Timbre.I.Sonadas;
+            ciclo.PonerHora(10.495f);
+            float limite = Time.time + 25f;
+            while (Directora.I.VecesQueToco == 0 && Time.time < limite) yield return null;
+            Log($"directora tocó {Directora.I.VecesQueToco} · a {Vector3.Distance(sentada, Directora.I.transform.position):F1} m de su silla · sonó {Timbre.I.Sonadas - antes} · {ciclo.Reloj.Texto}");
+            Log("captura directora_timbre");
+            while (Directora.I.Ocupada && Time.time < limite + 10f) yield return null;
+            yield return new WaitForSeconds(1.5f);
+            Log($"de regreso a {Vector3.Distance(sentada, Directora.I.transform.position):F2} m de su silla");
+            Log("captura directora_sentada");
+            yield return new WaitForSeconds(3f);
+            Energia.Poner(Energia.Timbre, false);
+            antes = Timbre.I.Sonadas;
+            ciclo.PonerHora(10.995f);
+            limite = Time.time + 25f;
+            while (Directora.I.VecesQueToco == 1 && Time.time < limite) yield return null;
+            yield return new WaitForSeconds(1f);
+            Log($"sin corriente: lo tocó {Directora.I.VecesQueToco == 2} · sonó {Timbre.I.Sonadas - antes} (deben ser 0)");
+            Energia.Normal();
+            yield return IrA("patio");
+            antes = Timbre.I.Sonadas;
+            ciclo.PonerHora(12.995f);
+            yield return new WaitForSeconds(4f);
+            Log($"lejos de la oficina también suena: {Timbre.I.Sonadas - antes}");
+        }
+
+        IEnumerator ProbarCamaras()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            var ciclo = CicloDiaNoche.I;
+            ciclo.PonerHora(15f);
+            yield return IrA("explanada");
+            var cam = CamaraSeguridad.Todas.First(c => c.id == "explanada");
+            Log($"cámaras a la vista: {string.Join(", ", CamaraSeguridad.Todas.Select(c => c.id))}");
+            Maestra.Teleportar(new Vector3(17.2f, 0.05f, 0.6f), cam.transform.position);
+            float limite = Time.time + 20f;
+            while (!cam.Ve(Maestra.transform.position + Vector3.up * 1.2f) && Time.time < limite) yield return null;
+            yield return new WaitForSeconds(0.4f);
+            Log($"la ve: {SistemaCamaras.I.LaVe?.id}");
+            Log("captura camara_te_ve");
+            yield return new WaitForSeconds(3f);
+            // debajo de la cámara no la alcanza
+            Maestra.Teleportar(new Vector3(21.8f, 0.05f, -5.1f), new Vector3(20.6f, 2f, -5f));
+            bool abajo = false;
+            for (float t = 0; t < CamaraSeguridad.Vuelta; t += 0.5f) { abajo |= cam.Ve(Maestra.transform.position + Vector3.up * 1.2f); yield return new WaitForSeconds(0.05f); }
+            Log($"a un lado de la cámara: la ve {abajo} (debe ser False)");
+
+            IEnumerator Cochinada()
+            {
+                yield return IrA("explanada");
+                Maestra.Teleportar(new Vector3(17.2f, 0.05f, 0.6f), new Vector3(17.2f, 1f, -6f));
+                Digestion.cafe = 60f;
+                for (int k = 0; k < 6; k++)
+                {
+                    int van = SistemaCamaras.I.Cinta.cinta.Count;
+                    Digestion.cafe = 60f;
+                    Cuerpo.I.Dejar(EstadoPapel.Popo);
+                    while (Disimulo.I.Activo) yield return null;
+                    if (SistemaCamaras.I.Cinta.cinta.Count > van) break;
+                    yield return new WaitForSeconds(3.4f);
+                }
+                foreach (var n in Necesidad.Todas.ToArray()) n.Limpiar();       // que solo quede la grabación
+            }
+            yield return Cochinada();
+            Log($"grabado: {string.Join(" | ", SistemaCamaras.I.Cinta.cinta.Select(g => $"{g.Cuando} {g.camara} {g.que}"))}");
+            int quejas = Quejas.Total;
+            ciclo.Reloj.Dia++;
+            ciclo.PonerHora(8.8f);
+            yield return new WaitForSeconds(1f);
+            Log($"al otro día la directora la revisa: quejas nuevas {Quejas.Total - quejas} (debe ser 1)");
+            // esta vez la borra en la tarde, con la oficina sola
+            ciclo.PonerHora(15f);
+            yield return Cochinada();
+            yield return IrA("direccion");
+            var monitor = FindAnyObjectByType<Monitoreo>();
+            Maestra.Teleportar(new Vector3(12.1f, 0.05f, -9.58f), monitor.transform.position);
+            yield return new WaitForSeconds(4f);
+            Log($"monitoreo: «{Manos.TextoAccion}» · [{monitor.EnPantalla}] · dibujó {monitor.Dibujadas} · alberca cargada {GestorZonas.I.Cargada("alberca")} · {MedidorFps.Fps:F1} fps (peor {MedidorFps.PeorMs:F0} ms)");
+            Log("captura monitoreo");
+            yield return new WaitForSeconds(3f);
+            Manos.Accion();
+            yield return new WaitForSeconds(2f);
+            Log("captura monitoreo_2");
+            yield return new WaitForSeconds(3f);
+            var cinta = FindObjectsByType<CosaDireccion>().First(c => c.cosa == Cosa.Grabadora);
+            yield return Usar(cinta);
+            yield return new WaitForSeconds(0.5f);
+            Log($"lista abierta {Hud.I.PanelAbierto} · grabaciones {SistemaCamaras.I.Cinta.cinta.Count}");
+            Log("captura grabaciones");
+            yield return new WaitForSeconds(3f);
+            for (int k = 0; k < 12 && SistemaCamaras.I.Cinta.cinta.Count > 0; k++)
+            {
+                FindObjectsByType<UnityEngine.UI.Button>().First(b => b.name.StartsWith("Boton ")).onClick.Invoke();
+                yield return null;
+                yield return null;
+            }
+            Hud.I.CerrarPaneles();
+            quejas = Quejas.Total;
+            ciclo.Reloj.Dia++;
+            ciclo.PonerHora(8.8f);
+            yield return new WaitForSeconds(1f);
+            Log($"borrada: quedan {SistemaCamaras.I.Cinta.cinta.Count} · quejas nuevas {Quejas.Total - quejas} (deben ser 0)");
+        }
+
+        static Interruptor Boton(string id) => FindObjectsByType<Interruptor>().First(i => i.circuito == id);
+
+        IEnumerator Oprimir(string id)
+        {
+            var b = Boton(id);
+            Maestra.Teleportar(new Vector3(28.65f, 0.05f, b.transform.position.z), b.transform.position);
+            yield return new WaitForSeconds(0.35f);
+            Log($"botón {id}: «{Manos.TextoAccion}»");
+            if (Manos.Objetivo == b) Manos.Accion(); else Log($"FALLA: apunta a {(Manos.Objetivo ? Manos.Objetivo.name : "nada")}");
+            yield return new WaitForSeconds(0.35f);
+        }
+
+        IEnumerator ProbarCaseta()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            var ciclo = CicloDiaNoche.I;
+            var m = CuartoDeMaquinas.I;
+            ciclo.PonerHora(14.5f);
+            yield return IrA("direccion");
+            var puerta = Buscar<PuertaCaseta>("puerta_maquinas");
+            puerta.Usar(Manos);
+            yield return new WaitForSeconds(0.4f);
+            Log($"sin llave ni rango: abre {puerta.Abierta} (debe ser False)");
+            yield return Usar(FindObjectsByType<CosaDireccion>().First(c => c.cosa == Cosa.Llavero));
+            Log($"trae la llave: {PuertaCaseta.TraeLlave}");
+            yield return IrA("maquinas_afuera");
+            yield return new WaitForSeconds(0.8f);
+            Log("captura maquinas_afuera");
+            yield return new WaitForSeconds(3f);
+            puerta.Usar(Manos);
+            yield return IrA("_maquinas");
+            Log($"con llave: abierta {puerta.Abierta} · lugar «{GestorZonas.I.SalaActual?.nombre}»");
+            Log("captura maquinas_adentro");
+            yield return new WaitForSeconds(3f);
+            foreach (var id in new[] { "salones", "camaras", "faroles" }) yield return Oprimir(id);
+            Log("captura tablero");
+            yield return new WaitForSeconds(3f);
+            Log($"salones con luz {Energia.Hay("salones")} · cámaras prendidas {CamaraSeguridad.Todas.Count(c => c.Prendida)}");
+            yield return Oprimir("general");
+            Log($"general abajo: algo con corriente {Energia.Circuitos.Any(Energia.Hay)} (debe ser False)");
+            Boton("general").Usar(Manos);
+
+            // la bomba: se oye y se apaga sola
+            m.Tinacos.banos = 12f;
+            m.Tinacos.alberca = 90f;
+            yield return Oprimir("bomba");
+            yield return new WaitForSeconds(2.5f);
+            var motor = m.bomba.GetComponents<AudioSource>().First(a => a.loop);
+            Log($"bomba prendida: suena {motor.isPlaying} a volumen {motor.volume:F2} · medallas [{string.Join(", ", Expediente.medallas)}]");
+            Maestra.Teleportar(new Vector3(28.75f, 0.05f, 23.9f), new Vector3(27.7f, 0.5f, 25.0f));
+            yield return new WaitForSeconds(0.5f);
+            Log("captura bomba");
+            yield return new WaitForSeconds(3f);
+            for (int k = 0; k < 12 && Energia.Hay(Energia.Bomba); k++) { ciclo.PonerHora(ciclo.Reloj.Hora + 0.25f); yield return new WaitForSeconds(0.1f); }
+            yield return new WaitForSeconds(2.5f);
+            Log($"llenos {m.Tinacos.banos:F0} y {m.Tinacos.alberca:F0} · se apagó sola {m.ApagadasSolas} · sigue sonando {motor.isPlaying} (debe ser False)");
+
+            // lo demás
+            foreach (var tipo in new[] { TipoAparato.Bomba, TipoAparato.ValvulaBanos, TipoAparato.Filtro, TipoAparato.Caldera, TipoAparato.Purga, TipoAparato.Radio, TipoAparato.Extractor, TipoAparato.Extintor, TipoAparato.Transformador })
+            {
+                var a = FindObjectsByType<Aparato>().First(x => x.tipo == tipo);
+                if (tipo == TipoAparato.Purga) m.Caldera.presion = 0.7f;
+                yield return Usar(a);
+                yield return new WaitForSeconds(tipo == TipoAparato.Caldera ? 1.2f : 0.6f);
+                if (tipo == TipoAparato.Caldera) { Log("captura caldera"); yield return new WaitForSeconds(3f); }
+            }
+            Log($"llave de los baños cerrada {m.Tinacos.Cerrada(Tinacos.Banos)} · caldera {Caldera.Nombre(m.Caldera.nivel)} · presión {m.Caldera.presion:F1} · {MedidorFps.Fps:F1} fps");
+            yield return IrA("banos_ninas");
+            var lav = Buscar<Lavabo>("lavabo_ninas_0");
+            lav.Usar(Manos);
+            var wc = Buscar<Inodoro>("inodoro_ninas_0");
+            wc.Usar(Manos);
+            yield return new WaitForSeconds(0.3f);
+            Log($"sin paso de agua: lavabo {lav.Abierto} · descarga {wc.Descargando} (deben ser False)");
+            yield return IrA("salon_1");
+            yield return new WaitForSeconds(1.2f);
+            var ap = FindObjectsByType<Apagador>().First(a => a.sala == "salon_1");
+            Log($"salón sin corriente: nivel de luz {ap.Nivel:F2} · apagador arriba {ap.Luz}");
+            Log("captura salon_sin_luz");
+            yield return new WaitForSeconds(3f);
+        }
+
+        /// A las 19:30 se apagan los edificios; a las 7:50 la intendenta camina hasta el tablero, prende todo y llena los tinacos.
+        IEnumerator ProbarApertura()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CuartoDeMaquinas.CierraEnPruebas = true;
+            var ciclo = CicloDiaNoche.I;
+            var m = CuartoDeMaquinas.I;
+            ciclo.PonerHora(19.4f);
+            yield return null;
+            ciclo.PonerHora(19.6f);
+            yield return new WaitForSeconds(0.5f);
+            Log($"cerrado: por prender [{string.Join(", ", Energia.PorPrender)}] · faroles {Energia.Hay(Energia.Faroles)}");
+            m.Tinacos.banos = 55f;
+            m.Tinacos.alberca = 80f;
+            m.Tinacos.Girar(Tinacos.Alberca);
+            ciclo.Reloj.Dia++;
+            ciclo.PonerHora(7.8f);
+            yield return IrA("maquinas_afuera");
+            Log($"antes: por prender {Energia.PorPrender.Count} · intendenta trabajando {Intendenta.I.EnTurno}");
+            float inicio = Time.time, limite = Time.time + 150f;
+            while (!Intendenta.I.EnTurno && Time.time < limite) yield return null;
+            Log($"sale a las {ciclo.Reloj.Texto}");
+            while (Energia.PorPrender.Count > 0 && Vector3.Distance(Intendenta.I.transform.position, m.bomba.position) > 6.5f && Time.time < limite) yield return null;
+            yield return IrA("_maquinas");
+            Maestra.Teleportar(new Vector3(28.0f, 0.05f, 23.2f), new Vector3(28.9f, 1.2f, 21.2f));
+            while (Energia.PorPrender.Count > 3 && Time.time < limite) yield return null;
+            Log("captura intendenta_abre");
+            while (Energia.PorPrender.Count > 0 && Time.time < limite) yield return null;
+            yield return new WaitForSeconds(3f);
+            Log($"prendió todo a las {ciclo.Reloj.Texto} ({Time.time - inicio:F0} s) · bomba {Energia.Hay(Energia.Bomba)} · llaves cerradas {m.Tinacos.cerradas.Count}");
+            limite = Time.time + 170f;
+            Time.timeScale = 3f;
+            while (Intendenta.I.EnTurno && Time.time < limite) yield return null;
+            Time.timeScale = 1f;
+            Log($"terminó a las {ciclo.Reloj.Texto} · tinacos {m.Tinacos.banos:F0} y {m.Tinacos.alberca:F0} · bomba {Energia.Hay(Energia.Bomba)} · se apagó sola {m.ApagadasSolas}");
+            CuartoDeMaquinas.CierraEnPruebas = false;
+        }
+
+        IEnumerator ProbarDireccion()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(9.2f);
+            yield return IrA("direccion");
+            yield return new WaitForSeconds(1f);
+            CosaDireccion De(Cosa c) => FindObjectsByType<CosaDireccion>().First(x => x.cosa == c);
+            De(Cosa.Llavero).Usar(Manos);
+            Log($"con la directora: toma la llave {PuertaCaseta.TraeLlave} (debe ser False)");
+            yield return new WaitForSeconds(1f);
+            De(Cosa.Grabadora).Usar(Manos);
+            Log($"con la directora: abre las grabaciones {Hud.I.PanelAbierto} (debe ser False)");
+            CicloDiaNoche.I.PonerHora(15f);
+            Quejas.Levantar(Motivo.Cafe, "el patio", "");
+            yield return new WaitForSeconds(1f);
+            foreach (var c in new[] { Cosa.Telefono, Cosa.Impresora, Cosa.CajaFuerte, Cosa.Microfono, Cosa.Expedientes })
+            {
+                yield return Usar(De(c));
+                yield return new WaitForSeconds(0.8f);
+                if (c == Cosa.Impresora) { Log($"en la mano: {Manos.Cargando?.nombre}"); Manos.Soltar(); }
+                if (c == Cosa.Microfono) { Manos.Accion2(); yield return new WaitForSeconds(1f); }
+                if (c != Cosa.Expedientes) continue;
+                Hud.I.CerrarPaneles();
+                yield return null;
+                int antes = Expediente.quejasMes;
+                Log($"expedientes: segunda opción «{Manos.TextoAccion2}»");
+                Manos.Accion2();
+                Log($"quejas del mes: de {antes} a {Expediente.quejasMes}");
+            }
+            Maestra.Teleportar(new Vector3(11.4f, 0.05f, -9.0f), new Vector3(11.1f, 0.6f, -11.8f));
+            yield return new WaitForSeconds(0.5f);
+            Log("captura oficina_sur");
+            yield return new WaitForSeconds(3f);
         }
 
         void VerGuardado() => Log($"guardado: ${Expediente.dinero} · {Expediente.puntos} puntos · {Expediente.Rango} · medallas [{string.Join(", ", Expediente.medallas)}] · {Barras} · {CicloDiaNoche.I.Reloj.NombreDia} {CicloDiaNoche.I.Reloj.Texto} (día {CicloDiaNoche.I.Reloj.Dia})");
