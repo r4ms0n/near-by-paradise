@@ -1,0 +1,286 @@
+# Guion de voces
+
+Frases de Ivette y de la intendenta para grabarlas. Son **82** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
+
+**Cómo entregarlas**
+1. Un archivo por frase, con el nombre exacto de la primera columna (por ejemplo `ivette-sucio-1`). Sirve cualquier formato del celular.
+2. Ponlas en `game/unity/Assets/Audio/Voces/fuente/`.
+3. Corre `game/unity/nbp.sh voces`: les quita el silencio de las orillas y empareja el volumen. Después hay que rehacer las zonas y compilar.
+
+**Al grabar:** cuarto silencioso, celular a un palmo de la boca y una sola toma por archivo. Los ruidos (la arcada, el «iuggh») ayudan mucho.
+
+**En el juego:** la voz sale de donde está el personaje y solo se oye si la maestra está cerca (10 m o menos), más bajita conforme se aleja. Las frases de cada situación van rotando: salen todas antes de repetir.
+
+El «¡iuggh!» suelto de la intendenta va como `iuggg-intendenta` y suena cuando a su frase de asco todavía le falta grabación. Las de pipí y popo (`iuggg-pipi`, `iuggg-popo`) son de Ivette para cuando un niño haga la travesura en la biblioteca (entrega J4).
+
+## Ivette
+
+### Al entrar a la biblioteca
+*Tono: amable, voz bajita de biblioteca.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-saludo-1` | ¡Hola, maestra Ana! Bienvenida a la biblioteca. |
+| `ivette-saludo-2` | Buenas, maestra. Pásele, está abierto. |
+| `ivette-saludo-3` | ¡Qué gusto verla, maestra! Bajito, por favor. |
+
+### Oye algo en el baño
+*Tono: extrañada.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-ruido-1` | ¿Y ese ruido? Voy a ver… |
+| `ivette-ruido-2` | ¿Qué se oyó en el baño? |
+| `ivette-ruido-3` | Mmm… eso no me gustó. Voy a asomarme. |
+
+### Oye algo en la sala
+*Tono: sorprendida.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-sala-1` | ¿Qué fue ese ruido? |
+| `ivette-sala-2` | ¿Quién anda ahí? |
+
+### La maestra tardó mucho en el baño
+*Tono: sospechando.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-tardanza-1` | Se tardó mucho en el baño… voy a ver. |
+| `ivette-tardanza-2` | ¿Tanto tiempo ahí adentro? Aquí hay gato encerrado. |
+
+### Ve algo raro de lejos y va hacia allá
+*Tono: curiosa.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-extrana-1` | ¿Y eso? A ver… |
+| `ivette-extrana-2` | ¿Qué es eso que está allá? |
+| `ivette-extrana-3` | No me diga que es lo que creo que es… |
+
+### Papel tirado, limpio
+*Tono: molesta, sin asco.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-papel-1` | ¡Mira nada más! ¡Todo el papel regado! |
+| `ivette-papel-2` | ¡Ay, qué cochinos! El papel va en el bote. |
+| `ivette-papel-3` | ¿Y este papelero? ¡Ni que fuera serpentina! |
+| `ivette-papel-4` | ¿Quién vació el rollo? ¡Con lo caro que está! |
+| `ivette-papel-5` | No, no, no… el piso no es basurero. |
+
+### Papel sucio
+*Tono: mucho asco, casi una arcada.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-sucio-1` | ¡Guácala! ¡¿Quién dejó esto aquí?! |
+| `ivette-sucio-2` | ¡Iugh! ¡Qué cochinada! Me voy a vomitar… |
+| `ivette-sucio-3` | ¡No, no, no! ¡Esto es un asco! |
+| `ivette-sucio-4` | ¡Fuchi! ¡Huele hasta el mostrador! |
+| `ivette-sucio-5` | ¡Ay, mis ojos! ¡Y mi nariz! |
+| `ivette-sucio-6` | ¡Santo cielo! ¡¿Pero qué comieron?! |
+
+### Algo embarrado
+*Tono: asco e indignación.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-embarrada-1` | ¡Embarraron todo! ¡Qué puercada! |
+| `ivette-embarrada-2` | ¡Iugh! ¡¿Con qué mancharon aquí?! |
+| `ivette-embarrada-3` | ¡No puede ser! ¡Si apenas ayer estaba limpio! |
+| `ivette-embarrada-4` | Dígame que es chocolate… ¡No, no es chocolate! |
+| `ivette-embarrada-5` | ¡Qué asco! ¡Esto no es un lienzo! |
+
+### Inodoro tapado
+*Tono: asco y desesperación.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-tapada-1` | ¡Ay, no! ¡Taparon el baño! ¡Qué peste! |
+| `ivette-tapada-2` | ¡Se está desbordando! ¡Háganse para atrás! |
+| `ivette-tapada-3` | ¡¿Pues cuánto papel le echaron?! |
+| `ivette-tapada-4` | ¡Uf! ¡Aquí ya no se puede ni respirar! |
+
+### Le toca a la maestra recogerlo
+*Tono: firme.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-recoja-1` | Eso no me toca a mí. ¡Maestra Ana, venga a recogerlo! |
+| `ivette-recoja-2` | Yo cuido libros, no cochinadas. ¡Recójalo, por favor! |
+| `ivette-recoja-3` | A mí no me mire, maestra. Usted lo ensució, usted lo limpia. |
+
+### La maestra ya limpió
+*Tono: aliviada.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-gracias-1` | Gracias, maestra. Y lávese las manos, por favor. |
+| `ivette-gracias-2` | Así sí. Ahora, jabón y agua, ¿eh? |
+
+### Le avientan papel
+*Tono: ofendida.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-encima-1` | ¡Oiga, maestra! ¡No me aviente papel! |
+| `ivette-encima-2` | ¡¿Qué le pasa?! ¡No soy bote de basura! |
+
+### Le avientan papel sucio
+*Tono: grito de asco.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-encima-sucio-1` | ¡Iugh! ¡Me lo aventó! ¡Qué asco, maestra! |
+| `ivette-encima-sucio-2` | ¡Quítenmelo, quítenmelo! ¡Aaay! |
+
+### Ve a la maestra con el agua abierta
+*Tono: regañando.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-agua-vio-1` | ¡Maestra Ana! ¡Vi lo del agua! Le toca limpiar el charco del baño. |
+| `ivette-agua-vio-2` | ¡Ajá, la vi! Cierre esa llave y limpie el charco. |
+
+### Encuentra a la maestra junto al charco
+*Tono: regañando.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-agua-ahi-1` | ¡Maestra Ana! ¿Usted dejó el agua así? Le toca limpiar el charco. |
+
+### Sigue las huellas mojadas
+*Tono: como detective.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-agua-huellas-1` | Mmm… estas huellas mojadas llevan hasta usted, maestra. Le toca limpiar. |
+
+### No sabe quién dejó el agua
+*Tono: resignada.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-agua-nadie-1` | ¿Quién habrá dejado el agua así? Ni modo, lo arreglo yo… |
+
+### La maestra limpió el charco
+*Tono: contenta.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-charco-1` | ¡Gracias, maestra! Así sí da gusto. |
+
+### No encuentra nada
+*Tono: confundida.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-nada-1` | Mmm, nada por aquí. |
+| `ivette-nada-2` | Habrá sido el viento… |
+
+### Le pegan y no vio quién
+*Tono: dolor y enojo.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-quien-1` | ¡Ay! ¿Quién aventó eso? |
+| `ivette-quien-2` | ¡Auch! ¡¿Quién fue?! |
+
+### Primer pelotazo
+*Tono: dolor, pero amable.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-cuidado-1` | ¡Ay! ¡Cuidado, maestra! Aquí adentro no se avienta nada. |
+| `ivette-cuidado-2` | ¡Auch! ¡Maestra, que duele! |
+
+### Segundo pelotazo
+*Tono: enojada.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-disculpa-1` | ¡Otra vez! Eso no se hace, maestra. Me debe una disculpa. |
+
+### Le piden disculpas
+*Tono: tranquila.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-perdon-1` | Está bien, maestra, disculpa aceptada. Las pelotas, en el patio. |
+
+## Intendenta
+
+### Papel tirado, limpio
+*Tono: cansada, de todos los días.*
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-papel-1` | ¡Otra vez el papel en el piso! |
+| `intendenta-papel-2` | ¿Y todo este papel? ¡Qué desperdicio! |
+| `intendenta-papel-3` | El bote está ahí, a un paso… ¡a un paso! |
+| `intendenta-papel-4` | Yo barro y ellos riegan. Yo barro y ellos riegan. |
+
+### Papel sucio
+*Tono: asco total, tapándose la nariz.*
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-sucio-1` | ¡Guácala! ¡Qué asquerosidad! |
+| `intendenta-sucio-2` | ¡Iugh! ¡No puede ser! ¿Quién hace esto? |
+| `intendenta-sucio-3` | ¡Fuchi! ¡Esto huele horrible! |
+| `intendenta-sucio-4` | ¡Aaagh! ¡Yo no gano para esto! |
+| `intendenta-sucio-5` | ¡Virgen santa! ¡Tráiganme un cubrebocas! |
+
+### Algo embarrado
+*Tono: asco e incredulidad.*
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-embarrada-1` | ¡¿Hasta en la pared?! ¡Pero cómo le hacen! |
+| `intendenta-embarrada-2` | ¡Iuggh! ¡Y todavía está fresco! |
+| `intendenta-embarrada-3` | ¡Qué bárbaros! ¡Esto sale solo con cloro! |
+| `intendenta-embarrada-4` | No es pintura… ¡no es pintura! |
+
+### Inodoro tapado
+*Tono: asco y coraje.*
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-tapada-1` | ¡Puaj! ¡Lo taparon otra vez! |
+| `intendenta-tapada-2` | ¡Ay, Dios! ¿Qué le echaron a esto? |
+| `intendenta-tapada-3` | ¡Ya ni la bomba va a poder con esto! |
+
+### Se pone a limpiar lo sucio
+*Tono: resignada, aguantando la respiración.*
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-ni-modo-1` | Ni modo… me toca. |
+| `intendenta-ni-modo-2` | Respira por la boca… respira por la boca… |
+| `intendenta-ni-modo-3` | Guantes, cloro y valor. |
+
+### Se pone a limpiar lo que no está sucio
+*Tono: aburrida.*
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-rutina-1` | Todos los días es lo mismo. |
+| `intendenta-rutina-2` | A ver, con permiso… |
+| `intendenta-rutina-3` | Un día de estos me hago maestra. |
+
+### Cacha a la maestra tirando papel
+*Tono: regañando.*
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-vio-1` | ¡Maestra, la vi! Eso va en el bote. |
+| `intendenta-vio-2` | ¡Ajá! ¡Con que era usted! |
+
+### Cacha a la maestra ensuciando
+*Tono: escandalizada.*
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-vio-sucio-1` | ¡Maestra! ¡No sea cochina, la estoy viendo! |
+| `intendenta-vio-sucio-2` | ¡¿Usted?! ¡Y yo culpando a los niños! |

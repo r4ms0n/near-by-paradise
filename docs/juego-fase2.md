@@ -123,11 +123,37 @@ Cada evento guarda **quién estuvo, dónde y cuándo**: una bitácora interna de
 | F2.4 | Alberca: clase de natación, encargo a la biblioteca, accidente en pasillo, Ivette, libros y discos tirados o rayados, botón de pánico. |
 | F2.5 | Personajes realistas, easter eggs y lugares secretos, timbre, pulido de sonido. |
 
-## 9. Preguntas para el directivo
+## 9. Cierre del juego antes del backend (21 de diciembre de 2026)
+
+Después de probar el pase de realismo se decidió cerrar primero el juego, en cuatro entregas y con un corte. Las entregas F2.2 a F2.5 quedan repartidas aquí.
+
+| Entrega | Alcance |
+|---|---|
+| **J1 · Correcciones** ✅ | Marcos en todas las puertas, baño de la biblioteca, lavabos, inodoros y papel, computadora de consulta, estantes más altos que la maestra, piso de los salones, timbre, Ivette solo revisa si sospecha, pelotazos con disculpa y sonido de la descarga. |
+| **J2 · Baños y espacios** | Papel continuo que se desenrolla, se acaba y se riega sin cortarse hasta que la maestra lo decide; se puede mojar en el inodoro. Más muebles en la biblioteca. Vestidores de la alberca (siempre vacíos). **Explanada** para honores a la bandera, donde también se juega en el recreo. **Plano nuevo:** el cuarto con clave atrás de los salones y los baños en un lugar más apartado; árboles rehechos y matorrales a lo largo de las banquetas. *Avance: listo todo lo del papel, las manchas, la mano de la maestra y la intendenta.* |
+| **J3 · Personas** | Niños, directora, cuatro maestras con su rutina, cuarto salón y comedor de maestros: a las 11 una maestra se va a desayunar y deja libre su salón. |
+| **J4 · Travesuras completas** | Eventos, evidencia, bitácora, cámaras de seguridad (ubicaciones inventadas), queja, limpieza y sanción. |
+| *Corte* | Backend y web de la Fase 1. |
+| **Después** | Sala secreta de la dirección y modo noche ([juego-fase3-noche.md](juego-fase3-noche.md)). |
+
+**Reglas que salieron de esta ronda:**
+- **Timbre:** se toca únicamente con el botón de **dirección**; la campana del pasillo solo suena. Para hacer esa travesura, un niño tiene que entrar ahí, y puede hacerlo cuando la directora deja la puerta abierta.
+- **Directora:** es descuidada. Deja la puerta abierta de vez en cuando y se le quedan pistas de la sala secreta. Las demás maestras reaccionan al tenerla cerca.
+- **Personal:** se modela con el consentimiento de cada persona, con proporciones naturales y ropa de trabajo.
+- **Niños:** con uniforme. En natación, traje de baño completo o licra con short (sección 2).
+- **La maestra** también puede ensuciar donde no debe, con riesgo de que la descubran: fuera de cámara, solo se ve la evidencia, sin niños cerca y solo en sesión de maestro.
+- **Intendenta:** limpia los baños solo a las 12:00 y a las 16:00. Es un personaje ficticio.
+- **Asco:** los personajes caminan hasta donde está la cochinada y ahí reaccionan, con frases distintas cada uno ([guion de voces](juego-guion-voces.md)). La voz solo se oye de cerca.
+- **Manchas en los salones:** ya se pueden hacer; que las maestras te descubran llega en J3.
+- **Voces «¡Iuggg!» de pipí y popo:** son de Ivette, para cuando un niño haga la travesura en la biblioteca (J4).
+- **Sala secreta:** bajo tierra, con elevador, sin que se note desde afuera. Guarda los videos y álbumes de futuros ciclos escolares (más de 10 mil), explorables por categoría. Se llega reuniendo pistas repartidas por el kinder. El kinder debe confirmar que un maestro pueda ver ese material si la descubre.
+
+## 10. Preguntas para el directivo
 
 - ¿«Cuarto de las sentencias» y «sala audiovisual» son lugares distintos (el video se guarda en uno y se ve en el otro) o es el mismo cuarto?
 - La clave de 3 usos: ¿es por niño, por queja o por día?
 - ¿Qué video de sanción se usará y quién lo provee?
 - ¿Cuántos salones, baños y niños por grupo tiene el kinder real? ¿Hay un plano o fotos de referencia?
 - ¿Consentimiento de Ivette (y de quien preste su voz) para usar su nombre y voz?
+- ¿Qué salón le toca a cada maestra?
 - ¿Quién ve el registro de quejas del juego: solo dirección o también la maestra?
