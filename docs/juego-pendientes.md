@@ -5,7 +5,7 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 **Orden propuesto** (cada bloque cabe en una sesión de trabajo, salvo J3, que son dos):
 
 1. ~~**V1 · Vida de la maestra**~~: hecho el 22 de diciembre de 2026.
-2. **V2 · Vigilancia y máquinas:** cámaras, monitoreo en dirección, caseta de energía y bombas.
+2. ~~**V2 · Vigilancia y máquinas**~~ y los ajustes de V1.5: hechos el 22 de diciembre de 2026.
 3. **J3 · Personas y espacios:** las cuatro maestras (que también hacen maldades), niños y lugares nuevos.
 4. **N1 a N4 · Infiltración y noche.**
 5. **J4 · Travesuras completas.**
@@ -70,23 +70,38 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 - [x] **Dinero:** sueldo por día trabajado y extra por responsabilidades (limpiar, entregar al grupo a tiempo). Las quejas descuentan.
 - [x] **Cafetería:** sustituye al comedor chico; barra con menú, vitrina, caja y mesas.
 - [x] **Sentarse** en cualquier silla, banca, sillón o grada del mapa.
-- [x] **Rangos:** Junior, Mid y Senior. Suben con puntos de maestra ejemplar y bajan con quejas. Cada rango gana más; las llaves, la caseta de máquinas y las cámaras ya están asignadas a su rango y se conectan en V2.
-- [x] **Medallas:** Maestra ejemplar del mes, Semana sin quejas, Manos limpias, Salvavidas del baño (prendió la bomba a tiempo; se podrá ganar cuando exista la bomba, en V2) y las secretas, que se ganan por maldades que nadie descubrió.
+- [x] **Rangos:** Junior, Mid y Senior. Suben con puntos de maestra ejemplar y bajan con quejas. Cada rango gana más; las llaves, el cuarto de máquinas (Mid) y ver las grabaciones enfrente de la directora (Senior) dependen del rango.
+- [x] **Medallas:** Maestra ejemplar del mes, Semana sin quejas, Manos limpias, Salvavidas del baño (prendió la bomba cuando el tinaco estaba por acabarse) y las secretas, que se ganan por maldades que nadie descubrió.
 
 **Quedó para después:**
 - Al cerrar la app se guardan las barras, el dinero, el rango, las medallas, el día y la hora. Lo que se dejó tirado no: es parte de «daños que siguen ahí al día siguiente» (J4).
 - Entregar al grupo es estar en el jardín de la entrada entre 13:00 y 13:20. Con los niños de J3 habrá que llevarlos de verdad.
-- En la cafetería no atiende nadie: es autoservicio.
 
 **Valores propuestos, por confirmar:** empieza con $100; $120, $180 y $260 por día; entregar +$30; limpiar +$10 (máximo 3 al día); queja −$25. Mid a los 100 puntos y Senior a los 260.
 
-### V2 · Vigilancia y máquinas
-- [ ] **Cámaras solo en áreas comunes:** patio, explanada, pasillo, alberca, cafetería y entrada. **Nunca en baños ni vestidores.** Se ven en su lugar y se nota hacia dónde apuntan, así que se pueden esquivar.
-- [ ] **Monitoreo en dirección:** cuatro pantallas con la imagen en vivo, cambio de cámara y grabación del día. Lo que quedó grabado sirve de prueba, y se puede borrar si nadie está en la oficina.
-- [ ] Más cosas interactivas en dirección: teléfono, archiveros con expedientes (el tuyo también), llavero, impresora, caja fuerte y altavoz.
-- [ ] **Caseta de máquinas:** cuarto de lámina en el patio de servicio con tablero de botones y focos piloto: luz de cada edificio, faroles, bomba de agua, bomba y filtro de la alberca, y timbre.
-- [ ] **Agua que se acaba:** cada tinaco tiene nivel; las descargas, llaves y regaderas lo gastan. Si se vacía, no hay agua en los baños ni con qué lavarse las manos hasta prender la bomba. Si se te olvida apagarla, se desborda.
-- [ ] Sin luz no hay TV, cámaras ni timbre: es la travesura grande de este bloque.
+### V1.5 · Ajustes pedidos el 22 de diciembre (hecho)
+- [x] **Evacuación catastrófica:** con las barras de pipí, popó y diarrea totalmente llenas, queda por todos lados: piso, paredes, puertas y muebles, pero solo lo que esté cerca de donde lo hizo. Siempre fuera de cuadro y nunca donde haya niños.
+- [x] **Sonidos distintos** según sea sólido, líquido o combinado, tanto la expresión de la maestra como lo que se oye.
+- [x] Las barras se llaman por su nombre: **pipí** y **popó**.
+- [x] **Paredes y colores más modernos:** conservar señas de uso, pero que no se vea tan descuidado.
+- [x] **Más platillos:** fruta, hot dogs y comida chatarra. La papaya o el café solos, sin otra cosa, aumentan más el riesgo de diarrea.
+- [x] **Juana atiende la cafetería:** 1.58 m, morena clara, lentes, llenita sin ser obesa y de curvas marcadas, con ropa de trabajo.
+- [x] **La directora se levanta y toca el timbre** a sus horas. Tono nuevo del timbre.
+
+### V2 · Vigilancia y máquinas (hecho)
+*Cambios pedidos el 22 de diciembre:* el cuarto de máquinas va en la esquina del fondo, atrás de la alberca, más grande y con más cosas que se usan y suenan. La bomba se oye al prenderla y **se apaga sola** cuando los tinacos se llenan (ya no se desbordan). A las 7:50 la intendenta va, prende todas las luces y se asegura de que haya agua. Ahí mismo se maneja la **caldera de la alberca**.
+
+- [x] **Cámaras solo en áreas comunes:** patio, explanada, pasillo, alberca, cafetería y entrada. **Nunca en baños ni vestidores.** Se ven en su lugar y se nota hacia dónde apuntan, así que se pueden esquivar.
+- [x] **Monitoreo en dirección:** cuatro pantallas con la imagen en vivo, cambio de cámara y grabación del día. Lo que quedó grabado sirve de prueba, y se puede borrar si nadie está en la oficina.
+- [x] Más cosas interactivas en dirección: teléfono, archiveros con expedientes (el tuyo también), llavero, impresora, caja fuerte y altavoz.
+- [x] **Cuarto de máquinas**, en la esquina del fondo, atrás de la alberca (2.5 × 8.4 m). Tablero con doce botones y su foco: los cinco edificios, faroles, timbre, cámaras, bomba, filtro, caldera y el general. Se entra con el rango Mid o con la llave que cuelga en dirección.
+- [x] **Agua que se acaba:** dos tinacos con nivel; las descargas, llaves y regaderas los gastan, y en clases los niños también. Si se vacían, no hay agua en los baños ni con qué lavarse. La bomba se oye y se apaga sola al llenarlos; cada tinaco tiene su llave de paso.
+- [x] **Caldera de la alberca:** apagada, tibia o caliente. En caliente junta presión: si no se purga, chifla la válvula y se apaga. Se siente al meterse a nadar.
+- [x] **Más cosas que se usan y suenan:** lavar el filtro (sin filtro la alberca se pone verde), extractor, radio, extintor, transformador, golpe a la bomba y llave inglesa.
+- [x] **La intendenta abre a las 7:50:** camina hasta el tablero, sube los botones que falten, abre las llaves, deja tibia la caldera y llena los tinacos. A las 19:30 se apagan los edificios.
+- [x] Sin luz no hay TV, cámaras ni timbre: es la travesura grande de este bloque.
+
+**Quedó para después:** la caja fuerte se puede girar pero no abre (N4), y las cámaras todavía no distinguen a las otras maestras (J3). Juana es una persona real y dio su consentimiento (22 de diciembre de 2026).
 
 ### Login
 - [ ] Pantalla de acceso con **cuatro cuentas, una por maestra**. Nadie más entra al juego.

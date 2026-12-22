@@ -1,6 +1,6 @@
 # Guion de voces
 
-Frases de Ivette, la intendenta y la directora para grabarlas. Son **132** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
+Frases de Ivette, la intendenta, la directora y Juana para grabarlas. Son **169** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
 
 **Cómo entregarlas**
 1. Un archivo por frase, con el nombre exacto de la primera columna (por ejemplo `ivette-sucio-1`). Sirve cualquier formato del celular.
@@ -420,3 +420,106 @@ El «¡iuggh!» suelto de la intendenta va como `iuggg-intendenta` y suena cuand
 |---|---|
 | `directora-ya-1` | Ya lo limpiaron por usted. Dé las gracias y no lo repita. |
 | `directora-ya-2` | Váyase a su salón, y que sea la última. |
+
+## Intendenta: al abrir el kinder
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-abre-1` | Luces listas, agua lista… y yo sin mi café. |
+| `intendenta-abre-2` | A ver, bomba, no me falles hoy. |
+| `intendenta-abre-3` | Ya quedó. Si se va la luz, no fui yo. |
+
+## Directora: cámaras, llaves y timbre
+
+### Vio la grabación de las cámaras
+
+| Archivo | Frase |
+|---|---|
+| `directora-grabada-1` | Vi la cámara, maestra. Dos veces. Y me tuve que ir por un café. |
+| `directora-grabada-2` | ¿Usted cree que esas cámaras son de adorno? |
+| `directora-grabada-3` | Salió muy bien en el video. Lástima de lo que estaba haciendo. |
+| `directora-grabada-4` | Le puse pausa, maestra. Justo en la peor parte. |
+| `directora-grabada-5` | La tecnología no perdona, y yo tampoco. |
+
+### La maestra quiere ver las grabaciones
+
+| Archivo | Frase |
+|---|---|
+| `directora-camaras-1` | Esas grabaciones las veo yo, gracias. |
+| `directora-camaras-2` | ¿Qué busca ahí, maestra? ¿Algo que borrar? |
+
+### La maestra toma las llaves
+
+| Archivo | Frase |
+|---|---|
+| `directora-llaves-1` | Esas llaves no son suyas. Déjelas donde estaban. |
+| `directora-llaves-2` | ¿A dónde va con mi llavero? |
+
+### Toca el timbre y no suena
+
+| Archivo | Frase |
+|---|---|
+| `directora-sinluz-1` | ¿Y ahora qué le pasa al timbre? |
+| `directora-sinluz-2` | ¿Quién apagó esto? ¡Que alguien vaya a máquinas! |
+
+## Juana (cafetería)
+
+Tono: cálida y directa, de las que dan consejos sin que se los pidan.
+
+### Al llegar a la barra
+
+| Archivo | Frase |
+|---|---|
+| `juana-saludo-1` | Pásele, maestra. ¿Qué le sirvo? |
+| `juana-saludo-2` | ¡Buenas! Hoy los molletes salieron doraditos. |
+| `juana-saludo-3` | Ande, siéntese, que trae cara de no haber comido. |
+| `juana-saludo-4` | ¿Lo de siempre, maestra? ¿O hoy sí se anima con los tacos? |
+
+### Al vender
+
+| Archivo | Frase |
+|---|---|
+| `juana-venta-1` | Aquí tiene, calientito. ¡Provecho! |
+| `juana-venta-2` | Buena elección. Ese lo hice yo. |
+| `juana-venta-3` | Con confianza, maestra: las salsas están en la mesa. |
+| `juana-venta-4` | Le puse un poquito más, no le diga a la directora. |
+
+### Al vender chatarra
+
+| Archivo | Frase |
+|---|---|
+| `juana-chatarra-1` | Eso no alimenta, pero cómo gusta, ¿verdad? |
+| `juana-chatarra-2` | ¿Otra vez chatarra? Luego no se queje de la panza. |
+| `juana-chatarra-3` | Bueno… es su estómago, no el mío. |
+
+### Papaya o café sin haber comido
+
+| Archivo | Frase |
+|---|---|
+| `juana-ayunas-1` | ¿En ayunas? Uy, maestra. Tenga el baño cerca. |
+| `juana-ayunas-2` | Eso sin comida cae de peso… y sale volando. |
+| `juana-ayunas-3` | Se lo vendo, pero yo no limpio. |
+
+### Si trae las manos sucias
+
+| Archivo | Frase |
+|---|---|
+| `juana-manos-1` | Con esas manos no le vendo ni agua. ¡Lávese! |
+| `juana-manos-2` | ¡Ay, no! ¿Qué agarró? Vaya al lavabo primero. |
+| `juana-manos-3` | En mi barra no se pone eso, maestra. |
+
+### Si huele un pedo
+
+| Archivo | Frase |
+|---|---|
+| `juana-pedo-1` | ¡Maestra! ¡Que aquí se come! |
+| `juana-pedo-2` | Eso no fue la olla de los frijoles… |
+| `juana-pedo-3` | Ventile, ventile. ¡Qué barbaridad! |
+
+### Si la ve haciendo una cochinada
+
+| Archivo | Frase |
+|---|---|
+| `juana-vio-1` | ¡En mi cafetería no! Ahorita mismo le aviso a la directora. |
+| `juana-vio-2` | ¡Lo vi todo, maestra! ¡Qué cochinada! |
+| `juana-vio-3` | Yo aquí sirvo comida, ¿cómo se atreve? |
