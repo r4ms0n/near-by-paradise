@@ -146,6 +146,8 @@ Después de probar el pase de realismo se decidió cerrar primero el juego, en c
 - **La maestra** también puede ensuciar donde no debe, con riesgo de que la descubran: fuera de cámara, solo se ve la evidencia, sin niños cerca y solo en sesión de maestro.
 - **Lo amarillo y lo café:** la maestra lo deja donde decida, nunca donde haya niños en ese momento. El riesgo es que alguien llegue antes que la intendenta: entonces hay queja y la directora la regaña con una frase distinta según lo que hizo.
 - **Intendenta:** limpia todo el kinder solo a las 12:00 y a las 16:00. Es un personaje ficticio.
+- **Nombre del kinder:** Jardín de Niños Anáhuac. «Near By Paradise» es la plataforma.
+- **Manos sucias:** embarrar, tallar o tocar algo sucio mancha las manos de la maestra (amarillo, café o rojo, según cuánto). Se ven y apestan: quien esté cerca la puede delatar, y ya no le sirve que la prenda sea anónima. Se lavan con la llave abierta o en la regadera.
 - **Asco:** los personajes caminan hasta donde está la cochinada y ahí reaccionan, con frases distintas cada uno ([guion de voces](juego-guion-voces.md)). La voz solo se oye de cerca.
 - **Manchas en los salones:** ya se pueden hacer; que las maestras te descubran llega en J3.
 - **Voces «¡Iuggg!» de pipí y popo:** son de Ivette, para cuando un niño haga la travesura en la biblioteca (J4).
@@ -158,5 +160,4 @@ Después de probar el pase de realismo se decidió cerrar primero el juego, en c
 - ¿Qué video de sanción se usará y quién lo provee?
 - ¿Cuántos salones, baños y niños por grupo tiene el kinder real? ¿Hay un plano o fotos de referencia?
 - ¿Consentimiento de Ivette (y de quien preste su voz) para usar su nombre y voz?
-- ¿Qué salón le toca a cada maestra?
 - ¿Quién ve el registro de quejas del juego: solo dirección o también la maestra?

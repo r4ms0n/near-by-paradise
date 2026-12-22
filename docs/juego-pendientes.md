@@ -2,7 +2,14 @@
 
 Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido para el juego y todavía no existe, lo que existe pero no funciona bien, y el orden propuesto.
 
-**Orden acordado:** personas (J3) → infiltración y noche (N1 a N4) → travesuras completas (J4) → backend y web de la Fase 1.
+**Orden propuesto** (cada bloque cabe en una sesión de trabajo, salvo J3, que son dos):
+
+1. ~~**V1 · Vida de la maestra**~~: hecho el 22 de diciembre de 2026.
+2. **V2 · Vigilancia y máquinas:** cámaras, monitoreo en dirección, caseta de energía y bombas.
+3. **J3 · Personas y espacios:** las cuatro maestras (que también hacen maldades), niños y lugares nuevos.
+4. **N1 a N4 · Infiltración y noche.**
+5. **J4 · Travesuras completas.**
+6. **Backend y web de la Fase 1**, con el login real. La parte de cuentas se puede adelantar.
 
 ## 1. Lo que hoy no funciona o está a medias
 
@@ -11,12 +18,13 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 | **No hay gente** | Solo existen Ivette, la directora y la intendenta. Los niños y las cuatro maestras se oyen, pero no se ven; quién «está» en cada salón sale de una tabla de horarios. |
 | **La calle** | Hay una calle con pasto alrededor y nada enfrente. Se puede caminar sin límite. |
 | **De noche** | Se oscurece y se prenden los faroles, pero todo sigue abierto y nadie vigila. |
-| **Voces** | Las 119 frases salen como subtítulo: faltan las grabaciones ([guion](juego-guion-voces.md)). |
+| **Voces** | Las 132 frases salen como subtítulo: faltan las grabaciones ([guion](juego-guion-voces.md)). |
 | **Sonidos** | Los que no tienen grabación los genera el código. La lista para bajarlos está en [juego-sonidos.md](juego-sonidos.md). |
 | **Animaciones** | Las personas se mueven por código. Faltan las de Mixamo. |
 | **Videos** | Los DVD solo traen el video de prueba. Los reales llegan con la plataforma. |
 | **Computadora de la biblioteca** | Muestra la búsqueda, pero no se puede usar. |
 | **Espejos** | Solo refleja el del vestidor de maestras; los de los baños son una superficie clara. |
+| **Mugre en el espejo** | Las manos sucias se ven en primera persona, pero todavía no en el cuerpo del espejo. |
 | **Zapatos de la maestra** | Se oyen tacones, pero en el espejo trae zapato bajo: el paquete gratuito no incluye tacones. |
 | **Llaves de agua** | Si te alejas mucho, el edificio se descarga y la llave aparece cerrada al volver. |
 | **Arranque** | Unos 3 s con la imagen congelada: falta una pantalla de carga. |
@@ -25,12 +33,65 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 
 ### J3 · Personas y espacios
 - [ ] Niños con uniforme, y en natación con traje completo o licra con short. Medir primero 12 en el teléfono.
-- [ ] Selene, Miranda, Yunina y Diana, cada una en su salón y con su rutina. **Falta saber qué salón le toca a cada una.**
-- [ ] Cuarto salón (hoy hay 3) y, si caben en el terreno, más salones.
+- [ ] Selene, Miranda, Yunina y Diana, cada una en su salón y con su rutina:
+
+  | Salón | Maestra | Por qué |
+  |---|---|---|
+  | 1 (verde) | **Selene** | Es el que tiene natación: grupo con más movimiento |
+  | 2 (azul) | **Miranda** | |
+  | 3 (naranja) | **Yunina** | |
+  | 4 (por construir) | **Diana** | Es la que se va a desayunar a las 11 y deja libre su salón |
+
+- [ ] **Las maestras también hacen maldades.** Cada una tiene su estilo y su horario; dejan evidencia y las pueden descubrir igual que a ti. Te pueden echar la culpa, y tú a ellas si las cachas. Mismos límites: fuera de cuadro y nunca con niños.
+- [ ] La que inicia sesión es la que se controla; las otras tres las mueve el juego. Con esto desaparece el nombre provisional «Ana», y en el espejo se ve la maestra que entró.
+- [ ] Cuarto salón y más lugares: enfermería, salón de música, ludoteca, huerto, lavandería y salón de usos múltiples con escenario.
 - [ ] A las 11 una maestra se va a desayunar y deja libre su salón.
 - [ ] Baños: **cinco cubículos por baño, uno descompuesto, y uno aparte para personas con discapacidad** (hoy son tres, y dos en el de maestras).
 - [ ] Bodega surtida: rollos de papel de repuesto, jabón y cloro. Que los rollos y el jabón se puedan tomar para rellenar los baños.
 - [ ] Alberca de pelotas y alberca de arena.
+
+### V1 · Vida de la maestra (hecho)
+- [x] **Barras** en pantalla: comida, amarillo, café y riesgo de diarrea.
+- [x] **Sin comer no hay maldad del cuerpo.** Lo que comes y bebes se va convirtiendo: lo amarillo tarda cerca de una hora del juego y lo café, unas tres. Cada travesura gasta su barra, y cuánto sale depende de cuánto había.
+- [x] **Diarrea:** el riesgo sube con lo que comiste y con las mezclas. Si te toca, hay retortijones con sonido, poco tiempo para llegar a un baño y un resultado más grande y difícil de limpiar.
+
+  | Comida | Precio | Amarillo | Café | Riesgo de diarrea |
+  |---|---|---|---|---|
+  | Agua | $10 | +25 | 0 | 0 % |
+  | Café de olla | $15 | +30 | +10 | +10 % |
+  | Torta de jamón | $35 | 0 | +30 | +5 % |
+  | Molletes | $30 | 0 | +25 | +5 % |
+  | Tacos de canasta | $25 | 0 | +35 | +25 % |
+  | Licuado de papaya | $30 | +20 | +35 | +40 % |
+  | Torta olvidada del casillero | gratis | 0 | +45 | +85 % |
+
+  Donde hay niños nunca pasa: se aguanta hasta salir de ahí.
+
+- [x] **Dinero:** sueldo por día trabajado y extra por responsabilidades (limpiar, entregar al grupo a tiempo). Las quejas descuentan.
+- [x] **Cafetería:** sustituye al comedor chico; barra con menú, vitrina, caja y mesas.
+- [x] **Sentarse** en cualquier silla, banca, sillón o grada del mapa.
+- [x] **Rangos:** Junior, Mid y Senior. Suben con puntos de maestra ejemplar y bajan con quejas. Cada rango gana más; las llaves, la caseta de máquinas y las cámaras ya están asignadas a su rango y se conectan en V2.
+- [x] **Medallas:** Maestra ejemplar del mes, Semana sin quejas, Manos limpias, Salvavidas del baño (prendió la bomba a tiempo; se podrá ganar cuando exista la bomba, en V2) y las secretas, que se ganan por maldades que nadie descubrió.
+
+**Quedó para después:**
+- Al cerrar la app se guardan las barras, el dinero, el rango, las medallas, el día y la hora. Lo que se dejó tirado no: es parte de «daños que siguen ahí al día siguiente» (J4).
+- Entregar al grupo es estar en el jardín de la entrada entre 13:00 y 13:20. Con los niños de J3 habrá que llevarlos de verdad.
+- En la cafetería no atiende nadie: es autoservicio.
+
+**Valores propuestos, por confirmar:** empieza con $100; $120, $180 y $260 por día; entregar +$30; limpiar +$10 (máximo 3 al día); queja −$25. Mid a los 100 puntos y Senior a los 260.
+
+### V2 · Vigilancia y máquinas
+- [ ] **Cámaras solo en áreas comunes:** patio, explanada, pasillo, alberca, cafetería y entrada. **Nunca en baños ni vestidores.** Se ven en su lugar y se nota hacia dónde apuntan, así que se pueden esquivar.
+- [ ] **Monitoreo en dirección:** cuatro pantallas con la imagen en vivo, cambio de cámara y grabación del día. Lo que quedó grabado sirve de prueba, y se puede borrar si nadie está en la oficina.
+- [ ] Más cosas interactivas en dirección: teléfono, archiveros con expedientes (el tuyo también), llavero, impresora, caja fuerte y altavoz.
+- [ ] **Caseta de máquinas:** cuarto de lámina en el patio de servicio con tablero de botones y focos piloto: luz de cada edificio, faroles, bomba de agua, bomba y filtro de la alberca, y timbre.
+- [ ] **Agua que se acaba:** cada tinaco tiene nivel; las descargas, llaves y regaderas lo gastan. Si se vacía, no hay agua en los baños ni con qué lavarse las manos hasta prender la bomba. Si se te olvida apagarla, se desborda.
+- [ ] Sin luz no hay TV, cámaras ni timbre: es la travesura grande de este bloque.
+
+### Login
+- [ ] Pantalla de acceso con **cuatro cuentas, una por maestra**. Nadie más entra al juego.
+- [ ] La contraseña la revisa el servidor, así que **necesita el backend**: guardada dentro de la app, cualquiera la podría sacar. Se puede adelantar solo esa parte (cuentas y sesión) antes que el resto de la plataforma.
+- [ ] Dinero, rango, medallas y castigos se guardan por cuenta. Mientras no haya servidor, se guardan en el teléfono.
 
 ### N1 · Exterior y cómo entrar
 - [ ] Calle corta y cerrada, con fachadas de un pueblo mexicano: tortillería, pollería, tienda de abarrotes, papelería, casas. Son fachadas para poder abrirlas después; no hay mundo infinito.
@@ -86,5 +147,7 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 
 ## 5. Falta que decidas
 
-- Qué salón le toca a cada maestra y cómo se llama la maestra que se controla (hoy «Ana»).
+- **¿El directivo tendrá su propia cuenta?** Pediste cuatro, solo de maestras, pero el último nivel de la sala secreta es para él: con cuatro nadie podría entrar ahí.
+- **¿Los niños ya no juegan?** Con el login solo para maestras quedan fuera; antes el juego también era para ellos.
+- Precios, puntos para subir de rango y sueldo: los de V1 ya están en el juego, pero son propuesta. Se cambian en `Platillo.cs` y `Expediente.cs`.
 - Qué ideas de la sección 3 entran.

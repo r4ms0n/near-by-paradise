@@ -1,6 +1,6 @@
 # Guion de voces
 
-Frases de Ivette, la intendenta y la directora para grabarlas. Son **119** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
+Frases de Ivette, la intendenta y la directora para grabarlas. Son **132** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
 
 **Cómo entregarlas**
 1. Un archivo por frase, con el nombre exacto de la primera columna (por ejemplo `ivette-sucio-1`). Sirve cualquier formato del celular.
@@ -228,6 +228,15 @@ El «¡iuggh!» suelto de la intendenta va como `iuggg-intendenta` y suena cuand
 | `ivette-pedo-3` | ¡Uy! Abran una ventana, por favor. |
 | `ivette-pedo-4` | Guarde silencio… en todos los sentidos. |
 
+### Le ve o le huele las manos sucias
+*Tono: alarmada.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-manos-1` | ¡Maestra, sus manos! ¡No me toque ningún libro! |
+| `ivette-manos-2` | ¿Qué trae en las manos? ¡Ay, no, no me diga! |
+| `ivette-manos-3` | Huele… ¿es usted? ¡Son sus manos! |
+
 ## Intendenta
 
 ### Papel tirado, limpio
@@ -313,6 +322,15 @@ El «¡iuggh!» suelto de la intendenta va como `iuggg-intendenta` y suena cuand
 | `intendenta-pedo-2` | ¡Ándele! ¡Y luego dicen que es la tubería! |
 | `intendenta-pedo-3` | Eso no lo quita ni el cloro. |
 
+### Le ve o le huele las manos sucias a la maestra
+*Tono: triunfante: ya la cachó.*
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-manos-1` | ¡Ajá! ¡Con que era usted, maestra! |
+| `intendenta-manos-2` | ¡Mire nada más esas manos! ¡Y yo tallando paredes! |
+| `intendenta-manos-3` | El jabón está ahí para usarse, maestra. |
+
 ## Directora
 
 ### La maestra entra a dirección
@@ -356,6 +374,25 @@ El «¡iuggh!» suelto de la intendenta va como `iuggg-intendenta` y suena cuand
 | `directora-embarrada-3` | Me pidieron murales para el kínder… ¡pero no de esos! |
 | `directora-embarrada-4` | ¿Con qué cara le digo a los papás que no es chocolate? |
 | `directora-embarrada-5` | Va a tallar eso hasta que me vea reflejada. |
+
+### Queja: le vieron las manos sucias
+*Tono: con asco, sin querer acercarse.*
+
+| Archivo | Frase |
+|---|---|
+| `directora-manos-1` | Enséñeme las manos, maestra. No, mejor no me las enseñe. |
+| `directora-manos-2` | ¿Y con esas manos reparte usted el lonche? |
+| `directora-manos-3` | Eso que trae en las uñas no es plastilina, ¿verdad? |
+| `directora-manos-4` | No me salude de mano, maestra. Ni hoy ni nunca. |
+| `directora-manos-5` | Ya sé quién fue. Traigo la prueba enfrente… y la estoy oliendo. |
+
+### La maestra llega con las manos sucias
+*Tono: tajante.*
+
+| Archivo | Frase |
+|---|---|
+| `directora-lavese-1` | ¡Primero lávese! Con jabón. Dos veces. |
+| `directora-lavese-2` | Al lavabo, maestra. Y no toque la perilla. |
 
 ### Oye un pedo en su oficina
 *Tono: ofendida.*

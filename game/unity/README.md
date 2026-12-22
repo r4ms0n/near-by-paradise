@@ -38,7 +38,7 @@ Diseño y reglas de contenido: [docs/juego-fase2.md](../../docs/juego-fase2.md).
 
 | Zona | Qué hay | Qué se puede hacer |
 |---|---|---|
-| **Patio y jardín** | Pasto con volumen, árboles, bancas, faroles, barda con el arco «Near By Paradise», pasillo techado | Caminar por pasto, caminos y arena; cada piso suena distinto |
+| **Patio y jardín** | Pasto con volumen, árboles, bancas, faroles, barda con el nombre «Jardín de Niños Anáhuac», pasillo techado | Caminar por pasto, caminos y arena; cada piso suena distinto |
 | **Juegos** | Arenero, columpios, resbaladilla, sube y baja, pasamanos, túnel, pelotas | Empujar los columpios y el sube y baja (física con bisagras); subir la escalera de la resbaladilla; tomar y lanzar pelotas |
 | **Timbre** | La campana está en el pasillo techado; el botón, en dirección | Suena sola según el horario, corta y con un aviso de qué toca. Tocar el botón fuera de horario es travesura (se reporta a los testigos) |
 | **Baños públicos** | Atrás de administración, con las puertas hacia la barda. Niños, niñas y maestras: cubículos, inodoros, lavabos con espejo, papel, basurero | Abrir cubículos, jalar la palanca, abrir la llave y todo lo del papel (ver abajo) |
@@ -47,7 +47,7 @@ Diseño y reglas de contenido: [docs/juego-fase2.md](../../docs/juego-fase2.md).
 | **Dirección** | Escritorio de la directora, librero, archivero | La queja y la clave llegan en F2.3 |
 | **Sala audiovisual** | TV grande y sillas | Ver el MP4 en la TV y a pantalla completa |
 | **Explanada** | Templete con asta y bandera, cancha pintada, porterías y puntos de formación por grupo | Honores y recreo |
-| **Comedor de maestros** | Junto a la sala audiovisual: mesa, cocineta, refrigerador, cafetera | La rutina de las 11 llega en J3 |
+| **Cafetería** | Donde estaba el comedor y más: 6 × 8.6 m, con barra, vitrina, caja, pizarrón del menú, cocineta, casilleros y cuatro mesas. Se entra por la sala audiovisual o por el andador de atrás | Comprar, comer y sentarse. La rutina de las 11 llega en J3 |
 | **Vestidores** | Tres en la alberca: niñas, niños y maestras | En el de maestras, cambiarse y verse en el espejo |
 | **Cuarto de las sentencias** | Edificio aparte, atrás de los salones y escondido por un seto alto; cerrado con clave | «Solo dirección tiene la clave» (F2.3) |
 | **Intendencia** | Anaquel y cubeta | Para el minijuego de limpieza (F2.3) |
@@ -70,16 +70,36 @@ Diseño y reglas de contenido: [docs/juego-fase2.md](../../docs/juego-fase2.md).
 | **Mano** | [`ManoMaestra.cs`](Assets/Scripts/Jugador/ManoMaestra.cs): un gesto por acción (jalar la palanca, teclear, abrir, presionar, girar, desenrollar, cortar, embarrar, lanzar…). |
 | **Fuera de cuadro** | [`Disimulo.cs`](Assets/Scripts/Jugador/Disimulo.cs): en vez de pantalla negra, la cámara voltea a vigilar y se entiende por el sonido. |
 | **Prendas** | [`Prenda.cs`](Assets/Scripts/Travesuras/Prenda.cs): trajes de maestra, toallas y un suéter olvidado se toman, se ensucian, embarran y se dejan donde sea. Son anónimas: solo hay culpable si alguien la vio. Los trajes de los niños no se tocan. |
+| **Manos sucias** | [`ManosSucias.cs`](Assets/Scripts/Travesuras/ManosSucias.cs): la mano se mancha según cuánto embarre y apesta. Ivette, la directora, la intendenta o la gente del lugar se dan cuenta por la vista o el olor, y hay queja. Se lavan en cualquier llave abierta. |
 | **Quedar sucia** | Después de una travesura la maestra queda sucia hasta usar una toalla (que se mancha) o la regadera. |
 | **Intendenta** | Personaje ficticio. Limpia **solo a las 12:00 y a las 16:00**, de lunes a viernes: sale de su cuarto, pasa por los baños y luego por donde haya otra cochinada en el kinder. Hace cara de asco y limpia. Si te ve tirándolo, te toca a ti. Lo que dejas sigue ahí hasta su turno, aunque te alejes. |
 | **Ivette** | Camina hasta donde está la cochinada y ahí hace la cara. Si tardaste en el baño y dejaste algo, va a ver. Ella no limpia: te manda a ti. |
 | **Voces** | [`Frases.cs`](Assets/Scripts/Personajes/Frases.cs) y el [guion para grabarlas](../../docs/juego-guion-voces.md). Se oyen a 10 m o menos; con grabación no sale subtítulo. |
+
+### Vida de la maestra (V1)
+
+La lógica es pura y está en [`Scripts/Vida`](Assets/Scripts/Vida); [`VidaMaestra.cs`](Assets/Scripts/Vida/VidaMaestra.cs) la une con el reloj.
+
+| Qué | Cómo funciona |
+|---|---|
+| **Barras** | Debajo del reloj: comida, amarillo, café y riesgo de diarrea ([`Barras.cs`](Assets/Scripts/UI/Barras.cs)). Con hambre (menos de 10) camina más lento. |
+| **Digestión** | [`Digestion.cs`](Assets/Scripts/Vida/Digestion.cs): lo amarillo llega entre 45 min y 1 h 15 del reloj del juego; lo café, entre 2 h 30 y 3 h 30. Los precios y efectos están en [`Platillo.cs`](Assets/Scripts/Vida/Platillo.cs). |
+| **Gastar** | Cada travesura del cuerpo gasta su barra: 60 % en el piso, 40 % en una prenda, 25 % en papel. Con menos de 8 no se puede, y sale un aviso. Mientras más había, más grande queda, más alcanza a embarrar y más cuesta limpiarlo. También se puede usar la taza, como se debe: vacía las dos barras y hay que jalarle. |
+| **Diarrea** | A la hora y media de comer algo riesgoso se tira un dado contra la barra de riesgo. Revolver dos cosas pesadas suma 10 más. Si toca, hay 50 s reales para llegar a una taza, con retortijones cada vez más seguidos que suenan y la frenan ([`Diarrea.cs`](Assets/Scripts/Vida/Diarrea.cs)). En la taza hay que descargar dos veces; si no llega, queda un accidente que toma ocho tallones. Siempre fuera de cuadro. **Donde hay niños nunca pasa:** se aguanta hasta salir de ahí. |
+| **Dinero** | Empieza con $100. El turno es de 8 a 14 h, de lunes a viernes, y se cobra al terminar si trabajó 3 horas o más. Entregar al grupo (estar en el jardín de la entrada entre 13:00 y 13:20) paga $30, y limpiar $10, hasta tres veces al día. Cada queja descuenta $25, sin dejarla debiendo. |
+| **Cafetería** | La vitrina y la caja abren el menú. Lo comprado queda en la mano y se come donde sea, en tres mordidas. En un casillero abierto hay una torta olvidada, gratis, una por día. |
+| **Sentarse** | En cualquier silla, banca, sillón, puff o grada ([`Sentarse.cs`](Assets/Scripts/Vida/Sentarse.cs)). Se levanta con el botón o al mover el joystick, y queda de pie en un lugar libre. No aplica a las sillas rotas ni a las apiladas. |
+| **Rangos** | Junior, Mid (100 puntos) y Senior (260): $120, $180 y $260 por día. Día sin quejas +15, entregar +10, limpiar +5, queja −20. `Rangos.Abre` ya dice qué abre cada uno; las llaves, la caseta y las cámaras llegan con V2. |
+| **Medallas** | Cuatro a la vista (Salvavidas del baño espera a la bomba de V2) y tres secretas. Se ven al tocar el letrero del dinero. |
+| **Guardado** | En el teléfono, en `maestra.json`: cada 15 s, al comprar o comer y al salir de la app. Sigue el mismo día y hora; si se quedó de noche, amanece al día siguiente. Lo que quedó tirado todavía no se guarda. Las pruebas usan otro archivo. |
 
 **Luz por cuarto.** Cada cuarto tiene su apagador (luz y, si hay, ventilador). La luz va horneada, así que Blender exporta aparte las piezas de cada cuarto (`static_<material>__<cuarto>`, ver `CUARTOS` en `kinder.py`) y [`Apagador.cs`](Assets/Scripts/Interaccion/Apagador.cs) las oscurece: de día queda la claridad de la ventana.
 
 **DVD.** Cada TV tiene su reproductor ([`ReproductorDvd.cs`](Assets/Scripts/Interaccion/ReproductorDvd.cs)). Los discos son los MP4 de `StreamingAssets/videos`.
 
 **Espejo.** [`Espejo.cs`](Assets/Scripts/Mundo/Espejo.cs) dibuja el cuarto con una segunda cámara, solo cuando la maestra está enfrente. Su cuerpo completo (`maestra.fbx` y `maestra_traje.fbx`) está en una capa que solo ve el espejo.
+
+**Taza.** [`AguaTaza.cs`](Assets/Scripts/Interaccion/AguaTaza.cs): el agua escurre del borde, hace remolino, el sifón se la traga y vuelve a llenarse en 7 s.
 
 **Agua.** [`Chorro.cs`](Assets/Scripts/Mundo/Chorro.cs): chorro que se adelgaza y salpica en las llaves; hilos, gotas y charquito en las regaderas.
 
@@ -145,6 +165,8 @@ Blender exporta **puntos de referencia con nombre**. Unity los busca por nombre,
   - `zona_*` y `sala_*`: rectángulos de carga y nombres de los lugares.
   - `puerta_*` con su `puerta_*_dentro` (hacia dónde abre), `lavabo_*` y `agua_*`, `inodoro_*`, `papel_*`, `basura_*`, `regadera_*`, `boton_timbre`.
   - `columpio_N`, `subebaja`, `timbre`, `tv_*`, `reloj_*`, `ventilador_*`, `tubo_parpadea_*` y `luz_*` (lámparas que se hornean). El sufijo `_roto` marca un mueble descompuesto.
+  - `asiento_<nombre>_g<giro>`: un lugar para sentarse, con el punto encima del asiento y el giro en grados de Unity.
+  - `comida_<id>`, `menu_cafeteria` y `caja_cafeteria`: las muestras de la vitrina y dónde se compra.
   - `vista_NN_*` y `mirar_NN_*`: paradas del recorrido de prueba.
 
 ## Comandos
@@ -177,7 +199,7 @@ game/unity/nbp.sh prueba travesura --es nbpSens 2
 
 | Escenario | Qué recorre |
 |---|---|
-| `recorrido` | 13 paradas: entrada, patio, juegos, los tres baños, salón, alberca, dirección, audiovisual, cuarto de las sentencias, biblioteca y el patio de noche. Por parada reporta el lugar, las zonas cargadas, el ambiente y los fps, y toma una captura. |
+| `recorrido` | 24 paradas, entre ellas: entrada, patio, juegos, los tres baños, salón, alberca, dirección, audiovisual, cuarto de las sentencias, biblioteca y el patio de noche. Por parada reporta el lugar, las zonas cargadas, el ambiente y los fps, y toma una captura. |
 | `papel` | Desenrollar, cortar, ensuciar, embarrar, tapar la taza, descargar, bote y pegarlo en la pared. |
 | `cuerpo` | Pedo en la biblioteca, no se puede con niños, papel del bolso, queja, regaño y limpieza a las 12. |
 | `embarrar` | Lavabo, pizarrón, banca, manija y pared; y limpiarlo. |
@@ -185,6 +207,12 @@ game/unity/nbp.sh prueba travesura --es nbpSens 2
 | `alberca` | Traje, vestidor, espejo, clavado, bombita, buceo, traje sucio abandonado y toalla. |
 | `apagadores` | Luz y ventilador de un salón, de día y de noche, y su DVD. |
 | `toalla` | Toalla sanitaria, bote del patio, regadera, lavabo y suéter olvidado. |
+| `taza` | La descarga por momentos, con un papel adentro. |
+| `manos` | Ensuciarse las manos, que Ivette lo note, regaño y lavárselas. |
+| `vida` | Sin comer no se puede; comprar un licuado con los botones, tomárselo sentada, que baje a sus horas, gastarlo y la torta del casillero. |
+| `diarrea` | Llegar a la taza y descargar dos veces; aguantarse en un salón con niños; el accidente y limpiarlo. |
+| `dinero`, `guardado` | Entrega, sueldo, queja, rangos y medallas. `nbp.sh prueba guardado --es nbpSigue 1` lee en otra corrida lo que se guardó. |
+| `sentarse` | Todos los asientos del mapa: se les puede apuntar, la vista no queda dentro de nada y hay dónde pararse. |
 | `muebles` | Cubículo, lavabo, inodoro, timbre fuera de horario, columpio, sube y baja, puerta de salón y puerta con clave. |
 | `correcciones` | Puerta, inodoro y papel del baño de la biblioteca, dos pelotazos con su disculpa, dos minutos sin travesuras (Ivette no se mueve) y su reacción al timbre y al grifo. |
 | `dianoche` | Un día completo en 48 s: hora, periodo, altura del sol, luz, faroles, ambiente y timbres. |
@@ -204,15 +232,15 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 
 | Prueba | Resultado |
 |---|---|
-| Fluidez en el recorrido | **30.1 fps de promedio** en las 20 paradas (mínimo 29.2), nivel Medio, con luz horneada y sombras suaves (J1, 21 dic 2026) |
+| Fluidez en el recorrido | **30.2 fps de promedio** en las 24 paradas (mínimo 29.7), nivel Medio, con luz horneada y sombras suaves (V1, 22 dic 2026) |
 | Carga de zonas | Unos 70–280 ms cada una. El peor cuadro del recorrido fue de 66 ms. |
 | Tirones por shaders | El agua, los cuartos con luz horneada y la noche ya no dan tirón (antes, 265 a 546 ms): el precalentador prepara los 240 materiales en cada combinación de luz |
 | Muebles | Todos responden: cubículo (90°, abre hacia afuera), lavabo, inodoro, papel a la basura, timbre fuera de horario (reportado), columpio (hasta 20°), sube y baja (13°), puerta de salón, puerta con clave. |
-| Correcciones (J1) | Las 21 puertas abren sin chocar. Dos pelotazos a 9 m/s: advertencia, consecuencia y disculpa. En 2 minutos sin travesuras Ivette no se movió; el timbre no la manda al baño y el agua sí. |
+| Correcciones (J1) | Las 26 puertas abren sin chocar. Dos pelotazos a 9 m/s: advertencia, consecuencia y disculpa. En 2 minutos sin travesuras Ivette no se movió; el timbre no la manda al baño y el agua sí. |
 | Día y noche | El sol de −68° a 68°, faroles prendidos de ~19:30 a ~6:45 y 4 timbres automáticos al día |
 | Rebanada dentro del kinder | Ivette (entonces Rosi) vio el grifo abierto, impuso la consecuencia y la dio por cumplida al limpiar |
 | Arranque | ~3 s hasta el primer cuadro fluido (incluye 0.8 s de precalentar shaders) |
-| APK | 76 MB |
+| APK | 88 MB |
 
 ### Biblioteca (rebanada)
 
@@ -233,7 +261,7 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 - No hay oclusión precalculada. La carga por zonas y la distancia de dibujo de 100 m bastan para 30 fps.
 - Los espejos de los baños no reflejan: solo el del vestidor de maestras.
 
-## Pruebas de Unity (132)
+## Pruebas de Unity (167)
 
 | Archivo | Qué prueba |
 |---|---|
@@ -246,4 +274,6 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 | [`RutasTests.cs`](Assets/Tests/EditMode/RutasTests.cs) | Los personajes rodean los muebles sin atravesarlos. |
 | [`FrasesTests.cs`](Assets/Tests/EditMode/FrasesTests.cs) | Las frases rotan sin repetirse y el guion las trae todas. |
 | [`AlbercaYRopaTests.cs`](Assets/Tests/EditMode/AlbercaYRopaTests.cs) | Profundidad y clavados, penumbra, discos, prendas anónimas, agua, y que los pasos y los sonidos del cuerpo salgan como deben. |
+| [`TazaYManosTests.cs`](Assets/Tests/EditMode/TazaYManosTests.cs) | El nivel del agua durante la descarga, y cuándo la delatan las manos sucias. |
+| [`VidaTests.cs`](Assets/Tests/EditMode/VidaTests.cs) | El menú acordado, cuándo llega cada cosa, que sin barra no salga nada y que mientras más había más salga, el riesgo de diarrea y las mezclas, el turno, el sueldo, la multa, los rangos, las medallas, y que se guarde y se lea igual. |
 | [`AmbienteTests.cs`](Assets/Tests/EditMode/AmbienteTests.cs) | El sonido de cada lugar, quién está en cada espacio según la hora, las quejas, y qué piso es según el nombre del colisionador (pasos). |
