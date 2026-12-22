@@ -89,8 +89,6 @@ def _finish(name, bm, pivot, material, dynamic):
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
-    for p in me.polygons:
-        p.use_smooth = False
     me.materials.append(material)
     ob = bpy.data.objects.new(name, me)
     ob.location = pivot
@@ -238,6 +236,36 @@ def join(objs, name, dynamic=True):
     return _link(target, dynamic)
 
 
+def uv_caja(bm, escala=1.0):
+    """Coordenadas de textura «de caja» en metros: cada cara toma el plano según su normal.
+    Así una textura de foto (madera, azulejo, aplanado) se ve a su tamaño real en cualquier pieza."""
+    capa = bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        n = f.normal
+        ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+        for lp in f.loops:
+            c = lp.vert.co
+            if az >= ax and az >= ay:
+                uv = (c.x, c.y if n.z >= 0 else -c.y)
+            elif ax >= ay:
+                uv = (c.y if n.x >= 0 else -c.y, c.z)
+            else:
+                uv = (-c.x if n.y >= 0 else c.x, c.z)
+            lp[capa].uv = (uv[0] * escala, uv[1] * escala)
+
+
+def uv_si_falta(ob):
+    """A las piezas sueltas (puertas, objetos dinámicos) también les toca, en sus coordenadas locales."""
+    if ob.type != "MESH" or ob.data.uv_layers:
+        return
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.normal_update()
+    uv_caja(bm)
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
 def merge_static():
     """Une toda la geometría estática por material: pocos draw calls en el navegador."""
     bpy.context.view_layer.update()
@@ -249,6 +277,16 @@ def merge_static():
         for ob in obs:
             me = ob.data.copy()
             me.transform(ob.matrix_world)
+            if not me.uv_layers or me.uv_layers[0].name != "UVMap":
+                # coordenadas de textura en metros del mundo, para que la textura siga de una pieza a otra
+                tmp = bmesh.new()
+                tmp.from_mesh(me)
+                for capa in list(tmp.loops.layers.uv.values()):
+                    tmp.loops.layers.uv.remove(capa)
+                tmp.normal_update()
+                uv_caja(tmp)
+                tmp.to_mesh(me)
+                tmp.free()
             bm.from_mesh(me)
             bpy.data.meshes.remove(me)
         for ob in obs:
@@ -259,18 +297,21 @@ def merge_static():
 def muro(name, a, b, fijo, alto, material, eje="x", grosor=0.25, huecos=()):
     """Muro recto con huecos para puertas.
     eje="x": corre de x=a a x=b sobre z=fijo.  eje="z": corre de z=a a z=b sobre x=fijo.
-    huecos = [(inicio, fin, alto_dintel)]: el hueco va del piso al dintel; arriba queda muro."""
+    huecos = [(inicio, fin, alto_dintel[, antepecho])]: el hueco va del antepecho (0 = piso, puerta) al dintel."""
     tramos, pos = [], a
-    for ha, hb, dintel in sorted(huecos):
+    for ha, hb, dintel, *resto in sorted(huecos):
+        antepecho = min(resto[0], alto) if resto else 0.0
         if ha > pos:
-            tramos.append((pos, ha, 0.0))
-        tramos.append((ha, hb, dintel))
+            tramos.append((pos, ha, 0.0, alto))
+        tramos.append((ha, hb, dintel, alto))
+        if antepecho:
+            tramos.append((ha, hb, 0.0, antepecho))
         pos = hb
     if b > pos:
-        tramos.append((pos, b, 0.0))
+        tramos.append((pos, b, 0.0, alto))
     piezas = []
-    for i, (t0, t1, base) in enumerate(tramos):
-        largo, alto_tramo = t1 - t0, alto - base
+    for i, (t0, t1, base, tope) in enumerate(tramos):
+        largo, alto_tramo = t1 - t0, tope - base
         if largo < 0.01 or alto_tramo < 0.01:
             continue
         c, y = (t0 + t1) / 2, base + alto_tramo / 2
@@ -306,6 +347,59 @@ def rect_marcadores(name, x0, z0, x1, z1):
     """Dos puntos con nombre (`<name>_a` y `<name>_b`) que marcan un rectángulo en el piso para Unity."""
     empty(f"{name}_a", (min(x0, x1), 0, min(z0, z1)))
     empty(f"{name}_b", (max(x0, x1), 0, max(z0, z1)))
+
+
+def loft(name, secciones, material, verts=20, dynamic=False, pivot=None, tapas=True):
+    """Forma redondeada: une elipses apiladas. secciones = [(x, y, z, radio_x, radio_z)] de abajo hacia arriba.
+    Sirve para lo que no es una caja: inodoros, lavabos, macetas, tinacos, troncos."""
+    bm = bmesh.new()
+    piv = G(*pivot) if pivot else G(*secciones[0][:3])
+    aros = []
+    for x, y, z, rx, rz in secciones:
+        aros.append([bm.verts.new(G(x + rx * math.cos(t), y, z + rz * math.sin(t)) - piv)
+                     for t in (i / verts * math.tau for i in range(verts))])
+    for a0, a1 in zip(aros, aros[1:]):
+        for i in range(verts):
+            j = (i + 1) % verts
+            bm.faces.new((a0[i], a0[j], a1[j], a1[i])).smooth = True
+    if tapas:
+        bm.faces.new(aros[0])
+        bm.faces.new(aros[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _finish(name, bm, piv, material, dynamic)
+
+
+def tarjeta(name, centro, ancho, alto, cara, material, uv=(0, 0, 1, 1), giro=0.0, doble=False):
+    """Rectángulo plano con su recorte de textura (calcas, ramas). cara = hacia dónde mira: x, -x, z, -z, y, -y."""
+    der, arr = {"z": ((1, 0, 0), (0, 1, 0)), "-z": ((-1, 0, 0), (0, 1, 0)), "x": ((0, 0, -1), (0, 1, 0)),
+                "-x": ((0, 0, 1), (0, 1, 0)), "y": ((1, 0, 0), (0, 0, -1)), "-y": ((1, 0, 0), (0, 0, 1))}[cara]
+    c, s = math.cos(giro), math.sin(giro)
+    der, arr = Vector(der), Vector(arr)
+    d2, a2 = der * c + arr * s, arr * c - der * s
+    bm = bmesh.new()
+    capa = bm.loops.layers.uv.new("UVMap")
+    v = [bm.verts.new(G(*(d2 * (sx * ancho / 2) + a2 * (sy * alto / 2)))) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    f = bm.faces.new(v)
+    for lp, (u, w) in zip(f.loops, ((uv[0], uv[1]), (uv[2], uv[1]), (uv[2], uv[3]), (uv[0], uv[3]))):
+        lp[capa].uv = (u, w)
+    return _finish(name, bm, G(*centro), material, False)
+
+
+def girar(objetos, centro, rx=0.0, ry=0.0, rz=0.0):
+    """Gira un grupo de piezas alrededor de un punto (grados, ejes del juego): sillas caídas, puertas vencidas."""
+    bpy.context.view_layer.update()
+    c = G(*centro)
+    m = (Matrix.Translation(c) @ Matrix.Rotation(math.radians(ry), 4, "Z") @ Matrix.Rotation(math.radians(-rz), 4, "Y")
+         @ Matrix.Rotation(math.radians(rx), 4, "X") @ Matrix.Translation(-c))
+    for o in objetos:
+        o.matrix_world = m @ o.matrix_world
+
+
+def nuevos(funcion, *args, **kw):
+    """Corre `funcion` y devuelve los objetos que creó (para girarlos juntos)."""
+    antes = set(bpy.data.objects)
+    funcion(*args, **kw)
+    return [o for o in bpy.data.objects if o not in antes]
 
 
 def parent(child, root):
@@ -351,6 +445,8 @@ UNITY_MODELS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__f
 def export_fbx(out_dir, base):
     """Exporta la escena a FBX para Unity (Y arriba, -Z adelante, transformaciones horneadas)."""
     os.makedirs(out_dir, exist_ok=True)
+    for ob in bpy.data.objects:
+        uv_si_falta(ob)
     path = os.path.join(out_dir, f"{base}.fbx")
     bpy.ops.export_scene.fbx(filepath=path, use_selection=False, object_types={"MESH", "EMPTY"},
                              apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",

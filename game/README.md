@@ -45,9 +45,12 @@ game/
 ├── blender/                 # todo el arte 3D, generado por código
 │   ├── lib/nbp.py           # paleta, primitivas, unión por material, exportación
 │   ├── exterior.py          # fachada, puertas, jardín, juegos, bandera, nubes, banqueta
-│   ├── biblioteca.py        # planta baja: estantes, mostrador, PC, registro, elevador, techo con lámparas
-│   ├── bibliotecaria.py     # Rosi (piezas con pivotes para animarla)
-│   ├── kinder.py            # kinder completo para Unity: patio, juegos, baños, salones, alberca, administración (un FBX por zona)
+│   ├── biblioteca.py        # planta baja de la demo web: estantes, mostrador, PC, registro, elevador
+│   ├── bibliotecaria.py     # Rosi, solo para la demo web (en Unity la reemplaza Ivette, de personas.py)
+│   ├── kinder.py            # kinder completo para Unity a escala real: patio, biblioteca, baños, salones, alberca, administración (un FBX por zona)
+│   ├── personas.py          # personas realistas con MPFB2 (Ivette)
+│   ├── texturas.py          # texturas de foto y atlas de lomos
+│   ├── texturas_kinder.py   # texturas de desgaste generadas por código
 │   └── build_all.py         # genera todo
 └── web/                     # Vite + React + React Three Fiber
     ├── public/models/*.glb  # modelos exportados por Blender
