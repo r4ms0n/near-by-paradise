@@ -1,6 +1,6 @@
 # Guion de voces
 
-Frases de Ivette, la intendenta, la directora y Juana para grabarlas. Son **214** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
+Frases de Ivette, la intendenta, la directora y Juana para grabarlas. Son **269** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
 
 **Cómo entregarlas**
 1. Un archivo por frase, con el nombre exacto de la primera columna (por ejemplo `ivette-sucio-1`). Sirve cualquier formato del celular.
@@ -20,7 +20,7 @@ El «¡iuggh!» suelto de la intendenta va como `iuggg-intendenta` y suena cuand
 
 | Archivo | Frase |
 |---|---|
-| `ivette-saludo-1` | ¡Hola, maestra Ana! Bienvenida a la biblioteca. |
+| `ivette-saludo-1` | ¡Hola, maestra! Bienvenida a la biblioteca. |
 | `ivette-saludo-2` | Buenas, maestra. Pásele, está abierto. |
 | `ivette-saludo-3` | ¡Qué gusto verla, maestra! Bajito, por favor. |
 
@@ -107,7 +107,7 @@ El «¡iuggh!» suelto de la intendenta va como `iuggg-intendenta` y suena cuand
 
 | Archivo | Frase |
 |---|---|
-| `ivette-recoja-1` | Eso no me toca a mí. ¡Maestra Ana, venga a recogerlo! |
+| `ivette-recoja-1` | Eso no me toca a mí. ¡Maestra, venga a recogerlo! |
 | `ivette-recoja-2` | Yo cuido libros, no cochinadas. ¡Recójalo, por favor! |
 | `ivette-recoja-3` | A mí no me mire, maestra. Usted lo ensució, usted lo limpia. |
 
@@ -140,7 +140,7 @@ El «¡iuggh!» suelto de la intendenta va como `iuggg-intendenta` y suena cuand
 
 | Archivo | Frase |
 |---|---|
-| `ivette-agua-vio-1` | ¡Maestra Ana! ¡Vi lo del agua! Le toca limpiar el charco del baño. |
+| `ivette-agua-vio-1` | ¡Maestra! ¡Vi lo del agua! Le toca limpiar el charco del baño. |
 | `ivette-agua-vio-2` | ¡Ajá, la vi! Cierre esa llave y limpie el charco. |
 
 ### Encuentra a la maestra junto al charco
@@ -148,7 +148,7 @@ El «¡iuggh!» suelto de la intendenta va como `iuggg-intendenta` y suena cuand
 
 | Archivo | Frase |
 |---|---|
-| `ivette-agua-ahi-1` | ¡Maestra Ana! ¿Usted dejó el agua así? Le toca limpiar el charco. |
+| `ivette-agua-ahi-1` | ¡Maestra! ¿Usted dejó el agua así? Le toca limpiar el charco. |
 
 ### Sigue las huellas mojadas
 *Tono: como detective.*
@@ -651,3 +651,153 @@ Tono: cálida y directa, de las que dan consejos sin que se los pidan.
 |---|---|
 | `directora-gabinete-1` | ¿Qué busca en mi gabinete, maestra? |
 | `directora-gabinete-2` | Eso se pide primero. ¡Ciérrele! |
+
+## Selene, Miranda, Yunina y Diana
+
+Las cuatro dicen las mismas frases, cada una con su voz. Al grabar, cambia `companera` por su nombre: `selene-clase-1`, `diana-clase-1`…
+
+### Dando clase
+
+| Archivo | Frase |
+|---|---|
+| `companera-clase-1` | A ver, ¿quién me dice qué día es hoy? |
+| `companera-clase-2` | Manos arriba los que ya terminaron. |
+| `companera-clase-3` | Muy bien. Ahora todos juntos, otra vez. |
+| `companera-clase-4` | Los crayones se comparten, no se muerden. |
+| `companera-clase-5` | Uno por uno, que sí los oigo a todos. |
+
+### Cuidando el recreo
+
+| Archivo | Frase |
+|---|---|
+| `companera-recreo-1` | ¡Sin empujar en la resbaladilla! |
+| `companera-recreo-2` | ¡Túrnense los columpios! |
+| `companera-recreo-3` | Diez minutos más y a lavarse las manos. |
+
+### En la alberca
+
+| Archivo | Frase |
+|---|---|
+| `companera-alberca-1` | ¡En la orilla no se corre! |
+| `companera-alberca-2` | Pataleen fuerte, ¡eso es! |
+| `companera-alberca-3` | Los que esperan, sentaditos. |
+
+### Desayunando (Diana)
+
+| Archivo | Frase |
+|---|---|
+| `companera-desayuno-1` | Mis quince minutos de paz. No me los quite. |
+| `companera-desayuno-2` | Si preguntan por mí, no me ha visto. |
+| `companera-desayuno-3` | Pruebe los molletes, maestra. Hoy quedaron buenos. |
+
+### Cacha a la maestra
+
+| Archivo | Frase |
+|---|---|
+| `companera-vio-1` | ¡Maestra! ¡¿Qué está haciendo?! Esto lo va a saber la directora. |
+| `companera-vio-2` | ¡No, no, no! ¡Aquí no! ¡Qué cochinada! |
+| `companera-vio-3` | Yo eso no lo vi… ¡Claro que lo vi! |
+
+### Oye un pedo
+
+| Archivo | Frase |
+|---|---|
+| `companera-pedo-1` | ¡Ay, maestra! ¡Avise! |
+| `companera-pedo-2` | Salud… supongo. |
+| `companera-pedo-3` | Voy a hacer como que fue la silla. |
+
+### Le ve las manos sucias
+
+| Archivo | Frase |
+|---|---|
+| `companera-manos-1` | ¿Qué trae en las manos? No, mejor no me diga. |
+| `companera-manos-2` | Lávese antes de tocar nada, por favor. |
+| `companera-manos-3` | ¡Aléjese de mi café con esas manos! |
+
+### Le huele a la maestra
+
+| Archivo | Frase |
+|---|---|
+| `companera-olor-1` | Entre compañeras se lo digo: huele. |
+| `companera-olor-2` | Traigo toallitas, ¿quiere una? ¿O cinco? |
+| `companera-olor-3` | Maestra… el baño. Ahorita. |
+
+### La encuentra en la taza con la puerta abierta
+
+| Archivo | Frase |
+|---|---|
+| `companera-puerta-1` | ¡Ay, cochina! ¡Cierre la puerta! |
+| `companera-puerta-2` | ¡Maestra! ¡Para eso hay puerta! |
+| `companera-puerta-3` | ¡Guácala! ¡Yo solo venía a lavarme las manos! |
+
+## Niños
+
+Las puede grabar un adulto fingiendo la voz; no hace falta grabar a niños.
+
+### Oyen un pedo
+
+| Archivo | Frase |
+|---|---|
+| `ninos-pedo-1` | ¡Fue la maestra! ¡Ja, ja, ja! |
+| `ninos-pedo-2` | ¡Otra vez, otra vez! |
+| `ninos-pedo-3` | ¡Se le salió uno! |
+
+### Le ven las manos sucias
+
+| Archivo | Frase |
+|---|---|
+| `ninos-manos-1` | Maestra, ¿por qué tiene las manos sucias? |
+| `ninos-manos-2` | ¡Guácala, sus manos! |
+| `ninos-manos-3` | Hay que lavarse con jabón, maestra. |
+
+### Le huelen
+
+| Archivo | Frase |
+|---|---|
+| `ninos-olor-1` | Maestra, huele raro. |
+| `ninos-olor-2` | ¡Fuchi! ¿Qué huele? |
+| `ninos-olor-3` | ¿Pisó algo, maestra? |
+
+### Ven una travesura
+
+| Archivo | Frase |
+|---|---|
+| `ninos-vio-1` | ¡Maestra, yo vi quién fue! |
+| `ninos-vio-2` | ¡Uy! ¡Eso no se hace! |
+| `ninos-vio-3` | Le voy a decir a la directora. |
+
+### En el recreo
+
+| Archivo | Frase |
+|---|---|
+| `ninos-recreo-1` | ¡A que no me alcanzas! |
+| `ninos-recreo-2` | ¡Maestra, me toca a mí! |
+| `ninos-recreo-3` | ¡Mire, mire! ¡Míreme! |
+| `ninos-recreo-4` | ¡Vamos a la resbaladilla! |
+
+## Directora: acusaciones entre maestras
+
+### La maestra acusa a la que sí fue
+
+| Archivo | Frase |
+|---|---|
+| `directora-culpable-1` | Con que ella… Gracias, maestra. Esto se queda entre nosotras. |
+| `directora-culpable-2` | Ya decía yo que no era usted. Bueno, casi no decía. |
+| `directora-culpable-3` | Buen ojo, maestra. ¿No quiere ser detective? |
+
+### La maestra acusa a la que no fue
+
+| Archivo | Frase |
+|---|---|
+| `directora-inocente-1` | Ella estaba conmigo a esa hora, maestra. |
+| `directora-inocente-2` | No, maestra. Acusar sin pruebas también es una falta. |
+
+### Queja: acusó sin razón
+
+| Archivo | Frase |
+|---|---|
+| `directora-calumnia-1` | Levantar falsos es muy feo, maestra. Y le cuesta. |
+| `directora-calumnia-2` | La próxima vez traiga pruebas, no chismes. |
+| `directora-calumnia-3` | Me hizo regañar a una inocente. ¡Qué pena! |
+| `directora-calumnia-4` | ¿Y si la acusaran a usted sin deberla? |
+| `directora-calumnia-5` | Vaya y discúlpese con su compañera. |

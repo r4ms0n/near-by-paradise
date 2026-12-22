@@ -17,10 +17,11 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 
 | Qué | Qué pasa hoy |
 |---|---|
-| **No hay gente** | Solo existen Ivette, Juana, la directora y la intendenta. Los niños y las cuatro maestras se oyen, pero no se ven; quién «está» en cada salón sale de una tabla de horarios. |
+| **Poca gente a la vez** | Hay veinte niños para cuatro grupos: siempre están donde andas tú. De un cuarto a otro no se ve que falten. |
+| **Traje de baño** | En el espejo, el cuerpo con traje de baño es el mismo para las cuatro. |
 | **La calle** | Hay una calle con pasto alrededor y nada enfrente. Se puede caminar sin límite. |
 | **De noche** | Se oscurece y se prenden los faroles, pero todo sigue abierto y nadie vigila. |
-| **Voces** | Las 214 frases salen como subtítulo: faltan las grabaciones ([guion](juego-guion-voces.md)). |
+| **Voces** | Las 269 frases salen como subtítulo: faltan las grabaciones ([guion](juego-guion-voces.md)). |
 | **Sonidos** | Casi todos los genera el código. Ya se puede cambiar cualquiera: la lista de los 61 que faltan está en [juego-sonidos.md](juego-sonidos.md). |
 | **Animaciones** | Las personas se mueven por código. Faltan las de Mixamo. |
 | **Videos** | Los DVD solo traen el video de prueba. Los reales llegan con la plataforma. |
@@ -61,9 +62,10 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 
 **Quedó para después:** comprar las toallas con doña Teófila y avisarle al grupo antes de salir van en J3, porque son un lugar y personas nuevas. Mientras tanto hay toallas en el casillero 1 y en el primer gabinete de dirección. Lo que se esconde se pierde al cerrar la app hasta que exista el guardado en el servidor.
 
-### J3 · Personas y espacios
+### J3 · Personas y espacios (primera parte hecha)
 - [ ] **Tienda de doña Teófila**, afuera, cruzando la calle: vende toallas sanitarias, papel, jabón y dulces. Doña Teófila es un personaje inventado.
-- [ ] **Avisar al grupo antes de salir.** Si no les dice nada a los niños, se inquietan, hacen ruido y la directora va a ver.
+- [x] **Avisar al grupo antes de salir**, desde el pizarrón. Avisados aguantan casi una hora del juego; si no, un cuarto, y luego hacen un escándalo y la directora va a ver.
+- [x] **Entregar al grupo de verdad:** desde las 12:45 se forma la fila en el pizarrón y te siguen hasta la reja.
 - [x] **Medir cuántas personas aguanta el OPPO.** Con copias de la intendenta (33 mil triángulos cada una) caminando a la vista en la explanada, sin el tope de 30 fps:
 
   | Personas | Fps | Milisegundos por cuadro |
@@ -75,21 +77,32 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
   | 24 | 29.4 | 34.0 |
 
   Los 12 niños caben. Para dejar margen a los salones y al calor del teléfono: niños de 10 mil triángulos como máximo, una sola malla y un material, y no más de 16 personas a la vista.
-- [ ] Niños con uniforme, y en natación con traje completo o licra con short.
-- [ ] Selene, Miranda, Yunina y Diana, cada una en su salón y con su rutina:
+- [x] **Niños:** veinte, de seis modelos inventados, con uniforme, escudo y moños; en natación, traje completo de manga y pierna. Debajo de la ropa no hay cuerpo ni textura. Toman clase, nadan en lo bajo, corren en el recreo, salen al sonar el timbre y se forman.
+- [x] **Selene, Miranda, Yunina y Diana**, cada una en su salón y con su rutina: dan clase, cuidan el recreo y la alberca, llevan a su grupo y saludan.
 
   | Salón | Maestra | Por qué |
   |---|---|---|
   | 1 (verde) | **Selene** | Es el que tiene natación: grupo con más movimiento |
   | 2 (azul) | **Miranda** | |
   | 3 (naranja) | **Yunina** | |
-  | 4 (por construir) | **Diana** | Es la que se va a desayunar a las 11 y deja libre su salón |
+  | 4 (rosa) | **Diana** | Es la que se va a desayunar a las 11 y deja libre su salón |
 
-- [ ] **Las maestras también hacen maldades.** Cada una tiene su estilo y su horario; dejan evidencia y las pueden descubrir igual que a ti. Te pueden echar la culpa, y tú a ellas si las cachas. Mismos límites: fuera de cuadro y nunca con niños.
-- [ ] La que inicia sesión es la que se controla; las otras tres las mueve el juego. Con esto desaparece el nombre provisional «Ana», y en el espejo se ve la maestra que entró.
-- [ ] Cuarto salón y más lugares: enfermería, salón de música, ludoteca, huerto, lavandería y salón de usos múltiples con escenario.
-- [ ] A las 11 una maestra se va a desayunar y deja libre su salón.
-- [ ] Baños: **cinco cubículos por baño, uno descompuesto, y uno aparte para personas con discapacidad** (hoy son tres, y dos en el de maestras).
+- [x] **Las maestras también hacen maldades.** Un día de cada tres, a su hora y en su lugar. Solo queda la evidencia, con una pista; se puede buscar y acusar en dirección. Acertar paga y quita la queja si te la habían echado; acusar mal es queja para ti, y la acusada se queda enojada tres días.
+  *Lo pedido:* Cada una tiene su estilo y su horario; dejan evidencia y las pueden descubrir igual que a ti. Te pueden echar la culpa, y tú a ellas si las cachas. Mismos límites: fuera de cuadro y nunca con niños.
+- [x] Al entrar se escoge quién eres, sin contraseña hasta que haya servidor. Cada una guarda su propio avance.
+  *Lo pedido:* La que inicia sesión es la que se controla; las otras tres las mueve el juego. Con esto desaparece el nombre provisional «Ana», y en el espejo se ve la maestra que entró.
+- [x] **Cuarto salón**, pegado al 3, hacia la entrada.
+- [ ] Más lugares: enfermería, salón de música, ludoteca, huerto, lavandería y salón de usos múltiples con escenario.
+- [x] A las 11 **Diana desayuna** en la cafetería y su grupo se va con Ivette a la biblioteca: su salón queda libre.
+- [ ] **Baños: cinco cubículos por baño, uno descompuesto, y uno aparte para personas con discapacidad** (hoy son tres, y dos en el de maestras). *Es lo que sigue.* Medidas propuestas:
+
+  | Baño | Hoy | Nuevo | Dónde queda (x) |
+  |---|---|---|---|
+  | Niños | 4 m | 6.0 m | 7.4 a 13.4 |
+  | Niñas | 4 m | 6.0 m | 13.4 a 19.4 |
+  | Maestras | 4 m | 7.2 m | 19.4 a 26.6 |
+
+  El edificio crece hacia el poniente y conserva su orilla oriente. Los anchos son múltiplos de 1.2 m para no partir el azulejo. El cubículo accesible mide 1.6 m, con puerta de 95 cm que abre hacia afuera, barras y taza más alta. Hay que quitar la jacaranda de (7, 20.5) y la mata de (13.4, 24).
 - [ ] Bodega surtida: rollos de papel de repuesto, jabón y cloro. Que los rollos y el jabón se puedan tomar para rellenar los baños.
 - [ ] Alberca de pelotas y alberca de arena.
 
