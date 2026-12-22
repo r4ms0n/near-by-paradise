@@ -1209,6 +1209,13 @@ def patio():
     empty("bomba", (27.95, .35, -25.0))                      # de aquí sale su ruido: en el patio, para que se oiga aunque el cuarto no esté cargado
     empty("maquinas_tablero", (28.60, 0, -21.05))            # dónde se para la intendenta
     empty("maquinas_afuera", (28.425, 0, -18.5))
+    # la directora vive en el patio para poder salir de ronda: su silla, el botón del timbre, por dónde sale y dónde se para en cada salón
+    empty("directora_silla", (12.2, 0, 10.98))
+    empty("directora_boton", (13.88, 1.15, 11.1))
+    for k, (x, z) in enumerate(((11.05, 10.9), (10.55, 9.7), (10.3, 7.4), (10.175, 4.9))):
+        empty(f"directora_ruta_{k}", (x, 0, z))
+    for n, a, b, color in SALAS_SALON:
+        empty(f"salon_{n}_afuera", (a + 1.075, 0, 4.95))
     empty("maquinas_dentro", (28.55, 0, -20.3))
     cp = 10.4 + D_CLAVE[1]                                    # cuarto con clave: sin letrero que lo delate
     puerta("puerta_sentencias", "z", CLAVE[0], cp, .9, PTA - .02, M("metal_negro"), (CLAVE[0] + 1, 0, cp), grosor=.045, jaladera=M("cromo"))
@@ -2085,11 +2092,39 @@ def muebles_direccion(x0, z0, x1, z1):
         sphere(f"dir_chin_{k}", .008, (x0 + .024, 1.62 + dy + h / 2 - .02, sz + dz), M(f"plas_{JUGUETES[k % 6]}"), subdiv=2)
     # credenza bajo la ventana del norte: impresora, carpetas y caja fuerte asomada
     kx, kz = 12.42, z0 + .235
-    box("dir_cre", (1.74, .70, .44), (kx, .40, kz), M("madera"), bevel=.006)
+    for nn, tam, c in (("f", (1.74, .70, .014), (kx, .40, kz - .213)), ("b", (1.74, .02, .44), (kx, .06, kz)), ("a", (1.74, .02, .44), (kx, .74, kz)), ("r", (1.70, .014, .38), (kx, .42, kz - .01))):
+        box(f"dir_cre_{nn}", tam, c, M("madera"))
+    for k in range(4):
+        box(f"dir_cre_l{k}", (.024, .70, .44), (kx - .858 + k * .572, .40, kz), M("madera"))
     box("dir_cre_t", (1.80, .03, .47), (kx, .765, kz), M("madera_osc"), bevel=.006)
     for k in range(3):
-        box(f"dir_cre_p{k}", (.54, .60, .014), (kx - .57 + k * .57, .41, kz + .225), M("madera_clara"), bevel=.004)
-        box(f"dir_cre_j{k}", (.10, .014, .018), (kx - .57 + k * .57, .62, kz + .238), M("cromo"))
+        cx = kx - .572 + k * .572
+        piv = (cx - .268, .40, kz + .222)
+        P = dict(pivot=piv, dynamic=True)
+        join([box(f"dir_cre_p{k}", (.536, .64, .016), (cx, .40, kz + .230), M("madera_clara"), bevel=.004, **P),
+              box(f"dir_cre_m{k}", (.40, .50, .006), (cx, .40, kz + .239), M("madera"), bevel=.003, **P),
+              box(f"dir_cre_j{k}", (.016, .12, .022), (cx + .215, .46, kz + .250), M("cromo"), bevel=.004, **P)], f"gabinete_{k + 1}")
+        empty(f"gabinete_{k + 1}_dentro", (cx, .4, kz + .8))
+    # primero: toallas y remedio; segundo: hueco para esconder; tercero: la libreta y los dulces decomisados
+    c1, c2, c3 = kx - .572, kx, kx + .572
+    for q in range(3):
+        box(f"gab_toa{q}", (.20, .065, .11), (c1 - .10, .465 + q * .068, kz + .02), M("plas_rosa" if q != 1 else "plas_morado"), bevel=.010)
+        box(f"gab_toe{q}", (.10, .030, .002), (c1 - .10, .465 + q * .068, kz + .076), M("cartulina"))
+    empty("guarda_toallas_dir", (c1 - .10, .54, kz + .03))
+    loft("gab_rem", [(c1 + .13, .430, kz + .03, .034, .034), (c1 + .13, .53, kz + .03, .034, .034), (c1 + .13, .555, kz + .03, .014, .014), (c1 + .13, .575, kz + .03, .014, .014)], M("plas_rosa"), 18)
+    cylinder("gab_remt", .017, .022, (c1 + .13, .572, kz + .03), M("plas_blanco"), verts=14, suave=True)
+    box("gab_reme", (.048, .045, .003), (c1 + .13, .485, kz + .064), M("cartulina"))
+    empty("guarda_remedio", (c1 + .13, .50, kz + .04))
+    for q in range(3):
+        box(f"gab_car{q}", (.36, .035, .26), (c1, .09 + q * .037, kz), M(["carton", "cartulina", "carton"][q]), rot_y=.05 * (q - 1))
+    empty("esconde_gabinete_2", (c2, .25, kz + .02))
+    box("gab_lib", (.15, .022, .20), (c3 - .08, .441, kz + .04), M("tela_guinda"), bevel=.004, rot_y=.25)
+    box("gab_libh", (.14, .014, .19), (c3 - .078, .441, kz + .043), M("cartulina"), rot_y=.25)
+    empty("guarda_libreta", (c3 - .08, .46, kz + .04))
+    for q in range(5):
+        sphere(f"gab_dul{q}", .017, (c3 + .07 + (q % 3) * .038, .447, kz - .02 + (q // 3) * .045), M(f"plas_{JUGUETES[q]}"), subdiv=2)
+    box("gab_caja", (.34, .20, .28), (c3, .17, kz), M("carton"), bevel=.004)
+    letrero("gab_cajal", "Decomisado", c3, .19, kz + .142, "cartulina", "z", .034, "letra_roja")
     box("dir_imp", (.44, .19, .34), (kx - .52, .875, kz), M("plas_gris"), bevel=.018)
     box("dir_imp_t", (.40, .03, .30), (kx - .52, .982, kz), M("plas_negro"), bevel=.008)
     box("dir_imp_b", (.30, .012, .16), (kx - .52, .835, kz + .22), M("plas_negro"), bevel=.003)
@@ -2505,17 +2540,43 @@ def cafeteria(cara):
         box(f"cas_h{yy}", (cf, .018, cw * 5 + .018), (x0 + cf / 2, yy, cz0 + cw * 2.5), M("metal_azul"))
     box("cas_f", (.012, ct, cw * 5), (x0 + .008, .03 + ct / 2, cz0 + cw * 2.5), M("metal_azul"))
     for k in range(5):
-        def hoja():
-            zc_ = cz0 + (k + .5) * cw
-            box(f"cas_p{k}", (.016, ct - .07, cw - .03), (x0 + cf, .05 + ct / 2, zc_), M("metal_azul"), bevel=.003)
-            for q in range(4):
-                box(f"cas_r{k}{q}", (.018, .007, .20), (x0 + cf + .001, 1.62 - q * .03, zc_), M("metal_negro"))
-            box(f"cas_n{k}", (.004, .05, .10), (x0 + cf + .010, 1.42, zc_), M("cartulina"))
-            text(f"cas_t{k}", str(k + 1), .042, (x0 + cf + .013, 1.417, zc_), M("letra_negra"), extrude=.0005, facing="x")
-            box(f"cas_j{k}", (.022, .08, .016), (x0 + cf + .016, 1.02, zc_ + cw / 2 - .05), M("cromo"))
-        ob = nuevos(hoja)
-        if k == 3:
-            girar(ob, (x0 + cf, 0, cz0 + k * cw), ry=78)
+        zc_ = cz0 + (k + .5) * cw
+        P = dict(pivot=(x0 + cf + .006, .9, cz0 + k * cw + .016), dynamic=True)
+        px = x0 + cf + .010
+        hoja = [box(f"cas_p{k}", (.016, ct - .05, cw - .026), (px, .045 + ct / 2, zc_), M("metal_azul"), bevel=.003, **P),
+                box(f"cas_q{k}", (.006, ct - .22, cw - .12), (px + .009, .045 + ct / 2, zc_), M("metal_azul"), bevel=.002, **P),
+                box(f"cas_n{k}", (.004, .055, .10), (px + .014, 1.42, zc_), M("loza"), **P),
+                text(f"cas_t{k}", str(k + 1), .046, (px + .0165, 1.417, zc_), M("letra_negra"), extrude=.0005, facing="x", dynamic=True),
+                box(f"cas_j{k}", (.024, .11, .018), (px + .018, 1.00, zc_ + cw / 2 - .055), M("cromo"), bevel=.004, **P),
+                box(f"cas_jb{k}", (.006, .16, .045), (px + .010, 1.00, zc_ + cw / 2 - .055), M("metal_negro"), bevel=.002, **P)]
+        hoja += [box(f"cas_r{k}{q}{y}", (.004, .008, .20), (px + .0135, y - q * .026, zc_), M("metal_negro"), **P) for q in range(4) for y in (1.66, .30)]
+        if k == 0:                                           # el de la maestra: calcomanía de flor
+            hoja += [cylinder(f"cas_fl{q}", .016, .002, (px + .013, 1.27 + .022 * math.cos(q * 1.2566), zc_ + .022 * math.sin(q * 1.2566)), M("plas_rosa"), verts=12, axis="x", **P) for q in range(5)]
+            hoja.append(cylinder("cas_flc", .013, .003, (px + .0135, 1.27, zc_), M("plas_amarillo"), verts=12, axis="x", **P))
+        if k == 4:                                           # el del candado, con su calcomanía de reloj
+            zj = zc_ + cw / 2 - .055
+            hoja += [box("cas_can", (.024, .048, .042), (px + .034, .90, zj), M("metal_amarillo"), bevel=.005, **P),
+                     tubo("cas_cana", [(px + .034, .922, zj - .013), (px + .034, .948, zj - .012), (px + .034, .956, zj), (px + .034, .948, zj + .012), (px + .034, .922, zj + .013)], .0036, "cromo", 6, **P),
+                     cylinder("cas_rel", .034, .002, (px + .013, 1.27, zc_), M("loza"), verts=24, axis="x", **P),
+                     box("cas_relh", (.003, .020, .004), (px + .016, 1.28, zc_), M("plas_negro"), **P), box("cas_relm", (.003, .004, .026), (px + .016, 1.27, zc_ + .012), M("plas_negro"), **P)]
+        join(hoja, f"casillero_{k + 1}")
+        empty(f"casillero_{k + 1}_dentro", (x0 + 1.2, .9, zc_))
+        cylinder(f"cas_tubo{k}", .008, cw - .03, (x0 + .20, 1.70, cz0 + k * cw + .015), M("cromo"), verts=8, axis="z")
+    z1c, z2c, z3c = (cz0 + (k + .5) * cw for k in range(3))
+    for q in range(4):                                       # 1: sus toallas, una foto y sus cosas
+        box(f"cas_toa{q}", (.11, .060, .19), (x0 + .20, 1.202 + q * .062, z1c - .06), M("plas_rosa" if q % 2 else "plas_morado"), bevel=.010)
+    empty("guarda_toallas", (x0 + .24, 1.30, z1c - .06))
+    loft("cas_termo", [(x0 + .20, 1.17, z1c + .12, .034, .034), (x0 + .20, 1.36, z1c + .12, .034, .034), (x0 + .20, 1.40, z1c + .12, .026, .026)], M("plas_azul"), 18)
+    empty("esconde_casillero_1", (x0 + .22, .55, z1c))
+    loft("cas_perf", [(x0 + .24, 1.170, z2c, .032, .020), (x0 + .24, 1.245, z2c, .036, .022), (x0 + .24, 1.255, z2c, .010, .010), (x0 + .24, 1.272, z2c, .010, .010)], M("plas_morado"), 18)   # 2: el perfume
+    cylinder("cas_perft", .014, .026, (x0 + .24, 1.270, z2c), M("metal_amarillo"), verts=14, suave=True)
+    empty("guarda_perfume", (x0 + .25, 1.23, z2c))
+    empty("esconde_casillero_2", (x0 + .22, .55, z2c))
+    for q in range(3):                                       # 3: libros y tenis
+        box(f"cas_lib{q}", (.18, .24, .035), (x0 + .20, 1.29, z3c - .10 + q * .04), M(f"plas_{JUGUETES[q + 1]}"), bevel=.003)
+    for s_ in (-1, 1):
+        loft(f"cas_ten{s_}", [(x0 + .24, .075, z3c + s_ * .06, .105, .038), (x0 + .24, .100, z3c + s_ * .06, .105, .038), (x0 + .215, .135, z3c + s_ * .06, .070, .032), (x0 + .185, .165, z3c + s_ * .06, .036, .028)], M("plas_blanco"), 18)
+    empty("esconde_casillero_3", (x0 + .22, .60, z3c))
     comida("olvidada", x0 + .24, 1.170, cz0 + 3.5 * cw)
     # mesas de cuatro, con servilletero y salsas
     for k, (mx, mz_) in enumerate(((23.35, 13.85), (25.65, 13.85), (23.35, 15.75), (25.65, 15.75))):
@@ -2569,17 +2630,53 @@ INTERRUPTORES = [("salones", "Salones"), ("administracion", "Oficinas"), ("banos
                  ("timbre", "Timbre"), ("camaras", "Cámaras"), ("bomba", "Bomba agua"), ("filtro", "Filtro"), ("caldera", "Caldera"), ("general", "GENERAL")]
 
 
-def manometro(ident, x, y, z, eje="x", s=1):
-    """Carátula redonda con su aguja (pieza «gira_<id>»). eje y s: hacia dónde mira."""
-    cylinder(f"mano_{ident}_c", .062, .030, (x, y, z), M("cromo"), verts=24, axis=eje, suave=True)
-    d = .031 if (eje == "x" and s > 0) else .001 if eje == "z" else -.001      # en z, el cilindro crece hacia atrás
-    en = lambda a, b, p: (x + d + p * s, y + b, z + a) if eje == "x" else (x + a, y + b, z + d + p * s)
-    cylinder(f"mano_{ident}_f", .054, .002, en(0, 0, 0 if eje == "x" else .002), M("cartulina"), verts=24, axis=eje)
-    for k in range(7):
-        g = math.radians(-120 + k * 40)
-        box(f"mano_{ident}_m{k}", (.002, .010, .005) if eje == "x" else (.005, .010, .002), en(math.sin(g) * .038, math.cos(g) * .038, .002), M("letra_roja" if k > 4 else "letra_negra"))
-    piv = en(0, 0, .004)
-    box(f"gira_{ident}", (.003, .040, .005) if eje == "x" else (.005, .040, .003), en(0, .014, .004), M("plas_rojo"), pivot=piv, dynamic=True)
+def arco(n, centro, eje, s, r0, r1, g0, g1, material, prof=0.0, dynamic=False, pivot=None):
+    """Pedazo de anillo plano visto de frente: grados desde arriba, en el sentido del reloj. eje y s: hacia dónde mira."""
+    bm = bmesh.new()
+    k = max(1, int(abs(g1 - g0) / 8))
+    x, y, z = centro
+
+    def en(r, g):
+        a, b = math.sin(math.radians(g)) * r, math.cos(math.radians(g)) * r
+        return nbp.G(x + prof * s, y + b, z - a * s) if eje == "x" else nbp.G(x + a * s, y + b, z + prof * s)
+    filas = [(bm.verts.new(en(r0, g0 + (g1 - g0) * i / k)), bm.verts.new(en(r1, g0 + (g1 - g0) * i / k))) for i in range(k + 1)]
+    for (a, b), (c, d) in zip(filas, filas[1:]):
+        bm.faces.new((a, c, d, b))
+    hacia = nbp.G(s, 0, 0) if eje == "x" else nbp.G(0, 0, s)
+    bm.normal_update()
+    for f in bm.faces:
+        if f.normal.dot(hacia) < 0:
+            f.normal_flip()
+    piv = nbp.G(*(pivot or centro))
+    bmesh.ops.translate(bm, verts=bm.verts, vec=-piv)
+    return nbp._finish(n, bm, piv, material, dynamic)
+
+
+def manometro(ident, x, y, z, eje="x", s=1, r=.085, zonas=((-120, 40, "plas_verde"), (40, 80, "plas_amarillo"), (80, 120, "plas_rojo")), numeros=(), unidad=""):
+    """Carátula redonda y legible: aro de metal, franjas de color, rayas, números y su aguja (pieza «gira_<id>»). eje y s: hacia dónde mira."""
+    c = (x, y, z)
+    en = lambda a, b, p: (x + p * s, y + b, z - a * s) if eje == "x" else (x + a * s, y + b, z + p * s)
+    for nn, radio, grueso, m in (("a", r + .012, .030, "cromo"), ("b", r + .002, .034, "plas_negro")):
+        base = (x if s > 0 else x - grueso, y, z) if eje == "x" else (x, y, z + (grueso if s > 0 else 0))     # en z, el cilindro crece hacia atrás
+        cylinder(f"mano_{ident}_{nn}", radio, grueso, base, M(m), verts=40, axis=eje, suave=True)
+    arco(f"mano_{ident}_f", c, eje, s, 0, r, 0, 360, M("loza"), .0355)
+    for k, (g0, g1, m) in enumerate(zonas):
+        arco(f"mano_{ident}_z{k}", c, eje, s, r * .80, r * .93, g0, g1, M(m), .0362)
+    for k in range(25):
+        g, largo = -120 + k * 10, .17 if k % 6 == 0 else .09
+        arco(f"mano_{ident}_r{k}", c, eje, s, r * (.80 - largo), r * .79, g - (1.3 if k % 6 == 0 else .7), g + (1.3 if k % 6 == 0 else .7), M("letra_negra"), .0364)
+    cara = {("x", 1): "x", ("x", -1): "-x", ("z", 1): "z", ("z", -1): "-z"}[(eje, s)]
+    for k, t in enumerate(numeros):
+        g = math.radians(-120 + 240 * k / (len(numeros) - 1))
+        text(f"mano_{ident}_n{k}", str(t), r * .21, en(math.sin(g) * r * .47, math.cos(g) * r * .47, .0364), M("letra_negra"), extrude=.0003, facing=cara)
+    if unidad:
+        text(f"mano_{ident}_u", unidad, r * .20, en(0, -r * .62, .0364), M("letra_roja"), extrude=.0003, facing=cara)
+    piv = en(0, 0, .040)
+    P = dict(dynamic=True, pivot=piv)
+    aguja = [arco(f"aguja_{ident}", c, eje, s, -r * .16, r * .72, -2.4, 2.4, M("plas_rojo"), .040, **P)]
+    base = (piv[0] if s > 0 else piv[0] - .006, piv[1], piv[2]) if eje == "x" else (piv[0], piv[1], piv[2] + (.006 if s > 0 else 0))
+    aguja.append(cylinder(f"aguja_{ident}_c", r * .11, .006, base, M("plas_negro"), verts=18, axis=eje, suave=True, **P))
+    join(aguja, f"gira_{ident}")
 
 
 def volante(ident, x, y, z, color):
@@ -2601,20 +2698,39 @@ def maquinas():
     x0, z0, x1, z1 = cuarto("maq", MAQUINAS, H, vanos_de("maquinas"), "concreto", ("pintura_azul", 1.1), "pintura_blanca")
     # ------------------------------------------------------ tablero en el muro oriente, de seis por dos
     xt, cy, cz = x1 - .01, 1.45, -21.75
-    box("tab_caja", (.09, 1.04, 1.76), (xt - .045, cy, cz), M("metal_crema"), bevel=.012)
-    box("tab_filo", (.006, .96, 1.68), (xt - .092, cy, cz), M("metal_gris"))
+    box("tab_caja", (.10, 1.12, 1.86), (xt - .05, cy, cz), M("plas_gris"), bevel=.018)
+    box("tab_marco", (.012, 1.04, 1.78), (xt - .101, cy, cz), M("plas_negro"), bevel=.004)
+    box("tab_filo", (.006, 1.00, 1.74), (xt - .108, cy, cz), M("loza"), bevel=.003)
+    for k, (yy, m, t) in enumerate(((cy + .455, "plas_azul", "EDIFICIOS"), (cy + .005, "plas_naranja", "SERVICIOS"))):
+        box(f"tab_banda{k}", (.004, .058, 1.70), (xt - .1125, yy, cz), M(m))
+        text(f"tab_bandat{k}", t, .036, (xt - .115, yy - .002, cz - .72), M("loza"), extrude=.0004, facing="-x")
     for k, (ident, nombre) in enumerate(INTERRUPTORES):
-        z, y = cz - .69 + (k % 6) * .276, cy + .23 - (k // 6) * .43          # de izquierda a derecha para quien lo mira
+        z, y = cz - .69 + (k % 6) * .276, cy + .22 - (k // 6) * .45          # de izquierda a derecha para quien lo mira
         gde = ident == "general"
-        box(f"tab_e{k}", (.004, .055, .25), (xt - .097, y + .165, z), M("plas_amarillo" if gde else "cartulina"))
-        text(f"tab_t{k}", nombre, .034, (xt - .100, y + .163, z), M("letra_negra"), extrude=.0005, facing="-x")
-        cylinder(f"foco_{ident}", .021, .018, (xt - .112, y + .092, z), nbp.mat("foco_verde", "46E07A", emission=1.6), verts=16, axis="x", dynamic=True, suave=True)
-        box(f"tab_m{k}", (.010, .125, .095), (xt - .098, y - .018, z), M("plas_negro"), bevel=.004)
-        piv = (xt - .103, y - .018, z)
-        box(f"palanca_{ident}", (.044 if gde else .036, .092 if gde else .078, .050 if gde else .034), (xt - .120, y - .018, z), M("plas_rojo" if k > 7 else "plas_blanco"), bevel=.006, pivot=piv, dynamic=True)
-        empty(f"interruptor_{ident}", (xt - .12, y, z))
-    letrero("tab_l", "Tablero general", xt - .040, 2.16, cz, "cartulina", "-x", .065, "letra_negra")
-    letrero("tab_p", "Peligro: alto voltaje", xt - .002, .74, cz, "pintura_amarilla", "-x", .050, "letra_roja")
+        text(f"tab_t{k}", nombre, .040, (xt - .1125, y + .150, z), M("letra_roja" if gde else "letra_negra"), extrude=.0005, facing="-x")
+        # foco piloto con su aro
+        cylinder(f"tab_aro{k}", .024, .010, (xt - .121, y + .096, z), M("cromo"), verts=24, axis="x", suave=True)
+        cylinder(f"foco_{ident}", .017, .016, (xt - .131, y + .096, z), nbp.mat("foco_verde", "46E07A", emission=1.6), verts=20, axis="x", dynamic=True, suave=True)
+        # la pastilla: cuerpo negro con su ranura, I arriba y O abajo
+        if gde:
+            box("tab_gen", (.004, .272, .236), (xt - .1125, y - .052, z), M("plas_amarillo"), bevel=.002)
+        an, al = (.170, .218) if gde else (.132, .188)
+        box(f"tab_m{k}", (.034, al, an), (xt - .128, y - .052, z), M("plas_negro"), bevel=.007)
+        box(f"tab_n{k}", (.008, al - .062, an - .038), (xt - .148, y - .052, z), M("plas_gris"), bevel=.004)
+        box(f"tab_v{k}", (.002, al - .092, .036 if gde else .028), (xt - .1525, y - .052, z), M("plas_negro"))
+        for t, dy in (("I", al / 2 - .016), ("O", -al / 2 + .015)):
+            text(f"tab_io{k}{t}", t, .020, (xt - .1458, y - .054 + dy, z), M("letra_blanca"), extrude=.0004, facing="-x")
+        for dz in (-an / 2 + .012, an / 2 - .012):
+            cylinder(f"tab_to{k}{dz:.2f}", .005, .003, (xt - .148, y - .052 + al / 2 - .014, z + dz), M("cromo"), verts=10, axis="x")
+        # palanca que sale del tablero y sube o baja
+        piv = (xt - .146, y - .052, z)
+        P = dict(pivot=piv, dynamic=True)
+        color = "plas_rojo" if gde else "plas_naranja" if k > 5 else "plas_blanco"
+        join([box(f"pal_{k}", (.050, .024, .030 if gde else .022), (xt - .172, y - .052, z), M("plas_negro"), bevel=.004, **P),
+              box(f"palp_{k}", (.026, .036, .074 if gde else .046), (xt - .203, y - .052, z), M(color), bevel=.008, **P)], f"palanca_{ident}")
+        empty(f"interruptor_{ident}", (xt - .14, y, z))
+    letrero("tab_l", "Tablero general", xt - .040, 2.14, cz, "cartulina", "-x", .065, "letra_negra")
+    letrero("tab_p", "Peligro: alto voltaje", xt - .002, .76, cz, "pintura_amarilla", "-x", .050, "letra_roja")
     for k in range(3):                                       # tubería eléctrica al techo
         box(f"tab_tb{k}", (.026, H - cy - .54, .026), (xt - .015, (H + cy + .50) / 2, cz - .5 + k * .5), M("cromo"))
     # ------------------------------------------------------ transformador y extractor
@@ -2649,7 +2765,7 @@ def maquinas():
         box(f"bomba_p{s}", (.05, .14, .32), (bx + s * .11, .19, bz + .16), M("metal_negro"))
     tubo("bomba_t1", [(bx, .50, bz - .28), (bx, 1.02, bz - .28), (bx - .10, 1.12, bz - .28), (x0 + .10, 1.15, bz - .28), (x0 + .10, H, bz - .28)], .032, "metal_azul", 12)
     empty("aparato_bomba", (bx, .42, bz))
-    manometro("presion_bomba", x0 + .15, 1.55, bz - .28, "x", 1)
+    manometro("presion_bomba", x0 + .135, 1.55, bz - .28, "x", 1, r=.080, numeros=(0, 2, 4, 6), unidad="bar")
     # llaves de paso de cada tinaco y sus niveles
     for k, (ident, nombre, z) in enumerate((("valvula_banos", "Tinaco 1: baños", -23.55), ("valvula_alberca", "Tinaco 2: alberca", -22.65))):
         tubo(f"paso_{k}", [(x0 + .10, .05, z), (x0 + .10, H, z)], .030, "metal_azul", 12)
@@ -2663,12 +2779,40 @@ def maquinas():
         text(f"niv_{tq}_n", nombre, .030, (x0 + .020, 2.29, z + .30), M("letra_negra"), extrude=.0004, facing="x")
     # ------------------------------------------------------ filtro de arena de la alberca, con su válvula de seis vías
     fx, fz = x0 + .46, -21.45
-    loft("filtro_t", [(fx, .03, fz, .28, .28), (fx, .10, fz, .34, .34), (fx, .72, fz, .35, .35), (fx, .92, fz, .24, .24), (fx, 1.00, fz, .09, .09)], M("plas_turquesa"), 30)
-    cylinder("filtro_c", .085, .10, (fx, .98, fz), M("plas_negro"), verts=20, suave=True)
-    P = dict(pivot=(fx, 1.10, fz), dynamic=True)
-    join([cylinder("filtro_e", .022, .05, (fx, 1.07, fz), M("plas_negro"), verts=12, **P), box("filtro_m", (.045, .030, .26), (fx, 1.12, fz + .07), M("plas_negro"), bevel=.008, **P)], "gira_filtro")
-    tubo("filtro_t1", [(fx - .08, 1.03, fz), (x0 + .08, 1.03, fz), (x0 + .08, .30, fz), (x0 + .08, .30, -22.3)], .028, "plas_blanco", 10)
-    empty("aparato_filtro", (fx, 1.10, fz))
+    box("filtro_pl", (.86, .05, .86), (fx - .02, .055, fz), M("concreto"), bevel=.008)
+    loft("filtro_b", [(fx, .08, fz, .27, .27), (fx, .11, fz, .27, .27), (fx, .20, fz, .215, .215)], M("plas_negro"), 36)
+    loft("filtro_t", [(fx, .19, fz, .20, .20), (fx, .23, fz, .275, .275), (fx, .30, fz, .325, .325), (fx, .40, fz, .345, .345), (fx, .60, fz, .345, .345)], M("plas_azul"), 40)
+    loft("filtro_t2", [(fx, .64, fz, .345, .345), (fx, .82, fz, .345, .345), (fx, .92, fz, .325, .325), (fx, .99, fz, .275, .275), (fx, 1.04, fz, .19, .19), (fx, 1.06, fz, .10, .10)], M("plas_azul"), 40)
+    loft("filtro_br", [(fx, .595, fz, .352, .352), (fx, .605, fz, .366, .366), (fx, .635, fz, .366, .366), (fx, .645, fz, .352, .352)], M("cromo"), 40)       # la abrazadera que une las dos mitades
+    for g in (0, 2.09, 4.19):
+        box(f"filtro_brt{g:.0f}", (.045, .040, .045), (fx + .375 * math.cos(g), .62, fz + .375 * math.sin(g)), M("cromo"), bevel=.006, rot_y=-g)
+    # placa de datos, pegada al frente y viendo al oriente
+    box("filtro_pla", (.012, .15, .26), (fx + .343, .47, fz), M("loza"), bevel=.004)
+    text("filtro_pl1", "FILTRO", .046, (fx + .3505, .505, fz), M("letra_azul"), extrude=.0004, facing="x")
+    text("filtro_pl2", "de arena · 150 kg", .026, (fx + .3505, .455, fz), M("letra_negra"), extrude=.0004, facing="x")
+    text("filtro_pl3", "Lavar cada semana", .022, (fx + .3505, .418, fz), M("letra_roja"), extrude=.0004, facing="x")
+    # válvula de seis vías: cuello, cuerpo con tres bocas, tapa con sus posiciones y maneral
+    loft("filtro_c", [(fx, 1.045, fz, .115, .115), (fx, 1.075, fz, .115, .115), (fx, 1.085, fz, .085, .085), (fx, 1.13, fz, .085, .085), (fx, 1.145, fz, .118, .118), (fx, 1.20, fz, .118, .118), (fx, 1.215, fz, .105, .105)], M("plas_negro"), 32)
+    for g in range(6):
+        t = g * math.tau / 6
+        box(f"filtro_pos{g}", (.034, .003, .010), (fx + .080 * math.cos(t), 1.2165, fz + .080 * math.sin(t)), M("plas_rojo" if g == 1 else "loza"), rot_y=-t)
+    P = dict(pivot=(fx, 1.24, fz), dynamic=True)
+    join([cylinder("filtro_e", .030, .040, (fx, 1.215, fz), M("plas_gris"), verts=20, suave=True, **P), box("filtro_m", (.034, .022, .25), (fx, 1.262, fz + .070), M("plas_negro"), bevel=.008, **P),
+          box("filtro_mp", (.044, .030, .075), (fx, 1.264, fz + .175), M("plas_rojo"), bevel=.010, **P)], "gira_filtro")
+    # tubería de PVC con coples: entra, sale limpia y desagua; llave de bola azul y mirilla
+    for q, (dz, y0_, yf) in enumerate(((-.17, 1.17, .30), (.0, 1.17, .46), (.17, 1.17, .16))):
+        z_ = fz + dz
+        tubo(f"filtro_t1{q}", [(fx - .09, y0_, fz + dz * .45), (fx - .20, y0_, z_), (x0 + .09, y0_, z_), (x0 + .065, y0_ - .025, z_), (x0 + .065, yf + .03, z_), (x0 + .065, yf, z_ + (.03 if dz >= 0 else -.03)), (x0 + .065, yf, z_ + (.16 if dz >= 0 else -.16)), (x0 + .045, yf, z_ + (.19 if dz >= 0 else -.19)), (x0 - .03, yf, z_ + (.19 if dz >= 0 else -.19))], .026, "plas_blanco", 14)
+        for yy in (y0_ - .10, .72):
+            loft(f"filtro_co{q}{yy:.1f}", [(x0 + .065, yy - .035, z_, .034, .034), (x0 + .065, yy + .035, z_, .034, .034)], M("plas_blanco"), 18)
+        loft(f"filtro_ll{q}", [(x0 + .065, .865, z_, .040, .040), (x0 + .065, .935, z_, .040, .040)], M("plas_gris"), 18)
+        box(f"filtro_llm{q}", (.022, .016, .085), (x0 + .118, .90, z_), M("plas_azul" if q != 2 else "plas_rojo"), bevel=.005)
+        box(f"filtro_llv{q}", (.040, .014, .014), (x0 + .100, .90, z_), M("plas_gris"))
+    loft("filtro_mir", [(fx - .14, 1.225, fz + .05, .020, .020), (fx - .14, 1.275, fz + .05, .020, .020)], M("agua_alberca"), 16)
+    loft("filtro_mirt", [(fx - .14, 1.275, fz + .05, .024, .024), (fx - .14, 1.290, fz + .05, .024, .024)], M("plas_negro"), 16)
+    manometro("presion_filtro", fx + .155, 1.175, fz, "x", 1, r=.050, numeros=(0, 1, 2, 3))
+    box("filtro_mb", (.09, .022, .022), (fx + .12, 1.175, fz), M("cromo"))
+    empty("aparato_filtro", (fx, 1.20, fz))
     # ------------------------------------------------------ caldera de la alberca, al fondo
     kx, kz = 28.95, -26.90
     box("cal_base", (1.36, .12, 1.10), (kx - .02, .09, kz), M("concreto"), bevel=.012)
@@ -2679,13 +2823,26 @@ def maquinas():
     box("cal_puerta", (.40, .32, .05), (kx - .02, .64, kz + .505), M("metal_negro"), bevel=.020)
     box("cal_mirilla", (.20, .075, .010), (kx - .02, .68, kz + .533), nbp.mat("mirilla", "2A1408"), dynamic=True)
     # tablerito de la caldera: perilla de tres posiciones, termómetro y manómetro
-    box("cal_tab", (.62, .30, .06), (kx - .02, 1.27, kz + .515), M("metal_crema"), bevel=.010)
-    manometro("termometro", kx - .20, 1.28, kz + .575, "z", 1)
-    manometro("presion_caldera", kx + .16, 1.28, kz + .575, "z", 1)
-    P = dict(pivot=(kx - .02, 1.27, kz + .55), dynamic=True)
-    join([cylinder("cal_per", .036, .030, (kx - .02, 1.27, kz + .575), M("plas_negro"), verts=20, axis="z", suave=True, **P), box("cal_per_m", (.008, .034, .006), (kx - .02, 1.286, kz + .578), M("plas_blanco"), **P)], "gira_caldera")
-    empty("aparato_caldera", (kx - .02, 1.26, kz + .56))
-    letrero("cal_l", "Caldera alberca", kx - .02, 1.50, kz + .53, "cartulina", "z", .042, "letra_negra")
+    tx_, ty_, zt_ = kx - .02, 1.27, kz + .585                 # consola plana, separada del cuerpo redondo
+    box("cal_sop", (.50, .26, .16), (tx_, ty_, kz + .47), M("plas_negro"), bevel=.010)
+    box("cal_tab", (.98, .46, .060), (tx_, ty_, zt_ - .030), M("plas_gris"), bevel=.016)
+    box("cal_tabf", (.93, .41, .006), (tx_, ty_, zt_ + .002), M("loza"), bevel=.004)
+    box("cal_tabb", (.93, .060, .004), (tx_, ty_ + .175, zt_ + .006), M("plas_rojo"))
+    text("cal_l", "CALDERA DE LA ALBERCA", .042, (tx_, ty_ + .172, zt_ + .0085), M("letra_blanca"), extrude=.0004, facing="z")
+    manometro("termometro", tx_ - .315, ty_ - .015, zt_ + .004, "z", 1, r=.112, zonas=((-120, -17, "plas_azul"), (-17, 62, "plas_verde"), (62, 120, "plas_rojo")), numeros=(10, 17, 24, 31, 38, 45), unidad="°C")
+    manometro("presion_caldera", tx_ + .315, ty_ - .015, zt_ + .004, "z", 1, r=.112, numeros=(0, 1, 2, 3, 4, 5), unidad="kg/cm²")
+    for nn, dx in (("Temperatura", -.315), ("Presión", .315)):
+        text(f"cal_n{dx}", nn, .030, (tx_ + dx, ty_ - .178, zt_ + .0065), M("letra_negra"), extrude=.0004, facing="z")
+    # selector de tres posiciones, con su nombre y su color
+    for k, (g, t, m) in enumerate(((-55, "Apagada", "plas_gris"), (0, "Tibia", "plas_verde"), (55, "Caliente", "plas_rojo"))):
+        arco(f"cal_s{k}", (tx_, ty_ - .055, zt_), "z", 1, .066, .080, g - 22, g + 22, M(m), .0062)
+        q = math.radians(g)
+        text(f"cal_st{k}", t, .023, (tx_ + math.sin(q) * (.118 if k != 1 else 0), ty_ - .055 + (math.cos(q) * .108 if k != 1 else .096), zt_ + .0065), M("letra_negra"), extrude=.0004, facing="z")
+    piv = (tx_, ty_ - .055, zt_ + .01)
+    P = dict(pivot=piv, dynamic=True)
+    join([cylinder("cal_per", .052, .022, (tx_, ty_ - .055, zt_ + .026), M("plas_negro"), verts=32, axis="z", suave=True, **P), box("cal_perm", (.024, .098, .024), (tx_, ty_ - .055, zt_ + .036), M("plas_negro"), bevel=.007, **P),
+          box("cal_perr", (.007, .036, .004), (tx_, ty_ - .028, zt_ + .049), M("plas_blanco"), **P)], "gira_caldera")
+    empty("aparato_caldera", (tx_, ty_ - .02, zt_ + .02))
     # válvula de purga con su palanca, a un lado
     tubo("cal_purga", [(kx - .47, 1.30, kz + .16), (kx - .66, 1.30, kz + .16), (kx - .66, 1.44, kz + .16)], .022, "cromo", 10)
     P = dict(pivot=(kx - .66, 1.45, kz + .16), dynamic=True)

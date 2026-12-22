@@ -69,23 +69,28 @@ PERSONAS = {
         "vestido": {"escote": (0.105, 0.110, 0.085), "manga": 0.55, "cintura": 0.60, "bajo": 0.46, "fraccion": True, "tela": "lisa", "color": (0.46, 0.34, 0.44)},
     },
     "juana": {
-        # Atiende la cafetería: unos 40 años, 1.58 m, morena clara, lentes, llenita sin ser obesa y de curvas marcadas.
+        # Persona real, con su consentimiento. Atiende la cafetería: 1.58 m, morena clara, lentes, trenzas, llenita sin ser obesa y de curvas marcadas.
         # Proporciones naturales, vestido de trabajo a la rodilla y mandil.
-        "phenotype": {"gender": 0.0, "age": 0.60, "muscle": 0.45, "weight": 0.80, "proportions": 0.50,
-                      "height": 0.485, "cupsize": 0.80, "firmness": 0.45,
-                      "race": {"asian": 0.35, "caucasian": 0.45, "african": 0.20}},
-        "volumen": {"buttocks/buttocks-volume-incr": 0.55},
-        "skin_mhmat": "middleage_caucasian_female/middleage_caucasian_female.mhmat",
-        "tono_piel": (1.16, 1.03, 0.92),
+        "phenotype": {"gender": 0.0, "age": 0.54, "muscle": 0.47, "weight": 0.74, "proportions": 0.62,
+                      "height": 0.485, "cupsize": 0.72, "firmness": 0.55,
+                      "race": {"asian": 0.35, "caucasian": 0.50, "african": 0.15}},
+        "volumen": {"buttocks/buttocks-volume-incr": 0.45, "eyes/l-eye-scale-incr": 0.45, "eyes/r-eye-scale-incr": 0.45, "eyes/l-eye-corner1-up": 0.25, "eyes/r-eye-corner1-up": 0.25,
+                    "nose/nose-scale-horiz-decr": 0.35, "nose/nose-volume-decr": 0.30, "nose/nose-point-up": 0.20, "mouth/mouth-upperlip-volume-incr": 0.22, "mouth/mouth-lowerlip-volume-incr": 0.25,
+                    "mouth/mouth-dimples-in": 0.45, "cheek/l-cheek-bones-incr": 0.35, "cheek/r-cheek-bones-incr": 0.35, "chin/chin-width-decr": 0.30},
+        "sonrisa": 0.75,
+        "skin_mhmat": "young_caucasian_female2/young_caucasian_female2.mhmat",
+        "tono_piel": (1.00, 0.87, 0.76),
+        "maquillaje": {"labios": (0.94, 0.66, 0.64), "mejillas": (1.03, 0.91, 0.88)},
         "eyes": "low-poly/low-poly.mhclo",
-        "eyebrows": "eyebrow010/eyebrow010.mhclo",
-        "eyelashes": "eyelashes01/eyelashes01.mhclo",
-        "hair": "ponytail01/ponytail01.mhclo",
-        "color_cabello": (0.13, 0.09, 0.07),
+        "eyebrows": "eyebrow009/eyebrow009.mhclo",
+        "eyelashes": "eyelashes02/eyelashes02.mhclo",
+        "hair": "braid01/braid01.mhclo",
+        "color_cabello": (0.17, 0.11, 0.08),
+        "trenzas": (0.78, 0.16, 0.30),                      # dos, al frente, con listón de este color
         "clothes": ["shoes03/shoes03.mhclo"],
         "vestido": {"escote": (0.090, 0.100, 0.085), "manga": 0.55, "cintura": 0.60, "bajo": 0.29, "fraccion": True, "tela": "lisa", "color": (0.24, 0.50, 0.50), "manchitas": False},
         "mandil": (0.93, 0.89, 0.80),
-        "lentes": True,
+        "lentes": (0.15, 0.03, 0.045),
     },
     "maestra": {
         # La maestra que se controla (personaje ficticio): se ve completa solo en el espejo. Misma piel que su mano.
@@ -176,7 +181,228 @@ def entonar_piel(objeto, tono):
                 n.image.pack()
 
 
-def gesto_de_asco(cuerpo):
+def malla_mezclada(cuerpo):
+    """Dónde queda cada punto del cuerpo con todas sus deformaciones."""
+    k = cuerpo.shape_key_add(name="_medir", from_mix=True)
+    c = np.empty(len(cuerpo.data.vertices) * 3, dtype=np.float32)
+    k.data.foreach_get("co", c)
+    cuerpo.shape_key_remove(k)
+    return c.reshape(-1, 3)
+
+
+def maquillar(cuerpo, colores):
+    """Pinta labios y mejillas en la textura de la piel. Qué zona es la dicen los rasgos de MakeHuman que las mueven: así el borde sale difuminado."""
+    from bl_ext.user_default.mpfb.services.locationservice import LocationService
+    from bl_ext.user_default.mpfb.services.targetservice import TargetService
+    raiz = LocationService.get_mpfb_data("targets")
+
+    def peso(rasgos, desde, hasta):
+        base, m = malla_mezclada(cuerpo), 0
+        for r in rasgos:
+            k = TargetService.load_target(cuerpo, os.path.join(raiz, f"{r}.target.gz"), weight=1.0, name="_zona")
+            k.value = 1.0
+            m = np.maximum(m, np.linalg.norm(malla_mezclada(cuerpo) - base, axis=1))
+            cuerpo.shape_key_remove(k)
+        t = np.clip((m / m.max() - desde) / (hasta - desde), 0, 1)
+        return t * t * (3 - 2 * t)
+    zonas = {"labios": (("mouth/mouth-upperlip-volume-incr", "mouth/mouth-lowerlip-volume-incr"), .18, .50), "mejillas": (("cheek/l-cheek-bones-incr", "cheek/r-cheek-bones-incr"), .35, 1.1)}
+    img = next(n.image for sl in cuerpo.material_slots if sl.material and sl.material.name.endswith(".body") for n in sl.material.node_tree.nodes
+               if n.type == "TEX_IMAGE" and n.image is not None and "normal" not in n.image.name.lower())
+    an, al = img.size
+    px = np.empty(an * al * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(al, an, 4)
+    uv = cuerpo.data.uv_layers[0].data
+    for zona, color in colores.items():
+        rasgos, desde, hasta = zonas[zona]
+        w = peso(rasgos, desde, hasta)
+        capa = np.zeros((al, an), dtype=np.float32)
+        for f in cuerpo.data.polygons:
+            v = list(f.vertices)
+            if max(w[i] for i in v) < .01:
+                continue
+            q = [(uv[l].uv[0] * an, uv[l].uv[1] * al) for l in f.loop_indices]
+            for a, b, c in [(0, k, k + 1) for k in range(1, len(v) - 1)]:
+                (x0, y0), (x1, y1), (x2, y2) = q[a], q[b], q[c]
+                det = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+                if abs(det) < 1e-9:
+                    continue
+                xs = np.arange(max(0, int(min(x0, x1, x2))), min(an, int(max(x0, x1, x2)) + 2))
+                ys = np.arange(max(0, int(min(y0, y1, y2))), min(al, int(max(y0, y1, y2)) + 2))
+                if not len(xs) or not len(ys):
+                    continue
+                X, Y = np.meshgrid(xs, ys)
+                l0 = ((y1 - y2) * (X - x2) + (x2 - x1) * (Y - y2)) / det
+                l1 = ((y2 - y0) * (X - x2) + (x0 - x2) * (Y - y2)) / det
+                l2 = 1 - l0 - l1
+                d = (l0 > -.02) & (l1 > -.02) & (l2 > -.02)
+                trozo = capa[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1]
+                trozo[d] = np.maximum(trozo[d], np.clip(l0 * w[v[a]] + l1 * w[v[b]] + l2 * w[v[c]], 0, 1)[d])
+        px[:, :, :3] *= 1 + capa[:, :, None] * (np.array(color, dtype=np.float32) - 1)
+        print(f"[nbp] maquillaje: {zona}, {int((capa > .3).sum())} puntos")
+    img.pixels.foreach_set(np.clip(px, 0, 1).ravel())
+    img.update()
+    img.pack()
+
+
+def hacer_trenzas(nombre, cuerpo, liston):
+    """De la trenza que trae MakeHuman en la nuca salen dos, más delgadas: nacen detrás de las orejas y caen al frente, sobre los hombros."""
+    import bmesh
+    from mathutils import Matrix, Vector
+    from mathutils.bvhtree import BVHTree
+    pelo = next(o for o in bpy.data.objects if o.type == "MESH" and "braid" in o.name.lower())
+    arm = cuerpo.find_armature()
+    for mod in [m for m in pelo.modifiers if m.type != "ARMATURE"]:
+        pelo.modifiers.remove(mod)
+    alto = max((cuerpo.matrix_world @ q.co).z for q in cuerpo.data.vertices if q.groups)
+    mw = pelo.matrix_world.copy()
+    bm = bmesh.new()
+    bm.from_mesh(pelo.data)
+    bm.verts.ensure_lookup_table()
+    # las piezas sueltas que cuelgan por debajo del cuello son la trenza
+    vistos, trenza = set(), []
+    for v in bm.verts:
+        if v in vistos:
+            continue
+        isla, cola = [], [v]
+        vistos.add(v)
+        while cola:
+            a = cola.pop()
+            isla.append(a)
+            for e in a.link_edges:
+                b = e.other_vert(a)
+                if b not in vistos:
+                    vistos.add(b)
+                    cola.append(b)
+        if min((mw @ a.co).z for a in isla) < alto * .80:
+            trenza += isla
+    P = {v.index: mw @ v.co for v in trenza}
+    z1, z0 = max(q.z for q in P.values()), min(q.z for q in P.values())
+    # eje de la trenza original, por alturas
+    N = 24
+    ejes = [[] for _ in range(N + 1)]
+    for q in P.values():
+        ejes[round((z1 - q.z) / (z1 - z0) * N)].append(q)
+    eje = []
+    for i, g in enumerate(ejes):
+        eje.append(sum(g, Vector()) / len(g) if g else eje[-1])
+
+    def en(lista, t):
+        f = min(max(t, 0), 1) * (len(lista) - 1)
+        i = min(int(f), len(lista) - 2)
+        return lista[i].lerp(lista[i + 1], f - i)
+    # lo que hay enfrente: vestido, mandil y piel
+    dep = bpy.context.evaluated_depsgraph_get()
+    arboles = []
+    for o in [cuerpo] + [bpy.data.objects[n] for n in (f"{nombre}.vestido", f"{nombre}.mandil") if n in bpy.data.objects]:
+        b2 = bmesh.new()
+        b2.from_mesh(o.data)
+        b2.transform(o.matrix_world)
+        arboles.append(BVHTree.FromBMesh(b2))
+        b2.free()
+
+    def frente(x, z):
+        ys = [h[0].y for a in arboles for h in [a.ray_cast(Vector((x, -1.0, z)), Vector((0, 1, 0)))] if h[0] is not None and h[0].y < .10]
+        return min(ys) if ys else 0.0
+    datos = pelo.data
+    nuevas = bmesh.new()
+    nuevas.from_mesh(datos)
+    nuevas.verts.ensure_lookup_table()
+    quita = {v.index for v in trenza}
+    bmesh.ops.delete(nuevas, geom=[v for v in nuevas.verts if v.index not in quita], context="VERTS")
+    molde = bpy.data.meshes.new("molde")
+    nuevas.to_mesh(molde)
+    nuevas.free()
+    bmesh.ops.delete(bm, geom=trenza, context="VERTS")
+    # el resto del peinado se infla un poco (que no se asome la piel) y el fleco se recoge arriba de los lentes
+    bm.normal_update()
+    ojos = next(o for o in bpy.data.objects if o.type == "MESH" and "low-poly" in o.name.lower())
+    zo = [(ojos.matrix_world @ q.co).z for q in ojos.data.vertices]
+    ceja = (max(zo) + min(zo)) / 2 + .030
+    centro = Vector((0, 0, ceja))
+    inv = mw.inverted()
+    for v in bm.verts:
+        q = mw @ v.co
+        if q.z > ceja - .05:
+            d = q - centro
+            q += Vector((d.x, d.y, max(0, d.z))).normalized() * .0045
+        if q.z < ceja and abs(q.x) < .056 and q.y < -.045:
+            q.z = ceja + (q.z - ceja) * .12
+        v.co = inv @ q
+    bm.to_mesh(datos)
+    bm.free()
+    piezas, GR = [], .62                                      # qué tan gruesas, comparadas con la de MakeHuman
+    for s in (-1, 1):
+        ob = bpy.data.objects.new(f"{nombre}.braid_{'i' if s < 0 else 'd'}", molde.copy())
+        bpy.context.scene.collection.objects.link(ob)
+        puntos = [Vector((s * x, y, z * alto)) for x, y, z in ((.058, .026, .908), (.073, .024, .872), (.080, .004, .846))]
+        for x, z in ((.083, .826), (.088, .806), (.092, .784), (.094, .760), (.095, .735), (.095, .708), (.094, .682)):
+            puntos.append(Vector((s * x, frente(s * x, z * alto) - .017, z * alto)))
+        for _ in range(3):                                    # sin quiebres
+            puntos = [puntos[0]] + [(a + b * 2 + c) / 4 for a, b, c in zip(puntos, puntos[1:], puntos[2:])] + [puntos[-1]]
+        largo = [0]
+        for a, b in zip(puntos, puntos[1:]):
+            largo.append(largo[-1] + (b - a).length)
+        ruta = []
+        for i in range(41):
+            d = largo[-1] * i / 40
+            k = max(q for q in range(len(largo) - 1) if largo[q] <= d + 1e-9)
+            ruta.append(puntos[k].lerp(puntos[k + 1], (d - largo[k]) / (largo[k + 1] - largo[k])))
+        inv = Matrix.Identity(4)
+        fin = 0
+        for v in ob.data.vertices:
+            q = mw @ v.co
+            t = (z1 - q.z) / (z1 - z0)
+            c = en(eje, t)
+            r = q - c
+            tan = (en(ruta, min(1, t + .04)) - en(ruta, max(0, t - .04))).normalized()
+            lado = Vector((1, 0, 0))
+            lado = (lado - tan * lado.dot(tan)).normalized()
+            otro = tan.cross(lado)
+            adelgaza = GR * (1 - .25 * t)
+            v.co = en(ruta, t) + lado * (r.x * s * adelgaza) + otro * (r.y * adelgaza)
+        ob.data.materials.clear()
+        for m in datos.materials:
+            ob.data.materials.append(m)
+        ob.data.update()
+        # arriba siguen a la cabeza y abajo al pecho
+        g_c, g_p = ob.vertex_groups.new(name="head"), ob.vertex_groups.new(name="spine_03")
+        for v in ob.data.vertices:
+            w = min(max((v.co.z / alto - .815) / .07, 0), 1)
+            if w > 0:
+                g_c.add([v.index], w, "REPLACE")
+            if w < 1:
+                g_p.add([v.index], 1 - w, "REPLACE")
+        piezas.append(ob)
+        # el listón: dos vueltas y su moño
+        for k, (t, radio) in enumerate(((.09, .0175), (.88, .0135))):
+            c, tan = en(ruta, t), (en(ruta, min(1, t + .03)) - en(ruta, max(0, t - .03))).normalized()
+            bl = bmesh.new()
+            giro = Vector((0, 0, 1)).rotation_difference(tan).to_matrix().to_4x4()
+            bmesh.ops.create_cone(bl, cap_ends=False, segments=16, radius1=radio, radius2=radio, depth=.013, matrix=Matrix.Translation(c) @ giro)
+            if k == 1:
+                for m_ in (-1, 1):
+                    bmesh.ops.create_uvsphere(bl, u_segments=12, v_segments=8, radius=.012, matrix=Matrix.Translation(c + Vector((m_ * .015, -.013, .002))) @ Matrix.Rotation(m_ * .5, 4, "Y") @ Matrix.Diagonal((1.25, .42, .85, 1)))
+                bmesh.ops.create_uvsphere(bl, u_segments=10, v_segments=6, radius=.0055, matrix=Matrix.Translation(c + Vector((0, -.016, .002))))
+            for f in bl.faces:
+                f.smooth = True
+            bmesh.ops.recalc_face_normals(bl, faces=bl.faces)
+            me = bpy.data.meshes.new(f"{nombre}.liston")
+            bl.to_mesh(me)
+            bl.free()
+            me.materials.append(bpy.data.materials.get(f"{nombre}.liston") or material_liso(f"{nombre}.liston", liston))
+            o = bpy.data.objects.new(f"{nombre}.liston_{k}{s}", me)
+            bpy.context.scene.collection.objects.link(o)
+            o.vertex_groups.new(name="head" if k == 0 else "spine_03").add(range(len(me.vertices)), 1.0, "REPLACE")
+            piezas.append(o)
+    for ob in piezas:
+        ob.parent = arm
+        ob.matrix_parent_inverse = arm.matrix_world.inverted()
+        ob.modifiers.new("Armature", "ARMATURE").object = arm
+    print(f"[nbp] {nombre}: dos trenzas de {len(molde.vertices)} puntos, de {ruta[0].z:.2f} a {ruta[-1].z:.2f} m")
+
+
+def gesto_de_asco(cuerpo, neutra=None, sonrisa=1.0):
     """Cuánto se mueve cada punto de la cara al hacer asco: lista de (posición, desplazamiento) sobre la malla ya formada."""
     from bl_ext.user_default.mpfb.services.targetservice import TargetService
     from bl_ext.user_default.mpfb.services.locationservice import LocationService
@@ -188,9 +414,9 @@ def gesto_de_asco(cuerpo):
         k.data.foreach_get("co", c)
         cuerpo.shape_key_remove(k)
         return c.reshape(-1, 3)
-    antes_de_sonreir = mezcla()
+    antes_de_sonreir = mezcla() if neutra is None else neutra
     for i, (n, w) in enumerate(AMABLE.items()):               # se queda en la cara: se hornea junto con el resto
-        TargetService.load_target(cuerpo, os.path.join(carpeta, f"{n}.target.gz"), weight=w, name=f"amable_{i}").value = w
+        TargetService.load_target(cuerpo, os.path.join(carpeta, f"{n}.target.gz"), weight=w * sonrisa, name=f"amable_{i}").value = w * sonrisa
     previa = antes_de_sonreir
     antes = mezcla()
     claves = [TargetService.load_target(cuerpo, os.path.join(carpeta, f"{n}.target.gz"), weight=w, name=f"asco_{i}") for i, (n, w) in enumerate(ASCO.items())]
@@ -285,11 +511,14 @@ def crear(nombre, datos):
             teñir_cabello(o, datos["color_cabello"])
     if "tono_piel" in datos:
         entonar_piel(cuerpo, datos["tono_piel"])
+    neutra = malla_mezclada(cuerpo) if "sonrisa" in datos else None      # las cejas y pestañas se hicieron para esta cara
     for i, (objetivo, peso) in enumerate(datos.get("volumen", {}).items()):
         from bl_ext.user_default.mpfb.services.locationservice import LocationService
         from bl_ext.user_default.mpfb.services.targetservice import TargetService
         TargetService.load_target(cuerpo, os.path.join(LocationService.get_mpfb_data("targets"), f"{objetivo}.target.gz"), weight=peso, name=f"volumen_{i}").value = peso
-    cara = None if "solo_mano" in datos else gesto_de_asco(cuerpo)
+    if "maquillaje" in datos:
+        maquillar(cuerpo, datos["maquillaje"])
+    cara = None if "solo_mano" in datos else gesto_de_asco(cuerpo, neutra, 1 + datos.get("sonrisa", 0))
 
     # hornear las deformaciones del fenotipo (shape keys) para que Unity reciba la malla final
     for o in [o for o in bpy.data.objects if o.type == "MESH"]:
@@ -311,8 +540,10 @@ def crear(nombre, datos):
         coser_vestido(nombre, cuerpo, datos["vestido"])
     if "mandil" in datos:
         coser_mandil(nombre, datos["vestido"], datos["mandil"])
+    if "trenzas" in datos:
+        hacer_trenzas(nombre, cuerpo, datos["trenzas"])
     if "lentes" in datos:
-        poner_lentes(nombre, cuerpo)
+        poner_lentes(nombre, cuerpo, datos["lentes"])
     if "traje" in datos:
         coser_traje(nombre, cuerpo, datos["traje"])
     if "solo_mano" in datos:
@@ -362,17 +593,17 @@ def coser_mandil(nombre, v, color):
     print(f"[nbp] {nombre}: mandil con {len(ob.data.polygons)} caras (frente en y={frente:.2f})")
 
 
-def poner_lentes(nombre, cuerpo):
-    """Lentes de pasta: dos aros, puente y patillas. Van pegados al hueso de la cabeza."""
+def poner_lentes(nombre, cuerpo, color):
+    """Lentes de pasta delgada: arco un poco más ancho arriba y levantado en la orilla, puente, plaquetas, patillas doradas y cristal. Van pegados al hueso de la cabeza."""
     import bmesh
     from mathutils import Vector
     ojos = next(o for o in bpy.data.objects if o.type == "MESH" and "low-poly" in o.name.lower() and "eye" not in o.name.lower().replace("eyes", ""))
     pts = [ojos.matrix_world @ q.co for q in ojos.data.vertices]
     lado = {s: [p for p in pts if p.x * s > 0] for s in (-1, 1)}
-    centros = {s: Vector((sum(p.x for p in q) / len(q), min(p.y for p in q) - 0.016, sum(p.z for p in q) / len(q) - 0.002)) for s, q in lado.items()}
+    centros = {s: Vector((sum(p.x for p in q) / len(q) + s * .0015, min(p.y for p in q) - 0.0145, sum(p.z for p in q) / len(q) - 0.0030)) for s, q in lado.items()}
     bm = bmesh.new()
 
-    def tubo(puntos, r=0.0017, cerrado=False, n=6):
+    def tubo(puntos, r, cerrado=False, n=8, mat=0, aplasta=1.0):
         aros = []
         for i, p in enumerate(puntos):
             a = puntos[(i + 1) % len(puntos)] if cerrado or i < len(puntos) - 1 else p
@@ -380,26 +611,41 @@ def poner_lentes(nombre, cuerpo):
             t = (a - b).normalized()
             u = t.cross(Vector((0, 1, 0.01))).normalized() if abs(t.y) < 0.9 else t.cross(Vector((0, 0, 1))).normalized()
             w = t.cross(u)
-            aros.append([bm.verts.new(p + (u * np.cos(k / n * 6.2832) + w * np.sin(k / n * 6.2832)) * r) for k in range(n)])
+            g = r(i / (len(puntos) - (0 if cerrado else 1))) if callable(r) else r
+            aros.append([bm.verts.new(p + (u * np.cos(k / n * 6.2832) + w * np.sin(k / n * 6.2832) * aplasta) * g) for k in range(n)])
         for i in range(len(aros) if cerrado else len(aros) - 1):
             a, b = aros[i], aros[(i + 1) % len(aros)]
             for k in range(n):
-                bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k])).smooth = True
+                f = bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
+                f.smooth, f.material_index = True, mat
     for s, c in centros.items():
-        def borde(g):                                     # rectángulo de esquinas redondas
+        def borde(g, k=1.0):
             x, z = np.cos(g), np.sin(g)
-            e = (abs(x) ** 3.2 + abs(z) ** 3.2) ** (-1 / 3.2)
-            return c + Vector((x * e * 0.0255, abs(x * e) * 0.003, z * e * 0.0185))
-        tubo([borde(k / 28 * 6.2832) for k in range(28)], 0.0019, cerrado=True)
-        sien = c + Vector((s * 0.0265, 0.004, 0.006))
-        tubo([sien, sien + Vector((s * 0.012, 0.018, 0.001)), sien + Vector((s * 0.017, 0.060, 0.0)), sien + Vector((s * 0.014, 0.098, -0.004)), sien + Vector((s * 0.012, 0.112, -0.022))], 0.0016)
-    a, b = centros[-1] + Vector((0.0245, 0.001, 0.004)), centros[1] + Vector((-0.0245, 0.001, 0.004))
-    tubo([a, (a + b) / 2 + Vector((0, -0.002, 0.003)), b], 0.0018)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            e = (abs(x) ** 2.5 + abs(z) ** 2.5) ** (-1 / 2.5)
+            fuera = max(0, x * s)                                # la esquina de afuera sube: «ojo de gato» discreto
+            ancho, alto = 0.0252 * (1 + 0.05 * z), (0.0188 if z > 0 else 0.0202)
+            return c + Vector((x * e * ancho * k, abs(x * e) ** 2 * 0.0035, (z * e * alto + (0.0030 * fuera ** 2 if z > 0 else 0)) * k))
+        # más gruesa arriba que abajo
+        tubo([borde(k / 40 * 6.2832) for k in range(40)], lambda t: 0.00125 + 0.0008 * max(0, np.sin(t * 6.2832)), cerrado=True)
+        centro = bm.verts.new(c + Vector((0, -0.0012, 0)))
+        orilla = [bm.verts.new(borde(k / 40 * 6.2832, .985)) for k in range(40)]
+        for k in range(40):
+            f = bm.faces.new((centro, orilla[k], orilla[(k + 1) % 40]))
+            f.smooth, f.material_index = True, 2
+        sien = c + Vector((s * 0.0258, 0.0042, 0.0100))
+        tubo([sien, sien + Vector((s * 0.0045, 0.002, 0.0002)), sien + Vector((s * 0.0075, 0.009, 0))], 0.0021)
+        tubo([sien + Vector((s * 0.0075, 0.009, 0)), sien + Vector((s * 0.0115, 0.024, -0.0005)), sien + Vector((s * 0.0160, 0.060, -0.002)), sien + Vector((s * 0.0135, 0.096, -0.007)), sien + Vector((s * 0.0115, 0.110, -0.024))], 0.0012, mat=1)
+        nariz = c + Vector((-s * 0.0220, 0.0015, -0.0045))
+        tubo([nariz, nariz + Vector((-s * 0.0018, 0.0045, -0.0030)), nariz + Vector((-s * 0.0022, 0.0060, -0.0075))], 0.0010, mat=1)
+    a, b = centros[-1] + Vector((0.0242, 0.0014, 0.0060)), centros[1] + Vector((-0.0242, 0.0014, 0.0060))
+    m = (a + b) / 2
+    tubo([a, a.lerp(m, .5) + Vector((0, -0.0012, 0.0024)), m + Vector((0, -0.0018, 0.0033)), b.lerp(m, .5) + Vector((0, -0.0012, 0.0024)), b], 0.0016)
+    bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f.material_index != 2])
     me = bpy.data.meshes.new(f"{nombre}.lentes")
     bm.to_mesh(me)
     bm.free()
-    me.materials.append(material_liso(f"{nombre}.lentes", (0.05, 0.035, 0.03)))
+    for nn, col in ((f"{nombre}.lentes", color), (f"{nombre}.dorado", (0.62, 0.45, 0.20)), (f"{nombre}.cristal", (0.86, 0.93, 0.95))):
+        me.materials.append(material_liso(nn, col))
     ob = bpy.data.objects.new(f"{nombre}.lentes", me)
     bpy.context.scene.collection.objects.link(ob)
     arm = cuerpo.find_armature()
