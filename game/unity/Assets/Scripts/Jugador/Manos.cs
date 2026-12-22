@@ -79,13 +79,14 @@ namespace Nbp
             {
                 Receptor = hit.collider.GetComponentInParent<IRecibePapel>();
                 if (Receptor?.AccionPapel == null) Receptor = null;
+                if (Receptor == null && hit.collider.GetComponentInParent<Interactuable>() is Escondite { Disponible: true } rincon) Objetivo = rincon;
                 return;
             }
             if (Cargando != null)
             {
                 // con las manos ocupadas solo se empujan puertas, se usa el vestidor y se sienta una
                 var paso = hit.collider.GetComponentInParent<Interactuable>();
-                if (paso is Puerta or Cambiador or Asiento && paso.Disponible) Objetivo = paso;
+                if (paso is Puerta or Cambiador or Asiento or Escondite && paso.Disponible) Objetivo = paso;
                 return;
             }
             var agarrable = hit.collider.GetComponentInParent<Agarrable>();
@@ -137,6 +138,9 @@ namespace Nbp
 
         static bool Sentada => Sentarse.I != null && Sentarse.I.Sentada;
 
+        /// Papel limpio en la mano, junto a la taza y sin haberse limpiado.
+        bool PuedeLimpiarse => PapelEnMano is { EsToalla: false, Sucio: false } && Cuerpo.I != null && Cuerpo.I.Sucia && CercaDeUnInodoro;
+
         public const string Amarillo = "Pipí", Cafe = "Popó";
         bool PuedeEnsuciar => PapelEnMano is { SePuedeEnsuciar: true } p && (p.EsToalla || CercaDeUnInodoro);
 
@@ -145,6 +149,7 @@ namespace Nbp
             Embarrando ? null :
             AlimentoEnMano != null ? AlimentoEnMano.Accion :
             PrendaEnMano != null ? PrendaEnMano.Opcion2 ?? (haySuperficie ? "Embarrar" : null) :
+            PuedeLimpiarse ? "Limpiarte" :
             Cargando != null ? (haySuperficie && PapelEnMano != null ? "Embarrar" : PuedeEnsuciar ? Amarillo : null) :
             Objetivo != null ? Objetivo.Accion2 ?? (manchaMira != null && Objetivo != manchaMira ? manchaMira.Accion : null) : null;
 
@@ -190,6 +195,7 @@ namespace Nbp
                 return;
             }
             var papel = PapelEnMano;
+            if (PuedeLimpiarse) { Cuerpo.I.LimpiarseConPapel(color => { if (papel != null) papel.Ensuciar(color, 0f); }); return; }
             if (papel != null)
             {
                 if (!haySuperficie) { Ensuciar(papel, EstadoPapel.Pipi); return; }

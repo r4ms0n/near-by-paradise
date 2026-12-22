@@ -1,23 +1,23 @@
 {
+ "juana.braid01": {
+  "color": "braid01_diffuse.png"
+ },
+ "juana.eyelashes02": {
+  "color": "eyelashes02.png"
+ },
+ "juana.vestido": {
+  "color": "vestido_diffuse.png"
+ },
  "juana.low-poly": {
   "color": "brown_eye.png"
  },
- "juana.eyebrow010": {
-  "color": "eyebrow010.png"
+ "juana.eyebrow009": {
+  "color": "eyebrow009.png"
  },
  "juana.shoes03": {
   "color": "shoes03_diffuse.png"
  },
  "juana.body": {
-  "color": "middleage_lightskinned_female_diffuse.png"
- },
- "juana.ponytail01": {
-  "color": "ponytail01_diffuse.png"
- },
- "juana.vestido": {
-  "color": "vestido_diffuse.png"
- },
- "juana.eyelashes01": {
-  "color": "eyelashes01.png"
+  "color": "young_lightskinned_female_diffuse2.png"
  }
 }

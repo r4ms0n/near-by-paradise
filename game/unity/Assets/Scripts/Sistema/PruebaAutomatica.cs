@@ -27,11 +27,12 @@ namespace Nbp
     ///   caseta     cuarto de máquinas: llave, tablero, bomba que se apaga sola, llaves de paso, caldera y demás aparatos
     ///   apertura   a las 19:30 se apaga todo; a las 7:50 la intendenta lo prende y llena los tinacos
     ///   direccion  todo lo que se usa en la oficina
+    ///   higiene, olor, ronda, guardar, multitud   en PruebaMejoras.cs
     ///   sentarse   todos los asientos del mapa: que se les pueda apuntar, que la vista no quede dentro de nada y que haya dónde pararse
     ///   travesura, tv, objetos   los de la biblioteca (primero camina hasta ella para que cargue)
     /// Todo se reporta en el log con la etiqueta [NBP] prueba.
     /// </summary>
-    public class PruebaAutomatica : MonoBehaviour
+    public partial class PruebaAutomatica : MonoBehaviour
     {
         [Tooltip("Paradas del recorrido (puntos vista_NN_* del modelo del patio) y a dónde mirar en cada una")]
         public Transform[] vistas, mirar;
@@ -82,6 +83,11 @@ namespace Nbp
                 case "apertura": yield return ProbarApertura(); break;
                 case "direccion": yield return ProbarDireccion(); break;
                 case "sentarse": yield return ProbarAsientos(); break;
+                case "higiene": yield return ProbarHigiene(); break;
+                case "olor": yield return ProbarOlor(); break;
+                case "ronda": yield return ProbarRonda(); break;
+                case "guardar": yield return ProbarGuardar(); break;
+                case "multitud": yield return Multitud(); break;
                 case "ivette": yield return IrABiblioteca(); yield return VerIvette(); break;
                 default: Log("escenario desconocido"); break;
             }
@@ -732,6 +738,8 @@ namespace Nbp
         {
             GestorTravesuras.I.sensibilidad = 0f;
             CicloDiaNoche.I.PonerHora(9f);
+            Higiene.inicio = MemoriaPapel.Ahora - 5f;
+            Higiene.bolso = 3;
             yield return IrA("salon_2");
             yield return new WaitForSeconds(1f);
             Cuerpo.I.QuitarseToalla();

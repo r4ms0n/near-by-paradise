@@ -30,7 +30,7 @@ namespace Nbp
         void Pintar(bool hay)
         {
             foco.sharedMaterial = hay ? prendido : apagado;
-            palanca.localRotation = reposo * Quaternion.Euler(hay ? 18f : -18f, 0f, 0f);
+            palanca.localRotation = reposo * Quaternion.Euler(0f, 0f, hay ? -30f : 30f);
         }
 
         public override string Accion => $"{(Energia.Hay(circuito) ? "Apagar" : "Prender")}: {nombre}";

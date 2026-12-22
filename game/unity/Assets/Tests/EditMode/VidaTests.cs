@@ -275,8 +275,8 @@ namespace Nbp.Tests
         public void LaQuejaDescuentaSinDejarlaDebiendo()
         {
             var e = new Expediente { dinero = 40, puntos = 30 };
-            Assert.AreEqual(25, e.Queja());
-            Assert.AreEqual(15, e.Queja());
+            Assert.AreEqual(Expediente.MultaQueja, e.Queja());
+            Assert.AreEqual(40 - Expediente.MultaQueja, e.Queja());
             Assert.AreEqual(0, e.Queja());
             Assert.AreEqual(0, e.dinero);
             Assert.AreEqual(0, e.puntos);
@@ -295,12 +295,14 @@ namespace Nbp.Tests
         public void SubeDeRangoConBuenosDiasYBajaConQuejas()
         {
             var e = new Expediente();
-            for (int i = 0; i < 4; i++) { e.Entregar(); Dia(e); }
-            Assert.AreEqual(Rango.Mid, e.Rango);
+            int dias = 0;
+            void Bueno() { e.Entregar(); e.Ronda(true); e.Ronda(true); e.Limpiar(); Dia(e); dias++; }
+            while (e.Rango == Rango.Junior) Bueno();
+            Assert.That(dias, Is.InRange(7, 15), "subir a Mid toma entre una y tres semanas de clases");
             e.Queja();
             Assert.AreEqual(Rango.Junior, e.Rango);
-            for (int i = 0; i < 8; i++) { e.Entregar(); Dia(e); }
-            Assert.AreEqual(Rango.Senior, e.Rango);
+            while (e.Rango != Rango.Senior) Bueno();
+            Assert.That(dias, Is.InRange(20, 45), "Senior, uno o dos meses");
         }
 
         [Test]

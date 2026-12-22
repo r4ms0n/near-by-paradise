@@ -7,12 +7,12 @@ namespace Nbp
     public static class ToallaSanitaria
     {
         const float MedioLargo = 0.108f;
-        /// Cada cuántas horas del juego hay otra.
+        /// Antes de esto no hace falta cambiarse (cuánto aguanta está en Higiene).
         public const float HorasEntreCambios = 3f;
         /// Al inodoro lo tapa (cuenta como tanto papel, en metros).
         public const float ComoPapel = 3.2f;
 
-        public static bool YaToca(float ahora, float ultima) => ahora - ultima >= HorasEntreCambios;
+        public static bool YaToca(float horasPuesta) => horasPuesta >= HorasEntreCambios;
 
         /// Medio ancho a lo largo (s de -1 a 1): puntas redondas y alas al centro.
         public static float MedioAncho(float s) => 0.033f * Mathf.Pow(Mathf.Clamp01(1f - Mathf.Pow(Mathf.Abs(s), 5f)), 0.5f) + 0.024f * Mathf.Exp(-Mathf.Pow(s / 0.24f, 4f));

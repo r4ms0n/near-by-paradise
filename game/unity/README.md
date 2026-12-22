@@ -87,12 +87,27 @@ La lógica es pura y está en [`Scripts/Vida`](Assets/Scripts/Vida); [`VidaMaest
 | **Digestión** | [`Digestion.cs`](Assets/Scripts/Vida/Digestion.cs): la pipí llega entre 45 min y 1 h 15 del reloj del juego; la popó, entre 2 h 30 y 3 h 30. Los precios y efectos están en [`Platillo.cs`](Assets/Scripts/Vida/Platillo.cs). |
 | **Gastar** | Cada travesura del cuerpo gasta su barra: 60 % en el piso, 40 % en una prenda, 25 % en papel. Con menos de 8 no se puede, y sale un aviso. Mientras más había, más grande queda, más alcanza a embarrar y más cuesta limpiarlo. También se puede usar la taza, como se debe: vacía las dos barras y hay que jalarle. |
 | **Diarrea** | A la hora y media de comer algo riesgoso se tira un dado contra la barra de riesgo. Revolver dos cosas pesadas suma 10 más, y papaya, café o licuado sin comida, 20. Si toca, hay 50 s reales para llegar a una taza, con retortijones cada vez más seguidos que suenan y la frenan ([`Diarrea.cs`](Assets/Scripts/Vida/Diarrea.cs)). **Con las tres barras llenas** la evacuación es catastrófica: salpica paredes, puertas, piso y muebles a menos de 2.3 m ([`Salpicado.cs`](Assets/Scripts/Travesuras/Salpicado.cs)), y suena distinto a lo sólido o lo líquido. En la taza hay que descargar dos veces; si no llega, queda un accidente que toma ocho tallones. Siempre fuera de cuadro. **Donde hay niños nunca pasa:** se aguanta hasta salir de ahí. |
-| **Dinero** | Empieza con $100. El turno es de 8 a 14 h, de lunes a viernes, y se cobra al terminar si trabajó 3 horas o más. Entregar al grupo (estar en el jardín de la entrada entre 13:00 y 13:20) paga $30, y limpiar $10, hasta tres veces al día. Cada queja descuenta $25, sin dejarla debiendo. |
-| **Cafetería** | Catorce platillos. La vitrina, la caja y Juana abren el menú. **Juana** atiende de 7:30 a 16:00 entre semana, opina de lo que uno come y no le vende a quien trae las manos sucias; fuera de su horario es autoservicio. Lo comprado queda en la mano y se come donde sea, en tres mordidas. En un casillero abierto hay una torta olvidada, gratis, una por día. |
+| **Dinero** | Empieza con $100. El turno es de 8 a 14 h, de lunes a viernes, y se cobra al terminar si trabajó 3 horas o más. Entregar al grupo (estar en el jardín de la entrada entre 13:00 y 13:20) paga $15, y limpiar $5, hasta dos veces al día. Cada queja descuenta $30, sin dejarla debiendo. Si la directora no la encontró con su grupo, cobra la mitad; con dos faltas, nada. |
+| **Cafetería** | Catorce platillos. La vitrina, la caja y Juana abren el menú. **Juana** atiende de 7:30 a 16:00 entre semana, opina de lo que uno come y no le vende a quien trae las manos sucias; fuera de su horario es autoservicio. Lo comprado queda en la mano y se come donde sea, en tres mordidas. En el casillero 4 hay una torta olvidada, gratis, una por día. |
 | **Sentarse** | En cualquier silla, banca, sillón, puff o grada ([`Sentarse.cs`](Assets/Scripts/Vida/Sentarse.cs)). Se levanta con el botón o al mover el joystick, y queda de pie en un lugar libre. No aplica a las sillas rotas ni a las apiladas. |
-| **Rangos** | Junior, Mid (100 puntos) y Senior (260): $120, $180 y $260 por día. Día sin quejas +15, entregar +10, limpiar +5, queja −20. `Rangos.Abre` dice qué abre cada uno: Mid, el llavero y el cuarto de máquinas; Senior, ver las grabaciones enfrente de la directora. |
-| **Medallas** | Cuatro a la vista y tres secretas. Se ven al tocar el letrero del dinero. |
+| **Rangos** | Junior, Mid (200 puntos) y Senior (600): $80, $110 y $150 por día. Día sin quejas +10, entregar +5, limpiar +3, ronda con su grupo +3, queja −20, falta −10, que le noten un olor −3. Mid toma unas dos semanas de clases y Senior, uno o dos meses. `Rangos.Abre` dice qué abre cada uno: Mid, el llavero y el cuarto de máquinas; Senior, ver las grabaciones enfrente de la directora. |
+| **Medallas** | Seis a la vista y tres secretas. Se ven al tocar el letrero del dinero. |
 | **Guardado** | En el teléfono, en `maestra.json`: cada 15 s, al comprar o comer y al salir de la app. Sigue el mismo día y hora; si se quedó de noche, amanece al día siguiente. Lo que quedó tirado todavía no se guarda. Las pruebas usan otro archivo. |
+
+### Higiene, permisos y muebles (bloque M)
+
+| Qué | Cómo funciona |
+|---|---|
+| **Periodo** | [`Higiene.cs`](Assets/Scripts/Vida/Higiene.cs): cada 14 días del juego, y dura 4. La toalla aguanta 12 horas; después huele cada vez más. Se cambia con «Travesura» → «Cambiar toalla», donde no haya niños. Sin repuesto se improvisa con papel, que aguanta 4. |
+| **Toallas** | Una en el bolso, cuatro en el casillero 1 y una al día en el primer gabinete de dirección. La tienda de doña Teófila llega en J3. |
+| **Limpiarse** | Después de la taza sale el botón «Limpiarte»: gasta papel del rollo de junto (0.6 m, o 1.2 m si fue popó). También sirve un pedazo limpio en la mano, una toalla de tela o la regadera. |
+| **Olor** | [`Olor.cs`](Assets/Scripts/Vida/Olor.cs): Ivette, Juana, la intendenta y la directora lo notan de cerca; en un cuarto ocupado lo dicen los niños o las compañeras. Cuesta 3 puntos, sin queja. El perfume del casillero 2 lo tapa hora y media, y luego lo empeora un rato. |
+| **Puerta abierta** | Con el cubículo abierto en horas de clase, una compañera la puede cachar: la primera vez la regaña y la segunda del día hay queja. Con la puerta cerrada, si acaso tocan. Con niños en el baño no se puede usar. |
+| **Gases** | Lo pesado, los frijoles, el queso y el refresco inflan. Se le salen solos, más seguido mientras más inflada. El remedio del gabinete los quita. |
+| **Ronda de la directora** | [`Supervision.cs`](Assets/Scripts/Vida/Supervision.cs): hasta dos al día, entre 8:15 y 8:45 y entre 11:15 y 12:15, a una hora que cambia. Se asoma a los tres salones; el de la maestra es el 1. Mientras, su oficina se queda sola. |
+| **Permisos** | Se le piden a ella en su oficina: una hora si toca cambiarse la toalla, 45 minutos para limpiarse o media hora una vez al día. Si nota el olor, ella misma lo ofrece. |
+| **Casilleros y gabinetes** | Cinco casilleros y tres gabinetes que se abren. En cuatro huecos se puede esconder algo que se traiga en la mano, y ahí nadie lo encuentra. Los de dirección no se abren enfrente de ella sin permiso. |
+| **Secretos** | [`Secretos.cs`](Assets/Scripts/Vida/Secretos.cs): se cuentan en el expediente. Ya está el primero, de 24 ([lista, con spoilers](../../docs/juego-secretos.md)). |
 
 ### Vigilancia y máquinas (V2)
 
@@ -137,7 +152,7 @@ Todo se guarda en `maestra.json`: tinacos, caldera, botones, grabaciones y la ll
 
 Sábado y domingo no hay clases ni timbre.
 
-**Sonido ambiental.** En dos capas con fundido: la del lugar (pájaros, grillos, goteo, eco, tic-tac) y la de la gente que haya en ese espacio a esa hora: maestros con niños, solo niños (más ruido, risas y gritos), solo maestros o nadie. También hay pasos según el piso, puertas y timbre. **Se generan por código** ([`Sonidos.cs`](Assets/Scripts/Sistema/Sonidos.cs)), sin archivos ni licencias, salvo la descarga del inodoro, que es una grabación CC0. Se cambian por grabaciones CC0 con `nbp.sh sonidos` ([lista y enlaces](../../docs/juego-sonidos.md)).
+**Sonido ambiental.** En dos capas con fundido: la del lugar (pájaros, grillos, goteo, eco, tic-tac) y la de la gente que haya en ese espacio a esa hora: maestros con niños, solo niños (más ruido, risas y gritos), solo maestros o nadie. También hay pasos según el piso, puertas y timbre. **Se generan por código** ([`Sonidos.cs`](Assets/Scripts/Sistema/Sonidos.cs)), sin archivos ni licencias, salvo la descarga del inodoro, que es una grabación CC0. Cualquiera se cambia por una grabación con solo poner el archivo y correr `nbp.sh sonidos` ([lista completa](../../docs/juego-sonidos.md)).
 
 **Rendimiento.**
 - Pasto por instancias solo cerca de la maestra y dentro de la vista. Densidad según el nivel: Bajo sin hojitas, Medio 260 por parche a 14 m, Alto 600 a 24 m.
@@ -183,6 +198,8 @@ Blender exporta **puntos de referencia con nombre**. Unity los busca por nombre,
   - `puerta_*` con su `puerta_*_dentro` (hacia dónde abre), `lavabo_*` y `agua_*`, `inodoro_*`, `papel_*`, `basura_*`, `regadera_*`, `boton_timbre`.
   - `columpio_N`, `subebaja`, `timbre`, `tv_*`, `reloj_*`, `ventilador_*`, `tubo_parpadea_*` y `luz_*` (lámparas que se hornean). El sufijo `_roto` marca un mueble descompuesto.
   - `asiento_<nombre>_g<giro>`: un lugar para sentarse, con el punto encima del asiento y el giro en grados de Unity.
+  - `casillero_N`, `gabinete_N` con su `_dentro`; `guarda_*` (lo que se toma) y `esconde_*` (huecos para esconder).
+  - `directora_silla`, `directora_ruta_0…3` y `salon_N_afuera`: por dónde sale de ronda y dónde se para.
   - `comida_<id>`, `menu_cafeteria` y `caja_cafeteria`: las muestras de la vitrina y dónde se compra.
   - `vista_NN_*` y `mirar_NN_*`: paradas del recorrido de prueba.
 
@@ -232,6 +249,10 @@ game/unity/nbp.sh prueba travesura --es nbpSens 2
 | `catastrofe` | Con las tres barras llenas en un salón vacío; limpiar una parte y que la intendenta termine. |
 | `juana`, `timbre` | Juana saluda, vende y se niega con manos sucias; la directora se levanta a tocar el timbre. |
 | `camaras`, `direccion` | Que la graben, que la directora lo vea al otro día, borrar la cinta; y todo lo que se usa en la oficina. |
+| `higiene`, `olor` | Periodo, cambio con y sin repuesto, la taza con la puerta cerrada y abierta, limpiarse; que Juana note el olor y los gases. |
+| `ronda` | La directora no la encuentra, sí la encuentra y con permiso; y el pago con una falta. |
+| `guardar` | Casilleros y gabinetes: abrir, tomar, esconder y sacar, candado, perfume, remedio y libreta. |
+| `multitud` | Fps con 0, 6, 12, 18 y 24 personas caminando a la vista. |
 | `caseta`, `apertura` | Tablero, bomba, llaves, caldera y aparatos; y la intendenta a las 7:50. |
 | `sentarse` | Todos los asientos del mapa: se les puede apuntar, la vista no queda dentro de nada y hay dónde pararse. |
 | `muebles` | Cubículo, lavabo, inodoro, timbre fuera de horario, columpio, sube y baja, puerta de salón y puerta con clave. |
@@ -240,6 +261,8 @@ game/unity/nbp.sh prueba travesura --es nbpSens 2
 | `travesura`, `tv`, `objetos` | Los de la biblioteca: primero camina hasta ella para que cargue. |
 
 Los resultados salen en el log con la etiqueta `[NBP] prueba:`.
+
+**Cuándo correr qué.** Por cada cambio, `nbp.sh test` y solo los escenarios de lo que se tocó. La lista completa se corre al cerrar un bloque grande, o si cambia algo que usan todos: puertas, manos, personajes, carga de zonas o guardado.
 
 El video de prueba se regenera con:
 
@@ -253,7 +276,7 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 
 | Prueba | Resultado |
 |---|---|
-| Fluidez en el recorrido | **30.1 fps de promedio** en las 26 paradas (mínimo 28.7, al entrar por primera vez al cuarto de máquinas), nivel Medio, con luz horneada y sombras suaves (V2, 22 dic 2026) |
+| Fluidez en el recorrido | **30.1 fps de promedio** en las 26 paradas (mínimo 28.7, al entrar por primera vez al cuarto de máquinas), nivel Medio, con luz horneada y sombras suaves (bloque M, 22 dic 2026) |
 | Carga de zonas | Unos 70–280 ms cada una. El peor cuadro del recorrido fue de 66 ms. |
 | Tirones por shaders | El agua, los cuartos con luz horneada y la noche ya no dan tirón (antes, 265 a 546 ms): el precalentador prepara los 240 materiales en cada combinación de luz |
 | Muebles | Todos responden: cubículo (90°, abre hacia afuera), lavabo, inodoro, papel a la basura, timbre fuera de horario (reportado), columpio (hasta 20°), sube y baja (13°), puerta de salón, puerta con clave. |
@@ -282,7 +305,7 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 - No hay oclusión precalculada. La carga por zonas y la distancia de dibujo de 100 m bastan para 30 fps.
 - Los espejos de los baños no reflejan: solo el del vestidor de maestras.
 
-## Pruebas de Unity (192)
+## Pruebas de Unity (209)
 
 | Archivo | Qué prueba |
 |---|---|
@@ -297,5 +320,6 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 | [`AlbercaYRopaTests.cs`](Assets/Tests/EditMode/AlbercaYRopaTests.cs) | Profundidad y clavados, penumbra, discos, prendas anónimas, agua, y que los pasos y los sonidos del cuerpo salgan como deben. |
 | [`TazaYManosTests.cs`](Assets/Tests/EditMode/TazaYManosTests.cs) | El nivel del agua durante la descarga, y cuándo la delatan las manos sucias. |
 | [`VidaTests.cs`](Assets/Tests/EditMode/VidaTests.cs) | El menú acordado, cuándo llega cada cosa, que sin barra no salga nada y que mientras más había más salga, el riesgo de diarrea y las mezclas, el turno, el sueldo, la multa, los rangos, las medallas, y que se guarde y se lea igual. |
+| [`HigieneTests.cs`](Assets/Tests/EditMode/HigieneTests.cs) | El ciclo, cuánto aguanta cada toalla, el olor y el perfume, el riesgo de la puerta abierta, los gases, las rondas, el pago con faltas, los permisos y los secretos. |
 | [`VigilanciaYMaquinasTests.cs`](Assets/Tests/EditMode/VigilanciaYMaquinasTests.cs) | Salpicaduras, horario de Juana, tinacos y llaves de paso, energía y general, caldera y su válvula, apertura, y que las grabaciones se revisen una vez y se puedan borrar. |
 | [`AmbienteTests.cs`](Assets/Tests/EditMode/AmbienteTests.cs) | El sonido de cada lugar, quién está en cada espacio según la hora, las quejas, y qué piso es según el nombre del colisionador (pasos). |

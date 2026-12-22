@@ -84,8 +84,8 @@ namespace Nbp.Tests
         [Test]
         public void TardaUnasHorasEnHaberOtra()
         {
-            Assert.IsFalse(ToallaSanitaria.YaToca(33f, 32f));
-            Assert.IsTrue(ToallaSanitaria.YaToca(35f, 32f));
+            Assert.IsFalse(ToallaSanitaria.YaToca(1f));
+            Assert.IsTrue(ToallaSanitaria.YaToca(3f));
         }
 
         [Test]

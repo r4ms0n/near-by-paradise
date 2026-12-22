@@ -6,7 +6,8 @@ namespace Nbp
 {
     /// <summary>
     /// La directora (persona real, con su consentimiento). Está en su escritorio en horario de clases. Si hay una queja contra la maestra,
-    /// la regaña con una frase según lo que hizo y la manda a limpiar.
+    /// la regaña con una frase según lo que hizo y la manda a limpiar. Dos veces al día puede salir a ver que cada maestra esté con su grupo.
+    /// Vive en la escena principal, para poder caminar por el patio aunque su oficina esté descargada.
     /// </summary>
     public class Directora : Personaje
     {
@@ -18,9 +19,24 @@ namespace Nbp
         public int Regaños { get; private set; }
         [Tooltip("El botón del timbre, en el muro")]
         public Transform boton;
-        bool dePie, porTocar, presionando;
+        [Tooltip("De su silla a la puerta de la oficina y al patio")]
+        public Transform[] salida;
+        [Tooltip("Dónde se para frente a cada salón, y sus puertas")]
+        public Transform[] salones, puertas;
+        bool dePie, porTocar, presionando, seVe = true, laVioAfuera;
         public int VecesQueToco { get; private set; }
-        public bool Presente => presente;
+        public bool DeRonda { get; private set; }
+        public int RondasHechas { get; private set; }
+        /// Está ahí de verdad: en su horario y sin andar de ronda.
+        public bool EnSuOficina => presente && !DeRonda;
+        /// Ya le dijo que tome una toalla de su gabinete.
+        public bool PrestaSuGabinete { get; private set; }
+        /// A las demás pruebas no les conviene que ande caminando.
+        public static bool RondaEnPruebas { get; set; }
+        static int ultimaRonda = -1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Olvidar() { ultimaRonda = -1; RondaEnPruebas = false; }
 
         protected override string Nombre => "Directora";
         protected override string SituacionPedo => "directora-pedo";
@@ -44,10 +60,14 @@ namespace Nbp
             if (toca != presente)
             {
                 presente = toca;
-                foreach (var r in cuerpo) r.enabled = toca;
                 bulto.enabled = testigo.enabled = toca;
             }
+            // sentada en una oficina que no está cargada no hay nada que dibujar
+            bool ver = presente && (DeRonda || GestorZonas.I.Cargada("administracion"));
+            if (ver != seVe) { seVe = ver; foreach (var r in cuerpo) r.enabled = ver; }
+            if (!VidaMaestra.I.Expediente.ConPermiso(MemoriaPapel.Ahora)) PrestaSuGabinete = false;
             if (!presente || Ocupada) return;
+            if (TocaRonda()) { rutina = StartCoroutine(Ronda()); return; }
             if (porTocar) { porTocar = false; rutina = StartCoroutine(TocarElTimbre()); return; }
             if (jugador == null) return;
             float d = Vector3.Distance(jugador.position, transform.position);
@@ -60,7 +80,7 @@ namespace Nbp
         /// Ya es hora: se levanta a tocarlo (si está regañando, primero termina). Devuelve si está para hacerlo.
         public bool Toca()
         {
-            if (!presente) return false;
+            if (!EnSuOficina || !GestorZonas.I.Cargada("administracion")) return false;
             return porTocar = true;
         }
 
@@ -82,14 +102,105 @@ namespace Nbp
             yield return new WaitForSeconds(0.7f);
             presionando = false;
             yield return Caminar(new[] { silla }, 1.0f);
-            while (Quaternion.Angle(transform.rotation, frente) > 2f)
-            {
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, frente, 240f * Time.deltaTime);
-                yield return null;
-            }
+            yield return Girar(frente);
             dePie = false;
             yield return new WaitForSeconds(0.6f);
             rutina = null;
+        }
+
+        // ------------------------------------------------------------ la ronda
+
+        bool TocaRonda()
+        {
+            if (PruebaAutomatica.EnPrueba && !RondaEnPruebas) return false;
+            var r = CicloDiaNoche.I.Reloj;
+            for (int k = 0; k < Supervision.Rondas; k++)
+            {
+                if (ultimaRonda >= r.Dia * 10 + k || !Supervision.Toca(r.Dia, k, r.Hora, r.FinDeSemana)) continue;
+                ultimaRonda = r.Dia * 10 + k;
+                return true;
+            }
+            return false;
+        }
+
+        /// Sale de su oficina, se asoma a cada salón y regresa.
+        IEnumerator Ronda()
+        {
+            var silla = transform.position;
+            var frente = transform.rotation;
+            DeRonda = dePie = true;
+            laVioAfuera = false;
+            Debug.Log($"[NBP] Directora: sale a su ronda · {CicloDiaNoche.I.Reloj.Texto}");
+            yield return new WaitForSeconds(0.8f);
+            yield return Caminar(salida.Select(t => t.position).ToArray(), 1.25f, cerrarAlFinal: true);
+            for (int i = salones.Length - 1; i >= 0; i--)                    // del más cercano al del fondo
+            {
+                yield return IrPorElPatio(salones[i].position, 1.45f);
+                yield return Encarar(puertas[i].position + Vector3.back * 2f);
+                var puerta = puertas[i].GetComponent<Puerta>();
+                bool estaba = puerta.Abierta;
+                puerta.Abrir();
+                yield return new WaitForSeconds(0.7f);
+                if (salones[i].name == Supervision.Salon + "_afuera") Revisar();
+                yield return MirarAlrededor(1.8f);
+                if (!estaba) puerta.Cerrar();
+            }
+            yield return IrPorElPatio(salida[^1].position, 1.45f);
+            yield return Caminar(salida.Reverse().Skip(1).Select(t => t.position).Append(silla).ToArray(), 1.25f, cerrarAlFinal: true);
+            yield return Girar(frente);
+            dePie = DeRonda = false;
+            RondasHechas++;
+            Debug.Log($"[NBP] Directora: termina su ronda · {CicloDiaNoche.I.Reloj.Texto}");
+            yield return new WaitForSeconds(0.6f);
+            rutina = null;
+        }
+
+        /// ¿Está la maestra con su grupo? Si ya no hay clases, no cuenta.
+        void Revisar()
+        {
+            var e = VidaMaestra.I.Expediente;
+            if (CicloDiaNoche.I.Reloj.Periodo != Periodo.Clases) return;
+            bool esta = GestorZonas.I.SalaActual?.id == Supervision.Salon, permiso = e.ConPermiso(MemoriaPapel.Ahora);
+            Debug.Log($"[NBP] ronda: en su salón {esta} · con permiso {permiso} · faltas {e.faltasHoy}");
+            if (!esta && permiso) { Hud.I?.Aviso("La directora pasó a tu salón. Tenías permiso, así que no cuenta.", 4f); return; }
+            e.Ronda(esta);
+            Decir(esta ? "directora-ronda" : "directora-falta");
+            if (!esta) Hud.I?.Aviso(e.faltasHoy == 1 ? "La directora pasó a tu salón y no estabas: hoy te pagan la mitad." : "Otra vez no estabas con tu grupo: hoy no te pagan.", 4.5f);
+        }
+
+        /// Si se la topa afuera en horas de clase, se lo dice.
+        protected override void AlCaminar()
+        {
+            if (!DeRonda || laVioAfuera || CicloDiaNoche.I.Reloj.Periodo != Periodo.Clases) return;
+            if (GestorZonas.I.EnInterior || VidaMaestra.I.Expediente.ConPermiso(MemoriaPapel.Ahora)) return;
+            if (Vector3.Distance(jugador.position, transform.position) > 9f || !EnSuVista(jugador.position + Vector3.up * 1.1f)) return;
+            laVioAfuera = true;
+            Decir("directora-fuera");
+        }
+
+        IEnumerator Girar(Quaternion meta)
+        {
+            while (Quaternion.Angle(transform.rotation, meta) > 2f)
+            {
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, meta, 240f * Time.deltaTime);
+                yield return null;
+            }
+        }
+
+        public void DarPermiso(Razon razon, string situacion)
+        {
+            float hasta = MemoriaPapel.Ahora + Permisos.Horas(razon);
+            VidaMaestra.I.Expediente.DarPermiso(hasta);
+            PrestaSuGabinete = razon == Razon.Toalla;
+            Regañar(situacion);
+            Hud.I?.Aviso($"Tienes permiso hasta las {Hud.Hora(hasta)}.{(PrestaSuGabinete ? " Hay toallas en su primer gabinete." : "")}", 4.5f);
+        }
+
+        /// Si es ella quien lo nota, además la manda a arreglarlo con permiso.
+        public override void NotarOlor(Vector3 donde, bool porLaToalla)
+        {
+            base.NotarOlor(donde, porLaToalla);
+            DarPermiso(porLaToalla ? Razon.Toalla : Razon.Limpiarse, porLaToalla ? "directora-toalla" : "directora-olor");
         }
 
         /// La cacha haciendo algo en su oficina: voltea y se lo dice.

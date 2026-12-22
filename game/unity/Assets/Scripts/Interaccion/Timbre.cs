@@ -55,7 +55,7 @@ namespace Nbp
         {
             if (!Energia.Hay(Energia.Timbre)) { Debug.Log("[NBP] timbre: sin corriente"); return; }
             Sonadas++;
-            float dura = Sonidos.DuraTimbre;
+            float dura = Sonidos.Timbre().length;
             sonandoHasta = Time.time + dura + 0.1f;
             // el del horario es discreto; el de la travesura se oye en todo el kinder
             sonido.spatialBlend = automatico ? 0.85f : 0.65f;

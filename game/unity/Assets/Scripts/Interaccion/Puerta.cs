@@ -9,6 +9,8 @@ namespace Nbp
         [Tooltip("Grados al abrir; el signo decide hacia qué lado")]
         public float anguloAbierta = 100f;
         public float velocidad = 170f;
+        [Tooltip("Alguien la dejó abierta")]
+        public bool empiezaAbierta;
 
         public bool Abierta { get; private set; }
         public float Angulo => angulo;
@@ -16,7 +18,14 @@ namespace Nbp
         Quaternion inicial;
         AudioSource sonido;
 
-        void Awake() => inicial = transform.localRotation;
+        void Awake()
+        {
+            inicial = transform.localRotation;
+            if (!empiezaAbierta) return;
+            Abierta = true;
+            angulo = anguloAbierta;
+            transform.localRotation = inicial * Quaternion.Euler(0, angulo, 0);
+        }
 
         public override string Accion => Abierta ? $"Cerrar {nombre}" : $"Abrir {nombre}";
 
@@ -57,8 +66,10 @@ namespace Nbp
                 sonido.playOnAwake = false;
             }
             sonido.pitch = Random.Range(0.9f, 1.1f);
-            sonido.PlayOneShot(Sonidos.Puerta(), 0.5f);
+            sonido.PlayOneShot(Ruido, 0.5f);
         }
+
+        protected virtual AudioClip Ruido => Sonidos.Puerta();
 
         void Update()
         {

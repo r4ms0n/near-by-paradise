@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Nbp
@@ -10,11 +11,22 @@ namespace Nbp
     {
         public static BancoSonidos I { get; private set; }
 
-        /// Los mismos nombres que usa sonidos.py: tacon_01.wav, pedo_01.wav…
-        public static readonly string[] Nombres =
+        /// Cómo se llama la grabación de cada sonido generado, cuando no se llaman igual (docs/juego-sonidos.md).
+        static readonly Dictionary<string, string> archivos = new()
         {
-            "tacon", "pedo", "clavado", "chorrito", "pujido", "cierre", "regadera", "llave", "puerta", "interruptor", "pajaros", "grillos", "alberca", "ninos",
+            ["agua"] = "llave", ["patio_dia"] = "pajaros", ["patio_noche"] = "grillos", ["silencio"] = "biblioteca", ["cambio"] = "cierre", ["quitar_toalla"] = "toalla", ["frotar_tela"] = "tela",
+            ["motor"] = "bomba", ["arranque"] = "bomba_arranca", ["fuego"] = "caldera", ["encendido"] = "caldera_prende", ["silbato"] = "caldera_silbato", ["zumbido"] = "transformador",
+            ["aspas"] = "extractor", ["golpazo"] = "golpe_metal", ["rechinido"] = "valvula", ["gorgoteo"] = "filtro", ["cumbia"] = "radio", ["charola"] = "dvd",
+            ["desenrollar"] = "papel_jala", ["rasgar"] = "papel_rasga", ["rociada"] = "perfume",
         };
+
+        /// «tripas_2» es una variante de «tripas».
+        public static string Archivo(string clip)
+        {
+            if (archivos.TryGetValue(clip, out var n)) return n;
+            int i = clip.LastIndexOf('_');
+            return i > 0 && int.TryParse(clip.Substring(i + 1), out _) ? clip.Substring(0, i) : clip;
+        }
 
         [System.Serializable]
         public class Grupo { public string nombre; public AudioClip[] clips; }

@@ -64,7 +64,7 @@ namespace Nbp
         public override string Accion => Urge ? "¡Siéntate ya!" : "Jalar la palanca";
         public override Gesto Gesto => Urge ? Gesto.Ninguno : Gesto.JalarPalanca;
         public override Vector3? PuntoGesto => palanca != null ? palanca.position : null;
-        public override string Accion2 => Descargando ? null : papeles.Count > 0 ? "Sacar el papel" : SePuedeUsar ? "Usar la taza" : null;
+        public override string Accion2 => Descargando ? null : papeles.Count > 0 ? "Sacar el papel" : SePuedeUsar ? "Usar la taza" : !descompuesto && Cuerpo.I != null && Cuerpo.I.Sucia ? "Limpiarte" : null;
         bool SePuedeUsar => !descompuesto && !Tapado && PorDescargar == 0 && VidaMaestra.I != null && (VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Pipi) || VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Popo));
         public override Gesto Gesto2 => papeles.Count > 0 ? Gesto.Tomar : Gesto.Ninguno;
         public string AccionPapel => descompuesto ? null : "Echarlo a la taza";
@@ -83,7 +83,7 @@ namespace Nbp
         /// Mete la mano y saca el último papel, ya mojado.
         public override void Usar2(Manos manos)
         {
-            if (papeles.Count == 0) { Usarla(); return; }
+            if (papeles.Count == 0) { if (SePuedeUsar) Usarla(); else Limpiarse(); return; }
             var p = papeles[papeles.Count - 1];
             papeles.RemoveAt(papeles.Count - 1);
             p.SalirDeTaza();
@@ -93,13 +93,27 @@ namespace Nbp
             Debug.Log($"[NBP] papel: sacado de {name}, mojado");
         }
 
-        void Usarla() => Cuerpo.I.UsarTaza(enorme =>
+        void Usarla() => Cuerpo.I.UsarTaza(transform.position, enorme =>
         {
             PorDescargar = enorme ? 2 : 1;
             agua.Tenir(enorme ? new Color(0.30f, 0.18f, 0.08f, 0.93f) : new Color(0.72f, 0.60f, 0.18f, 0.78f));
-            Hud.I?.Aviso(enorme ? "¡Por poco! Jálale… dos veces." : "Qué alivio. Ahora jálale.");
+            Hud.I?.Aviso(enorme ? "¡Por poco! Límpiate y jálale… dos veces." : "Qué alivio. Ahora límpiate y jálale.");
             Debug.Log($"[NBP] mueble: {name} usado · hay que jalarle {PorDescargar}");
         });
+
+        /// Con papel del rollo de junto; lo usado se va a la taza.
+        void Limpiarse()
+        {
+            float hace = VidaMaestra.I.Higiene.popo ? 1.2f : 0.6f;
+            var rollo = FindObjectsByType<RolloPapel>().Where(r => Vector3.Distance(r.transform.position, transform.position) < 1.7f && r.Metros >= hace)
+                .OrderBy(r => Vector3.Distance(r.transform.position, transform.position)).FirstOrDefault();
+            if (rollo == null) { Hud.I?.Aviso("No hay papel. Trae de otro baño, usa una toalla o la regadera.", 4f); return; }
+            Cuerpo.I.LimpiarseConPapel(_ =>
+            {
+                if (rollo != null) rollo.Tomar(hace);
+                PorDescargar = Mathf.Max(PorDescargar, 1);
+            });
+        }
 
         public void Recibir(PedazoPapel p)
         {

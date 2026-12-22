@@ -11,9 +11,9 @@ namespace Nbp
 
     public static class Rangos
     {
-        public const int ParaMid = 100, ParaSenior = 260;
+        public const int ParaMid = 200, ParaSenior = 600;
         public static Rango De(int puntos) => puntos >= ParaSenior ? Rango.Senior : puntos >= ParaMid ? Rango.Mid : Rango.Junior;
-        public static int Sueldo(Rango r) => r switch { Rango.Senior => 260, Rango.Mid => 180, _ => 120 };
+        public static int Sueldo(Rango r) => r switch { Rango.Senior => 150, Rango.Mid => 110, _ => 80 };
         public static bool Abre(Rango r, Permiso p) => p switch { Permiso.Camaras => r >= Rango.Senior, _ => r >= Rango.Mid };
         /// Puntos que faltan para subir; 0 si ya es Senior.
         public static int Faltan(int puntos) => puntos >= ParaSenior ? 0 : (puntos >= ParaMid ? ParaSenior : ParaMid) - puntos;
@@ -29,7 +29,7 @@ namespace Nbp
 
     public static class Medallas
     {
-        public const string Mes = "mes", Semana = "semana", Manos = "manos", Salvavidas = "salvavidas", Fantasma = "fantasma", Perfecto = "perfecto", Desastre = "desastre";
+        public const string Mes = "mes", Semana = "semana", Manos = "manos", Salvavidas = "salvavidas", Fantasma = "fantasma", Perfecto = "perfecto", Desastre = "desastre", Fresca = "fresca", Puntual = "puntual";
 
         public static readonly Medalla[] Todas =
         {
@@ -37,6 +37,8 @@ namespace Nbp
             new(Semana, "Semana sin quejas", "5 días trabajados seguidos sin una queja"),
             new(Manos, "Manos limpias", "Lávate las manos 5 veces antes de que te delaten"),
             new(Salvavidas, "Salvavidas del baño", "Prende la bomba cuando el tinaco esté por acabarse"),
+            new(Fresca, "Fresca como lechuga", "5 días trabajados seguidos sin que nadie note un olor"),
+            new(Puntual, "Nunca falta", "10 rondas de la directora con tu grupo"),
             new(Fantasma, "La fantasma", "3 maldades que nadie descubrió", secreta: true),
             new(Perfecto, "Crimen perfecto", "10 maldades que nadie descubrió", secreta: true),
             new(Desastre, "Desastre anónimo", "Un accidente enorme del que nadie supo", secreta: true),
@@ -80,15 +82,24 @@ namespace Nbp
     [Serializable]
     public class Expediente
     {
-        public const int PagoLimpiar = 10, PagoEntrega = 30, MultaQueja = 25;
-        public const int PuntosDia = 15, PuntosLimpiar = 5, PuntosEntrega = 10, PuntosQueja = 20;
+        public const int PagoLimpiar = 5, PagoEntrega = 15, MultaQueja = 30;
+        public const int PuntosDia = 10, PuntosLimpiar = 3, PuntosEntrega = 5, PuntosQueja = 20, PuntosRonda = 3, PuntosFalta = 10, PuntosPena = 3;
         /// Más limpiezas que estas en un día ya no se pagan: si no, convendría ensuciar para cobrar.
-        public const int LimpiezasPagadas = 3;
+        public const int LimpiezasPagadas = 2;
 
         public int dinero = 100, puntos;
         public float horasHoy;
         public int quejasHoy, limpiezasHoy;
         public bool entregoHoy;
+        /// Rondas de la directora: cuántas veces no la encontró hoy, y cuántas sí en total.
+        public int faltasHoy, rondasBien;
+        public int permisosHoy;
+        /// Hasta cuándo puede andar fuera del salón (hora absoluta).
+        public float permisoHasta;
+        /// Veces que hoy la vieron en la taza con la puerta abierta, y que le notaron un olor.
+        public int vistaHoy, penasHoy, rachaFresca;
+        /// Secretos que ya encontró (docs/juego-secretos.md).
+        public List<string> secretos = new();
         public int diasTrabajados, racha, diasMes, quejasMes, quejasTotal;
         public int lavadas, impunes;
         /// Último día que tomó la torta del casillero: solo hay una por día.
@@ -124,11 +135,13 @@ namespace Nbp
             int pago = 0;
             if (horasHoy >= Turno.HorasParaCobrar)
             {
-                pago = Rangos.Sueldo(Rango);
+                pago = Supervision.Pago(Rangos.Sueldo(Rango), faltasHoy);
                 dinero += pago;
                 diasTrabajados++;
                 diasMes++;
                 if (quejasHoy == 0) { puntos += PuntosDia; racha++; } else racha = 0;
+                rachaFresca = penasHoy == 0 ? rachaFresca + 1 : 0;
+                if (rachaFresca >= 5) Ganar(Medallas.Fresca);
                 if (racha >= 5) Ganar(Medallas.Semana);
                 if (diasMes >= 20)
                 {
@@ -137,7 +150,7 @@ namespace Nbp
                 }
             }
             horasHoy = 0f;
-            quejasHoy = limpiezasHoy = 0;
+            quejasHoy = limpiezasHoy = faltasHoy = permisosHoy = vistaHoy = penasHoy = 0;
             entregoHoy = false;
             return pago;
         }
@@ -161,6 +174,33 @@ namespace Nbp
             return PagoEntrega;
         }
 
+        void Perder(int cuantos) => puntos = Mathf.Max(0, puntos - cuantos);
+
+        /// La directora pasó por su salón.
+        public void Ronda(bool estaba)
+        {
+            if (estaba) { puntos += PuntosRonda; if (++rondasBien >= 10) Ganar(Medallas.Puntual); }
+            else { faltasHoy++; Perder(PuntosFalta); }
+        }
+
+        public bool ConPermiso(float ahora) => ahora < permisoHasta;
+
+        public void DarPermiso(float hasta) { permisoHasta = hasta; permisosHoy++; }
+
+        /// Alguien le notó el olor: no es queja, pero qué pena.
+        public void Pena() { penasHoy++; Perder(PuntosPena); }
+
+        /// La vieron en la taza con la puerta abierta. Devuelve si ya es para queja (la segunda del día).
+        public bool Vista() { Perder(PuntosPena); return ++vistaHoy >= 2; }
+
+        /// Devuelve si es nuevo.
+        public bool Descubrir(string secreto)
+        {
+            if (secretos.Contains(secreto)) return false;
+            secretos.Add(secreto);
+            return true;
+        }
+
         /// Queja en dirección. Devuelve lo que le descontaron (nunca queda debiendo).
         public int Queja()
         {
@@ -168,7 +208,7 @@ namespace Nbp
             racha = 0;
             int multa = Mathf.Min(MultaQueja, dinero);
             dinero -= multa;
-            puntos = Mathf.Max(0, puntos - PuntosQueja);
+            Perder(PuntosQueja);
             return multa;
         }
 

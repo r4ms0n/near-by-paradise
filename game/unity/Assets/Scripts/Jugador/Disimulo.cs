@@ -101,7 +101,7 @@ namespace Nbp
                         metaYaw = yaw0 + Mathf.Sin(s * 2.5f) * 18f;
                         break;
                 }
-                if (t > 0.86f && e != Escena.Cambio) { metaYaw = yaw0; metaPitch = pitch0; }       // y como si nada
+                if (t > Mathf.Max(momento, Mathf.Min(0.86f, 1f - 0.65f / dura)) && e != Escena.Cambio) { metaYaw = yaw0; metaPitch = pitch0; }       // y como si nada
                 float k = 1f - Mathf.Exp(-Time.deltaTime * 6f);
                 yaw = Mathf.LerpAngle(yaw, metaYaw, k);
                 pitch = Mathf.Lerp(pitch, metaPitch, k);

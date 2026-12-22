@@ -5,7 +5,7 @@ namespace Nbp
     /// <summary>Lo que se mueve y zumba dentro del cuarto de máquinas: niveles de los tinacos, agujas, aspas, y el fuego de la caldera.</summary>
     public class Medidores : MonoBehaviour
     {
-        public Transform nivelBanos, nivelAlberca, bomba, extractor, presionBomba, termometro, presionCaldera;
+        public Transform nivelBanos, nivelAlberca, bomba, extractor, presionBomba, termometro, presionCaldera, presionFiltro;
         public Renderer mirilla;
         public Transform caldera, transformador;
 
@@ -54,10 +54,11 @@ namespace Nbp
             bool bombea = Energia.Hay(Energia.Bomba);
             vueltas = Hacia(vueltas, bombea ? 1400f : 0f, bombea ? 700f : 500f);
             bomba.Rotate(0, 0, vueltas * Time.deltaTime, Space.World);
-            Aguja(presionBomba, Vector3.left, bombea ? 0.62f + 0.03f * Mathf.Sin(Time.time * 21f) : 0f);
-            // de frente al norte de Unity −z: el giro se ve al revés
-            Aguja(termometro, Vector3.forward, Mathf.InverseLerp(10f, 45f, c.temperatura));
-            Aguja(presionCaldera, Vector3.forward, c.presion);
+            Aguja(presionBomba, Vector3.right, bombea ? 0.52f + 0.03f * Mathf.Sin(Time.time * 21f) : 0f);
+            // mientras más sucia el agua, más le cuesta pasar por la arena
+            Aguja(presionFiltro, Vector3.right, Energia.Hay(Energia.Filtro) ? 0.35f + 0.5f * t.turbia + 0.01f * Mathf.Sin(Time.time * 13f) : 0f);
+            Aguja(termometro, Vector3.back, Mathf.InverseLerp(10f, 45f, c.temperatura));
+            Aguja(presionCaldera, Vector3.back, c.presion);
 
             bool sopla = Extractor && Energia.Hay("maquinas");
             aire = Hacia(aire, sopla ? 1f : 0f, 0.7f);

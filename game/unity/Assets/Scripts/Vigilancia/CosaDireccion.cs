@@ -9,7 +9,7 @@ namespace Nbp
     {
         public Cosa cosa;
 
-        static bool SeQueda => Directora.I != null && Directora.I.Presente;
+        static bool SeQueda => Directora.I != null && Directora.I.EnSuOficina;
         static Expediente Expediente => VidaMaestra.I.Expediente;
         static int Hoy => CicloDiaNoche.I.Reloj.Dia;
         int llamadas;

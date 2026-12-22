@@ -62,8 +62,8 @@ namespace Nbp.EditorTools
             ("d_cafe_entrada", new(26.2f, 1.62f, 16.4f), new(21.4f, 1.1f, 11.2f)),
             ("d_cafe_techo_afuera", new(17.0f, 6.5f, 21.5f), new(24f, 2.6f, 13f)),
             ("d_gas_afuera", new(24.2f, 1.6f, 18.9f), new(26.0f, .9f, 17.2f)),
-            ("d_juana", new(24.35f, 1.55f, 12.15f), new(25.75f, 1.18f, 12.04f)),
-            ("d_juana_cara", new(25.05f, 1.52f, 12.35f), new(25.75f, 1.42f, 12.04f)),
+            ("d_juana", new(24.45f, 1.50f, 12.15f), new(25.75f, 1.12f, 12.04f)),
+            ("d_juana_cara", new(25.12f, 1.48f, 12.16f), new(25.75f, 1.43f, 12.04f)),
             ("d_monitoreo", new(12.1f, 1.62f, 9.55f), new(13.9f, 1.7f, 9.58f)),
             ("d_oficina_sur", new(11.4f, 1.62f, 9.3f), new(11.1f, .6f, 11.8f)),
             ("d_maq_tablero", new(28.10f, 1.60f, -21.75f), new(29.70f, 1.42f, -21.75f)),
@@ -75,6 +75,11 @@ namespace Nbp.EditorTools
             ("d_maq_salida", new(28.40f, 1.62f, -25.6f), new(28.6f, 1.3f, -20.0f)),
             ("d_maq_techo_afuera", new(22.5f, 7.5f, -4.0f), new(28.5f, 2f, -23f)),
             ("d_camara_afuera", new(18.9f, 1.9f, 4.6f), new(20.6f, 2.6f, 5.7f)),
+            ("d_casillero_1", new(22.15f, 1.5f, 11.95f), new(21.3f, 1.05f, 11.72f)),
+            ("d_gabinetes", new(12.4f, 1.45f, 8.0f), new(12.4f, .42f, 6.3f)),
+            ("d_maq_instrumentos", new(28.93f, 1.42f, -25.25f), new(28.93f, 1.27f, -26.3f)),
+            ("d_maq_switch", new(28.95f, 1.55f, -21.2f), new(29.70f, 1.40f, -21.05f)),
+            ("d_maq_valvula", new(28.6f, 1.55f, -21.2f), new(27.75f, 1.05f, -21.45f)),
             ("d_estantes", new(-21.4f, 1.62f, -9.2f), new(-19.4f, 1.3f, -13.5f)),
         };
 
@@ -152,6 +157,8 @@ namespace Nbp.EditorTools
             mano.gameObject.SetActive(n.StartsWith("m_"));
             Camera.main.cullingMask = n == "a_maestra" ? ~0 : ~(1 << Capas.SoloEspejo);
             if (n == "a_maestra") foreach (var c in Object.FindObjectsByType<CuerpoMaestra>()) c.Posar(0f);
+            if (n.StartsWith("d_juana")) Object.FindAnyObjectByType<Juana>().Posar(0f);
+            if (n is "d_casillero_1" or "d_gabinetes" or "d_cafe_casilleros") foreach (var p in Object.FindObjectsByType<PuertaMueble>()) if (n != "d_cafe_casilleros" ? !p.conCandado : p.empiezaAbierta) p.transform.localRotation = Quaternion.Euler(0, p.anguloAbierta, 0);
             if (n == "a_asco_ivette") Object.FindAnyObjectByType<Ivette>().Posar(1f);
             if (n == "a_asco_intendenta") Object.FindAnyObjectByType<Intendenta>().Posar(1f);
             if (n == "a_limpiar_intendenta") Object.FindAnyObjectByType<Intendenta>().Posar(0.4f, 1f);

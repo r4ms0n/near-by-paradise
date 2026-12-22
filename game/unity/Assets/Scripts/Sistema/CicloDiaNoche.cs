@@ -58,7 +58,7 @@ namespace Nbp
             if (HorarioEscolar.TimbreEntre(antes, Reloj.Hora, Reloj.FinDeSemana) && Timbre.I != null)
             {
                 TimbresAutomaticos++;
-                // lo toca la directora, levantándose; si su oficina no está cargada, se da por hecho
+                // lo toca la directora, levantándose; si anda de ronda o su oficina no está cargada, se da por hecho
                 if (Directora.I == null || !Directora.I.Toca()) Timbre.I.SonarPorHorario();
             }
             var p = Reloj.Periodo;

@@ -27,11 +27,16 @@ namespace Nbp
         /// Con todo así de lleno, lo que sale es una catástrofe.
         public const float Reboza = 95f;
 
+        /// Los gases: cuánto se sosiegan por hora, con cuántos ya se escapa uno y cuánto alivia cada uno.
+        public const float SosiegoPorHora = 5f, Inflada = 15f, AlivioPedo = 8f, DuracionGas = 0.4f;
+
         /// Algo que comió y todavía no termina de bajar.
         [Serializable]
         public class Porcion { public string id; public float edad, amarillo, cafe, riesgo; public bool tirada; }
 
-        public float comida = 70f, amarillo = 30f, cafe = 20f, riesgo;
+        public float comida = 70f, amarillo = 30f, cafe = 20f, riesgo, gases;
+        /// Horas que faltan para que se le salga otro.
+        public float proximoGas;
         public bool diarrea;
         public List<Porcion> enCamino = new();
 
@@ -46,6 +51,8 @@ namespace Nbp
             if (EstaEnAyunas(p)) extra += EnAyunas;
             if (p.riesgo > 0f && enCamino.Exists(x => x.riesgo > 0f && x.id != p.id && x.edad < HorasDeRevoltura)) extra += Revoltura;
             riesgo = Mathf.Min(Lleno, riesgo + extra);
+            if (gases < Inflada) proximoGas = DuracionGas;                    // tarda un poco en hacer efecto
+            gases = Mathf.Min(Lleno, gases + p.gas + extra * 0.7f);
             enCamino.Add(new Porcion { id = p.id, amarillo = p.amarillo, cafe = p.cafe, riesgo = extra });
         }
 
@@ -86,6 +93,21 @@ namespace Nbp
             if (!diarrea) riesgo = Mathf.Max(0f, riesgo - AlivioPorHora * horas);
         }
 
+        /// Cada cuánto se le sale uno: mientras más inflada, más seguido (de una hora a diez minutos).
+        public static float CadaCuanto(float gases) => Mathf.Lerp(1f, 0.17f, gases / Lleno);
+
+        /// Pasa el tiempo para los gases. Devuelve si se le salió uno.
+        public bool Inflar(float horas)
+        {
+            if (horas <= 0f) return false;
+            gases = Mathf.Max(0f, gases - SosiegoPorHora * horas);
+            if (gases < Inflada) return false;
+            if ((proximoGas -= horas) > 0f) return false;
+            gases -= AlivioPedo;
+            proximoGas = CadaCuanto(gases);
+            return true;
+        }
+
         public float De(EstadoPapel que) => que == EstadoPapel.Popo ? cafe : amarillo;
         public bool Alcanza(EstadoPapel que) => De(que) >= Minimo;
 
@@ -109,6 +131,13 @@ namespace Nbp
 
         /// De 0 (apenas) a 1 (lo más que puede salir en esa travesura).
         public static float Tamaño(float salio, Gasto g) => Mathf.InverseLerp(Minimo, Lleno * Parte(g), salio);
+
+        /// El remedio del botiquín: baja el riesgo y los gases. Si ya empezó la diarrea, no hay remedio que valga.
+        public void Remedio()
+        {
+            riesgo = Mathf.Max(0f, riesgo - 50f);
+            gases = 0f;
+        }
 
         /// Salió la diarrea: se lleva todo lo café, casi todo lo amarillo y lo que venía en camino.
         public void Soltar()

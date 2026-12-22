@@ -111,13 +111,20 @@ namespace Nbp
         static string Estado()
         {
             string traje = Vestuario.ConTraje ? (Vestuario.Traje.Sucia ? "Traje de baño sucio" : "Traje de baño") : null;
-            string sucia = Cuerpo.I != null && Cuerpo.I.Sucia ? $"Sucia de {Cuerpo.I.Colores}: usa una toalla" : null;
+            string sucia = Cuerpo.I != null && Cuerpo.I.Sucia ? $"Sucia de {Cuerpo.I.Colores}: límpiate" : null;
             string manos = ManosSucias.Hay ? $"Manos sucias de {ManosSucias.Colores}: lávatelas" : null;
             string camara = SistemaCamaras.I != null && SistemaCamaras.I.LaVe != null ? $"● Te ve la cámara: {SistemaCamaras.I.LaVe.lugar}" : null;
+            var h = VidaMaestra.I != null ? VidaMaestra.I.Higiene : null;
+            float ahora = MemoriaPapel.Ahora;
+            string toalla = h == null || !h.YaCasi(ahora) ? null : h.Pasada(ahora) ? "Cámbiate la toalla: ya huele" : "Ya casi te toca cambiarte la toalla";
+            var ex = VidaMaestra.I != null ? VidaMaestra.I.Expediente : null;
+            string permiso = ex != null && ex.ConPermiso(ahora) ? $"Con permiso hasta las {Hora(ex.permisoHasta)}" : null;
             string todo = null;
-            foreach (var s in new[] { camara, traje, sucia, manos }) if (s != null) todo = todo == null ? s : $"{todo} · {s}";
+            foreach (var s in new[] { camara, permiso, toalla, traje, sucia, manos }) if (s != null) todo = todo == null ? s : $"{todo} · {s}";
             return todo;
         }
+
+        public static string Hora(float absoluta) { float h = Mathf.Repeat(absoluta, 24f); return $"{(int)h}:{(int)((h - (int)h) * 60f):00}"; }
 
         /// Velo azul mientras tiene los ojos bajo el agua.
         public void BajoElAgua(bool si) => agua.enabled = si;
@@ -183,7 +190,15 @@ namespace Nbp
             {
                 new() { titulo = $"Maestra {e.Rango} · {e.puntos} puntos", detalle = $"Gana ${Rangos.Sueldo(e.Rango)} por día" + (faltan > 0 ? $" · le faltan {faltan} puntos para subir" : " · es el rango más alto") },
             };
-            foreach (var m in Medallas.Todas)
+            var h = VidaMaestra.I.Higiene;
+            float ahora = MemoriaPapel.Ahora;
+            filas.Add(new PanelLista.Renglon
+            {
+                titulo = h.EnPeriodo(ahora) ? $"En tus días · toalla de {h.HorasPuesta(ahora):F0} h" : $"Tu periodo llega en {Cuantos(Mathf.CeilToInt(h.Faltan(ahora) / 24f), "día")}",
+                detalle = $"Aguanta {h.Aguanta(ahora):F0} h · repuestos: {h.bolso} en el bolso, {h.casillero} en tu casillero · secretos {e.secretos.Count} de {Secretos.Total}",
+            });
+            // las que ya ganó primero; no caben todas
+            foreach (var m in System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(Medallas.Todas, m => e.Tiene(m.id)), 6))
             {
                 bool ganada = e.Tiene(m.id);
                 filas.Add(new PanelLista.Renglon { titulo = ganada || !m.secreta ? m.nombre : "Medalla secreta", detalle = (ganada ? "Ganada · " : "") + (ganada || !m.secreta ? m.como : "Nadie sabe cómo se gana"), apagado = !ganada });
@@ -272,7 +287,7 @@ namespace Nbp
             Opcion("Pedo", Graficos.Hex("#5F8F4E"), -275, () => Cuerpo.I.Pedo());
             Opcion(Manos.Amarillo, Amarillo, -445, () => Cuerpo.I.Dejar(EstadoPapel.Pipi));
             Opcion(Manos.Cafe, Graficos.Hex("#7A4A21"), -615, () => Cuerpo.I.Dejar(EstadoPapel.Popo));
-            Opcion("Toalla sanitaria", Graficos.Hex("#9C4452"), -785, () => Cuerpo.I.QuitarseToalla());
+            Opcion("Cambiar toalla", Graficos.Hex("#9C4452"), -785, () => Cuerpo.I.QuitarseToalla());
 
             // subtítulos: sin fondo; un contorno oscuro delgado los hace legibles sobre paredes claras
             subtitulo = Texto(raiz, 30, Color.white);

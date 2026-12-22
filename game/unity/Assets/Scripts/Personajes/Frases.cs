@@ -351,6 +351,96 @@ namespace Nbp
                 "¡Lo vi todo, maestra! ¡Qué cochinada!",
                 "Yo aquí sirvo comida, ¿cómo se atreve?",
             },
+            ["ivette-olor"] = new[]
+            {
+                "Maestra, no es por nada, pero… huele. A usted.",
+                "¿Abrimos la ventana? Abramos la ventana.",
+                "Con todo respeto: el baño está al fondo, y tiene papel.",
+            },
+            ["ivette-puerta"] = new[]
+            {
+                "¡Maestra, cierre esa puerta! ¡Qué cochina!",
+                "¡Ay! ¡No vi nada! ¡Ciérrele!",
+                "¡Esto es una biblioteca, no una exhibición!",
+            },
+            ["intendenta-olor"] = new[]
+            {
+                "Uy, maestra. Y no es la coladera, ¿eh?",
+                "Yo limpio pisos. Usted, límpiese usted.",
+                "Hay jabón, hay agua y hay papel. Se lo digo con cariño.",
+            },
+            ["intendenta-puerta"] = new[]
+            {
+                "¡Cochina! ¡Cierre la puerta, maestra!",
+                "¡Ay, mis ojos! ¡Y esos no los puedo tallar!",
+                "¡Yo instalé esa puerta para algo!",
+            },
+            ["juana-olor"] = new[]
+            {
+                "Eso no sale de mi cocina, maestra.",
+                "Huele a que alguien no se limpió. Y no soy yo.",
+                "Le vendo una torta, pero para llevar.",
+            },
+            ["juana-puerta"] = new[]
+            {
+                "¡Maestra! ¡Se le va a salir el alma! ¡Cierre!",
+                "¡Qué cochina! Y yo con las manos en la masa.",
+                "¡Ya no me va a pasar el almuerzo!",
+            },
+            ["directora-olor"] = new[]
+            {
+                "Maestra, acérquese… no, mejor aléjese.",
+                "Alguien no se limpió. Le doy permiso: vaya y arréglelo.",
+                "Para eso hay papel, maestra. Vaya, pero ya.",
+            },
+            ["directora-toalla"] = new[]
+            {
+                "Maestra, venga. Entre nosotras: ya le toca cambiarse. Le doy permiso.",
+                "Nos pasa a todas. En mi gabinete hay toallas; tome una y vaya.",
+                "Vaya a cambiarse, maestra. Yo le echo un ojo a su grupo.",
+            },
+            ["directora-puerta"] = new[]
+            {
+                "Me dicen que hace del baño con la puerta abierta. ¡Maestra, por Dios!",
+                "Las puertas se cierran, maestra. Para eso traen pasador.",
+                "¿Le compro una cortina, o ya entendió?",
+                "En veinte años nadie me había pedido una junta por esto. ¡Por una puerta!",
+                "Sus compañeras ya no quieren pasar por ahí, maestra. Imagínese.",
+            },
+            ["directora-permiso"] = new[]
+            {
+                "Ándele, vaya. Pero no se me tarde.",
+                "Media hora, maestra. Y contando.",
+                "Está bien. Yo le aviso a su grupo.",
+            },
+            ["directora-permiso-no"] = new[]
+            {
+                "Otro permiso no, maestra. Ya le di uno hoy.",
+                "¿Y su grupo? No, señora. Regrese al salón.",
+            },
+            ["directora-ronda"] = new[]
+            {
+                "Muy bien, maestra. Así me gusta: con su grupo.",
+                "Nada más paso a ver. Siga, siga.",
+                "Todo en orden. Milagro.",
+            },
+            ["directora-falta"] = new[]
+            {
+                "¿Y la maestra de este grupo?",
+                "Aquí falta alguien… y ya sé quién.",
+                "Lo voy a anotar. Con tinta.",
+            },
+            ["directora-fuera"] = new[]
+            {
+                "¿Qué hace usted aquí, maestra? ¿Y su grupo?",
+                "A su salón, maestra. ¡Ahorita!",
+                "¿Paseando en horas de clase? Qué bonito.",
+            },
+            ["directora-gabinete"] = new[]
+            {
+                "¿Qué busca en mi gabinete, maestra?",
+                "Eso se pide primero. ¡Ciérrele!",
+            },
         };
 
         static readonly Dictionary<string, Queue<int>> pendientes = new();

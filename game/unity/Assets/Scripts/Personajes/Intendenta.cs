@@ -159,13 +159,7 @@ namespace Nbp
         readonly System.Collections.Generic.HashSet<IEvidencia> inalcanzables = new();
         static float Plano(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
 
-        IEnumerator IrPorElPatio(Vector3 meta)
-        {
-            System.Collections.Generic.List<Vector3> camino = null;
-            yield return Rutas.BuscarPorPartes(transform.position, meta, Rutas.HayLugar, c => camino = c);
-            camino.Add(meta);
-            yield return Caminar(camino, velocidadPrisa);
-        }
+        IEnumerator IrPorElPatio(Vector3 meta) => IrPorElPatio(meta, velocidadPrisa);
 
         /// Cada baño mide 4 m de ancho; los tres están en fila.
         static bool EsDeEsteBano(Bano b, Vector3 p) => p.x > b.dentro.position.x - 1.2f && p.x < b.dentro.position.x + 2.8f;

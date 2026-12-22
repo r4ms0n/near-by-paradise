@@ -17,9 +17,12 @@ namespace Nbp
         float proximoPedo, proximaVez;
         int ultimo = -1;
         public int Pedos { get; private set; }
-        bool amarilla, cafe;
-        public bool Sucia => amarilla || cafe;
-        public string Colores => DatosPrenda.Colorear(amarilla, cafe);
+        static Higiene H => VidaMaestra.I.Higiene;
+        /// Después de hacer lo suyo, y hasta que se limpie.
+        public bool Sucia => VidaMaestra.I != null && H.Sucia;
+        public string Colores => DatosPrenda.Colorear(H.pipi, H.popo);
+        /// Cuántas veces la cacharon con la puerta abierta.
+        public int Cachada { get; private set; }
 
         void Awake()
         {
@@ -49,6 +52,14 @@ namespace Nbp
             var g = Ocupacion.Ahora(Sala);
             if (Ocupacion.HayNinos(g)) Hud.I?.Aviso("Se oyen risitas…", 2f);
             else if (g == Gente.SoloMaestros) Hud.I?.Aviso("Alguien volteó a verte…", 2f);
+        }
+
+        /// Se le salió solo, por algo que comió.
+        public void SeLeSale()
+        {
+            if (Time.time < proximoPedo) return;
+            Hud.I?.Aviso("Ups… se te salió. Algo te inflamó.", 2f);
+            Pedo();
         }
 
         /// Deja lo suyo en el piso, frente a ella. No se muestra: mientras, ella voltea a ver que no venga nadie (Disimulo).
@@ -128,21 +139,86 @@ namespace Nbp
         }
 
         /// En la taza, como se debe: no deja evidencia si después jala la palanca. alTerminar(enorme).
-        public void UsarTaza(System.Action<bool> alTerminar)
+        public void UsarTaza(Vector3 taza, System.Action<bool> alTerminar)
         {
             var porQue = PorQueAquiNo();
             if (porQue != null) { Hud.I?.Aviso(porQue + " Ve a otro baño."); return; }
-            bool todo = VidaMaestra.I.Digestion.Catastrofe, suelta = Diarrea.Activa || todo, popo = VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Popo);
+            bool todo = VidaMaestra.I.Digestion.Catastrofe, suelta = Diarrea.Activa || todo, popo = VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Popo), pipi = VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Pipi);
+            StartCoroutine(PorSiAlguienPasa(taza));
             Disimulo.I.Hacer(todo ? Escena.Catastrofe : suelta ? Escena.Diarrea : popo ? Escena.Cafe : Escena.Amarillo, () =>
             {
                 if (Diarrea.Activa) Diarrea.I.Terminar(enLaTaza: true);
                 else foreach (var que in new[] { EstadoPapel.Pipi, EstadoPapel.Popo }) VidaMaestra.Gastar(que, Gasto.Taza);
                 if (todo) VidaMaestra.I.Digestion.Vaciar();
+                if (pipi || todo) H.Ensuciar(EstadoPapel.Pipi, MemoriaPapel.Ahora);
+                if (popo || suelta) H.Ensuciar(EstadoPapel.Popo, MemoriaPapel.Ahora);
                 alTerminar(suelta);
             });
         }
 
-        float ultimaToalla = -99f;
+        /// Las puertas que tapan esa taza: la del cubículo (si no tiene, está abierta) y la del baño.
+        static (bool cubiculo, bool entrada) Puertas(Vector3 taza)
+        {
+            Puerta cub = null, baño = null;
+            float dc = 1.9f, db = 6f;
+            foreach (var p in FindObjectsByType<Puerta>())
+            {
+                var c = p.TryGetComponent<Renderer>(out var r) && !p.Abierta ? r.bounds.center : p.transform.position;
+                float d = Vector2.Distance(new Vector2(c.x, c.z), new Vector2(taza.x, taza.z));
+                if (p.name.StartsWith("puerta_cubiculo") && d < dc) { dc = d; cub = p; }
+                else if (p.name.StartsWith("puerta_ban") && d < db) { db = d; baño = p; }
+            }
+            bool entrada = baño == null || baño.Abierta;
+            bool publico = GestorZonas.I.ZonaEn(taza) == "banos";
+            return publico ? (cub == null || cub.Abierta, entrada) : (entrada, entrada);
+        }
+
+        /// Con la puerta abierta, a media escena se puede asomar una compañera (nunca un niño: con niños no se puede usar). La primera vez la
+        /// regañan; la segunda del día hay queja. Con la puerta cerrada, si acaso tocan.
+        System.Collections.IEnumerator PorSiAlguienPasa(Vector3 taza)
+        {
+            var (cubiculo, entrada) = Puertas(taza);
+            var reloj = CicloDiaNoche.I.Reloj;
+            float riesgo = Indiscrecion.Riesgo(cubiculo, entrada, reloj.Hora, reloj.FinDeSemana) * GestorTravesuras.I.sensibilidad, dado = Random.value;
+            Debug.Log($"[NBP] baño: cubículo {(cubiculo ? "abierto" : "cerrado")}, entrada {(entrada ? "abierta" : "cerrada")} · riesgo {riesgo:F2}");
+            yield return new WaitForSeconds(1.5f);
+            if (dado >= riesgo)
+            {
+                if (cubiculo || Random.value >= Indiscrecion.Tocan(reloj.Hora, reloj.FinDeSemana) * GestorTravesuras.I.sensibilidad) yield break;
+                AudioSource.PlayClipAtPoint(Sonidos.Toquidos(), taza + Vector3.up, 0.8f);
+                Hud.I?.Aviso("Toc, toc, toc… «¡Ocupado!»", 2.4f);
+                yield break;
+            }
+            Cachada++;
+            Personaje quien = null;
+            foreach (var p in FindObjectsByType<Personaje>())
+                if (p.PuedeNotar && Vector3.Distance(p.transform.position, taza) < 9f && GestorZonas.I.ZonaEn(p.transform.position) == GestorZonas.I.ZonaEn(taza)) quien = p;      // del otro lado del muro no cuenta
+            if (quien != null) quien.CacharEnLaTaza(taza);
+            else Hud.I?.Subtitulo("Una compañera", compañera[Random.Range(0, compañera.Length)], 3.6f);
+            bool queja = VidaMaestra.I.Expediente.Vista();
+            Debug.Log($"[NBP] baño: la cacharon con la puerta abierta ({(quien != null ? quien.name : "una compañera")}) · queja {queja}");
+            if (queja) Quejas.Levantar(Motivo.Puerta, "el baño", "");
+        }
+
+        static readonly string[] compañera = { "¡Ay, cochina! ¡Cierre la puerta!", "¡Maestra! ¡Para eso hay puerta!", "¡No vi nada! ¡No vi nada! ¡Guácala!", "¿Qué, en su casa no hay puertas?", "¡Qué cochina, maestra! Ya no voy a poder comer." };
+
+        /// Con papel de baño, junto a la taza.
+        public void LimpiarseConPapel(System.Action<EstadoPapel> alTerminar)
+        {
+            var porQue = PorQueAquiNo();
+            if (porQue != null) { Hud.I?.Aviso(porQue + " Espera a otro momento."); return; }
+            if (!Sucia) return;
+            var color = H.popo ? EstadoPapel.Popo : EstadoPapel.Pipi;
+            Disimulo.I.Hacer(Escena.Limpieza, () =>
+            {
+                H.Limpiar();
+                Debug.Log("[NBP] higiene: se limpió con papel");
+                Hud.I?.Aviso("Quedaste limpia. Ahora, a lavarse las manos.", 2.2f);
+                ManosSucias.Ensuciar(color, 0.05f);
+                alTerminar?.Invoke(color);
+            });
+        }
+
 
         /// Se quita la toalla sanitaria (fuera de cuadro) y le queda en la mano: al bote, al piso o a embarrar.
         public void QuitarseToalla()
@@ -151,15 +227,18 @@ namespace Nbp
             if (Manos.I.Cargando != null) { Hud.I?.Aviso("Primero suelta lo que traes en la mano."); return; }
             if (Vestuario.ConTraje) { Hud.I?.Aviso("Con el traje de baño no traes."); return; }
             if (Ocupacion.HayNinos(Ocupacion.Ahora(Sala))) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }
-            if (!ToallaSanitaria.YaToca(MemoriaPapel.Ahora, ultimaToalla)) { Hud.I?.Aviso("Te acabas de cambiar. Espera unas horas."); return; }
+            float ahora = MemoriaPapel.Ahora;
+            if (!H.EnPeriodo(ahora)) { Hud.I?.Aviso("No estás en tus días: no hace falta."); return; }
+            if (!ToallaSanitaria.YaToca(H.HorasPuesta(ahora)) && !(H.dePapel && H.bolso > 0)) { Hud.I?.Aviso("Te acabas de cambiar. Espera unas horas."); return; }
             Disimulo.I.Hacer(Escena.Toalla, () =>
             {
-                ultimaToalla = MemoriaPapel.Ahora;
+                bool repuesto = H.Cambiarse(MemoriaPapel.Ahora);
                 string zona = GestorZonas.I.ZonaEn(transform.position);
                 var p = PedazoPapel.Crear(new RegistroPapel { origen = zona, zona = zona, largo = ToallaSanitaria.ComoPapel, semilla = Random.Range(1, 1 << 20), estado = EstadoPapel.Rojo, toalla = true, cuando = MemoriaPapel.Ahora }, materiales, Manos.I.PuntoCarga);
                 Manos.I.Tomar(p.Agarrable);
                 ManosSucias.Ensuciar(EstadoPapel.Rojo, 0.15f);
-                Debug.Log("[NBP] toalla sanitaria en la mano");
+                Hud.I?.Aviso(repuesto ? $"Te cambiaste. Te queda {Olor.Cuantas(H.bolso)} de repuesto. La usada, al bote." : "No traías repuesto: te pusiste papel. Aguanta unas 4 horas.", 4f);
+                Debug.Log($"[NBP] toalla sanitaria en la mano · repuesto {repuesto} · quedan {H.bolso}");
             });
         }
 
@@ -175,7 +254,7 @@ namespace Nbp
 
         void Ensuciarse(EstadoPapel que)
         {
-            if (que == EstadoPapel.Popo) cafe = true; else amarilla = true;
+            H.Ensuciar(que, MemoriaPapel.Ahora);
             ManosSucias.Ensuciar(que, 0.12f);
         }
 
@@ -185,9 +264,9 @@ namespace Nbp
             if (!Sucia) return;
             Disimulo.I.Hacer(Escena.Limpieza, () =>
             {
-                if (amarilla) toalla.Manchar(EstadoPapel.Pipi);
-                if (cafe) toalla.Manchar(EstadoPapel.Popo);
-                amarilla = cafe = false;
+                if (H.pipi) toalla.Manchar(EstadoPapel.Pipi);
+                if (H.popo) toalla.Manchar(EstadoPapel.Popo);
+                H.Limpiar();
                 Hud.I?.Aviso("Quedaste limpia. La toalla… ya no.");
             });
         }
@@ -197,7 +276,7 @@ namespace Nbp
         {
             ManosSucias.I?.Lavar();
             if (!Sucia) return;
-            amarilla = cafe = false;
+            H.Limpiar();
             Hud.I?.Aviso("Te enjuagaste: ya quedaste limpia.");
         }
 

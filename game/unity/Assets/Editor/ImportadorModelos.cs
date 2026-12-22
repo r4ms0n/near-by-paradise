@@ -130,6 +130,10 @@ namespace Nbp.EditorTools
             }
             m.SetFloat("_Smoothness", nombre.EndsWith(".body") ? 0.38f : recorte ? 0.3f : 0.15f);
             m.SetFloat("_Metallic", 0);
+            if (nombre.EndsWith(".cristal")) { Transparente(m, 0.13f); m.SetFloat("_Smoothness", 0.93f); }
+            if (nombre.EndsWith(".lentes")) m.SetFloat("_Smoothness", 0.75f);
+            if (nombre.EndsWith(".dorado")) { m.SetFloat("_Metallic", 0.7f); m.SetFloat("_Smoothness", 0.7f); }
+            if (nombre.EndsWith(".liston")) m.SetFloat("_Smoothness", 0.55f);
         }
 
         /// Conecta las texturas que exportó personas.py (lista «<persona>.texturas.json» junto al FBX).

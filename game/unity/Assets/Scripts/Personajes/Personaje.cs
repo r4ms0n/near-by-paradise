@@ -347,6 +347,36 @@ namespace Nbp
             Decir(SituacionManos);
         }
 
+        /// Le llegó el olor de la maestra (por la toalla o por no limpiarse).
+        public virtual void NotarOlor(Vector3 donde, bool porLaToalla)
+        {
+            Voltear(donde, 4f);
+            if (!Ocupada) asco = 0.6f;
+            CancelInvoke(nameof(YaPaso));
+            Invoke(nameof(YaPaso), 3f);
+            Decir(Raiz + "-olor");
+        }
+
+        /// La encontró en la taza con la puerta abierta: grita y voltea a otro lado.
+        public void CacharEnLaTaza(Vector3 donde)
+        {
+            Voltear(transform.position * 2f - donde, 4f);
+            asco = 0.8f;
+            CancelInvoke(nameof(YaPaso));
+            Invoke(nameof(YaPaso), 3f);
+            Decir(Raiz + "-puerta");
+        }
+
+        string Raiz => Nombre.ToLowerInvariant();
+
+        protected IEnumerator IrPorElPatio(Vector3 meta, float velocidad)
+        {
+            List<Vector3> camino = null;
+            yield return Rutas.BuscarPorPartes(transform.position, meta, Rutas.HayLugar, c => camino = c);
+            camino.Add(meta);
+            yield return Caminar(camino, velocidad);
+        }
+
         void YaPaso() { if (!Ocupada) asco = 0f; }
         protected abstract string SituacionPedo { get; }
 

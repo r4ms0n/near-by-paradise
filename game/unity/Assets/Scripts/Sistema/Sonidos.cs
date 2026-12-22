@@ -16,6 +16,7 @@ namespace Nbp
 
         static AudioClip Clip(string nombre, Func<float[]> generar, bool bucle)
         {
+            if (Grabado(BancoSonidos.Archivo(nombre)) is { } real) return real;         // si ya la consiguieron, la grabación manda
             if (cache.TryGetValue(nombre, out var c) && c != null) return c;
             var datos = generar();
             if (bucle) datos = Cruzar(datos);
@@ -96,7 +97,8 @@ namespace Nbp
         /// null mientras se genera.
         public static AudioClip Gente(Gente g, Ambiente lugar)
         {
-            if (g == Nbp.Gente.SoloNinos && lugar == Nbp.Ambiente.Patio || g == Nbp.Gente.MaestrosYNinos && lugar == Nbp.Ambiente.Patio) if (Grabado("ninos") is { } real) return real;
+            string archivo = g == Nbp.Gente.SoloMaestros ? "maestras" : lugar switch { Nbp.Ambiente.Alberca => "alberca_ninos", Nbp.Ambiente.Bano => "ninos_bano", Nbp.Ambiente.Patio => "ninos", _ => "clase" };
+            if (Grabado(archivo) is { } real) return real;
             var t = Pedir(g, lugar);
             return t.IsCompletedSuccessfully ? Clip(ClaveGente(g, lugar), () => t.Result, true) : null;
         }
@@ -664,7 +666,7 @@ namespace Nbp
             return d;
         }, false);
 
-        public const float DuraTimbre = 3.6f;
+        const float DuraTimbre = 3.6f;
 
         /// Timbre moderno: cuatro notas de vibráfono, como las de un altavoz de escuela.
         public static AudioClip Timbre() => Clip("timbre", () =>
@@ -767,6 +769,35 @@ namespace Nbp
             return d;
         }
 
+        /// Tres toquidos con los nudillos.
+        public static AudioClip Toquidos() => Grabado("toquidos") ?? Clip("toquidos", () =>
+        {
+            var d = new float[(int)(F * 0.8f)];
+            var azar = new System.Random(131);
+            foreach (float t0 in new[] { 0.01f, 0.22f, 0.43f }) Golpe(d, t0, 1f, new[] { (210f, 38f, 1f), (520f, 70f, 0.6f), (1300f, 160f, 0.25f) }, 0.5f, azar);
+            return d;
+        }, false);
+
+        /// Puerta de lámina: el pestillo y la hoja que vibra.
+        public static AudioClip PuertaDeMueble() => Grabado("casillero") ?? Clip("casillero", () =>
+        {
+            var d = new float[(int)(F * 0.55f)];
+            var azar = new System.Random(132);
+            Golpe(d, 0.005f, 0.9f, new[] { (1450f, 75f, 0.7f), (2650f, 120f, 0.5f), (480f, 30f, 0.5f) }, 0.6f, azar);
+            Golpe(d, 0.12f, 0.6f, new[] { (175f, 14f, 0.9f), (365f, 18f, 0.6f), (820f, 26f, 0.35f) }, 0.3f, azar);
+            return d;
+        }, false);
+
+        public static AudioClip Candado() => Grabado("candado") ?? Clip("candado", () =>
+        {
+            var d = new float[(int)(F * 0.4f)];
+            var azar = new System.Random(133);
+            foreach (float t0 in new[] { 0.01f, 0.11f, 0.19f }) Golpe(d, t0, 0.8f, new[] { (2300f, 90f, 0.8f), (3900f, 140f, 0.5f), (900f, 80f, 0.3f) }, 0.4f, azar);
+            return d;
+        }, false);
+
+        public static AudioClip Rociada() => Grabado("perfume") ?? Clip("rociada", () => Soplo(0.45f, 6200f, 134, t => Mathf.Clamp01(t / 0.02f) * Mathf.Exp(-t * 8f)), false);
+
         /// Bisagra y pestillo de una puerta.
         public static AudioClip Puerta() => Grabado("puerta") ?? Clip("puerta", () =>
         {
@@ -793,7 +824,8 @@ namespace Nbp
 
         public static AudioClip Paso(Superficie s, int cual, bool descalza = false)
         {
-            if (!descalza && Dura(s) && Grabados("tacon") is { } g) return g[cual % g.Length];
+            string archivo = descalza && Dura(s) ? "descalza" : s switch { Superficie.Azulejo => "tacon_azulejo", Superficie.Madera => "tacon_madera", Superficie.Piso => "tacon", _ => "paso_" + s.ToString().ToLowerInvariant() };
+            if ((Grabados(archivo) ?? (!descalza && Dura(s) ? Grabados("tacon") : null)) is { } g) return g[cual % g.Length];
             return Clip($"paso_{s}_{cual}{(descalza ? "_pie" : "")}", () => descalza && Dura(s) ? PieDescalzo(cual) : GenerarPaso(s, cual), false);
         }
 

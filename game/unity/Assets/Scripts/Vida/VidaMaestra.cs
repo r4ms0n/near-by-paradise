@@ -14,10 +14,11 @@ namespace Nbp
         public static VidaMaestra I { get; private set; }
 
         [Serializable]
-        class Guardado { public int version = 1, dia = 1; public float hora; public Digestion digestion = new(); public Expediente expediente = new(); public Tinacos tinacos = new(); public Caldera caldera = new(); public Grabadora cinta = new(); public List<string> cortados = new() { Energia.Bomba }; public int llave; }
+        class Guardado { public int version = 1, dia = 1; public float hora; public Digestion digestion = new(); public Higiene higiene = new(); public Expediente expediente = new(); public Tinacos tinacos = new(); public Caldera caldera = new(); public Grabadora cinta = new(); public List<string> cortados = new() { Energia.Bomba }; public int llave; }
 
         public Digestion Digestion { get; private set; } = new();
         public Expediente Expediente { get; private set; } = new();
+        public Higiene Higiene { get; private set; } = new();
 
         readonly System.Random azar = new(Environment.TickCount + 53);
         readonly Queue<string> avisos = new();
@@ -64,6 +65,7 @@ namespace Nbp
         void Pasar(float desde, float ahora)
         {
             Digestion.Avanzar(ahora - desde, azar.NextDouble);
+            if (Digestion.Inflar(ahora - desde) && !Disimulo.I.Activo && !Diarrea.Activa) Cuerpo.I.SeLeSale();
             if (Digestion.ConHambre != hambre)
             {
                 hambre = Digestion.ConHambre;
@@ -72,9 +74,11 @@ namespace Nbp
             Expediente.Trabajar(Turno.HorasEntre(desde, ahora));
             if (Turno.TerminoEntre(desde, ahora))
             {
-                bool sinQuejas = Expediente.quejasHoy == 0;
+                bool sinQuejas = Expediente.quejasHoy == 0, trabajo = Expediente.horasHoy >= Turno.HorasParaCobrar;
+                int faltas = Expediente.faltasHoy;
                 int pago = Expediente.CerrarDia();
-                if (pago > 0) { Cobrar($"Día trabajado: +${pago}{(sinQuejas ? " y sin quejas" : "")}."); Debug.Log($"[NBP] vida: cobró ${pago} · tiene ${Expediente.dinero} · {Expediente.puntos} puntos · racha {Expediente.racha}"); }
+                if (pago > 0) { Cobrar(faltas > 0 ? $"Día trabajado: +${pago}. Te descontaron la mitad por no estar con tu grupo." : $"Día trabajado: +${pago}{(sinQuejas ? " y sin quejas" : "")}."); Debug.Log($"[NBP] vida: cobró ${pago} · tiene ${Expediente.dinero} · {Expediente.puntos} puntos · racha {Expediente.racha}"); }
+                else if (trabajo) { Anunciar("Hoy no te pagaron: la directora no te encontró dos veces."); Debug.Log($"[NBP] vida: sin pago por {faltas} faltas"); }
             }
             EntregarGrupo();
         }
@@ -100,6 +104,7 @@ namespace Nbp
 
         // ------------------------------------------------------------ avisos, uno por uno
 
+        public void Avisar(string texto) => Anunciar(texto);
         void Anunciar(string texto) => avisos.Enqueue(texto);
 
         void Anuncios()
@@ -183,7 +188,7 @@ namespace Nbp
             {
                 // primero a un archivo aparte: si la app se cierra a la mitad, el bueno sigue entero
                 string nuevo = Archivo + ".nuevo";
-                File.WriteAllText(nuevo, JsonUtility.ToJson(new Guardado { dia = r.Dia, hora = r.Hora, digestion = Digestion, expediente = Expediente, tinacos = CuartoDeMaquinas.I.Tinacos, caldera = CuartoDeMaquinas.I.Caldera, cinta = SistemaCamaras.I.Cinta, cortados = Energia.Cortados, llave = PuertaCaseta.LlaveDelDia }));
+                File.WriteAllText(nuevo, JsonUtility.ToJson(new Guardado { dia = r.Dia, hora = r.Hora, digestion = Digestion, higiene = Higiene, expediente = Expediente, tinacos = CuartoDeMaquinas.I.Tinacos, caldera = CuartoDeMaquinas.I.Caldera, cinta = SistemaCamaras.I.Cinta, cortados = Energia.Cortados, llave = PuertaCaseta.LlaveDelDia }));
                 if (File.Exists(Archivo)) File.Delete(Archivo);
                 File.Move(nuevo, Archivo);
             }
@@ -200,6 +205,7 @@ namespace Nbp
             if (g == null) return false;
             Digestion = g.digestion;
             Expediente = g.expediente;
+            Higiene = g.higiene;
             CuartoDeMaquinas.I.Restaurar(g.tinacos, g.caldera);
             SistemaCamaras.I.Restaurar(g.cinta);
             Energia.Restaurar(g.cortados);
@@ -210,6 +216,8 @@ namespace Nbp
             float inicio = CicloDiaNoche.I.horaInicial;
             reloj.Dia = g.dia + (periodo == Periodo.Noche && g.hora > 12f ? 1 : 0);
             CicloDiaNoche.I.PonerHora(periodo == Periodo.Noche ? inicio : g.hora);
+            if (periodo == Periodo.Noche) Higiene.EnSuCasa(reloj.Dia * 24f + inicio);
+            else if (Higiene.puesta < 0f) Higiene.puesta = reloj.Dia * 24f + g.hora;      // de una versión anterior: recién cambiada
             Debug.Log($"[NBP] vida: sigue el {reloj.NombreDia} {reloj.Texto} (día {reloj.Dia}) · ${Expediente.dinero} · {Expediente.Rango} · amarillo {Digestion.amarillo:F0} · café {Digestion.cafe:F0} · riesgo {Digestion.riesgo:F0}");
             return true;
         }

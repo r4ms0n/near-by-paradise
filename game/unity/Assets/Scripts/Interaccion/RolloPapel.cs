@@ -103,6 +103,16 @@ namespace Nbp
             });
         }
 
+        /// Lo que se usa para limpiarse: sale del rollo sin regarse.
+        public void Tomar(float metros)
+        {
+            estado.metros = Mathf.Max(0f, estado.metros - metros);
+            estado.cuando = MemoriaPapel.Ahora;
+            sonido.PlayOneShot(Sonidos.Rasgar(), 0.6f);
+            giro += metros / Radio * Mathf.Rad2Deg;
+            Dibujar();
+        }
+
         IEnumerator Jalar()
         {
             while (!Mathf.Approximately(mostrado, estado.fuera))

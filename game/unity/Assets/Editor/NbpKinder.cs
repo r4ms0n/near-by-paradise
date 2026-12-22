@@ -125,6 +125,7 @@ namespace Nbp.EditorTools
             maestra.AddComponent<Disimulo>();
             maestra.AddComponent<Sentarse>();
             maestra.AddComponent<Diarrea>();
+            maestra.AddComponent<Olor>();
             maestra.AddComponent<ManosSucias>().materiales = new[] { "pipi", "popo", "rojo" }.Select(MaterialMugre).ToArray();
             CuerpoEntero(maestra.transform, "maestra", traje: false);
             CuerpoEntero(maestra.transform, "maestra_traje", traje: true);
@@ -163,7 +164,7 @@ namespace Nbp.EditorTools
             gestor.salas = Salas.Select(s => new GestorZonas.Sala { id = s.Key, nombre = s.Value.nombre, zona = s.Value.zona, rect = Rect("sala_" + s.Key) }).ToArray();
 
             var banco = sistema.AddComponent<BancoSonidos>();
-            banco.grupos = BancoSonidos.Nombres.Select(q => new BancoSonidos.Grupo { nombre = q, clips = Grabaciones(q) }).Where(g => g.clips.Length > 0).ToArray();
+            banco.grupos = Grabaciones();
             sistema.AddComponent<AmbienteSonoro>();
             sistema.AddComponent<Vigilancia>();
             CrearMaquinas(sistema);
@@ -171,6 +172,7 @@ namespace Nbp.EditorTools
             sistema.AddComponent<VidaMaestra>();
             maestra.AddComponent<Nbp.Cuerpo>().materiales = MaterialesDePapel();
             CrearIntendenta();
+            CrearDirectora();
             var prueba = sistema.AddComponent<PruebaAutomatica>();
             var vistas = Todos("vista_").OrderBy(t => t.name).ToArray();
             prueba.vistas = vistas;
@@ -362,7 +364,6 @@ namespace Nbp.EditorTools
             PuertaHacia(T("puerta_comedor"), "la puerta");
             Tele(T("tv_audiovisual"));
             Dvds();
-            CrearDirectora();
             CrearOficina();
             CrearCafeteria();
             Marcar<BotonTimbre>(T("boton_timbre"), Vector3.zero, new Vector3(0.12f, 0.2f, 0.16f));
@@ -388,6 +389,32 @@ namespace Nbp.EditorTools
             CrearJuana(muestras);
             var olvidada = T("comida_" + Menu.Olvidada);
             Marcar<TortaOlvidada>(olvidada, new Vector3(0, 0.07f, 0), new Vector3(0.26f, 0.20f, 0.28f));
+            // casilleros: el 1 es el de la maestra, el 4 se quedó abierto y el 5 tiene candado
+            for (int k = 1; k <= 5; k++)
+            {
+                var p = PuertaDeMueble($"casillero_{k}", k == 1 ? "tu casillero" : $"el casillero {k}", 105f);
+                p.conCandado = k == 5;
+                p.empiezaAbierta = k == 4;
+            }
+            for (int k = 1; k <= 3; k++) Rincon($"esconde_casillero_{k}", k == 1 ? "tu casillero" : $"el casillero {k}", new Vector3(0.34f, 0.86f, 0.36f));
+            Marcar<CosaGuardada>(T("guarda_toallas"), Vector3.zero, new Vector3(0.24f, 0.28f, 0.24f)).tipo = TipoGuardado.MisToallas;
+            Marcar<CosaGuardada>(T("guarda_perfume"), Vector3.zero, new Vector3(0.16f, 0.22f, 0.20f)).tipo = TipoGuardado.Perfume;
+        }
+
+        static void Rincon(string punto, string donde, Vector3 tam)
+        {
+            var e = Marcar<Escondite>(T(punto), Vector3.zero, tam);
+            e.id = punto;
+            e.donde = donde;
+        }
+
+        static PuertaMueble PuertaDeMueble(string pieza, string nombre, float grados)
+        {
+            var t = T(pieza);
+            var p = t.gameObject.AddComponent<PuertaMueble>();
+            p.nombre = nombre;
+            p.anguloAbierta = Giro(t, grados);
+            return p;
         }
 
         /// Juana, detrás de la barra y viendo a los clientes. Se puede apuntar a la caja a través de ella.
@@ -422,6 +449,12 @@ namespace Nbp.EditorTools
             Cosa("caja_fuerte", Nbp.Cosa.CajaFuerte, new Vector3(0.50f, 0.56f, 0.14f));
             Cosa("microfono", Nbp.Cosa.Microfono, new Vector3(0.18f, 0.30f, 0.20f));
             Cosa("llavero", Nbp.Cosa.Llavero, new Vector3(0.36f, 0.46f, 0.12f));
+            // los tres gabinetes bajo la ventana: toallas y remedio, un hueco para esconder y la libreta
+            for (int k = 1; k <= 3; k++) PuertaDeMueble($"gabinete_{k}", "el gabinete", 100f).deDireccion = true;
+            Marcar<CosaGuardada>(T("guarda_toallas_dir"), new Vector3(0, -0.05f, -0.06f), new Vector3(0.26f, 0.26f, 0.30f)).tipo = TipoGuardado.ToallasDireccion;
+            Marcar<CosaGuardada>(T("guarda_remedio"), Vector3.zero, new Vector3(0.12f, 0.20f, 0.18f)).tipo = TipoGuardado.Remedio;
+            Marcar<CosaGuardada>(T("guarda_libreta"), Vector3.zero, new Vector3(0.24f, 0.10f, 0.26f)).tipo = TipoGuardado.Libreta;
+            Rincon("esconde_gabinete_2", "el gabinete de la directora", new Vector3(0.48f, 0.34f, 0.34f));
         }
 
         /// Lo que siempre está: el sistema, de dónde suena la bomba y las bocinas del pasillo.
@@ -439,7 +472,7 @@ namespace Nbp.EditorTools
             foreach (var t in Todos("interruptor_"))
             {
                 string id = t.name.Substring("interruptor_".Length);
-                var i = Marcar<Interruptor>(t, new Vector3(0, 0.02f, 0), new Vector3(0.10f, 0.32f, 0.24f));
+                var i = Marcar<Interruptor>(t, new Vector3(-0.04f, 0f, 0), new Vector3(0.16f, 0.36f, 0.26f));
                 i.circuito = id;
                 i.nombre = id switch { "administracion" => "Oficinas", "banos" => "Baños", "camaras" => "Cámaras", "bomba" => "Bomba de agua", "filtro" => "Filtro de la alberca", "caldera" => "Caldera de la alberca", "general" => "Interruptor general", _ => char.ToUpper(id[0]) + id.Substring(1) };
                 i.palanca = T("palanca_" + id);
@@ -459,8 +492,8 @@ namespace Nbp.EditorTools
             Poner("bomba", TipoAparato.Bomba, new Vector3(0.50f, 0.62f, 1.05f));
             Poner("valvula_banos", TipoAparato.ValvulaBanos, new Vector3(0.20f, 0.30f, 0.30f), "valvula_banos");
             Poner("valvula_alberca", TipoAparato.ValvulaAlberca, new Vector3(0.20f, 0.30f, 0.30f), "valvula_alberca");
-            Poner("filtro", TipoAparato.Filtro, new Vector3(0.50f, 0.40f, 0.55f), "filtro");
-            Poner("caldera", TipoAparato.Caldera, new Vector3(0.62f, 0.32f, 0.12f), "caldera");
+            Poner("filtro", TipoAparato.Filtro, new Vector3(0.74f, 0.56f, 0.74f), "filtro");
+            Poner("caldera", TipoAparato.Caldera, new Vector3(0.96f, 0.44f, 0.14f), "caldera");
             Poner("purga", TipoAparato.Purga, new Vector3(0.22f, 0.24f, 0.32f), "purga");
             Poner("radio", TipoAparato.Radio, new Vector3(0.22f, 0.26f, 0.40f));
             Poner("extintor", TipoAparato.Extintor, new Vector3(0.24f, 0.70f, 0.24f));
@@ -469,10 +502,10 @@ namespace Nbp.EditorTools
             var m = new GameObject("Medidores").AddComponent<Medidores>();
             m.nivelBanos = T("nivel_banos"); m.nivelAlberca = T("nivel_alberca");
             m.bomba = T("gira_bomba"); m.extractor = T("gira_extractor");
-            m.presionBomba = T("gira_presion_bomba"); m.termometro = T("gira_termometro"); m.presionCaldera = T("gira_presion_caldera");
+            m.presionBomba = T("gira_presion_bomba"); m.termometro = T("gira_termometro"); m.presionCaldera = T("gira_presion_caldera"); m.presionFiltro = T("gira_presion_filtro");
             m.mirilla = T("cal_mirilla").GetComponent<Renderer>();
             m.caldera = T("aparato_caldera"); m.transformador = T("aparato_trafo");
-            foreach (var x in new[] { m.nivelBanos, m.nivelAlberca, m.bomba, m.extractor, m.presionBomba, m.termometro, m.presionCaldera, m.mirilla.transform }) Object.DestroyImmediate(x.GetComponent<Collider>());
+            foreach (var x in new[] { m.nivelBanos, m.nivelAlberca, m.bomba, m.extractor, m.presionBomba, m.termometro, m.presionCaldera, m.presionFiltro, m.mirilla.transform }) Object.DestroyImmediate(x.GetComponent<Collider>());
             var llave = T("objeto_llave_inglesa").gameObject;
             Cuerpo(llave, 0.6f).collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             llave.AddComponent<MeshCollider>().convex = true;
@@ -647,14 +680,18 @@ namespace Nbp.EditorTools
         {
             var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Modelos/Personajes/directora.fbx"));
             go.name = "Directora";
-            var donde = T("npc_directora").position;
+            var donde = T("directora_silla").position;
             go.transform.SetPositionAndRotation(new Vector3(donde.x, 0.03f, donde.z), Quaternion.Euler(0, 180f, 0));     // detrás del escritorio, viendo a la puerta
             var cap = go.AddComponent<CapsuleCollider>();
             cap.center = new Vector3(0, 0.65f, 0); cap.height = 1.3f; cap.radius = 0.32f;
             go.AddComponent<Testigo>();
             var d = go.AddComponent<Directora>();
             d.voces = Voces("directora");
-            d.boton = T("boton_timbre");
+            d.boton = T("directora_boton");
+            d.salida = Enumerable.Range(0, 4).Select(i => T($"directora_ruta_{i}")).ToArray();
+            d.salones = new[] { 1, 2, 3 }.Select(n => T($"salon_{n}_afuera")).ToArray();
+            d.puertas = new[] { 1, 2, 3 }.Select(n => T($"puerta_salon_{n}")).ToArray();
+            go.AddComponent<PedirPermiso>();
         }
 
         static void CrearIntendenta()
@@ -698,14 +735,15 @@ namespace Nbp.EditorTools
             return clips;
         }
 
-        /// Grabaciones ya cortadas con «nbp.sh sonidos»: Assets/Audio/Cuerpo/pedo_1.wav, tacon_1.wav…
-        static AudioClip[] Grabaciones(string que)
+        /// Todas las grabaciones ya cortadas con «nbp.sh sonidos»: Assets/Audio/Cuerpo/pedo_01.wav, tacon_01.wav, timbre_01.wav…
+        static BancoSonidos.Grupo[] Grabaciones()
         {
             const string carpeta = "Assets/Audio/Cuerpo";
-            var c = !Directory.Exists(carpeta) ? new AudioClip[0] : Directory.GetFiles(carpeta, que + "_*.wav").OrderBy(f => f)
-                .Select(f => AssetDatabase.LoadAssetAtPath<AudioClip>(f)).Where(a => a != null).ToArray();
-            Debug.Log($"[NBP] sonidos de {que}: {(c.Length > 0 ? c.Length + " grabados" : "generados por código")}");
-            return c;
+            var g = !Directory.Exists(carpeta) ? new BancoSonidos.Grupo[0] : Directory.GetFiles(carpeta, "*_*.wav").OrderBy(f => f)
+                .GroupBy(f => Regex.Replace(Path.GetFileNameWithoutExtension(f), @"_\d+$", ""))
+                .Select(x => new BancoSonidos.Grupo { nombre = x.Key, clips = x.Select(f => AssetDatabase.LoadAssetAtPath<AudioClip>(f)).Where(a => a != null).ToArray() }).ToArray();
+            Debug.Log($"[NBP] sonidos grabados: {(g.Length > 0 ? string.Join(", ", g.Select(x => $"{x.nombre} ({x.clips.Length})")) : "ninguno; todos se generan por código")}");
+            return g;
         }
 
         /// Un DVD por TV: «dvd_X» controla a «tv_X». Los discos son los MP4 que haya en StreamingAssets/videos.
@@ -941,14 +979,21 @@ namespace Nbp.EditorTools
         /// Puerta que abre hacia su punto «_dentro» (Blender lo pone del lado hacia el que debe abrir).
         public static void PuertaHacia(Transform t, string nombre, bool conClave = false, float grados = 100f)
         {
+            float giro = Giro(t, grados);
+            var p = conClave ? t.gameObject.AddComponent<PuertaConClave>() : t.name == "puerta_maquinas" ? t.gameObject.AddComponent<PuertaCaseta>() : t.gameObject.AddComponent<Puerta>();
+            p.anguloAbierta = giro;
+            p.nombre = nombre;
+        }
+
+        /// Con qué signo gira para abrir hacia su punto «_dentro».
+        static float Giro(Transform t, float grados)
+        {
             var dentro = T(t.name + "_dentro").position - t.position;
             var hoja = t.GetComponent<Renderer>().bounds.center - t.position;
             dentro.y = hoja.y = 0;
             float positivo = Vector3.Dot(Quaternion.Euler(0, 90f, 0) * hoja, dentro);
             float negativo = Vector3.Dot(Quaternion.Euler(0, -90f, 0) * hoja, dentro);
-            var p = conClave ? t.gameObject.AddComponent<PuertaConClave>() : t.name == "puerta_maquinas" ? t.gameObject.AddComponent<PuertaCaseta>() : t.gameObject.AddComponent<Puerta>();
-            p.anguloAbierta = positivo >= negativo ? grados : -grados;
-            p.nombre = nombre;
+            return positivo >= negativo ? grados : -grados;
         }
 
         static void Tele(Transform t)

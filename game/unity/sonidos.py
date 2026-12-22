@@ -11,15 +11,33 @@ import subprocess
 import sys
 
 F = 44100
-# palabras del nombre, cuánto dura cada sonido (mínimo, máximo), silencio que separa uno de otro y cuántos se guardan
+# (palabras del nombre), cuánto dura cada sonido (mínimo, máximo), silencio que separa uno de otro y cuántos se guardan.
+# El nombre del tipo siempre cuenta como palabra: «timbre.mp3» o «bomba_arranca 2.wav» entran solos. Si un archivo coincide con varios, gana el más largo.
 TIPOS = {
-    "tacon": (("heel", "tacon", "tacón"), .05, .34, .10, 8), "pedo": (("fart", "pedo", "gastric"), .15, 2.6, .22, 12), "clavado": (("splash", "clavado"), .4, 2.8, .5, 3),
-    "chorrito": (("pees", "urinating", "chorrito"), 1.0, 2.9, .6, 2), "pujido": (("pujido",), .4, 3.0, .5, 3), "cierre": (("zip", "cierre"), .15, 2.6, .5, 3),
-    "puerta": (("door", "puerta"), .2, 1.6, .5, 4), "interruptor": (("switch", "interruptor"), .02, .5, .25, 4),
+    "tacon": (("heel", "tacón"), .05, .34, .10, 8), "tacon_azulejo": ((), .05, .34, .10, 8), "tacon_madera": ((), .05, .34, .10, 8), "descalza": (("barefoot",), .05, .34, .10, 8),
+    "paso_pasto": (("grass",), .05, .5, .10, 8), "paso_arena": (("sand", "gravel"), .05, .5, .10, 8), "paso_agua": ((), .05, .5, .10, 8),
+    "pedo": (("fart", "gastric"), .15, 2.6, .22, 12), "clavado": (("splash",), .4, 2.8, .5, 3), "chorrito": (("pees", "urinating"), 1.0, 2.9, .6, 2), "pujido": ((), .4, 3.0, .5, 3),
+    "diarrea": (("diarrhea",), .6, 4.6, .8, 3), "catastrofe": ((), 1.0, 6.4, 1.5, 2), "tripas": (("stomach",), .4, 2.4, .4, 4), "masticar": (("chew", "eating"), .2, 1.2, .3, 4), "tragar": (("swallow", "gulp"), .1, .9, .3, 3),
+    "cierre": (("zip",), .15, 2.6, .5, 3), "toalla": ((), .3, 1.8, .6, 2), "tela": (("cloth",), .3, 1.6, .6, 2), "perfume": (("spray",), .1, .8, .3, 3),
+    "puerta": (("door",), .2, 1.6, .5, 4), "casillero": (("locker",), .1, 1.4, .5, 4), "candado": (("padlock",), .1, 1.2, .5, 2), "toquidos": (("knock",), .3, 2.0, 1.2, 3), "interruptor": (("switch",), .02, .5, .25, 4),
+    "timbre": (("school-bell", "chime"), .5, 6.0, 2.5, 1), "bomba_arranca": ((), .4, 3.0, 1.5, 1), "caldera_prende": (("ignition",), .3, 2.5, 1.0, 2), "caldera_silbato": (("whistle",), .5, 3.0, 1.0, 1),
+    "vapor": (("steam",), .4, 2.6, .8, 2), "chispa": (("spark",), .1, 1.4, .4, 3), "golpe_metal": (("metal-hit",), .1, 1.4, .4, 3), "valvula": (("squeak",), .3, 1.8, .6, 3), "filtro": (("gurgl",), 1.0, 4.0, 1.5, 2),
+    "palanca": ((), .1, .8, .4, 3), "papel_jala": (("toilet-paper",), .1, .8, .3, 4), "papel_rasga": (("paper-tear", "rip"), .1, .7, .3, 4), "chapuzon": (("plop",), .1, .8, .3, 3),
+    "caja": (("cash-register",), .2, 1.6, .8, 2), "dvd": (("cd-player",), .3, 1.6, .8, 1), "tecla": (("beep",), .03, .3, .2, 1), "clave_mal": (("error",), .1, .9, .5, 1),
 }
 # los que suenan sin parar: se toma un tramo parejo y se cruza el final con el principio
-BUCLES = {"regadera": (("shower", "regadera"), 12), "llave": (("faucet", "llave"), 8), "pajaros": (("birds", "pajaros"), 25), "grillos": (("cricket", "grillos"), 20),
-          "alberca": (("pool", "alberca"), 25), "ninos": (("playground", "children", "ninos", "niños"), 25)}
+BUCLES = {
+    "regadera": (("shower",), 12), "llave": (("faucet",), 8), "pajaros": (("birds",), 25), "grillos": (("cricket",), 20), "alberca": (("indoor-pool", "swimming-pool"), 25), "bano": (("dripping",), 20),
+    "salon": ((), 20), "oficina": (("office",), 25), "biblioteca": (("library",), 25), "ninos": (("playground", "children", "niños"), 25), "clase": (("classroom",), 25), "maestras": ((), 25),
+    "ninos_bano": ((), 20), "alberca_ninos": ((), 25), "bomba": (("water-pump",), 10), "caldera": (("boiler", "furnace"), 12), "transformador": (("transformer", "electric-hum"), 8), "extractor": (("exhaust-fan",), 8), "radio": ((), 60),
+}
+
+
+def tipo_de(nombre):
+    """A qué sonido corresponde un archivo: la palabra más larga que traiga su nombre."""
+    n = nombre.lower().replace(" ", "_")
+    hay = [(len(p), t) for d in (TIPOS, BUCLES) for t, v in d.items() for p in (t, *v[0]) if p in n]
+    return max(hay)[1] if hay else None
 
 
 def leer(ruta):
@@ -85,8 +103,11 @@ def main(base):
     archivos = [f for f in sorted((base / "fuente").glob("*")) if f.suffix != ".meta"] if (base / "fuente").exists() else []
     if not archivos:
         sys.exit(f"No hay grabaciones en {base / 'fuente'}")
-    for tipo, (palabras, minimo, maximo, silencio, cuantos) in TIPOS.items():
-        todos = [(a, *t) for f in archivos if any(p in f.name.lower() for p in palabras) for a in [leer(f)] for t in cortar(a, minimo, maximo, silencio)]
+    que = {f: tipo_de(f.stem) for f in archivos}
+    for f in [f for f in archivos if not que[f]]:
+        print(f"no sé qué es: {f.name} (ponle el nombre de la lista de docs/juego-sonidos.md)")
+    for tipo, (_, minimo, maximo, silencio, cuantos) in TIPOS.items():
+        todos = [(a, *t) for f in archivos if que[f] == tipo for a in [leer(f)] for t in cortar(a, minimo, maximo, silencio)]
         if not todos:
             continue
         # los más parejos en volumen: ni los que casi no se oyen ni los encimados
@@ -96,8 +117,8 @@ def main(base):
         for k, (a, x, y, pico) in enumerate(todos[:cuantos], 1):
             guardar(base / f"{tipo}_{k:02d}.wav", a[x:y], pico)
         print(f"{tipo}: {min(cuantos, len(todos))} sonidos (de {len(todos)} encontrados)")
-    for tipo, (palabras, seg) in BUCLES.items():
-        suyos = [f for f in archivos if any(p in f.name.lower() for p in palabras)]
+    for tipo, (_, seg) in BUCLES.items():
+        suyos = [f for f in archivos if que[f] == tipo]
         if not suyos:
             continue
         t = bucle(leer(suyos[0]), seg)
