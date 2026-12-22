@@ -4,7 +4,7 @@ Requiere el complemento MPFB2 instalado en Blender y el paquete «makehuman_syst
 (ver game/unity/README.md, sección «Pase de realismo»). Cada persona se exporta a FBX con su esqueleto
 «game_engine» (compatible con Humanoid de Unity y con animaciones de Mixamo).
 
-Uso: Blender --background --python game/blender/personas.py -- [ivette] [intendenta] [directora] [juana] [maestra] [maestra_traje] [mano_maestra]
+Uso: Blender --background --python game/blender/personas.py -- [ivette] [intendenta] [directora] [juana] [selene] [miranda] [yunina] [diana] [nina_1…3] [nino_1…3] [maestra] [maestra_traje] [mano_maestra]
 """
 import json
 import os
@@ -92,6 +92,78 @@ PERSONAS = {
         "mandil": (0.93, 0.89, 0.80),
         "lentes": (0.15, 0.03, 0.045),
     },
+    # Las cuatro maestras: personas reales, con su consentimiento. Rasgos dados por el usuario, proporciones naturales y ropa de trabajo.
+    "selene": {
+        # 1.66 m, morena, complexión media a robusta, cabello negro, ojos cafés.
+        "phenotype": {"gender": 0.0, "age": 0.53, "muscle": 0.50, "weight": 0.64, "proportions": 0.60,
+                      "height": 0.565, "cupsize": 0.55, "firmness": 0.5,
+                      "race": {"asian": 0.32, "caucasian": 0.48, "african": 0.20}},
+        "volumen": {"mouth/mouth-dimples-in": 0.35, "nose/nose-volume-decr": 0.25},
+        "sonrisa": 0.5,
+        "skin_mhmat": "young_caucasian_female2/young_caucasian_female2.mhmat",
+        "tono_piel": (0.90, 0.74, 0.62),
+        "maquillaje": {"labios": (0.93, 0.66, 0.64)},
+        "eyes": "low-poly/low-poly.mhclo",
+        "eyebrows": "eyebrow010/eyebrow010.mhclo",
+        "eyelashes": "eyelashes02/eyelashes02.mhclo",
+        "hair": "long01/long01.mhclo",
+        "color_cabello": (0.10, 0.075, 0.07),
+        "clothes": ["shoes03/shoes03.mhclo"],
+        "vestido": {"escote": (0.090, 0.100, 0.085), "manga": 0.60, "cintura": 0.60, "bajo": 0.29, "fraccion": True, "tela": "cuadros", "color": (0.36, 0.60, 0.44)},
+    },
+    "miranda": {
+        # Alta y delgada, de curvas naturales, piel clara, rubia, siempre maquillada, ojos verdes. Traje sastre.
+        "phenotype": {"gender": 0.0, "age": 0.50, "muscle": 0.52, "weight": 0.44, "proportions": 0.80,
+                      "height": 0.60, "cupsize": 0.55, "firmness": 0.6,
+                      "race": {"asian": 0.03, "caucasian": 0.95, "african": 0.02}},
+        "volumen": {"cheek/l-cheek-bones-incr": 0.35, "cheek/r-cheek-bones-incr": 0.35, "eyes/l-eye-scale-incr": 0.30, "eyes/r-eye-scale-incr": 0.30, "nose/nose-scale-horiz-decr": 0.25},
+        "sonrisa": 0.4,
+        "skin_mhmat": "young_caucasian_female/young_caucasian_female.mhmat",
+        "maquillaje": {"labios": (0.92, 0.45, 0.48), "mejillas": (1.03, 0.86, 0.86)},
+        "ojos": "bluegreen_eye.png",
+        "tono_ojos": (0.60, 0.60, 0.46),
+        "eyes": "low-poly/low-poly.mhclo",
+        "eyebrows": "eyebrow010/eyebrow010.mhclo",
+        "eyelashes": "eyelashes02/eyelashes02.mhclo",
+        "hair": "long01/long01.mhclo",
+        "color_cabello": (0.86, 0.70, 0.46),
+        "clothes": ["female_elegantsuit01/female_elegantsuit01.mhclo", "shoes03/shoes03.mhclo"],
+    },
+    "yunina": {
+        # 1.67 m, piel negra, complexión media a robusta, cabello negro, ojos cafés.
+        "phenotype": {"gender": 0.0, "age": 0.52, "muscle": 0.52, "weight": 0.64, "proportions": 0.62,
+                      "height": 0.485, "cupsize": 0.55, "firmness": 0.5,
+                      "race": {"asian": 0.03, "caucasian": 0.07, "african": 0.90}},
+        "volumen": {"cheek/l-cheek-bones-incr": 0.30, "cheek/r-cheek-bones-incr": 0.30, "mouth/mouth-dimples-in": 0.35},
+        "sonrisa": 0.7,
+        "skin_mhmat": "young_african_female/young_african_female.mhmat",
+        "maquillaje": {"labios": (1.05, 0.72, 0.76)},
+        "eyes": "low-poly/low-poly.mhclo",
+        "eyebrows": "eyebrow010/eyebrow010.mhclo",
+        "eyelashes": "eyelashes02/eyelashes02.mhclo",
+        "hair": "afro01/afro01.mhclo",
+        "color_cabello": (0.09, 0.07, 0.065),
+        "clothes": ["shoes03/shoes03.mhclo"],
+        "vestido": {"escote": (0.090, 0.100, 0.085), "manga": 0.55, "cintura": 0.60, "bajo": 0.29, "fraccion": True, "tela": "cuadros", "color": (0.88, 0.52, 0.22)},
+    },
+    "diana": {
+        # 1.55 m, complexión robusta, cabello café claro, ojos cafés.
+        "phenotype": {"gender": 0.0, "age": 0.55, "muscle": 0.48, "weight": 0.80, "proportions": 0.48,
+                      "height": 0.445, "cupsize": 0.58, "firmness": 0.48,
+                      "race": {"asian": 0.20, "caucasian": 0.75, "african": 0.05}},
+        "volumen": {"mouth/mouth-dimples-in": 0.45, "cheek/l-cheek-volume-incr": 0.25, "cheek/r-cheek-volume-incr": 0.25},
+        "sonrisa": 0.8,
+        "skin_mhmat": "young_caucasian_female2/young_caucasian_female2.mhmat",
+        "tono_piel": (1.0, 0.92, 0.86),
+        "maquillaje": {"labios": (0.96, 0.70, 0.70), "mejillas": (1.03, 0.90, 0.88)},
+        "eyes": "low-poly/low-poly.mhclo",
+        "eyebrows": "eyebrow010/eyebrow010.mhclo",
+        "eyelashes": "eyelashes02/eyelashes02.mhclo",
+        "hair": "ponytail01/ponytail01.mhclo",
+        "color_cabello": (0.54, 0.39, 0.25),
+        "clothes": ["shoes03/shoes03.mhclo"],
+        "vestido": {"escote": (0.090, 0.100, 0.085), "manga": 0.60, "cintura": 0.60, "bajo": 0.29, "fraccion": True, "tela": "cuadros", "color": (0.80, 0.42, 0.52)},
+    },
     "maestra": {
         # La maestra que se controla (personaje ficticio): se ve completa solo en el espejo. Misma piel que su mano.
         "phenotype": {"gender": 0.0, "age": 0.5, "muscle": 0.55, "weight": 0.45, "proportions": 0.65,
@@ -114,6 +186,25 @@ PERSONAS = {
         "vestido": None,
         "traje": {"escote": (0.105, 0.105, 0.100), "hombro": 0.02, "bajo": 0.405},
     },
+    # Niños de unos cinco años, inventados. Siempre con el uniforme puesto: playera blanca, pantalón marino y tenis.
+    "nina_1": {"nino": True, "phenotype": {"gender": 0.0, "age": 0.095, "muscle": 0.5, "weight": 0.5, "proportions": 0.5, "height": 0.5, "cupsize": 0.0, "firmness": 0.5, "race": {"asian": 0.25, "caucasian": 0.65, "african": 0.1}},
+              "skin_mhmat": "young_caucasian_female/young_caucasian_female.mhmat", "tono_piel": (1.0, 0.88, 0.78), "eyes": "low-poly/low-poly.mhclo", "eyebrows": "eyebrow010/eyebrow010.mhclo", "eyelashes": "eyelashes01/eyelashes01.mhclo",
+              "hair": "ponytail01/ponytail01.mhclo", "color_cabello": (0.16, 0.1, 0.08), "clothes": ["male_casualsuit06/male_casualsuit06.mhclo", "shoes05/shoes05.mhclo"]},
+    "nina_2": {"nino": True, "phenotype": {"gender": 0.0, "age": 0.095, "muscle": 0.5, "weight": 0.5, "proportions": 0.5, "height": 0.5, "cupsize": 0.0, "firmness": 0.5, "race": {"asian": 0.05, "caucasian": 0.9, "african": 0.05}},
+              "skin_mhmat": "young_caucasian_female/young_caucasian_female.mhmat", "tono_piel": (1.0, 1.0, 1.0), "eyes": "low-poly/low-poly.mhclo", "eyebrows": "eyebrow010/eyebrow010.mhclo", "eyelashes": "eyelashes01/eyelashes01.mhclo",
+              "hair": "long01/long01.mhclo", "color_cabello": (0.5, 0.35, 0.22), "clothes": ["male_casualsuit06/male_casualsuit06.mhclo", "shoes05/shoes05.mhclo"]},
+    "nina_3": {"nino": True, "phenotype": {"gender": 0.0, "age": 0.095, "muscle": 0.5, "weight": 0.5, "proportions": 0.5, "height": 0.5, "cupsize": 0.0, "firmness": 0.5, "race": {"asian": 0.25, "caucasian": 0.4, "african": 0.35}},
+              "skin_mhmat": "young_caucasian_female/young_caucasian_female.mhmat", "tono_piel": (0.8, 0.64, 0.52), "eyes": "low-poly/low-poly.mhclo", "eyebrows": "eyebrow010/eyebrow010.mhclo", "eyelashes": "eyelashes01/eyelashes01.mhclo",
+              "hair": "braid01/braid01.mhclo", "color_cabello": (0.09, 0.07, 0.06), "clothes": ["male_casualsuit06/male_casualsuit06.mhclo", "shoes05/shoes05.mhclo"]},
+    "nino_1": {"nino": True, "phenotype": {"gender": 1.0, "age": 0.095, "muscle": 0.5, "weight": 0.5, "proportions": 0.5, "height": 0.5, "cupsize": 0.0, "firmness": 0.5, "race": {"asian": 0.25, "caucasian": 0.65, "african": 0.1}},
+              "skin_mhmat": "young_caucasian_male/young_caucasian_male.mhmat", "tono_piel": (0.96, 0.82, 0.71), "eyes": "low-poly/low-poly.mhclo", "eyebrows": "eyebrow010/eyebrow010.mhclo", "eyelashes": "eyelashes01/eyelashes01.mhclo",
+              "hair": "short02/short02.mhclo", "color_cabello": (0.13, 0.09, 0.07), "clothes": ["male_casualsuit06/male_casualsuit06.mhclo", "shoes05/shoes05.mhclo"]},
+    "nino_2": {"nino": True, "phenotype": {"gender": 1.0, "age": 0.095, "muscle": 0.5, "weight": 0.5, "proportions": 0.5, "height": 0.5, "cupsize": 0.0, "firmness": 0.5, "race": {"asian": 0.05, "caucasian": 0.9, "african": 0.05}},
+              "skin_mhmat": "young_caucasian_male/young_caucasian_male.mhmat", "tono_piel": (1.0, 1.0, 1.0), "eyes": "low-poly/low-poly.mhclo", "eyebrows": "eyebrow010/eyebrow010.mhclo", "eyelashes": "eyelashes01/eyelashes01.mhclo",
+              "hair": "short01/short01.mhclo", "color_cabello": (0.42, 0.29, 0.18), "clothes": ["male_casualsuit06/male_casualsuit06.mhclo", "shoes05/shoes05.mhclo"]},
+    "nino_3": {"nino": True, "phenotype": {"gender": 1.0, "age": 0.095, "muscle": 0.5, "weight": 0.5, "proportions": 0.5, "height": 0.5, "cupsize": 0.0, "firmness": 0.5, "race": {"asian": 0.2, "caucasian": 0.4, "african": 0.4}},
+              "skin_mhmat": "young_caucasian_male/young_caucasian_male.mhmat", "tono_piel": (0.74, 0.58, 0.47), "eyes": "low-poly/low-poly.mhclo", "eyebrows": "eyebrow010/eyebrow010.mhclo", "eyelashes": "eyelashes01/eyelashes01.mhclo",
+              "hair": "short04/short04.mhclo", "color_cabello": (0.08, 0.06, 0.055), "clothes": ["male_casualsuit06/male_casualsuit06.mhclo", "shoes05/shoes05.mhclo"]},
     "mano_maestra": {
         # Solo el antebrazo y la mano derecha: es lo que se ve en primera persona.
         "phenotype": {"gender": 0.0, "age": 0.5, "muscle": 0.5, "weight": 0.42, "proportions": 0.6,
@@ -132,6 +223,9 @@ AMABLE = {"mouth-corner-puller": 0.42, "eyebrows-left-up": 0.22, "eyebrows-right
 ASCO = {"nose-left-elevation": 1.0, "nose-right-elevation": 1.0, "nose-compression": 0.6, "mouth-upward-retraction": 0.75,
         "mouth-depression-retraction": 0.30, "mouth-part-later": 0.25, "eyebrows-left-down": 0.9, "eyebrows-right-down": 0.9,
         "eye-left-slit": 0.6, "eye-right-slit": 0.6}
+
+
+PEINADOS = ("ponytail", "braid", "bob0", "long0", "afro", "short0")
 
 
 def activar_mpfb():
@@ -507,10 +601,12 @@ def crear(nombre, datos):
     cuerpo = HumanService.deserialize_from_dict(info, ajustes)
 
     for o in bpy.data.objects:
-        if o.type == "MESH" and any(k in o.name.lower() for k in ("ponytail", "braid", "bob0")):
+        if o.type == "MESH" and any(k in o.name.lower() for k in PEINADOS):
             teñir_cabello(o, datos["color_cabello"])
     if "tono_piel" in datos:
         entonar_piel(cuerpo, datos["tono_piel"])
+    if "ojos" in datos:
+        pintar_ojos(nombre, datos["ojos"], datos["tono_ojos"])
     neutra = malla_mezclada(cuerpo) if "sonrisa" in datos else None      # las cejas y pestañas se hicieron para esta cara
     for i, (objetivo, peso) in enumerate(datos.get("volumen", {}).items()):
         from bl_ext.user_default.mpfb.services.locationservice import LocationService
@@ -548,6 +644,8 @@ def crear(nombre, datos):
         coser_traje(nombre, cuerpo, datos["traje"])
     if "solo_mano" in datos:
         dejar_solo_mano(cuerpo, datos["solo_mano"])
+    elif "nino" in datos:
+        compactar(nombre, cuerpo)
     else:
         poner_asco(*cara)
     return cuerpo
@@ -768,6 +866,232 @@ def tela_lisa(ruta, color, n=512, manchitas=True):
     return im
 
 
+def guardar_imagen(ruta, img):
+    al, an = img.shape[:2]
+    px = np.ones((al, an, 4), dtype=np.float32)
+    px[..., :img.shape[2]] = np.clip(img, 0, 1)
+    im = bpy.data.images.new(os.path.basename(ruta), an, al, alpha=True)
+    im.pixels.foreach_set(px.ravel())
+    im.filepath_raw, im.file_format = ruta, "PNG"
+    im.save()
+    im.filepath = ruta
+    return im
+
+
+def tela_cuadros(ruta, color, n=512):
+    """Cuadrillé de bata de maestra: cuadritos de un centímetro, blancos y de color."""
+    y, x = np.mgrid[0:n, 0:n]
+    k = n // 24 + 0.0
+    a, b = (x // (n / 24)).astype(int) % 2, (y // (n / 24)).astype(int) % 2
+    mezcla = ((a + b) / 2)[..., None]
+    trama = (0.95 + 0.04 * np.sin(x * np.pi / 2) * np.sin(y * np.pi / 2) + np.random.default_rng(5).normal(0, 0.012, (n, n)))[..., None]
+    return guardar_imagen(ruta, (np.array([0.94, 0.93, 0.89]) * (1 - mezcla) + np.array(color) * mezcla) * trama)
+
+
+def pintar_ojos(nombre, archivo, tono):
+    """Cambia el iris por otro de los que trae MakeHuman y lo entona."""
+    from bl_ext.user_default.mpfb.services.locationservice import LocationService
+    origen = bpy.data.images.load(os.path.join(LocationService.get_user_data("eyes"), "materials", archivo))
+    an, al = origen.size
+    px = np.empty(an * al * 4, dtype=np.float32)
+    origen.pixels.foreach_get(px)
+    px = px.reshape(al, an, 4)
+    iris = (px[..., :3].max(2) - px[..., :3].min(2))[..., None] > 0.12      # lo blanco se queda blanco
+    px[..., :3] = np.where(iris, np.clip(px[..., :3] * np.array(tono, dtype=np.float32), 0, 1), px[..., :3])
+    os.makedirs(os.path.join(SALIDA, f"{nombre}_texturas"), exist_ok=True)
+    nueva = guardar_imagen(os.path.join(SALIDA, f"{nombre}_texturas", "iris.png"), px)
+    for o in bpy.data.objects:
+        if o.type == "MESH" and "low-poly" in o.name.lower():
+            for sl in o.material_slots:
+                for nodo in sl.material.node_tree.nodes:
+                    if nodo.type == "TEX_IMAGE":
+                        nodo.image = nueva
+
+
+def solo_descubierto(cuerpo):
+    """De la piel de un niño solo existe lo que asoma del uniforme: cabeza, cuello, brazos y manos. Debajo de la ropa no hay nada."""
+    import bmesh
+    dejan = {g.index for g in cuerpo.vertex_groups if g.name.startswith(("head", "neck", "lowerarm", "hand", "thumb", "index", "middle", "ring", "pinky"))}
+    brazos = {g.index for g in cuerpo.vertex_groups if g.name.startswith("upperarm")}
+    huesos = {g.index: g.name for g in cuerpo.vertex_groups}
+    arm = cuerpo.find_armature()
+    nombres = {b.name for b in arm.data.bones}
+    bm = bmesh.new()
+    bm.from_mesh(cuerpo.data)
+    capa = bm.verts.layers.deform.verify()
+
+    def asoma(v):
+        w = {g: p for g, p in v[capa].items() if huesos.get(g) in nombres}
+        return sum(p for g, p in w.items() if g in dejan) + .8 * sum(p for g, p in w.items() if g in brazos)
+    antes = len(bm.faces)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if any(asoma(v) < .28 for v in f.verts)], context="FACES")
+    bm.to_mesh(cuerpo.data)
+    bm.free()
+    print(f"[nbp] piel descubierta: {len(cuerpo.data.polygons)} de {antes} caras")
+
+
+def solo_lo_que_se_usa(o, img):
+    """Borra de la textura todo lo que ninguna cara usa, y lo deja del color promedio."""
+    al, an = img.shape[:2]
+    usa = np.zeros((al, an), dtype=bool)
+    uv = o.data.uv_layers[0].data
+    for f in o.data.polygons:
+        q = [(uv[l].uv[0] * an, uv[l].uv[1] * al) for l in f.loop_indices]
+        for a, b, c in [(0, k, k + 1) for k in range(1, len(q) - 1)]:
+            (x0, y0), (x1, y1), (x2, y2) = q[a], q[b], q[c]
+            det = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+            if abs(det) < 1e-9:
+                continue
+            X, Y = np.meshgrid(np.arange(max(0, int(min(x0, x1, x2)) - 1), min(an, int(max(x0, x1, x2)) + 2)), np.arange(max(0, int(min(y0, y1, y2)) - 1), min(al, int(max(y0, y1, y2)) + 2)))
+            l0 = ((y1 - y2) * (X - x2) + (x2 - x1) * (Y - y2)) / det
+            l1 = ((y2 - y0) * (X - x2) + (x0 - x2) * (Y - y2)) / det
+            d = (l0 > -.05) & (l1 > -.05) & (l0 + l1 < 1.05)
+            usa[Y[d], X[d]] = True
+    for _ in range(2):                                        # un margen de dos puntos, para que no se cuele la orilla
+        usa[1:] |= usa[:-1]
+        usa[:-1] |= usa[1:]
+        usa[:, 1:] |= usa[:, :-1]
+        usa[:, :-1] |= usa[:, 1:]
+    return np.where(usa[..., None], img, img[usa].mean(0))
+
+
+def poner_mono(nombre, cuerpo):
+    """Un moño de listón en el pelo, a un lado."""
+    import bmesh
+    from mathutils import Matrix, Vector
+    pelo = next(o for o in bpy.data.objects if o.type == "MESH" and any(k in o.name.lower() for k in PEINADOS))
+    pts = [pelo.matrix_world @ v.co for v in pelo.data.vertices]
+    alto = max(p.z for p in pts)
+    c = max((p for p in pts if p.z > alto - .06), key=lambda p: p.x * .8 + p.z - p.y * .5) + Vector((.003, -.002, .004))
+    bm = bmesh.new()
+    giro = Matrix.Translation(c) @ Matrix.Rotation(.7, 4, "Y")
+    for s_ in (-1, 1):
+        bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=.021, matrix=giro @ Matrix.Translation((s_ * .024, 0, .003)) @ Matrix.Rotation(s_ * .4, 4, "Y") @ Matrix.Diagonal((1.15, .55, .8, 1)))
+    bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=6, radius=.009, matrix=giro)
+    uv = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        for lp in f.loops:
+            lp[uv].uv = (.94, .06)
+    me = bpy.data.meshes.new(f"{nombre}.mono")
+    bm.to_mesh(me)
+    bm.free()
+    ob = bpy.data.objects.new(f"{nombre}.mono", me)
+    bpy.context.scene.collection.objects.link(ob)
+    arm = cuerpo.find_armature()
+    ob.parent = arm
+    ob.matrix_parent_inverse = arm.matrix_world.inverted()
+    ob.vertex_groups.new(name="head").add(range(len(me.vertices)), 1.0, "REPLACE")
+    ob.modifiers.new("Armature", "ARMATURE").object = arm
+    return ob
+
+
+def compactar(nombre, cuerpo, total=9000):
+    """Para los niños, que salen de a muchos: todo en una malla de pocos triángulos con un solo material. Las texturas se acomodan en una imagen
+    de 1024; se guarda otra igual con el traje de natación completo (lycra de manga y pierna) en lugar del uniforme."""
+    partes = {"piel": (0, .5, .5, .27), "ropa": (.5, .5, .5, .34), "pelo": (0, 0, .5, .23), "tenis": (.5, 0, .25, .10), "ojos": (.75, 0, .125, .02), "cejas": (.5, .25, .25, .02), "pestanas": (.75, .25, .25, .02)}
+
+    def cual(o):
+        n = o.name.lower()
+        return ("ropa" if "suit" in n else "tenis" if "shoes" in n else "cejas" if "eyebrow" in n else "pestanas" if "eyelash" in n else "ojos" if "low-poly" in n else "pelo" if any(k in n for k in PEINADOS) else "piel")
+    L = 1024
+    atlas = np.zeros((L, L, 4), dtype=np.float32)
+    arm = cuerpo.find_armature()
+    objetos = [o for o in bpy.data.objects if o.type == "MESH" and not o.name.startswith("Cube")]
+    celda_ropa = celda_tenis = None
+    for o in objetos:
+        u0, v0, lado, parte = partes[cual(o)]
+        bpy.context.view_layer.objects.active = o
+        for mod in [m for m in o.modifiers if m.type != "ARMATURE"]:
+            if mod.type == "MASK" and mod.show_viewport:
+                bpy.ops.object.modifier_apply(modifier=mod.name)
+            else:
+                o.modifiers.remove(mod)
+        if cual(o) == "piel":
+            solo_descubierto(o)
+        tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
+        if tris > total * parte:
+            d = o.modifiers.new("menos", "DECIMATE")
+            d.ratio = total * parte / tris
+            d.use_collapse_triangulate = True
+            with bpy.context.temp_override(object=o, active_object=o):
+                bpy.ops.object.modifier_move_to_index(modifier=d.name, index=0)
+                bpy.ops.object.modifier_apply(modifier=d.name)
+        img = next((nd.image for sl in o.material_slots if sl.material for nd in sl.material.node_tree.nodes if nd.type == "TEX_IMAGE" and nd.image and "normal" not in nd.image.name.lower() and "_ao" not in nd.image.name.lower()), None)
+        t = int(lado * L)
+        copia = img.copy()
+        copia.scale(t, t)
+        px = np.empty(t * t * 4, dtype=np.float32)
+        copia.pixels.foreach_get(px)
+        px = px.reshape(t, t, 4)
+        if cual(o) in ("piel", "ropa", "tenis", "ojos"):
+            px[..., 3] = 1
+        if cual(o) == "piel":
+            px[..., :3] = solo_lo_que_se_usa(o, px[..., :3])
+        if cual(o) == "ropa":                                 # la mezclilla se vuelve pantalón marino
+            azul = (px[..., 2] - px[..., 0])[..., None] > .06
+            lum = px[..., :3].mean(2, keepdims=True)
+            px[..., :3] = np.where(azul, np.array([.13, .17, .30]) * (.55 + 1.1 * lum), np.clip(px[..., :3] * 1.05, 0, 1))
+            # donde venía el logotipo de MakeHuman, el escudo del kinder
+            Y, X = np.mgrid[0:t, 0:t]
+            playera = Y > t * .58                                 # fuera los dos logotipos que trae
+            blanco = np.median(px[playera][:, :3], axis=0)
+            px[playera & (np.abs(px[..., :3] - blanco).max(2) > .05), :3] = blanco
+            cx, cy, r = t * .248, t * .861, t * .016
+            d = np.hypot(X - cx, Y - cy) / (r * 1.5)
+            px[d < 1, :3] = (.45, .12, .18)
+            px[(d < .82) & (d > .64), :3] = (.93, .84, .55)
+            px[(np.abs(X - cx) + np.abs(Y - cy)) < r * .7, :3] = (.93, .84, .55)
+            celda_ropa = (u0, v0, t, px.copy())
+        if cual(o) == "tenis":
+            celda_tenis = (u0, v0, t, px.copy())
+        a, b = int(v0 * L), int(u0 * L)
+        atlas[a:a + t, b:b + t] = px
+        uv = o.data.uv_layers[0]
+        uv.name = "UVMap"
+        for extra in list(o.data.uv_layers)[1:]:
+            o.data.uv_layers.remove(extra)
+        m_ = 1.5 / t
+        for d in uv.data:
+            d.uv = (u0 + lado * min(max(d.uv[0], m_), 1 - m_), v0 + lado * min(max(d.uv[1], m_), 1 - m_))
+    atlas[0:L // 8, L * 7 // 8:] = (*{"nina_1": (.86, .20, .30), "nina_2": (.92, .72, .22), "nina_3": (.46, .28, .62)}.get(nombre, (1, 1, 1)), 1)
+    if nombre.startswith("nina"):
+        objetos.append(poner_mono(nombre, cuerpo))
+    carpeta = os.path.join(SALIDA, f"{nombre}_texturas")
+    os.makedirs(carpeta, exist_ok=True)
+    traje = atlas.copy()
+    lycra, vivo = ((.10, .42, .52), (.93, .62, .22)) if nombre.startswith("nina") else ((.10, .24, .48), (.86, .33, .24))
+    u0, v0, t, px = celda_ropa
+    lum = px[..., :3].mean(2, keepdims=True)
+    pant = (px[..., 2] - px[..., 0])[..., None] > .06
+    traje[int(v0 * L):int(v0 * L) + t, int(u0 * L):int(u0 * L) + t, :3] = np.where(pant, np.array(lycra) * (.7 + 1.0 * lum), np.array(lycra) * (.55 + .55 * lum))
+    u0, v0, t, px = celda_tenis
+    traje[int(v0 * L):int(v0 * L) + t, int(u0 * L):int(u0 * L) + t, :3] = np.array(vivo) * (.6 + .4 * px[..., :3].mean(2, keepdims=True))
+    im = guardar_imagen(os.path.join(carpeta, "atlas.png"), atlas)
+    guardar_imagen(os.path.join(carpeta, "atlas_natacion.png"), traje)
+    mat = bpy.data.materials.new(f"{nombre}.atlas")
+    mat.use_nodes = True
+    tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
+    tex.image = im
+    mat.node_tree.links.new(tex.outputs[0], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+    mat.node_tree.links.new(tex.outputs[1], mat.node_tree.nodes["Principled BSDF"].inputs["Alpha"])
+    # lo que no tiene orillas recortadas va en un material opaco: en el teléfono, recortar por transparencia sale caro
+    solido = mat.copy()
+    solido.name = f"{nombre}.solido"
+    solido.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 1
+    for l in [l for l in solido.node_tree.links if l.to_socket.name == "Alpha"]:
+        solido.node_tree.links.remove(l)
+    for o in objetos:
+        o.data.materials.clear()
+        o.data.materials.append(mat if cual(o) in ("pelo", "cejas", "pestanas") else solido)
+        for p in o.data.polygons:
+            p.material_index, p.use_smooth = 0, True
+    with bpy.context.temp_override(active_object=cuerpo, selected_editable_objects=objetos, selected_objects=objetos):
+        bpy.ops.object.join()
+    cuerpo.name = cuerpo.data.name = f"{nombre}.uniforme"
+    alto = max((cuerpo.matrix_world @ v.co).z for v in cuerpo.data.vertices)
+    print(f"[nbp] {nombre}: {alto:.2f} m, {sum(len(p.vertices) - 2 for p in cuerpo.data.polygons)} triángulos, {len(cuerpo.material_slots)} material")
+
+
 def tela_estampada(ruta, n=512):
     """Algodón azul con florecitas claras y trama de tela (se repite cada 25 cm)."""
     r = np.random.default_rng(3)
@@ -868,7 +1192,7 @@ def coser_vestido(nombre, cuerpo, v):
     tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
     os.makedirs(os.path.join(SALIDA, f"{nombre}_texturas"), exist_ok=True)
     ruta_tela = os.path.join(SALIDA, f"{nombre}_texturas", "vestido_diffuse.png")
-    tex.image = tela_lisa(ruta_tela, v["color"], manchitas=v.get("manchitas", True)) if v.get("tela") == "lisa" else tela_estampada(ruta_tela)
+    tex.image = tela_lisa(ruta_tela, v["color"], manchitas=v.get("manchitas", True)) if v.get("tela") == "lisa" else tela_cuadros(ruta_tela, v["color"]) if v.get("tela") == "cuadros" else tela_estampada(ruta_tela)
     mat.node_tree.links.new(tex.outputs[0], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
     ob.data.materials.clear()
     ob.data.materials.append(mat)
