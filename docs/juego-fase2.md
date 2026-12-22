@@ -130,7 +130,7 @@ Después de probar el pase de realismo se decidió cerrar primero el juego, en c
 | Entrega | Alcance |
 |---|---|
 | **J1 · Correcciones** ✅ | Marcos en todas las puertas, baño de la biblioteca, lavabos, inodoros y papel, computadora de consulta, estantes más altos que la maestra, piso de los salones, timbre, Ivette solo revisa si sospecha, pelotazos con disculpa y sonido de la descarga. |
-| **J2 · Baños y espacios** | Papel continuo que se desenrolla, se acaba y se riega sin cortarse hasta que la maestra lo decide; se puede mojar en el inodoro. Más muebles en la biblioteca. Vestidores de la alberca (siempre vacíos). **Explanada** para honores a la bandera, donde también se juega en el recreo. **Plano nuevo:** el cuarto con clave atrás de los salones y los baños en un lugar más apartado; árboles rehechos y matorrales a lo largo de las banquetas. *Avance: listo todo lo del papel, las manchas, la mano de la maestra y la intendenta.* |
+| **J2 · Baños y espacios** ✅ | Papel continuo que se desenrolla, se acaba y se riega sin cortarse hasta que la maestra lo decide; se puede mojar en el inodoro. Más muebles en la biblioteca. Vestidores de la alberca (siempre vacíos). **Explanada** para honores a la bandera, donde también se juega en el recreo. **Plano nuevo:** el cuarto con clave atrás de los salones y los baños en un lugar más apartado; árboles rehechos y matorrales a lo largo de las banquetas. También: mano de la maestra, intendenta, directora, sonido según quién está en cada espacio, pedos, lo amarillo y lo café en cualquier lugar, quejas y comedor de maestros. |
 | **J3 · Personas** | Niños, directora, cuatro maestras con su rutina, cuarto salón y comedor de maestros: a las 11 una maestra se va a desayunar y deja libre su salón. |
 | **J4 · Travesuras completas** | Eventos, evidencia, bitácora, cámaras de seguridad (ubicaciones inventadas), queja, limpieza y sanción. |
 | *Corte* | Backend y web de la Fase 1. |
@@ -142,7 +142,8 @@ Después de probar el pase de realismo se decidió cerrar primero el juego, en c
 - **Personal:** se modela con el consentimiento de cada persona, con proporciones naturales y ropa de trabajo.
 - **Niños:** con uniforme. En natación, traje de baño completo o licra con short (sección 2).
 - **La maestra** también puede ensuciar donde no debe, con riesgo de que la descubran: fuera de cámara, solo se ve la evidencia, sin niños cerca y solo en sesión de maestro.
-- **Intendenta:** limpia los baños solo a las 12:00 y a las 16:00. Es un personaje ficticio.
+- **Lo amarillo y lo café:** la maestra lo deja donde decida, nunca donde haya niños en ese momento. El riesgo es que alguien llegue antes que la intendenta: entonces hay queja y la directora la regaña con una frase distinta según lo que hizo.
+- **Intendenta:** limpia todo el kinder solo a las 12:00 y a las 16:00. Es un personaje ficticio.
 - **Asco:** los personajes caminan hasta donde está la cochinada y ahí reaccionan, con frases distintas cada uno ([guion de voces](juego-guion-voces.md)). La voz solo se oye de cerca.
 - **Manchas en los salones:** ya se pueden hacer; que las maestras te descubran llega en J3.
 - **Voces «¡Iuggg!» de pipí y popo:** son de Ivette, para cuando un niño haga la travesura en la biblioteca (J4).

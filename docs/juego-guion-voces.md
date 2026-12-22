@@ -1,6 +1,6 @@
 # Guion de voces
 
-Frases de Ivette y de la intendenta para grabarlas. Son **82** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
+Frases de Ivette, la intendenta y la directora para grabarlas. Son **119** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
 
 **Cómo entregarlas**
 1. Un archivo por frase, con el nombre exacto de la primera columna (por ejemplo `ivette-sucio-1`). Sirve cualquier formato del celular.
@@ -209,6 +209,25 @@ El «¡iuggh!» suelto de la intendenta va como `iuggg-intendenta` y suena cuand
 |---|---|
 | `ivette-perdon-1` | Está bien, maestra, disculpa aceptada. Las pelotas, en el patio. |
 
+### Encontró lo amarillo o lo café, o una embarrada
+*Tono: firme, tapándose la nariz.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-queja-1` | ¡Esto ya es demasiado! Voy a levantar una queja en dirección. |
+| `ivette-queja-2` | ¡Ah, no! De esto se entera la directora. |
+| `ivette-queja-3` | ¡Se acabó! Queja por escrito, y con copia. |
+
+### Oye un pedo
+*Tono: sorprendida, casi se ríe.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-pedo-1` | ¡Maestra! ¡Es biblioteca, no gasera! |
+| `ivette-pedo-2` | ¿Eso fue la silla… o fue usted? |
+| `ivette-pedo-3` | ¡Uy! Abran una ventana, por favor. |
+| `ivette-pedo-4` | Guarde silencio… en todos los sentidos. |
+
 ## Intendenta
 
 ### Papel tirado, limpio
@@ -284,3 +303,83 @@ El «¡iuggh!» suelto de la intendenta va como `iuggg-intendenta` y suena cuand
 |---|---|
 | `intendenta-vio-sucio-1` | ¡Maestra! ¡No sea cochina, la estoy viendo! |
 | `intendenta-vio-sucio-2` | ¡¿Usted?! ¡Y yo culpando a los niños! |
+
+### Oye un pedo
+*Tono: burlona.*
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-pedo-1` | ¡Salud, maestra! |
+| `intendenta-pedo-2` | ¡Ándele! ¡Y luego dicen que es la tubería! |
+| `intendenta-pedo-3` | Eso no lo quita ni el cloro. |
+
+## Directora
+
+### La maestra entra a dirección
+*Tono: seca, sin levantar la vista.*
+
+| Archivo | Frase |
+|---|---|
+| `directora-saludo-1` | Pásele, maestra. Y cierre… no, mejor deje abierto. |
+| `directora-saludo-2` | ¿Ahora qué se le ofrece, maestra? |
+| `directora-saludo-3` | Si viene por permisos, hoy no hay. |
+
+### Queja: dejó lo amarillo
+*Tono: regaño serio.*
+
+| Archivo | Frase |
+|---|---|
+| `directora-amarillo-1` | Maestra, me reportan un charco… y no fue una gotera. |
+| `directora-amarillo-2` | Tenemos tres baños, maestra. ¡Tres! Y usted escogió el piso. |
+| `directora-amarillo-3` | ¿Le doy un mapa para que encuentre el baño? |
+| `directora-amarillo-4` | Llevo veinte años en esto y nunca había firmado una queja así. |
+| `directora-amarillo-5` | Los niños ya dejaron el pañal, maestra. ¿Usted cuándo? |
+
+### Queja: dejó lo café
+*Tono: regaño indignado.*
+
+| Archivo | Frase |
+|---|---|
+| `directora-cafe-1` | Maestra… dígame que fue un perro. Por favor, dígame que fue un perro. |
+| `directora-cafe-2` | ¡Eso que dejó tiene que ir en su expediente! ¡La queja, digo! |
+| `directora-cafe-3` | La intendenta pidió aumento por su culpa. ¡Y se lo voy a dar! |
+| `directora-cafe-4` | Hay cosas que se hacen sentada, maestra. En el baño. |
+| `directora-cafe-5` | ¿Usted sabe lo que es explicarle esto a la supervisora? |
+
+### Queja: embarró algo
+*Tono: regaño incrédulo.*
+
+| Archivo | Frase |
+|---|---|
+| `directora-embarrada-1` | El arte moderno se hace con pintura, maestra. ¡Con pintura! |
+| `directora-embarrada-2` | ¿Las paredes le hicieron algo, maestra? |
+| `directora-embarrada-3` | Me pidieron murales para el kínder… ¡pero no de esos! |
+| `directora-embarrada-4` | ¿Con qué cara le digo a los papás que no es chocolate? |
+| `directora-embarrada-5` | Va a tallar eso hasta que me vea reflejada. |
+
+### Oye un pedo en su oficina
+*Tono: ofendida.*
+
+| Archivo | Frase |
+|---|---|
+| `directora-pedo-1` | ¡Maestra! ¡Que es mi oficina! |
+| `directora-pedo-2` | Y luego dicen que la que huele mal soy yo. |
+| `directora-pedo-3` | Lo voy a anotar, maestra. Con hora y todo. |
+| `directora-pedo-4` | ¡Abra esa puerta! ¡Y la ventana también! |
+
+### Después del regaño, si aún está sucio
+*Tono: tajante.*
+
+| Archivo | Frase |
+|---|---|
+| `directora-limpie-1` | Ahora vaya y límpielo. Y no quiero ver ni la sombra. |
+| `directora-limpie-2` | Agarre una jerga, maestra. Ya sabe dónde. |
+| `directora-limpie-3` | Limpie eso y aquí no pasó nada… casi. |
+
+### Después del regaño, si ya estaba limpio
+*Tono: resignada.*
+
+| Archivo | Frase |
+|---|---|
+| `directora-ya-1` | Ya lo limpiaron por usted. Dé las gracias y no lo repita. |
+| `directora-ya-2` | Váyase a su salón, y que sea la última. |
