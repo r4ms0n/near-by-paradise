@@ -16,6 +16,10 @@ namespace Nbp
         public bool Bloqueado { get; set; }
         public float Yaw => yaw;
         public float Pitch => pitch;
+        /// Qué tan rápido camina: baja con hambre o a medio retortijón.
+        public float Ritmo { get; set; } = 1f;
+        /// De 0 a 1: se dobla y tiembla (retortijones).
+        public float Temblor { get; set; }
 
         CharacterController cc;
         float yaw, pitch, velocidadVertical, fase;
@@ -40,18 +44,28 @@ namespace Nbp
                 pitch = Mathf.Clamp(pitch - e.Mirar.y, -75f, 75f);
             }
             transform.rotation = Quaternion.Euler(0, yaw, 0);
+            if (Sentarse.I != null && Sentarse.I.Sentada)
+            {
+                Sentarse.I.Acomodar(Bloqueado ? Vector2.zero : e.Mover);
+                if (Sentarse.I.Sentada) { PonerCamara(Sentarse.I.Ojos); return; }
+            }
 
             var mov = Bloqueado ? Vector3.zero : transform.forward * e.Mover.y + transform.right * e.Mover.x;
             if (mov.sqrMagnitude > 1f) mov.Normalize();
             velocidadVertical = enAgua ? nado.Vertical(velocidadVertical, pitch, Bloqueado ? 0f : e.Mover.y) : cc.isGrounded ? -1f : velocidadVertical - 9.8f * Time.deltaTime;
-            cc.Move((mov * (enAgua ? velocidadNado : velocidad) + Vector3.up * velocidadVertical) * Time.deltaTime);
+            cc.Move((mov * (enAgua ? velocidadNado : velocidad) * Ritmo + Vector3.up * velocidadVertical) * Time.deltaTime);
 
             // balanceo suave de la cabeza al caminar
             float v = new Vector2(cc.velocity.x, cc.velocity.z).magnitude;
             fase += Time.deltaTime * v * 2.4f;
             float bob = enAgua ? Mathf.Sin(Time.time * 1.7f) * 0.022f : v > 0.2f ? Mathf.Sin(fase * 2f) * 0.03f : 0f;
-            camara.localPosition = new Vector3(0, altoOjos + bob, 0);
-            camara.localRotation = Quaternion.Euler(pitch, 0, 0);
+            PonerCamara(altoOjos + bob);
+        }
+
+        void PonerCamara(float alto)
+        {
+            camara.localPosition = new Vector3(0, alto - Temblor * 0.10f, 0);
+            camara.localRotation = Quaternion.Euler(pitch + Temblor * (7f + Mathf.Sin(Time.time * 38f) * 1.1f), 0, Temblor * Mathf.Sin(Time.time * 23f) * 1.4f);
         }
 
         /// Al chocar con una pelota o una cubeta, la empuja.
@@ -66,6 +80,7 @@ namespace Nbp
         public void Teleportar(Vector3 posicion, Vector3 mirarA)
         {
             Disimulo.I?.Terminar();
+            Sentarse.I?.Soltar();
             cc.enabled = false;
             transform.position = posicion;
             cc.enabled = true;

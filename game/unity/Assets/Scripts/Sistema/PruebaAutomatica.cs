@@ -17,6 +17,10 @@ namespace Nbp
     ///   papel, intendenta, asco   desenrollar, cortar, ensuciar y tirar; el turno de las 12; Ivette ante una cochinada
     ///   alberca    tomar un traje, cambiarse, clavado, bucear, salir, ensuciar el traje y abandonarlo; toalla
     ///   apagadores luz y ventilador de un salón, y su DVD
+    ///   vida       sin barra no se puede; comprar, sentarse a comer, que baje y gastarlo
+    ///   diarrea    llegar a tiempo a la taza, aguantarse donde hay niños y el accidente
+    ///   dinero     entregar al grupo, cobrar, la multa por queja, subir de rango y medallas; «guardado» lo lee en otra corrida (nbpSigue 1)
+    ///   sentarse   todos los asientos del mapa: que se les pueda apuntar, que la vista no quede dentro de nada y que haya dónde pararse
     ///   travesura, tv, objetos   los de la biblioteca (primero camina hasta ella para que cargue)
     /// Todo se reporta en el log con la etiqueta [NBP] prueba.
     /// </summary>
@@ -24,6 +28,11 @@ namespace Nbp
     {
         [Tooltip("Paradas del recorrido (puntos vista_NN_* del modelo del patio) y a dónde mirar en cada una")]
         public Transform[] vistas, mirar;
+
+        static string pedido;
+        /// La app se abrió para una prueba (con «nbpSigue 1» conserva lo que guardó la prueba anterior).
+        public static bool EnPrueba => (pedido ??= Leer("nbpPrueba") ?? "").Length > 0;
+        public static bool Sigue => Leer("nbpSigue") == "1";
 
         IEnumerator Start()
         {
@@ -51,7 +60,14 @@ namespace Nbp
                 case "correcciones": yield return IrABiblioteca(); yield return Correcciones(); break;
                 case "alberca": yield return ProbarAlberca(); break;
                 case "toalla": yield return ProbarToalla(); break;
+                case "manos": yield return ProbarManos(); break;
+                case "taza": yield return ProbarTaza(); break;
                 case "apagadores": yield return ProbarApagadores(); break;
+                case "vida": yield return ProbarVida(); break;
+                case "diarrea": yield return ProbarDiarrea(); break;
+                case "dinero": yield return ProbarDinero(); break;
+                case "guardado": VerGuardado(); break;
+                case "sentarse": yield return ProbarAsientos(); break;
                 case "ivette": yield return IrABiblioteca(); yield return VerIvette(); break;
                 default: Log("escenario desconocido"); break;
             }
@@ -211,7 +227,7 @@ namespace Nbp
             var centro = col != null ? col.bounds.center : objetivo.position;
             var orden = Enumerable.Range(0, 12).Select(k => k * 30f).ToList();
             if (desdeAfuera) orden.Reverse();
-            foreach (float d in new[] { 1.0f, 0.75f, 0.6f, 1.4f, 0.5f })
+            foreach (float d in new[] { 1.0f, 0.75f, 0.6f, 1.4f, 0.5f, 1.9f })
             foreach (float ang in orden)
             {
                 var dir = Quaternion.Euler(0, ang, 0) * Vector3.forward;
@@ -788,6 +804,84 @@ namespace Nbp
             yield return new WaitForSeconds(3f);
         }
 
+        /// La descarga por momentos: escurre, remolino, casi vacía y llenándose. Con un papel adentro.
+        IEnumerator ProbarTaza()
+        {
+            CicloDiaNoche.I.PonerHora(15f);
+            yield return IrA("banos_ninas");
+            var wc = Buscar<Inodoro>("inodoro_ninas_0");
+            var c = wc.transform.position;
+            Maestra.Teleportar(new Vector3(c.x, 0.05f, c.z - 0.62f), c + Vector3.up * 0.05f);
+            var materiales = FindObjectsByType<PapelEnZona>().First(p => p.zona == "banos").materiales;
+            var papel = PedazoPapel.Crear(new RegistroPapel { origen = "banos", zona = "banos", largo = 0.8f, semilla = 4, estado = EstadoPapel.Popo }, materiales, c + Vector3.up * 0.3f);
+            wc.Recibir(papel);
+            yield return new WaitForSeconds(1f);
+            Log("captura taza_quieta");
+            yield return new WaitForSeconds(2.5f);
+            wc.Usar(Manos);
+            foreach (var (nombre, espera) in new[] { ("escurre", 0.45f), ("remolino", 1.1f), ("vacia", 1.35f), ("llenando", 1.6f) })
+            {
+                yield return new WaitForSeconds(espera);
+                Time.timeScale = 0f;                              // congelada para la foto
+                Log($"captura taza_{nombre}");
+                yield return new WaitForSecondsRealtime(3f);
+                Time.timeScale = 1f;
+            }
+            yield return new WaitForSeconds(3f);
+            Log($"descargó: papeles en la taza {wc.Papeles} · descargando {wc.Descargando} · {MedidorFps.Fps:F1} fps");
+        }
+
+        /// Embarrar ensucia la mano, Ivette se da cuenta, queja, regaño y lavarse.
+        IEnumerator ProbarManos()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(15f);
+            yield return IrA("banos_ninas");
+            var materiales = FindObjectsByType<PapelEnZona>().First(p => p.zona == "banos").materiales;
+            foreach (var (estado, x) in new[] { (EstadoPapel.Pipi, 19.9f), (EstadoPapel.Popo, 20.9f), (EstadoPapel.Popo, 21.3f) })
+            {
+                Maestra.Teleportar(new Vector3(x, 0.05f, -23.4f), new Vector3(x, 1.3f, -25.0f));
+                yield return null;
+                var p = PedazoPapel.Crear(new RegistroPapel { origen = "banos", zona = "banos", largo = 1f, semilla = 9, estado = estado }, materiales, Manos.PuntoCarga);
+                Manos.Tomar(p.Agarrable);
+                yield return new WaitForSeconds(0.4f);
+                Manos.Accion2();
+                yield return new WaitForSeconds(3.2f);
+                Log($"tras embarrar {estado}: amarillo {ManosSucias.I.De(EstadoPapel.Pipi):F2} · café {ManosSucias.I.De(EstadoPapel.Popo):F2}");
+                if (x < 21.2f) { Manos.Soltar(); MemoriaPapel.Papeles.Remove(p.Registro); Destroy(p.gameObject); }
+                yield return null;
+            }
+            Log("captura manos_sucias");
+            yield return new WaitForSeconds(3f);
+            if (Manos.Cargando) { var g = Manos.Cargando; Manos.Soltar(); Destroy(g.gameObject); }
+            CicloDiaNoche.I.PonerHora(9.6f);
+            yield return IrA("biblioteca");
+            var iv = Ivette.I.transform.position;
+            Maestra.Teleportar(new Vector3(iv.x - 0.3f, 0.05f, iv.z - 2.2f), iv + Vector3.up * 1.4f);
+            GestorTravesuras.I.sensibilidad = 2f;
+            float limite = Time.time + 20f;
+            while (ManosSucias.I.VecesDelatada == 0 && Time.time < limite) yield return null;
+            Log($"frente a Ivette: delatada {ManosSucias.I.VecesDelatada} · quejas {Quejas.Total} · consecuencia «{Consecuencias.Pendiente}»");
+            yield return new WaitForSeconds(0.6f);
+            Log("captura manos_ivette");
+            yield return new WaitForSeconds(3f);
+            GestorTravesuras.I.sensibilidad = 0f;
+            yield return IrA("direccion");
+            Maestra.Teleportar(new Vector3(11.9f, 0.05f, -8.1f), Directora.I.transform.position + Vector3.up * 1.1f);
+            yield return new WaitForSeconds(9f);
+            Log($"tras el regaño: «{Consecuencias.Pendiente}»");
+            yield return IrA("banos_ninas");
+            var lav = Buscar<Lavabo>("lavabo_ninas_0");
+            yield return Usar(lav);
+            yield return new WaitForSeconds(0.6f);
+            Log($"con el agua abierta: «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»");
+            Manos.Accion2();
+            yield return new WaitForSeconds(1.1f);
+            Log("captura manos_lavando");
+            yield return new WaitForSeconds(3f);
+            Log($"lavadas: sucias {ManosSucias.Hay} · consecuencia «{Consecuencias.Pendiente}»");
+        }
+
         IEnumerator ProbarApagadores()
         {
             CicloDiaNoche.I.PonerHora(9f);
@@ -947,6 +1041,227 @@ namespace Nbp
             Log($"lanzada a {pelota.Cuerpo.linearVelocity.magnitude:F1} m/s");
             yield return new WaitForSeconds(2.5f);
             Log($"recorrió {Vector3.Distance(antes, pelota.transform.position):F1} m");
+        }
+
+        // ------------------------------------------------------------ V1: vida de la maestra
+
+        static Digestion Digestion => VidaMaestra.I.Digestion;
+        static Expediente Expediente => VidaMaestra.I.Expediente;
+        static string Barras => $"comida {Digestion.comida:F0} · amarillo {Digestion.amarillo:F0} · café {Digestion.cafe:F0} · riesgo {Digestion.riesgo:F0}";
+
+        IEnumerator ProbarVida()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            var reloj = CicloDiaNoche.I;
+            reloj.PonerHora(14.5f);
+            yield return IrA("comedor");
+            yield return null;
+            Digestion.amarillo = Digestion.cafe = Digestion.riesgo = 0f;
+            Digestion.comida = 6f;
+            yield return new WaitForSeconds(0.5f);
+            Cuerpo.I.Dejar(EstadoPapel.Popo);
+            yield return null;
+            Log($"sin comer: empezó {Disimulo.I.Activo} (debe ser False) · ritmo al caminar {Maestra.Ritmo:F2}");
+            Log("captura vida_sin_nada");
+            yield return new WaitForSeconds(3f);
+
+            // comprar un licuado desde el menú, con los botones de verdad
+            yield return Usar(Buscar<Cafeteria>("menu_cafeteria"));
+            yield return new WaitForSeconds(0.4f);
+            Log($"menú abierto {Hud.I.PanelAbierto} · trae ${Expediente.dinero}");
+            Log("captura menu");
+            yield return new WaitForSeconds(3f);
+            int antes = Expediente.dinero;
+            FindObjectsByType<UnityEngine.UI.Button>().Where(b => b.name == "Boton").OrderByDescending(b => b.transform.position.y).ElementAt(5).onClick.Invoke();
+            yield return new WaitForSeconds(0.5f);
+            Log($"compró {Manos.Cargando?.nombre} · pagó ${antes - Expediente.dinero} · menú abierto {Hud.I.PanelAbierto} · opciones «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»");
+            Log("captura licuado_en_la_mano");
+            yield return new WaitForSeconds(3f);
+
+            var silla = FindObjectsByType<Asiento>().First(a => a.name.StartsWith("asiento_com_s00"));
+            yield return Apuntar(silla.transform, _ => Manos.Objetivo == silla, conCarga: true);
+            Log($"con el licuado frente a la silla: «{Manos.TextoAccion}»");
+            Manos.Accion();
+            yield return new WaitForSeconds(1f);
+            Log($"sentada {Sentarse.I.Sentada} · ojos a {Camera.main.transform.position.y:F2} m · «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»");
+            Manos.Accion2();
+            yield return new WaitForSeconds(1.2f);
+            Log("captura bebiendo_sentada");
+            yield return new WaitForSeconds(3f);
+            Log($"se lo acabó: en la mano {(Manos.Cargando ? Manos.Cargando.nombre : "nada")} · {Barras}");
+            Sentarse.I.Levantarse();
+            yield return new WaitForSeconds(0.5f);
+            Digestion.riesgo = 0f;                                        // aquí no toca enfermarse
+            reloj.PonerHora(reloj.Reloj.Hora + 1.4f);
+            yield return new WaitForSeconds(0.3f);
+            Log($"una hora y media después: {Barras}");
+            reloj.PonerHora(reloj.Reloj.Hora + 2.4f);
+            yield return new WaitForSeconds(1.5f);
+            Log($"casi cuatro horas después: {Barras}");
+            Cuerpo.I.Dejar(EstadoPapel.Popo);
+            while (Disimulo.I.Activo) yield return null;
+            Log($"con {(Necesidad.Todas.Count > 0 ? "algo" : "nada")} en el piso · {Barras}");
+            float chico = Necesidad.Todas.Count > 0 ? Necesidad.Todas[^1].transform.localScale.x : 0f;
+            Digestion.cafe = 100f;
+            yield return new WaitForSeconds(1.5f);
+            Cuerpo.I.Dejar(EstadoPapel.Popo);
+            while (Disimulo.I.Activo) yield return null;
+            Log($"tamaño con 35 de café: {chico:F2} · con 100: {Necesidad.Todas[^1].transform.localScale.x:F2} · {Barras}");
+
+            // la del casillero: gratis y una por día
+            var torta = FindAnyObjectByType<TortaOlvidada>();
+            yield return Usar(torta);
+            yield return new WaitForSeconds(0.5f);
+            Log($"del casillero: {Manos.Cargando?.nombre} · queda otra {torta.Disponible}");
+            Log("captura torta_olvidada");
+            yield return new WaitForSeconds(3f);
+            Manos.Accion2();
+            yield return new WaitForSeconds(3.2f);
+            Log($"se la comió · {Barras}");
+        }
+
+        IEnumerator ProbarDiarrea()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(15f);
+            yield return IrA("banos_ninas");
+            // cuando le toca, llega a la taza
+            Digestion.Comer(Menu.TortaOlvidada);
+            Digestion.riesgo = 100f;
+            CicloDiaNoche.I.PonerHora(16.6f);
+            yield return new WaitForSeconds(0.4f);
+            Log($"retortijones {Diarrea.Activa} · le quedan {Diarrea.I.Queda:F0} s · ritmo {Maestra.Ritmo:F2}");
+            Log("captura retortijon");
+            yield return new WaitForSeconds(3f);
+            var wc = Buscar<Inodoro>("inodoro_ninas_0");
+            yield return Usar(wc);
+            yield return new WaitForSeconds(2f);
+            Log("captura diarrea_disimulo");
+            while (Disimulo.I.Activo) yield return null;
+            Log($"llegadas {Diarrea.I.Llegadas} · accidentes {Diarrea.I.Accidentes} · por descargar {wc.PorDescargar} · {Barras}");
+            for (int k = 0; k < 2; k++)
+            {
+                while (wc.Descargando) yield return null;
+                yield return Usar(wc);
+                yield return new WaitForSeconds(7f);
+                Log($"descarga {k + 1}: por descargar {wc.PorDescargar}");
+            }
+
+            // en un salón con niños se aguanta; al quedarse solo, ahí queda
+            CicloDiaNoche.I.PonerHora(9f);
+            yield return IrA("salon_1");
+            Digestion.cafe = 60f;
+            Digestion.diarrea = true;
+            yield return null;
+            Time.timeScale = 6f;
+            while (Diarrea.I.Queda > 0f) yield return null;
+            yield return new WaitForSeconds(5f);
+            Time.timeScale = 1f;
+            Log($"con niños y sin tiempo: sigue {Diarrea.Activa} · accidentes {Diarrea.I.Accidentes} (deben ser 0)");
+            Log("captura aguantando");
+            yield return new WaitForSeconds(3f);
+            CicloDiaNoche.I.PonerHora(15f);
+            yield return new WaitForSeconds(0.5f);
+            while (Disimulo.I.Activo) yield return null;
+            var n = Necesidad.Todas.Count > 0 ? Necesidad.Todas[^1] : null;
+            Log($"solo: accidentes {Diarrea.I.Accidentes} · enorme {n != null && n.Enorme} · maestra sucia {Cuerpo.I.Sucia} · manos {ManosSucias.Colores}");
+            if (n == null) yield break;
+            Maestra.Teleportar(Maestra.transform.position, n.Punto);
+            yield return new WaitForSeconds(0.5f);
+            Log("captura accidente");
+            yield return new WaitForSeconds(3f);
+            int dinero = Expediente.dinero, tallones = 0;
+            yield return Apuntar(n.transform, _ => Manos.Objetivo == n);
+            while (n != null && tallones < 20) { Manos.Accion(); tallones++; yield return new WaitForSeconds(0.35f); }
+            Log($"limpiarlo tomó {tallones} tallones · le pagaron ${Expediente.dinero - dinero}");
+        }
+
+        IEnumerator ProbarDinero()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            var ciclo = CicloDiaNoche.I;
+            IEnumerator Dia(bool entrega)
+            {
+                if (ciclo.Reloj.Hora > 8f) ciclo.Reloj.Dia++;
+                if (ciclo.Reloj.FinDeSemana) ciclo.Reloj.Dia += 2;
+                ciclo.PonerHora(7.9f);
+                yield return null;
+                ciclo.PonerHora(12.95f);
+                yield return IrA(entrega ? "entrada" : "patio");
+                ciclo.PonerHora(13.05f);
+                yield return new WaitForSeconds(0.3f);
+                ciclo.PonerHora(14.01f);
+                yield return new WaitForSeconds(0.3f);
+            }
+            int antes = Expediente.dinero;
+            yield return Dia(entrega: true);
+            Log($"día con entrega: +${Expediente.dinero - antes} · {Expediente.puntos} puntos");
+            yield return new WaitForSeconds(1f);
+            Log("captura cobrar");
+            yield return new WaitForSeconds(3f);
+            antes = Expediente.dinero;
+            yield return Dia(entrega: false);
+            Log($"día sin entrega: +${Expediente.dinero - antes} · {Expediente.puntos} puntos");
+            antes = Expediente.dinero;
+            Quejas.Levantar(Motivo.Cafe, "el patio", "");
+            yield return null;
+            Log($"queja: −${antes - Expediente.dinero} · {Expediente.puntos} puntos · racha {Expediente.racha}");
+            for (int k = 0; k < 6; k++) yield return Dia(entrega: true);
+            Log($"seis días después: ${Expediente.dinero} · {Expediente.puntos} puntos · {Expediente.Rango} · medallas [{string.Join(", ", Expediente.medallas)}]");
+            yield return new WaitForSeconds(1f);
+            Hud.I.AbrirExpediente();
+            yield return new WaitForSeconds(0.5f);
+            Log("captura expediente");
+            yield return new WaitForSeconds(3f);
+            Hud.I.CerrarPaneles();
+            VidaMaestra.I.Guardar();
+            VerGuardado();
+        }
+
+        void VerGuardado() => Log($"guardado: ${Expediente.dinero} · {Expediente.puntos} puntos · {Expediente.Rango} · medallas [{string.Join(", ", Expediente.medallas)}] · {Barras} · {CicloDiaNoche.I.Reloj.NombreDia} {CicloDiaNoche.I.Reloj.Texto} (día {CicloDiaNoche.I.Reloj.Dia})");
+
+        /// Se sienta en todos: tiene que poder apuntarles, ver sin quedar dentro de nada y pararse en un lugar libre.
+        IEnumerator ProbarAsientos()
+        {
+            CicloDiaNoche.I.PonerHora(16f);
+            var vistos = new HashSet<string>();
+            int bien = 0, pendientes = 0;
+            foreach (var vista in new[] { "patio", "comedor", "direccion", "audiovisual", "salon_1", "salon_2", "alberca", "biblioteca", "sentencias" })
+            {
+                yield return IrA(vista);
+                string zona = GestorZonas.I.ZonaActual ?? vista;
+                foreach (var a in FindObjectsByType<Asiento>().Where(a => (GestorZonas.I.ZonaEn(a.transform.position) == (GestorZonas.I.ZonaActual ?? (vista == "sentencias" ? vista : ""))) && vistos.Add(a.gameObject.scene.name + a.name)).OrderBy(a => a.name).ToArray())
+                {
+                    // su zona se descargó por andar lejos: le toca cuando se llegue a ella
+                    if (a == null) { pendientes++; continue; }
+                    string nombre = a.name;
+                    yield return Apuntar(a.transform, _ => Manos.Objetivo == a);
+                    if (a == null || Manos.Objetivo != a) { Log($"asiento {nombre}: NO SE LE PUEDE APUNTAR"); continue; }
+                    Manos.Accion();
+                    Time.timeScale = 5f;
+                    yield return new WaitForSeconds(0.6f);
+                    Time.timeScale = 1f;
+                    bool sentada = Sentarse.I.Sentada, tapada = Physics.CheckSphere(Camera.main.transform.position, 0.10f, ~0, QueryTriggerInteraction.Ignore);
+                    if (nombre.Contains("com_s10") || nombre.Contains("dir_sof_0") || nombre.Contains("grada_0_5")) { yield return new WaitForSeconds(0.4f); Log($"captura sentada_{nombre}"); yield return new WaitForSeconds(2.5f); }
+                    if (nombre.Contains("ves_maestras_0"))
+                    {
+                        // de paso, que en el espejo también se vea sentada
+                        var luna = FindAnyObjectByType<Espejo>().GetComponent<Renderer>().bounds.center - Camera.main.transform.position;
+                        Maestra.Orientar(Mathf.Atan2(luna.x, luna.z) * Mathf.Rad2Deg, 4f);
+                        yield return new WaitForSeconds(0.6f);
+                        Log("captura sentada_espejo");
+                        yield return new WaitForSeconds(2.5f);
+                    }
+                    Sentarse.I.Levantarse();
+                    yield return null;
+                    var pie = Maestra.transform.position;
+                    bool cabe = !Physics.OverlapCapsule(pie + Vector3.up * 0.36f, pie + Vector3.up * 1.40f, 0.26f, ~0, QueryTriggerInteraction.Ignore).Any(c => c is not CharacterController);
+                    if (sentada && !tapada && cabe) bien++;
+                    else Log($"asiento {nombre}: MAL · sentada {sentada} · vista tapada {tapada} · cabe de pie {cabe}");
+                }
+                Log($"{vista} ({zona}): {bien} de {vistos.Count} bien hasta ahora");
+            }
+            Log($"asientos: {bien} de {vistos.Count} bien · sin probar {pendientes}");
         }
 
         static string Leer(string clave)

@@ -27,6 +27,8 @@ namespace Nbp
         public IRecibePapel Receptor { get; private set; }
         /// Traje de baño o toalla que trae.
         public Prenda PrendaEnMano => Cargando != null ? Cargando.GetComponent<Prenda>() : null;
+        /// Comida o bebida.
+        public Alimento AlimentoEnMano => Cargando != null ? Cargando.GetComponent<Alimento>() : null;
         PedazoPapel PapelEnMano => Cargando != null ? Cargando.GetComponent<PedazoPapel>() : null;
         /// Lo sucio que trae y con lo que puede embarrar.
         IEmbarra ConQueEmbarrar => Cargando != null ? Cargando.GetComponent<IEmbarra>() : null;
@@ -81,9 +83,9 @@ namespace Nbp
             }
             if (Cargando != null)
             {
-                // con las manos ocupadas solo se empujan puertas y se usa el vestidor
+                // con las manos ocupadas solo se empujan puertas, se usa el vestidor y se sienta una
                 var paso = hit.collider.GetComponentInParent<Interactuable>();
-                if (paso is Puerta or Cambiador && paso.Disponible) Objetivo = paso;
+                if (paso is Puerta or Cambiador or Asiento && paso.Disponible) Objetivo = paso;
                 return;
             }
             var agarrable = hit.collider.GetComponentInParent<Agarrable>();
@@ -117,7 +119,8 @@ namespace Nbp
             if (rb.isKinematic) return;
             // mientras la mano hace un gesto con el papel, el papel va con ella
             var mano = ManoMaestra.I;
-            var donde = Cargando.GetComponent<IEmbarra>() != null && mano != null && mano.Actual is Gesto.Embarrar or Gesto.Ensuciar ? mano.Palma : punto.position;
+            bool conLaMano = mano != null && (mano.Actual == Gesto.Comer || (Cargando.GetComponent<IEmbarra>() != null && mano.Actual is Gesto.Embarrar or Gesto.Ensuciar));
+            var donde = conLaMano ? mano.Palma : punto.position;
             var d = donde - rb.position;
             if (d.magnitude > 1.6f) { Soltar(); return; }   // se atoró detrás de algo
             rb.linearVelocity = d * 14f;
@@ -130,7 +133,9 @@ namespace Nbp
             Cargando != null && Objetivo != null ? Objetivo.Accion :
             Cargando != null ? (PapelEnMano != null ? (PapelEnMano.EsToalla ? "Dejarla en el piso" : "Dejarlo en el piso") : PrendaEnMano != null ? PrendaEnMano.TextoSoltar : "Soltar") :
             ObjetivoAgarrable != null ? $"Tomar {ObjetivoAgarrable.nombre}" :
-            Objetivo != null ? Objetivo.Accion : null;
+            Objetivo != null ? Objetivo.Accion : Sentada ? "Levantarte" : null;
+
+        static bool Sentada => Sentarse.I != null && Sentarse.I.Sentada;
 
         public const string Amarillo = "Amarillo", Cafe = "Café";
         bool PuedeEnsuciar => PapelEnMano is { SePuedeEnsuciar: true } p && (p.EsToalla || CercaDeUnInodoro);
@@ -138,6 +143,7 @@ namespace Nbp
         /// Segunda opción: cortar el papel, sacarlo de la taza, ensuciarlo de amarillo o embarrarlo.
         public string TextoAccion2 =>
             Embarrando ? null :
+            AlimentoEnMano != null ? AlimentoEnMano.Accion :
             PrendaEnMano != null ? PrendaEnMano.Opcion2 ?? (haySuperficie ? "Embarrar" : null) :
             Cargando != null ? (haySuperficie && PapelEnMano != null ? "Embarrar" : PuedeEnsuciar ? Amarillo : null) :
             Objetivo != null ? Objetivo.Accion2 ?? (manchaMira != null && Objetivo != manchaMira ? manchaMira.Accion : null) : null;
@@ -171,11 +177,13 @@ namespace Nbp
                 mano?.Hacer(Objetivo.Gesto, Objetivo.PuntoGesto ?? puntoMira);
                 Objetivo.Usar(this);
             }
+            else if (Sentada) Sentarse.I.Levantarse();
         }
 
         public void Accion2()
         {
             if (TextoAccion2 == null) return;
+            if (AlimentoEnMano != null) { AlimentoEnMano.Comer(); return; }
             if (PrendaEnMano != null)
             {
                 if (PrendaEnMano.Opcion2 != null) PrendaEnMano.Usar2(); else Embarrar();
@@ -214,8 +222,9 @@ namespace Nbp
         void Ensuciar(PedazoPapel papel, EstadoPapel como)
         {
             if (papel.EsToalla && Ocupacion.HayNinos(Ocupacion.Ahora(GestorZonas.I?.SalaActual?.id))) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }
+            if (!VidaMaestra.Puede(como)) return;
             ManoMaestra.I?.Hacer(Gesto.Ensuciar, punto.position);
-            Disimulo.I.Hacer(Cuerpo.De(como), () => { if (papel != null) papel.Ensuciar(como); Hud.I?.Aviso("¡Qué cochina, maestra!", 1.8f); });
+            Disimulo.I.Hacer(Cuerpo.De(como), () => { float cuanto = VidaMaestra.Gastar(como, Gasto.Papel); if (papel != null) papel.Ensuciar(como, cuanto); Hud.I?.Aviso("¡Qué cochina, maestra!", 1.8f); });
         }
 
         public void Tomar(Agarrable a)

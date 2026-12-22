@@ -55,21 +55,65 @@ namespace Nbp
         public void Dejar(EstadoPapel que)
         {
             if (Time.time < proximaVez || Disimulo.I.Activo) return;
-            if (Ocupacion.HayNinos(Ocupacion.Ahora(Sala))) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }
-            if (Nado.I != null && (Nado.I.EnAgua || Nado.I.Clavandose)) { Hud.I?.Aviso("En la alberca no: ahí nadan los niños."); return; }
+            var porQue = PorQueAquiNo();
+            if (porQue != null) { Hud.I?.Aviso(porQue + " Espera a otro momento."); return; }
+            if (Sentarse.I.Sentada) { Hud.I?.Aviso("Primero levántate."); return; }
             var enMano = Manos.I.PrendaEnMano;
             if (enMano != null && enMano.Datos.tipo != TipoPrenda.Toalla && !enMano.Datos.Tiene(que)) { proximaVez = Time.time + 2f; enMano.Ensuciar(que); return; }
+            if (!VidaMaestra.Puede(que)) return;
             if (Vestuario.ConTraje)
             {
                 proximaVez = Time.time + 4f;
-                Disimulo.I.Hacer(De(que), () => EnElTraje(que));
+                Disimulo.I.Hacer(De(que), () => { VidaMaestra.Gastar(que, Gasto.Prenda); EnElTraje(que); });
                 return;
             }
+            if (!Piso(out var donde)) { Hud.I?.Aviso("Aquí no se puede."); return; }
+            proximaVez = Time.time + 4f;
+            Disimulo.I.Hacer(De(que), () => Aparece(que, donde, VidaMaestra.Gastar(que, Gasto.Piso)));
+        }
+
+        /// Donde hay niños nunca, ni en el agua donde nadan. null = aquí sí se puede.
+        public string PorQueAquiNo() =>
+            Ocupacion.HayNinos(Ocupacion.Ahora(Sala)) ? "Aquí hay niños." :
+            Nado.I != null && (Nado.I.EnAgua || Nado.I.Clavandose) ? "En la alberca no: ahí nadan los niños." : null;
+
+        /// El piso frente a ella.
+        bool Piso(out Vector3 donde)
+        {
             var desde = transform.position + transform.forward * 0.55f + Vector3.up * 1.1f;
             if (Physics.Linecast(transform.position + Vector3.up * 1.1f, desde, ~0, QueryTriggerInteraction.Ignore)) desde = transform.position + Vector3.up * 1.1f;
-            if (!Mancha.Superficie(new Ray(desde, Vector3.down), 2.5f, out var hit) || hit.normal.y < 0.7f) { Hud.I?.Aviso("Aquí no se puede."); return; }
-            proximaVez = Time.time + 4f;
-            Disimulo.I.Hacer(De(que), () => Aparece(que, hit.point));
+            bool hay = Mancha.Superficie(new Ray(desde, Vector3.down), 2.5f, out var hit) && hit.normal.y >= 0.7f;
+            donde = hay ? hit.point : transform.position;
+            return hay;
+        }
+
+        /// No llegó al baño. Igual que lo demás, no se ve: solo queda la evidencia.
+        public void Accidente()
+        {
+            Sentarse.I.Levantarse();
+            bool conTraje = Vestuario.ConTraje;
+            Piso(out var donde);                                       // si no hay piso enfrente, donde está parada
+            Disimulo.I.Hacer(Escena.Diarrea, () =>
+            {
+                Diarrea.I.Terminar(enLaTaza: false);
+                ManosSucias.Ensuciar(EstadoPapel.Popo, 0.15f);
+                if (conTraje) EnElTraje(EstadoPapel.Popo);
+                Aparece(EstadoPapel.Popo, donde, 1f, enorme: true);
+            });
+        }
+
+        /// En la taza, como se debe: no deja evidencia si después jala la palanca. alTerminar(enorme).
+        public void UsarTaza(System.Action<bool> alTerminar)
+        {
+            var porQue = PorQueAquiNo();
+            if (porQue != null) { Hud.I?.Aviso(porQue + " Ve a otro baño."); return; }
+            bool suelta = Diarrea.Activa, popo = VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Popo);
+            Disimulo.I.Hacer(suelta ? Escena.Diarrea : popo ? Escena.Cafe : Escena.Amarillo, () =>
+            {
+                if (suelta) Diarrea.I.Terminar(enLaTaza: true);
+                else foreach (var que in new[] { EstadoPapel.Pipi, EstadoPapel.Popo }) VidaMaestra.Gastar(que, Gasto.Taza);
+                alTerminar(suelta);
+            });
         }
 
         float ultimaToalla = -99f;
@@ -88,6 +132,7 @@ namespace Nbp
                 string zona = GestorZonas.I.ZonaEn(transform.position);
                 var p = PedazoPapel.Crear(new RegistroPapel { origen = zona, zona = zona, largo = ToallaSanitaria.ComoPapel, semilla = Random.Range(1, 1 << 20), estado = EstadoPapel.Rojo, toalla = true, cuando = MemoriaPapel.Ahora }, materiales, Manos.I.PuntoCarga);
                 Manos.I.Tomar(p.Agarrable);
+                ManosSucias.Ensuciar(EstadoPapel.Rojo, 0.15f);
                 Debug.Log("[NBP] toalla sanitaria en la mano");
             });
         }
@@ -102,7 +147,11 @@ namespace Nbp
             Hud.I?.Aviso("Ensuciaste el traje. Quítatelo en el vestidor de maestras y déjalo donde quieras…", 4.5f);
         }
 
-        void Ensuciarse(EstadoPapel que) { if (que == EstadoPapel.Popo) cafe = true; else amarilla = true; }
+        void Ensuciarse(EstadoPapel que)
+        {
+            if (que == EstadoPapel.Popo) cafe = true; else amarilla = true;
+            ManosSucias.Ensuciar(que, 0.12f);
+        }
 
         /// Con la toalla: ella queda limpia y la toalla se lleva los colores. No se muestra.
         public void LimpiarseCon(Prenda toalla)
@@ -120,18 +169,19 @@ namespace Nbp
         /// En la regadera.
         public void Enjuagar()
         {
+            ManosSucias.I?.Lavar();
             if (!Sucia) return;
             amarilla = cafe = false;
             Hud.I?.Aviso("Te enjuagaste: ya quedaste limpia.");
         }
 
-        void Aparece(EstadoPapel que, Vector3 donde)
+        void Aparece(EstadoPapel que, Vector3 donde, float cuanto, bool enorme = false)
         {
             Ensuciarse(que);
-            var n = Necesidad.Crear(que, materiales, donde);
+            var n = Necesidad.Crear(que, materiales, donde, cuanto, enorme);
             var sala = GestorZonas.I.SalaEn(donde);
             Debug.Log($"[NBP] maldad: dejó lo {(que == EstadoPapel.Popo ? "café" : "amarillo")} en {sala?.nombre ?? "el patio"} · {Ocupacion.Ahora(sala?.id)}");
-            Hud.I?.Aviso("Maldad hecha. Ojalá nadie lo encuentre antes que la intendenta…");
+            Hud.I?.Aviso(enorme ? "No llegaste… Límpialo antes de que alguien lo encuentre." : "Maldad hecha. Ojalá nadie lo encuentre antes que la intendenta…");
             GestorTravesuras.I?.Reportar(new EventoTravesura
             {
                 tipo = TipoTravesura.Necesidad, nombre = "una cochinada en el piso", posicion = n.Punto, ruido = 0.05f, visibilidad = 0.95f, sucio = true,

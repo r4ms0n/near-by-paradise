@@ -126,10 +126,12 @@ namespace Nbp
         public bool SePuedeEnsuciar => !Sucio || (EsToalla && Registro.estado == EstadoPapel.Rojo);
 
         /// Lo que pasa no se muestra (Disimulo): al terminar, el papel ya está manchado.
-        public void Ensuciar(EstadoPapel como)
+        /// cuanto = de 0 a 1, según lo que traía: mientras más, más alcanza a embarrar.
+        public void Ensuciar(EstadoPapel como, float cuanto = 0.5f)
         {
             Registro.estado = como;
-            tinta = TintaLlena;
+            ManosSucias.Ensuciar(como, 0.08f);
+            tinta = TintaLlena * Mathf.Lerp(0.5f, 1.5f, cuanto);
             Pintar();
             Debug.Log($"[NBP] papel: ensuciado ({como})");
         }
@@ -145,6 +147,7 @@ namespace Nbp
         public bool Gastar(float metros)
         {
             tinta -= metros;
+            ManosSucias.Ensuciar(Registro.estado, metros * ManosSucias.PorMetro);
             if (tinta <= 0.05f && Fuente != null && Fuente.Cargar()) tinta = TintaLlena;
             return tinta > 0f;
         }

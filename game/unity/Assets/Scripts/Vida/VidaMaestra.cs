@@ -1,0 +1,215 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace Nbp
+{
+    /// <summary>
+    /// La vida de la maestra: junta su digestión y su expediente (dinero, rango y medallas) con el reloj del juego, le avisa lo que va pasando
+    /// y lo guarda todo en el teléfono. Mientras no haya servidor, hay una sola cuenta.
+    /// </summary>
+    public class VidaMaestra : MonoBehaviour
+    {
+        public static VidaMaestra I { get; private set; }
+
+        [Serializable]
+        class Guardado { public int version = 1, dia = 1; public float hora; public Digestion digestion = new(); public Expediente expediente = new(); }
+
+        public Digestion Digestion { get; private set; } = new();
+        public Expediente Expediente { get; private set; } = new();
+
+        readonly System.Random azar = new(Environment.TickCount + 53);
+        readonly Queue<string> avisos = new();
+        float antes, proximoGuardado, proximoAviso;
+        int diaAvisado;
+        bool hambre;
+        Rango rango;
+        AudioSource sonido;
+
+        /// Las pruebas automáticas usan su propio archivo: nunca tocan el avance de quien juega.
+        static string Archivo => Path.Combine(Application.persistentDataPath, PruebaAutomatica.EnPrueba ? "maestra-prueba.json" : "maestra.json");
+
+        void Awake()
+        {
+            I = this;
+            sonido = gameObject.AddComponent<AudioSource>();
+            sonido.playOnAwake = false;
+        }
+
+        void Start()
+        {
+            if (PruebaAutomatica.EnPrueba && !PruebaAutomatica.Sigue)
+            {
+                if (File.Exists(Archivo)) File.Delete(Archivo);
+                Digestion.amarillo = Digestion.cafe = Digestion.Lleno;      // los escenarios de travesuras necesitan con qué
+            }
+            else Cargar();
+            rango = Expediente.Rango;
+            antes = MemoriaPapel.Ahora;
+        }
+
+        void Update()
+        {
+            float ahora = MemoriaPapel.Ahora, desde = antes;
+            antes = ahora;
+            if (ahora > desde) Pasar(desde, ahora);
+            Anuncios();
+            var control = ControladorPrimeraPersona.I;
+            if (control != null) control.Ritmo = (Digestion.ConHambre ? 0.8f : 1f) * (Diarrea.I != null ? Diarrea.I.Ritmo : 1f);
+            if (Time.unscaledTime < proximoGuardado) return;
+            Guardar();
+        }
+
+        void Pasar(float desde, float ahora)
+        {
+            Digestion.Avanzar(ahora - desde, azar.NextDouble);
+            if (Digestion.ConHambre != hambre)
+            {
+                hambre = Digestion.ConHambre;
+                if (hambre) { Anunciar("Tienes hambre: caminas más lento. Ve a la cafetería."); sonido.PlayOneShot(Sonidos.Tripas(0), 0.5f); }
+            }
+            Expediente.Trabajar(Turno.HorasEntre(desde, ahora));
+            if (Turno.TerminoEntre(desde, ahora))
+            {
+                bool sinQuejas = Expediente.quejasHoy == 0;
+                int pago = Expediente.CerrarDia();
+                if (pago > 0) { Cobrar($"Día trabajado: +${pago}{(sinQuejas ? " y sin quejas" : "")}."); Debug.Log($"[NBP] vida: cobró ${pago} · tiene ${Expediente.dinero} · {Expediente.puntos} puntos · racha {Expediente.racha}"); }
+            }
+            EntregarGrupo();
+        }
+
+        void EntregarGrupo()
+        {
+            var r = CicloDiaNoche.I.Reloj;
+            if (Expediente.entregoHoy || !Turno.TocaEntregar(r.Hora, r.FinDeSemana)) return;
+            if (GestorZonas.I.SalaActual?.id == "jardin")
+            {
+                int pago = Expediente.Entregar();
+                Cobrar($"Entregaste a tu grupo a tiempo: +${pago}.");
+                Debug.Log($"[NBP] vida: entregó al grupo · tiene ${Expediente.dinero}");
+            }
+            else if (diaAvisado != r.Dia) { diaAvisado = r.Dia; Anunciar("Lleva a tu grupo a la reja antes de la 1:20."); }
+        }
+
+        void Cobrar(string texto)
+        {
+            Anunciar(texto);
+            sonido.PlayOneShot(Sonidos.Caja(), 0.5f);
+        }
+
+        // ------------------------------------------------------------ avisos, uno por uno
+
+        void Anunciar(string texto) => avisos.Enqueue(texto);
+
+        void Anuncios()
+        {
+            while (Expediente.HayNueva(out var m)) { Anunciar($"¡Medalla! {m.nombre}: {Minuscula(m.como)}."); Debug.Log($"[NBP] vida: medalla {m.id}"); }
+            if (Expediente.Rango != rango)
+            {
+                bool sube = Expediente.Rango > rango;
+                rango = Expediente.Rango;
+                Anunciar(sube ? $"¡Ahora eres maestra {rango}! Ganas ${Rangos.Sueldo(rango)} por día." : $"Bajaste a maestra {rango} por las quejas.");
+                Debug.Log($"[NBP] vida: rango {rango}");
+            }
+            if (avisos.Count == 0 || Time.time < proximoAviso) return;
+            proximoAviso = Time.time + 3.6f;
+            Hud.I?.Aviso(avisos.Dequeue());
+        }
+
+        static string Minuscula(string s) => char.ToLower(s[0]) + s.Substring(1);
+
+        // ------------------------------------------------------------ lo que le avisan los demás
+
+        /// ¿Trae con qué? Si no, se lo dice.
+        public static bool Puede(EstadoPapel que)
+        {
+            if (I == null || I.Digestion.Alcanza(que)) return true;
+            Hud.I?.Aviso(que == EstadoPapel.Popo ? "No traes nada. Come algo y espera unas tres horas." : "No tienes ganas. Toma algo y espera una hora.");
+            return false;
+        }
+
+        /// Gasta la barra. Devuelve qué tanto salió, de 0 a 1.
+        public static float Gastar(EstadoPapel que, Gasto en)
+        {
+            if (I == null) return 0.5f;
+            float salio = I.Digestion.Gastar(que, en);
+            Debug.Log($"[NBP] vida: gastó {salio:F0} de {(que == EstadoPapel.Popo ? "café" : "amarillo")} ({en}) · quedan {I.Digestion.De(que):F0}");
+            return Digestion.Tamaño(salio, en);
+        }
+
+        public void Queja()
+        {
+            int multa = Expediente.Queja();
+            Anunciar(multa > 0 ? $"Te descontaron ${multa} por la queja." : "Otra queja en tu expediente.");
+            Debug.Log($"[NBP] vida: queja · −${multa} · tiene ${Expediente.dinero} · {Expediente.puntos} puntos");
+        }
+
+        /// Limpió algo por su mano.
+        public void Limpio()
+        {
+            int pago = Expediente.Limpiar();
+            if (pago > 0) Cobrar($"Por limpiar: +${pago}.");
+        }
+
+        /// La intendenta recogió algo que nadie descubrió.
+        public void Impune(bool enorme) => Expediente.Impune(enorme);
+
+        public bool Comprar(Platillo p)
+        {
+            if (!Expediente.Pagar(p.precio)) { Hud.I?.Aviso($"No te alcanza: cuesta ${p.precio} y traes ${Expediente.dinero}."); return false; }
+            sonido.PlayOneShot(Sonidos.Caja(), 0.5f);
+            Debug.Log($"[NBP] vida: compró {p.id} por ${p.precio} · tiene ${Expediente.dinero}");
+            Guardar();
+            return true;
+        }
+
+        public void Comer(Platillo p)
+        {
+            Digestion.Comer(p);
+            Debug.Log($"[NBP] vida: comió {p.id} · comida {Digestion.comida:F0} · riesgo {Digestion.riesgo:F0}");
+            Hud.I?.Aviso(p.id == Menu.Olvidada ? "Sabía… raro. Ojalá no te caiga mal." : p.bebida ? "¡Qué fresco! En una hora se nota." : "¡Provecho! Eso baja en unas tres horas.");
+            Guardar();
+        }
+
+        // ------------------------------------------------------------ guardar
+
+        public void Guardar()
+        {
+            proximoGuardado = Time.unscaledTime + 15f;
+            var r = CicloDiaNoche.I != null ? CicloDiaNoche.I.Reloj : null;
+            if (r == null) return;
+            try
+            {
+                // primero a un archivo aparte: si la app se cierra a la mitad, el bueno sigue entero
+                string nuevo = Archivo + ".nuevo";
+                File.WriteAllText(nuevo, JsonUtility.ToJson(new Guardado { dia = r.Dia, hora = r.Hora, digestion = Digestion, expediente = Expediente }));
+                if (File.Exists(Archivo)) File.Delete(Archivo);
+                File.Move(nuevo, Archivo);
+            }
+            catch (IOException e) { Debug.LogWarning($"[NBP] vida: no se pudo guardar: {e.Message}"); }
+        }
+
+        void Cargar()
+        {
+            string de = File.Exists(Archivo) ? Archivo : Archivo + ".nuevo";
+            if (!File.Exists(de)) return;
+            Guardado g;
+            try { g = JsonUtility.FromJson<Guardado>(File.ReadAllText(de)); }
+            catch (Exception e) when (e is IOException or ArgumentException) { Debug.LogWarning($"[NBP] vida: no se pudo leer lo guardado: {e.Message}"); return; }
+            if (g == null) return;
+            Digestion = g.digestion;
+            Expediente = g.expediente;
+            // sigue el mismo día; si se quedó de noche, empieza la mañana siguiente
+            var reloj = CicloDiaNoche.I.Reloj;
+            var periodo = HorarioEscolar.En(g.hora);
+            float inicio = CicloDiaNoche.I.horaInicial;
+            reloj.Dia = g.dia + (periodo == Periodo.Noche && g.hora > 12f ? 1 : 0);
+            CicloDiaNoche.I.PonerHora(periodo == Periodo.Noche ? inicio : g.hora);
+            Debug.Log($"[NBP] vida: sigue el {reloj.NombreDia} {reloj.Texto} (día {reloj.Dia}) · ${Expediente.dinero} · {Expediente.Rango} · amarillo {Digestion.amarillo:F0} · café {Digestion.cafe:F0} · riesgo {Digestion.riesgo:F0}");
+        }
+
+        void OnApplicationPause(bool pausa) { if (pausa) Guardar(); }
+        void OnApplicationQuit() => Guardar();
+    }
+}

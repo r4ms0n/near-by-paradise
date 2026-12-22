@@ -5,7 +5,7 @@ namespace Nbp
     /// <summary>Consecuencia pendiente (si alguien te atrapó) y estrellas de buen comportamiento.</summary>
     public static class Consecuencias
     {
-        public const string Charco = "charco", Disculpa = "disculpa", Papel = "papel", Direccion = "direccion";
+        public const string Charco = "charco", Disculpa = "disculpa", Papel = "papel", Direccion = "direccion", Manos = "manos";
 
         public static string Pendiente { get; private set; }
         /// Con qué se cumple la pendiente (limpiar el charco, pedir una disculpa…).

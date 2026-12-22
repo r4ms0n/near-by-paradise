@@ -2,12 +2,11 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Nbp
 {
     /// <summary>
-    /// Inodoro: jalar la palanca descarga y el agua da vueltas. Se le puede echar papel, que se moja y se va con la descarga;
+    /// Inodoro: jalar la palanca descarga (ver AguaTaza: escurre, remolino, sifón y se vuelve a llenar). Se le puede echar papel, que se moja y se va con la descarga;
     /// si es demasiado, se tapa hasta que la intendenta lo destape. También se puede sacar el papel mojado.
     /// </summary>
     public class Inodoro : Interactuable, IRecibePapel, IEvidencia
@@ -16,8 +15,8 @@ namespace Nbp
         public const float MaximoPorDescarga = 3f;
         public static bool SeTapa(float metros) => metros > MaximoPorDescarga;
 
-        public Material materialAgua;
-        public float radioAgua = 0.13f;
+        [Tooltip("El agua de la taza y la que escurre del borde")]
+        public Material superficie, corriente;
         public string zona;
         [Tooltip("Grabación de una descarga real (CC0)")]
         public AudioClip descarga;
@@ -33,12 +32,15 @@ namespace Nbp
 
         readonly List<PedazoPapel> papeles = new();
         AudioSource sonido;
+        AguaTaza agua;
 
         public Vector3 Punto => transform.position;
         public string Zona => zona;
         public bool Sucio => true;
         public Motivo? Queja => null;
-        public bool ALaVista => Tapado;
+        public bool ALaVista => Tapado || PorDescargar > 0;
+        /// Cuántas veces hay que jalarle para que se vaya lo que quedó.
+        public int PorDescargar { get; private set; }
 
         void Start()
         {
@@ -48,6 +50,7 @@ namespace Nbp
             sonido.maxDistance = 14f;
             sonido.playOnAwake = false;
             Evidencias.Agregar(this);
+            if (!descompuesto) agua = AguaTaza.Crear(transform, superficie, corriente);
         }
 
         void OnDestroy()
@@ -57,15 +60,18 @@ namespace Nbp
         }
 
         public override bool Disponible => !Descargando;
-        public override string Accion => "Jalar la palanca";
-        public override Gesto Gesto => Gesto.JalarPalanca;
+        bool Urge => Diarrea.Activa && !descompuesto && !Tapado;
+        public override string Accion => Urge ? "¡Siéntate ya!" : "Jalar la palanca";
+        public override Gesto Gesto => Urge ? Gesto.Ninguno : Gesto.JalarPalanca;
         public override Vector3? PuntoGesto => palanca != null ? palanca.position : null;
-        public override string Accion2 => !Descargando && papeles.Count > 0 ? "Sacar el papel" : null;
-        public override Gesto Gesto2 => Gesto.Tomar;
+        public override string Accion2 => Descargando ? null : papeles.Count > 0 ? "Sacar el papel" : SePuedeUsar ? "Usar la taza" : null;
+        bool SePuedeUsar => !descompuesto && !Tapado && PorDescargar == 0 && VidaMaestra.I != null && (VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Pipi) || VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Popo));
+        public override Gesto Gesto2 => papeles.Count > 0 ? Gesto.Tomar : Gesto.Ninguno;
         public string AccionPapel => descompuesto ? null : "Echarlo a la taza";
 
         public override void Usar(Manos manos)
         {
+            if (Urge) { Usarla(); return; }
             sonido.PlayOneShot(Sonidos.Palanca(), 0.6f);
             if (descompuesto) { Hud.I?.Aviso("No sirve. Hay que echarle agua con la cubeta."); Debug.Log($"[NBP] mueble: {name} descompuesto"); return; }
             if (Tapado) { Hud.I?.Aviso("Está tapado. Lo tiene que destapar la intendenta."); return; }
@@ -76,14 +82,23 @@ namespace Nbp
         /// Mete la mano y saca el último papel, ya mojado.
         public override void Usar2(Manos manos)
         {
-            if (papeles.Count == 0) return;
+            if (papeles.Count == 0) { Usarla(); return; }
             var p = papeles[papeles.Count - 1];
             papeles.RemoveAt(papeles.Count - 1);
             p.SalirDeTaza();
             p.transform.position = manos.PuntoCarga;
             manos.Tomar(p.Agarrable);
+            if (p.Sucio) ManosSucias.Ensuciar(p.Registro.estado, 0.08f);
             Debug.Log($"[NBP] papel: sacado de {name}, mojado");
         }
+
+        void Usarla() => Cuerpo.I.UsarTaza(enorme =>
+        {
+            PorDescargar = enorme ? 2 : 1;
+            agua.Tenir(enorme ? new Color(0.30f, 0.18f, 0.08f, 0.93f) : new Color(0.72f, 0.60f, 0.18f, 0.78f));
+            Hud.I?.Aviso(enorme ? "¡Por poco! Jálale… dos veces." : "Qué alivio. Ahora jálale.");
+            Debug.Log($"[NBP] mueble: {name} usado · hay que jalarle {PorDescargar}");
+        });
 
         public void Recibir(PedazoPapel p)
         {
@@ -119,6 +134,7 @@ namespace Nbp
         public void Limpiar()
         {
             Tapado = false;
+            PorDescargar = Mathf.Min(PorDescargar, 1);
             foreach (var p in papeles.ToArray()) p.Desaparecer(porLaMaestra: false);
             papeles.Clear();
             StartCoroutine(Descargar());
@@ -132,32 +148,36 @@ namespace Nbp
             sonido.PlayOneShot(descarga, 1f);
             Debug.Log($"[NBP] mueble: {name} descarga {Descargas}");
 
-            // remolino: un disco de agua que gira y se hace chiquito
-            var remolino = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Destroy(remolino.GetComponent<Collider>());
-            remolino.name = "remolino";
-            SceneManager.MoveGameObjectToScene(remolino, gameObject.scene);
-            remolino.transform.position = transform.position + Vector3.up * 0.004f;
-            remolino.GetComponent<Renderer>().sharedMaterial = materialAgua;
-            float t = 0;
-            while (t < 2.6f)
+            agua.Descargar();
+            var desde = papeles.Select(p => p.transform.position - transform.position).ToArray();
+            float t = 0, vuelta = 0;
+            while (t < AguaTaza.Seco)
             {
                 t += Time.deltaTime;
-                float r = radioAgua * 2f * Mathf.Lerp(1f, 0.25f, t / 2.6f);
-                remolino.transform.localScale = new Vector3(r, 0.004f, r * 1.2f);
-                remolino.transform.Rotate(0, 540f * Time.deltaTime, 0, Space.World);
-                foreach (var p in papeles)
+                float giro = AguaTaza.Giro(t), traga = Mathf.InverseLerp(AguaTaza.Traga - 0.25f, AguaTaza.Seco - 0.1f, t);
+                vuelta += (60f + 560f * giro) * Time.deltaTime;
+                for (int i = 0; i < papeles.Count && i < desde.Length; i++)
                 {
-                    p.transform.Rotate(0, 420f * Time.deltaTime, 0, Space.World);
-                    p.transform.position += Vector3.down * (0.03f * Time.deltaTime);
-                    p.Encoger(Mathf.Exp(-Time.deltaTime * (t > 0.8f ? 1.6f : 0f)));
+                    // el papel flota, se junta al centro dando vueltas y el sifón se lo lleva
+                    var p = papeles[i];
+                    float lejos = (0.030f + 0.012f * i) * (1f - 0.55f * giro) * (1f - traga);
+                    var d = Quaternion.Euler(0, vuelta + i * 97f, 0) * Vector3.forward * lejos;
+                    var meta = new Vector3(transform.position.x + d.x, agua.Superficie(lejos / 0.10f) + 0.006f * i - traga * 0.05f, transform.position.z + d.z);
+                    p.transform.position = Vector3.Lerp(transform.position + desde[i], meta, Mathf.Clamp01(t / 0.4f));
+                    p.transform.Rotate(0, (120f + 420f * giro) * Time.deltaTime, 0, Space.World);
+                    if (traga > 0f) p.Encoger(Mathf.Exp(-Time.deltaTime * 6f));
                 }
                 yield return null;
             }
-            Destroy(remolino);
             foreach (var p in papeles.ToArray()) p.Desaparecer(porLaMaestra: true);
             papeles.Clear();
-            yield return new WaitForSeconds(0.8f);            // el tanque se sigue llenando de fondo
+            if (PorDescargar > 0)
+            {
+                PorDescargar--;
+                if (PorDescargar == 0) { agua.Tenir(null); Evidencias.Resuelta(zona, porLaMaestra: true); }
+                else { agua.Tenir(new Color(0.45f, 0.32f, 0.16f, 0.85f)); Hud.I?.Aviso("Todavía queda. Jálale otra vez."); }
+            }
+            yield return new WaitForSeconds(AguaTaza.Lleno - AguaTaza.Seco - 1.5f);            // casi llena: ya se puede volver a jalar
             Descargando = false;
         }
     }

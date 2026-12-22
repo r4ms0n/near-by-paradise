@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Nbp
 {
-    public enum Motivo { Amarillo, Cafe, Embarrada }
+    public enum Motivo { Amarillo, Cafe, Embarrada, Manos }
 
     /// <summary>
     /// Quejas que le levantaron a la maestra en dirección. Mientras haya una pendiente tiene que ir a ver a la directora,
@@ -24,13 +24,14 @@ namespace Nbp
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void Olvidar() { pendientes.Clear(); Total = 0; }
 
-        public static string Situacion(Motivo m) => m switch { Motivo.Amarillo => "directora-amarillo", Motivo.Cafe => "directora-cafe", _ => "directora-embarrada" };
+        public static string Situacion(Motivo m) => m switch { Motivo.Amarillo => "directora-amarillo", Motivo.Cafe => "directora-cafe", Motivo.Manos => "directora-manos", _ => "directora-embarrada" };
 
         public static void Levantar(Motivo m, string lugar, string zona)
         {
             foreach (var q in pendientes) if (q.motivo == m && q.lugar == lugar) return;      // varias manchas en el mismo lugar son una sola queja
             pendientes.Enqueue(new Queja(m, lugar, zona));
             Total++;
+            VidaMaestra.I?.Queja();
             Debug.Log($"[NBP] queja {Total}: {m} en {lugar}");
             Avisar();
         }

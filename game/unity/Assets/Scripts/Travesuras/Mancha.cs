@@ -245,6 +245,7 @@ namespace Nbp
         public override void Usar(Manos manos)
         {
             tallada++;
+            ManosSucias.Ensuciar(Estado, 0.04f);              // tallarla también ensucia
             if (tallada < Tallones)
             {
                 var b = new MaterialPropertyBlock();
@@ -256,6 +257,7 @@ namespace Nbp
             }
             Desaparecer();
             Evidencias.Resuelta(Zona, porLaMaestra: true);
+            VidaMaestra.I?.Limpio();
         }
 
         void Desaparecer()

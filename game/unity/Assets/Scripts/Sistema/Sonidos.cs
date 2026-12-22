@@ -228,6 +228,7 @@ namespace Nbp
         {
             Escena.Amarillo => Grabado("chorrito") ?? Clip("chorrito", Chorrito, false),
             Escena.Cafe => Grabado("pujido") ?? Clip("pujido", Pujido, false),
+            Escena.Diarrea => Clip("diarrea", Suelta, false),
             Escena.Cambio => Grabado("cierre") ?? Clip("cambio", CambioDeRopa, false),
             Escena.Toalla => Clip("quitar_toalla", () =>
             {
@@ -298,6 +299,100 @@ namespace Nbp
             }
             return d;
         }
+
+        /// La emergencia: varios truenos encimados, burbujeo que va cediendo y goteo al final. De caricatura.
+        static float[] Suelta()
+        {
+            var d = new float[(int)(F * 4.2f)];
+            var azar = new System.Random(91);
+            foreach (var (t0, cual, v) in new[] { (0.15f, 0, 1f), (0.95f, 2, 0.9f), (1.55f, 1, 1f), (2.45f, 3, 0.7f) })
+            {
+                var p = GenerarPedo(cual % PedosGenerados);
+                for (int i = 0, o = (int)(t0 * F); i < p.Length && o + i < d.Length; i++) d[o + i] += p[i] * v;
+            }
+            Burbujas(d, azar, 0.3f, 3.4f, 150, 110f, 420f, 0.34f);
+            Burbujas(d, azar, 3.3f, 0.8f, 5, 300f, 620f, 0.5f);
+            return d;
+        }
+
+        /// Burbujas sueltas que suben de tono al reventar.
+        static void Burbujas(float[] d, System.Random azar, float desde, float dura, int cuantas, float grave, float agudo, float nivel)
+        {
+            for (int k = 0; k < cuantas; k++)
+            {
+                float u0 = Mathf.Pow((float)azar.NextDouble(), 1.4f), f = grave * Mathf.Pow(agudo / grave, (float)azar.NextDouble()), v = nivel * (0.3f + 0.7f * (float)azar.NextDouble()) * (1f - 0.6f * u0), fase = 0;
+                int o = (int)((desde + u0 * dura) * F), n = (int)(F * (0.03 + 0.05 * azar.NextDouble()));
+                for (int i = 0; i < n && o + i < d.Length; i++)
+                {
+                    float u = i / (float)n;
+                    fase += f * (1f + 0.7f * u) / F;
+                    d[o + i] += Mathf.Sin(fase * 2 * Mathf.PI) * Mathf.Exp(-u * 4f) * Mathf.Clamp01(u * 14f) * v;
+                }
+            }
+        }
+
+        public const int VariantesTripas = 3;
+
+        /// Tripas que gruñen: un quejido grave que sube y baja, con burbujeo.
+        public static AudioClip Tripas(int cual) => Clip($"tripas_{cual}", () =>
+        {
+            float seg = 1.3f + cual * 0.25f, fase = 0, tiembla = 0;
+            var d = new float[(int)(F * seg)];
+            var azar = new System.Random(92 + cual);
+            var panza = new Pasabanda(); panza.Ajustar(210f + cual * 45f, 1.6f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)F, u = t / seg;
+                tiembla += ((float)(azar.NextDouble() * 2 - 1) - tiembla) * 0.004f;
+                fase += (72f + 58f * Mathf.Sin(u * Mathf.PI * (1.3f + cual * 0.6f)) + 900f * tiembla) / F;
+                float pulso = Mathf.Pow(Mathf.Repeat(fase, 1f), 3f) * 2f - 0.5f;
+                d[i] = panza.Paso(pulso) * Mathf.Sin(u * Mathf.PI) * (0.55f + 0.45f * Mathf.Sin(t * 2 * Mathf.PI * (9f + 5f * u)));
+            }
+            Burbujas(d, azar, 0.15f, seg - 0.35f, 14, 130f, 380f, 0.30f);
+            return d;
+        }, false);
+
+        /// Tres mordidas crujientes con la boca cerrada.
+        public static AudioClip Masticar() => Clip("masticar", () =>
+        {
+            var d = new float[(int)(F * 0.62f)];
+            var azar = new System.Random(96);
+            var boca = new Pasabanda(); boca.Ajustar(1150f, 1.1f);
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = Mathf.Repeat(i / (float)F, 0.2f), cruje = azar.NextDouble() < 0.10 ? 1f : 0.16f;
+                d[i] = boca.Paso((float)(azar.NextDouble() * 2 - 1) * cruje) * Mathf.Clamp01(t / 0.012f) * Mathf.Exp(-t * 17f);
+            }
+            return d;
+        }, false);
+
+        /// Un trago: «glup».
+        public static AudioClip Tragar() => Clip("tragar", () =>
+        {
+            var d = new float[(int)(F * 0.42f)];
+            foreach (var (t0, f, v) in new[] { (0.02f, 210f, 1f), (0.19f, 165f, 0.8f) })
+            {
+                float fase = 0;
+                for (int i = 0, o = (int)(t0 * F); i < F * 0.17f && o + i < d.Length; i++)
+                {
+                    float u = i / (F * 0.17f);
+                    fase += f * (1f + 1.5f * u * u) / F;
+                    d[o + i] += Mathf.Sin(fase * 2 * Mathf.PI) * Mathf.Sin(u * Mathf.PI) * Mathf.Exp(-u * 1.5f) * v;
+                }
+            }
+            return d;
+        }, false);
+
+        /// Caja registradora: el cajón y dos campanitas.
+        public static AudioClip Caja() => Clip("caja", () =>
+        {
+            var d = new float[(int)(F * 0.8f)];
+            var azar = new System.Random(97);
+            Golpe(d, 0.01f, 0.7f, new[] { (420f, 80f, 0.8f), (1300f, 130f, 0.4f) }, 0.5f, azar);
+            Golpe(d, 0.13f, 0.8f, new[] { (2093f, 9f, 0.6f), (4186f, 14f, 0.25f) }, 0.05f, azar);
+            Golpe(d, 0.24f, 0.9f, new[] { (2637f, 7f, 0.6f), (5274f, 12f, 0.25f) }, 0.05f, azar);
+            return d;
+        }, false);
 
         /// Un cierre que baja, tela, y otro cierre que sube.
         static float[] CambioDeRopa()

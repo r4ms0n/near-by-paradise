@@ -27,6 +27,7 @@ namespace Nbp
 
         protected override string Nombre => "Intendenta";
         protected override string SituacionPedo => "intendenta-pedo";
+        protected override string SituacionManos => "intendenta-manos";
         public bool EnTurno => rutina != null;
         public int Limpiadas { get; private set; }
 

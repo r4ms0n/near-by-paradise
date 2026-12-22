@@ -144,7 +144,11 @@ namespace Nbp
         float tinta = TintaLlena;
         public bool SePuedeEmbarrar => Embarrable;
         public Mancha EmpezarEmbarre(RaycastHit donde) => Mancha.Empezar(Datos.cafe ? EstadoPapel.Popo : EstadoPapel.Pipi, Datos.materiales, donde, 0.13f);
-        public bool Gastar(float metros) => (tinta -= metros) > 0f;
+        public bool Gastar(float metros)
+        {
+            ManosSucias.Ensuciar(Datos.cafe ? EstadoPapel.Popo : EstadoPapel.Pipi, metros * ManosSucias.PorMetro);
+            return (tinta -= metros) > 0f;
+        }
 
         public void TerminarEmbarre(Mancha m)
         {
@@ -190,15 +194,16 @@ namespace Nbp
         public void Ensuciar(EstadoPapel como)
         {
             if (Ocupacion.HayNinos(Ocupacion.Ahora(Sala))) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }
-            if (Datos.Tiene(como)) return;
-            Disimulo.I.Hacer(Cuerpo.De(como), () => { Manchar(como); Hud.I?.Aviso("¡Qué cochina, maestra!", 1.8f); });
+            if (Datos.Tiene(como) || !VidaMaestra.Puede(como)) return;
+            Disimulo.I.Hacer(Cuerpo.De(como), () => { Manchar(como, VidaMaestra.Gastar(como, Gasto.Prenda)); Hud.I?.Aviso("¡Qué cochina, maestra!", 1.8f); });
         }
 
-        public void Manchar(EstadoPapel como)
+        public void Manchar(EstadoPapel como, float cuanto = 0.5f)
         {
             if (Datos.Tiene(como)) return;
             Datos.Manchar(como);
-            tinta = TintaLlena;
+            tinta = TintaLlena * Mathf.Lerp(0.5f, 1.5f, cuanto);
+            ManosSucias.Ensuciar(como, 0.10f);
             PonerMancha(como);
             Debug.Log($"[NBP] prenda: {Nombre} con {Datos.Colores}");
         }
@@ -220,6 +225,7 @@ namespace Nbp
         public void Limpiar()
         {
             string zona = Zona;
+            if (Sucio && !Vigilancia.I.Descubierta(this)) VidaMaestra.I?.Impune(enorme: false);
             PrendaColgada.Devolver(Datos.id);
             Todas.Remove(this);
             Evidencias.Quitar(this);

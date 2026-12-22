@@ -10,7 +10,10 @@ namespace Nbp
     public class Necesidad : Interactuable, IEvidencia
     {
         public static readonly List<Necesidad> Todas = new();
-        const int Tallones = 3;
+        int tallones = 3;
+        float escala = 1f;
+        /// Accidente de diarrea: mucho más grande y más difícil de quitar.
+        public bool Enorme { get; private set; }
 
         public EstadoPapel Estado { get; private set; }
         public string Zona { get; private set; }
@@ -25,25 +28,33 @@ namespace Nbp
         /// Cuántas cargas de papel alcanza: cada una embarra unos 3 m, y lo del piso se va achicando.
         public const int Cargas = 5;
         public int Queda { get; private set; } = Cargas;
+        int cargas = Cargas;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Olvidar() => Todas.Clear();
 
         /// Se crea en la escena principal: sigue ahí aunque te alejes.
-        public static Necesidad Crear(EstadoPapel estado, MaterialesPapel materiales, Vector3 punto)
+        /// cuanto = de 0 a 1, según lo que traía acumulado.
+        public static Necesidad Crear(EstadoPapel estado, MaterialesPapel materiales, Vector3 punto, float cuanto = 0.5f, bool enorme = false)
         {
             var go = new GameObject("necesidad", typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetPositionAndRotation(punto + Vector3.up * 0.004f, Quaternion.Euler(0, Random.Range(0f, 360f), 0));
             var n = go.AddComponent<Necesidad>();
             n.Estado = estado;
+            n.Enorme = enorme;
+            n.escala = enorme ? 1.5f : Mathf.Lerp(0.65f, 1.35f, cuanto);
+            n.tallones = enorme ? 8 : Mathf.RoundToInt(Mathf.Lerp(2f, 4f, cuanto));
+            n.cargas = n.Queda = enorme ? 9 : Mathf.RoundToInt(Mathf.Lerp(3f, 7f, cuanto));
+            go.transform.localScale = Vector3.one * n.escala;
             n.materiales = materiales;
             n.Zona = GestorZonas.I != null ? GestorZonas.I.ZonaEn(punto) : "";
             n.malla = new Mesh { name = "necesidad" };
-            if (estado == EstadoPapel.Popo) Pedazos(n.malla, Random.Range(1, 1 << 20)); else Charquito(n.malla);
+            if (estado == EstadoPapel.Popo) Pedazos(n.malla, Random.Range(1, 1 << 20), enorme); else Charquito(n.malla);
             go.GetComponent<MeshFilter>().sharedMesh = n.malla;
             var r = go.GetComponent<MeshRenderer>();
             r.sharedMaterial = estado == EstadoPapel.Popo ? materiales.trozo : materiales.charquito;
             if (estado != EstadoPapel.Popo) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (enorme) n.Encharcar();
             var col = go.AddComponent<BoxCollider>();
             col.isTrigger = true;
             col.center = new Vector3(0, 0.06f, 0);
@@ -53,18 +64,37 @@ namespace Nbp
             return n;
         }
 
+        /// Debajo del accidente, el charco: el mismo de lo amarillo, teñido y más ancho.
+        void Encharcar()
+        {
+            charco = new Mesh { name = "charco" };
+            Charquito(charco);
+            var go = new GameObject("charco", typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(transform, false);
+            go.transform.localScale = new Vector3(1.25f, 1f, 1.25f);
+            go.GetComponent<MeshFilter>().sharedMesh = charco;
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = materiales.charquito;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var b = new MaterialPropertyBlock();
+            b.SetColor("_BaseColor", new Color(0.46f, 0.30f, 0.20f, 1f));
+            r.SetPropertyBlock(b);
+        }
+
+        Mesh charco;
+
         /// Pedazos sueltos e irregulares, unos junto a otros: nada de espiral. Cada vez salen distintos.
-        static void Pedazos(Mesh m, int semilla)
+        static void Pedazos(Mesh m, int semilla, bool enorme)
         {
             const int anillos = 8, gajos = 10;
             var azar = new System.Random(semilla);
             float R(float a, float b) => a + (float)azar.NextDouble() * (b - a);
             var v = new List<Vector3>(); var t = new List<int>();
-            int cuantos = azar.Next(6, 10);
+            int cuantos = enorme ? azar.Next(16, 21) : azar.Next(6, 10);
             for (int k = 0; k < cuantos; k++)
             {
                 // los primeros son los grandes y quedan al centro; los demás, migajas regadas alrededor
-                float grande = k < 3 ? R(0.026f, 0.036f) : R(0.010f, 0.020f), largo = R(1.0f, 1.9f), lejos = k < 3 ? 0.045f : R(0.05f, 0.13f), a = k * 2.4f + R(-0.5f, 0.5f);
+                float grande = k < 3 ? R(0.026f, 0.036f) : R(0.010f, 0.020f), largo = R(1.0f, 1.9f), lejos = k < 3 ? 0.045f : R(0.05f, enorme ? 0.24f : 0.13f), a = k * 2.4f + R(-0.5f, 0.5f);
                 var centro = new Vector3(Mathf.Cos(a) * lejos, grande * 0.72f, Mathf.Sin(a) * lejos);
                 var giro = Quaternion.Euler(R(-14f, 14f), R(0f, 360f), 0);
                 float f1 = R(0f, 6f), f2 = R(0f, 6f), f3 = R(0f, 6f);
@@ -102,6 +132,7 @@ namespace Nbp
             Todas.Remove(this);
             Evidencias.Quitar(this);
             if (malla != null) Destroy(malla);
+            if (charco != null) Destroy(charco);
         }
 
         /// El papel del bolso no se acaba mientras quede algo en el piso.
@@ -124,7 +155,7 @@ namespace Nbp
         {
             if (Queda <= 0) return false;
             Queda--;
-            transform.localScale = Vector3.one * Mathf.Lerp(0.3f, 1f, Queda / (float)Cargas);
+            transform.localScale = Vector3.one * (escala * Mathf.Lerp(0.3f, 1f, Queda / (float)cargas));
             if (Queda == 0) { Hud.I?.Aviso("Ya recogiste todo lo del piso."); Quitar(false); }
             return true;
         }
@@ -135,9 +166,11 @@ namespace Nbp
         public override void Usar(Manos manos)
         {
             tallada++;
-            transform.localScale *= 0.72f;
-            if (tallada < Tallones) { Hud.I?.Aviso("Sigue limpiando…", 1.2f); return; }
+            ManosSucias.Ensuciar(Estado, 0.06f);
+            transform.localScale = Vector3.one * (escala * Mathf.Lerp(1f, 0.4f, tallada / (float)tallones));
+            if (tallada < tallones) { Hud.I?.Aviso("Sigue limpiando…", 1.2f); return; }
             Quitar(true);
+            VidaMaestra.I?.Limpio();
         }
 
         void Quitar(bool porLaMaestra)
@@ -148,6 +181,10 @@ namespace Nbp
             Destroy(gameObject);
         }
 
-        public void Limpiar() => Quitar(false);
+        public void Limpiar()
+        {
+            if (!Vigilancia.I.Descubierta(this)) VidaMaestra.I?.Impune(Enorme);
+            Quitar(false);
+        }
     }
 }

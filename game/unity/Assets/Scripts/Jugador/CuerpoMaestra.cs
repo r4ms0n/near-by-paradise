@@ -18,6 +18,7 @@ namespace Nbp
 
         protected override string Nombre => "Maestra";
         protected override string SituacionPedo => null;
+        protected override bool Sentada => Sentarse.I != null && Sentarse.I.Sentada;
 
         protected override void Awake()
         {
@@ -33,7 +34,7 @@ namespace Nbp
         protected override void Update()
         {
             var v = cc.velocity;
-            caminando = new Vector2(v.x, v.z).magnitude > 0.3f;
+            caminando = !Sentada && new Vector2(v.x, v.z).magnitude > 0.3f;
         }
 
         void Mostrar(bool si) { foreach (var r in dibujos) r.enabled = si; }

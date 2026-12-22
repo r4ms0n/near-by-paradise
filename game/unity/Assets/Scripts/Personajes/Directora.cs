@@ -19,6 +19,7 @@ namespace Nbp
 
         protected override string Nombre => "Directora";
         protected override string SituacionPedo => "directora-pedo";
+        protected override string SituacionManos => "directora-manos";
         protected override bool Sentada => true;
 
         protected override void Awake()
@@ -58,8 +59,16 @@ namespace Nbp
             yield return new WaitForSeconds(Mathf.Max(4.5f, dura + 0.5f));
             asco = 0;
             bool sigue = Evidencias.ALaVista(q.zona).Any(e => e.Queja == q.motivo);
-            Decir(sigue ? "directora-limpie" : "directora-ya");
-            if (sigue) Evidencias.Imponer(q.zona);
+            if (ManosSucias.Hay)                       // con las manos así, primero que se las lave
+            {
+                Decir("directora-lavese");
+                Consecuencias.Imponer("Lávate las manos", Consecuencias.Manos);
+            }
+            else
+            {
+                Decir(sigue ? "directora-limpie" : "directora-ya");
+                if (sigue) Evidencias.Imponer(q.zona);
+            }
             yield return new WaitForSeconds(3f);
             rutina = null;
         }

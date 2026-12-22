@@ -242,6 +242,31 @@ namespace Nbp
                 "Lo voy a anotar, maestra. Con hora y todo.",
                 "¡Abra esa puerta! ¡Y la ventana también!",
             },
+            ["directora-manos"] = new[]
+            {
+                "Enséñeme las manos, maestra. No, mejor no me las enseñe.",
+                "¿Y con esas manos reparte usted el lonche?",
+                "Eso que trae en las uñas no es plastilina, ¿verdad?",
+                "No me salude de mano, maestra. Ni hoy ni nunca.",
+                "Ya sé quién fue. Traigo la prueba enfrente… y la estoy oliendo.",
+            },
+            ["directora-lavese"] = new[]
+            {
+                "¡Primero lávese! Con jabón. Dos veces.",
+                "Al lavabo, maestra. Y no toque la perilla.",
+            },
+            ["ivette-manos"] = new[]
+            {
+                "¡Maestra, sus manos! ¡No me toque ningún libro!",
+                "¿Qué trae en las manos? ¡Ay, no, no me diga!",
+                "Huele… ¿es usted? ¡Son sus manos!",
+            },
+            ["intendenta-manos"] = new[]
+            {
+                "¡Ajá! ¡Con que era usted, maestra!",
+                "¡Mire nada más esas manos! ¡Y yo tallando paredes!",
+                "El jabón está ahí para usarse, maestra.",
+            },
             ["directora-limpie"] = new[]
             {
                 "Ahora vaya y límpielo. Y no quiero ver ni la sombra.",

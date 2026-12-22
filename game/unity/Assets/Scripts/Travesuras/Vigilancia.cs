@@ -27,7 +27,7 @@ namespace Nbp
         /// La encontró un personaje: ya no la «encuentra» nadie más.
         public void Marcar(IEvidencia e) => descubiertas.Add(e);
 
-        /// ¿La acusan? Si la vieron, siempre; si es anónima, nunca; lo demás, casi siempre.
+        /// ¿La acusan? Si la vieron, siempre; si es anónima, nunca (a menos que ande con las manos sucias: sola se delata); lo demás, casi siempre.
         public static bool LaAcusan(bool anonima, bool vista, double dado, float sensibilidad) =>
             vista || (!anonima && dado < SabenQuien * Mathf.Max(1f, sensibilidad));
 
@@ -50,7 +50,7 @@ namespace Nbp
                 descubiertas.Add(e);
                 string lugar = sala?.nombre ?? "el patio";
                 Debug.Log($"[NBP] descubierto: {e.Queja} en {lugar} por {gente}");
-                if (LaAcusan(e.Anonima, e.VistaEnElActo, azar.NextDouble(), GestorTravesuras.I.sensibilidad))
+                if (LaAcusan(e.Anonima && !ManosSucias.Hay, e.VistaEnElActo, azar.NextDouble(), GestorTravesuras.I.sensibilidad))
                 {
                     Hud.I?.Aviso($"¡Encontraron lo que dejaste! ({lugar})");
                     Quejas.Levantar(e.Queja.Value, lugar, e.Zona);

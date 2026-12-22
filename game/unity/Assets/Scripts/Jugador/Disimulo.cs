@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Nbp
 {
-    public enum Escena { Amarillo, Cafe, Cambio, Limpieza, Toalla }
+    public enum Escena { Amarillo, Cafe, Cambio, Limpieza, Toalla, Diarrea }
 
     /// <summary>
     /// Lo que la maestra hace sin que se vea: en vez de poner la pantalla negra, la cámara se va con ella a otra parte. En la travesura
@@ -34,7 +34,7 @@ namespace Nbp
         /// Cuánto dura y en qué momento «ya pasó» (0 a 1).
         public static (float dura, float momento) Tiempos(Escena e) => e switch
         {
-            Escena.Amarillo => (3.0f, 0.80f), Escena.Cafe => (3.2f, 0.72f), Escena.Cambio => (3.2f, 0.70f), _ => (1.8f, 0.6f),
+            Escena.Amarillo => (3.0f, 0.80f), Escena.Cafe => (3.2f, 0.72f), Escena.Cambio => (3.2f, 0.70f), Escena.Diarrea => (4.8f, 0.80f), _ => (1.8f, 0.6f),
         };
 
         /// <param name="mirar">Al cambiarse: primero la puerta y después el espejo.</param>
@@ -83,6 +83,10 @@ namespace Nbp
                     case Escena.Cafe:                     // a un lado, al otro, y el esfuerzo se le nota en la cabeza
                         metaPitch = -14f + Mathf.Sin(s * 31f) * 0.9f * Mathf.Clamp01(1.6f - s);
                         metaYaw = yaw0 + (s < 0.9f ? -52f : s < 1.9f ? 55f : 0f);
+                        break;
+                    case Escena.Diarrea:                  // al techo, apretando los ojos, con sacudidas que van cediendo
+                        metaPitch = -34f + Mathf.Sin(s * 29f) * 1.6f * Mathf.Clamp01(3.4f - s);
+                        metaYaw = yaw0 + Mathf.Sin(s * 1.3f) * 20f;
                         break;
                     case Escena.Cambio:                   // que nadie abra la puerta… y al espejo
                         if (t < momento) { if (puerta != null) (metaYaw, metaPitch) = Hacia(puerta.Value); metaPitch += Mathf.Sin(s * 5f) * 1.5f; }

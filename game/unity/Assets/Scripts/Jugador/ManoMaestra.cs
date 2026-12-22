@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Nbp
 {
-    public enum Gesto { Ninguno, Empujar, AbrirPuerta, JalarPalanca, Teclear, Presionar, Girar, Desenrollar, Cortar, Ensuciar, Lanzar, Tomar, Soltar, Frotar, Embarrar }
+    public enum Gesto { Ninguno, Empujar, AbrirPuerta, JalarPalanca, Teclear, Presionar, Girar, Desenrollar, Cortar, Ensuciar, Lanzar, Tomar, Soltar, Frotar, Embarrar, Comer }
 
     /// <summary>
     /// La mano derecha de la maestra en primera persona. Se asoma para hacer cada acción (jalar la palanca, teclear, abrir,
@@ -36,6 +36,9 @@ namespace Nbp
         Transform pivote;
         readonly List<Falange> falanges = new();
         Renderer[] dibujos;
+        /// La malla de la piel, para pintarle la mugre encima.
+        public SkinnedMeshRenderer Piel => modelo.GetComponentInChildren<SkinnedMeshRenderer>(true);
+        public void Agregar(Renderer r) { r.enabled = dibujos[0].enabled; System.Array.Resize(ref dibujos, dibujos.Length + 1); dibujos[^1] = r; }
         Renderer manga;
         Material piel;
 
@@ -56,7 +59,7 @@ namespace Nbp
         static float Duracion(Gesto g) => g switch
         {
             Gesto.Teclear => 1.5f, Gesto.Ensuciar => 1.5f, Gesto.Frotar => 0.9f, Gesto.Embarrar => 2.9f, Gesto.JalarPalanca => 0.95f, Gesto.AbrirPuerta => 0.85f,
-            Gesto.Desenrollar => 0.8f, Gesto.Girar => 0.8f, Gesto.Cortar => 0.6f, Gesto.Lanzar => 0.5f, _ => 0.55f,
+            Gesto.Desenrollar => 0.8f, Gesto.Girar => 0.8f, Gesto.Cortar => 0.6f, Gesto.Lanzar => 0.5f, Gesto.Comer => 0.8f, _ => 0.55f,
         };
 
         void Awake()
@@ -207,6 +210,7 @@ namespace Nbp
                     giro = 15;
                     extra = m < 0.35f ? new Vector3(0.05f, 0.10f, -0.22f) * (m / 0.35f) : Vector3.Lerp(new Vector3(0.05f, 0.10f, -0.22f), new Vector3(-0.04f, 0.06f, 0.10f), (m - 0.35f) / 0.4f);
                     break;
+                case Gesto.Comer: forma = Agarre; giro = 45; extra = new Vector3(-0.17f, 0.10f, -0.26f) * onda; break;      // a la boca
                 case Gesto.Ensuciar:
                     // baja fuera de cuadro con el papel y vuelve a subir
                     forma = Agarre;

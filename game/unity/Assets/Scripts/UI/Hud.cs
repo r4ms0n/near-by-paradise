@@ -19,7 +19,7 @@ namespace Nbp
         Button botonAccion, botonLanzar, botonExtra, botonExtra2, botonCuerpo;
         readonly System.Collections.Generic.List<Button> menuCuerpo = new();
         float menuHasta;
-        Text textoAccion, textoExtra, textoExtra2, textoAviso, textoObjetivo, textoEstrellas, textoReloj, textoLugar;
+        Text textoAccion, textoExtra, textoExtra2, textoAviso, textoObjetivo, textoExpediente, textoReloj, textoLugar;
         GameObject panelAviso, panelObjetivo, panelVideo;
         RawImage imagenVideo;
         Text textoPausa;
@@ -32,6 +32,10 @@ namespace Nbp
         Text subtitulo;
         float subtituloHasta;
         GameObject panelLugar;
+        PanelLista lista;
+        Button botonExpediente;
+        /// El video, el menú o el expediente tapan la pantalla: mientras, no hay botones ni se camina.
+        bool Tapada => panelVideo.activeSelf || lista.Abierto;
 
         void Awake()
         {
@@ -51,33 +55,34 @@ namespace Nbp
             (botonExtra2.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonExtra2.transform, p)) ||
             (botonCuerpo.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonCuerpo.transform, p)) ||
             menuCuerpo.Exists(b => b.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)b.transform, p)) ||
-            panelVideo.activeSelf;
+            (botonExpediente.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonExpediente.transform, p)) ||
+            Tapada;
 
         void Update()
         {
             // botón de acción contextual
             bool disimula = Disimulo.I != null && Disimulo.I.Activo;          // mientras tanto, sin botones
-            var accion = panelVideo.activeSelf || disimula ? null : manos.TextoAccion;
+            var accion = Tapada || disimula ? null : manos.TextoAccion;
             botonAccion.gameObject.SetActive(accion != null);
             if (accion != null) textoAccion.text = accion;
-            botonLanzar.gameObject.SetActive(!panelVideo.activeSelf && manos.Cargando != null && !manos.Embarrando && !disimula);
-            var extra = panelVideo.activeSelf || disimula ? null : manos.TextoAccion2;
+            botonLanzar.gameObject.SetActive(!Tapada && manos.Cargando != null && !manos.Embarrando && !disimula);
+            var extra = Tapada || disimula ? null : manos.TextoAccion2;
             botonExtra.gameObject.SetActive(extra != null);
             if (extra != null) { textoExtra.text = extra; botonExtra.image.color = extra == Manos.Amarillo ? Amarillo : Graficos.Cielo; }
-            var extra2 = panelVideo.activeSelf || disimula ? null : manos.TextoAccion3;
+            var extra2 = Tapada || disimula ? null : manos.TextoAccion3;
             botonExtra2.gameObject.SetActive(extra2 != null);
             if (extra2 != null) textoExtra2.text = extra2;
 
             // el menú de travesuras se cierra solo
-            botonCuerpo.gameObject.SetActive(!panelVideo.activeSelf && !disimula);
-            bool abierto = Time.time < menuHasta && !panelVideo.activeSelf && !disimula;
+            botonCuerpo.gameObject.SetActive(!Tapada && !disimula);
+            bool abierto = Time.time < menuHasta && !Tapada && !disimula;
             foreach (var b in menuCuerpo) if (b.gameObject.activeSelf != abierto) b.gameObject.SetActive(abierto);
 
             // joystick: aparece donde se pone el dedo
             var e = Entrada.I;
             bool activo = e != null && e.JoystickActivo;
             baseJoystick.gameObject.SetActive(activo);
-            joystickGuia.gameObject.SetActive(!activo && !panelVideo.activeSelf);
+            joystickGuia.gameObject.SetActive(!activo && !Tapada);
             if (activo)
             {
                 float s = raiz.lossyScale.x;
@@ -91,7 +96,8 @@ namespace Nbp
             var pendiente = Consecuencias.Pendiente;
             panelObjetivo.SetActive(pendiente != null);
             if (pendiente != null) textoObjetivo.text = "Consecuencia: " + pendiente;
-            textoEstrellas.text = $"Estrellas: {Consecuencias.Estrellas}";
+            var ex = VidaMaestra.I != null ? VidaMaestra.I.Expediente : null;
+            if (ex != null) textoExpediente.text = $"${ex.dinero} · {ex.Rango}";
             var reloj = CicloDiaNoche.I != null ? CicloDiaNoche.I.Reloj : null;
             if (reloj != null) textoReloj.text = $"{reloj.NombreDia} {reloj.Texto} · {HorarioEscolar.Nombre(reloj.Periodo)}";
             var estado = Estado();
@@ -106,7 +112,10 @@ namespace Nbp
         {
             string traje = Vestuario.ConTraje ? (Vestuario.Traje.Sucia ? "Traje de baño sucio" : "Traje de baño") : null;
             string sucia = Cuerpo.I != null && Cuerpo.I.Sucia ? $"Sucia de {Cuerpo.I.Colores}: usa una toalla" : null;
-            return traje != null && sucia != null ? $"{traje} · {sucia}" : traje ?? sucia;
+            string manos = ManosSucias.Hay ? $"Manos sucias de {ManosSucias.Colores}: lávatelas" : null;
+            string todo = null;
+            foreach (var s in new[] { traje, sucia, manos }) if (s != null) todo = todo == null ? s : $"{todo} · {s}";
+            return todo;
         }
 
         /// Velo azul mientras tiene los ojos bajo el agua.
@@ -145,6 +154,58 @@ namespace Nbp
         void CerrarVideo()
         {
             panelVideo.SetActive(false);
+            controlador.Bloqueado = false;
+        }
+
+        // ------------------------------------------------------------ menú y expediente
+
+        /// La lista de la cafetería. Se queda abierta si no alcanzó el dinero.
+        public void AbrirMenu(Cafeteria barra)
+        {
+            int dinero = VidaMaestra.I.Expediente.dinero;
+            var filas = new System.Collections.Generic.List<PanelLista.Renglon>();
+            foreach (var p in Menu.EnVenta)
+                filas.Add(new PanelLista.Renglon
+                {
+                    titulo = $"{p.nombre} · ${p.precio}", detalle = p.Efecto, boton = "Comprar", apagado = p.precio > dinero,
+                    alTocar = () => { if (barra.Comprar(p)) CerrarPaneles(); },
+                });
+            Abrir($"Cafetería · traes ${dinero}", filas);
+        }
+
+        /// Rango, dinero y medallas: se abre al tocar el letrero del dinero.
+        public void AbrirExpediente()
+        {
+            var e = VidaMaestra.I.Expediente;
+            int faltan = Rangos.Faltan(e.puntos);
+            var filas = new System.Collections.Generic.List<PanelLista.Renglon>
+            {
+                new() { titulo = $"Maestra {e.Rango} · {e.puntos} puntos", detalle = $"Gana ${Rangos.Sueldo(e.Rango)} por día" + (faltan > 0 ? $" · le faltan {faltan} puntos para subir" : " · es el rango más alto") },
+            };
+            foreach (var m in Medallas.Todas)
+            {
+                bool ganada = e.Tiene(m.id);
+                filas.Add(new PanelLista.Renglon { titulo = ganada || !m.secreta ? m.nombre : "Medalla secreta", detalle = (ganada ? "Ganada · " : "") + (ganada || !m.secreta ? m.como : "Nadie sabe cómo se gana"), apagado = !ganada });
+            }
+            Abrir($"Expediente · ${e.dinero} · {Cuantos(e.diasTrabajados, "día")} · {Cuantos(e.quejasTotal, "queja")} · {Cuantos(Consecuencias.Estrellas, "estrella")}", filas);
+        }
+
+        static string Cuantos(int n, string que) => n == 1 ? $"1 {que}" : $"{n} {que}s";
+
+        void Abrir(string titulo, System.Collections.Generic.List<PanelLista.Renglon> filas)
+        {
+            if (Disimulo.I.Activo) return;
+            lista.Mostrar(titulo, filas);
+            controlador.Bloqueado = true;
+        }
+
+        public bool PanelAbierto => lista.Abierto;
+
+        public void CerrarPaneles()
+        {
+            if (panelVideo.activeSelf) CerrarVideo();
+            if (!lista.Abierto) return;
+            lista.Cerrar();
             controlador.Bloqueado = false;
         }
 
@@ -220,13 +281,16 @@ namespace Nbp
             subtitulo.enabled = false;
 
             panelAviso = Panel("Aviso", raiz, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(1100, 110), new Color(0.17f, 0.18f, 0.26f, 0.88f), out textoAviso, 36, Color.white).gameObject;
-            panelObjetivo = Panel("Objetivo", raiz, new Vector2(0, 1), new Vector2(380, -170), new Vector2(700, 120), Graficos.Crema, out textoObjetivo, 32, Graficos.Tinta).gameObject;
+            panelObjetivo = Panel("Objetivo", raiz, new Vector2(0, 1), new Vector2(730, -190), new Vector2(700, 110), Graficos.Crema, out textoObjetivo, 32, Graficos.Tinta).gameObject;
             Panel("Reloj", raiz, new Vector2(0, 1), new Vector2(250, -60), new Vector2(440, 80), Graficos.Crema, out textoReloj, 30, Graficos.Tinta);
-            panelEstado = Panel("Estado", raiz, new Vector2(0, 1), new Vector2(330, -275), new Vector2(600, 70), new Color(0.55f, 0.36f, 0.62f, 0.9f), out textoEstado, 27, Color.white).gameObject;
+            panelEstado = Panel("Estado", raiz, new Vector2(0, 1), new Vector2(695, -300), new Vector2(630, 92), new Color(0.55f, 0.36f, 0.62f, 0.9f), out textoEstado, 27, Color.white).gameObject;
             panelEstado.SetActive(false);
             panelLugar = Panel("Lugar", raiz, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(700, 100), new Color(1f, 0.79f, 0.24f, 0.92f), out textoLugar, 40, Graficos.Tinta).gameObject;
             panelLugar.SetActive(false);
-            Panel("Estrellas", raiz, new Vector2(1, 1), new Vector2(-170, -60), new Vector2(280, 80), Graficos.Crema, out textoEstrellas, 32, Graficos.Tinta);
+            botonExpediente = Boton("Expediente", raiz, new Vector2(1, 1), new Vector2(-190, -60), new Vector2(320, 80), Graficos.Crema, out textoExpediente, 32);
+            textoExpediente.color = Graficos.Tinta;
+            botonExpediente.onClick.AddListener(AbrirExpediente);
+            Barras.Crear(raiz);
 
             // video a pantalla completa
             var pv = Nuevo("Video", transform);
@@ -245,6 +309,7 @@ namespace Nbp
             tc.text = "Cerrar";
             cerrar.onClick.AddListener(CerrarVideo);
             panelVideo.SetActive(false);
+            lista = PanelLista.Crear(transform, CerrarPaneles);
         }
 
         static RectTransform Nuevo(string nombre, Transform padre)
@@ -254,7 +319,7 @@ namespace Nbp
             return (RectTransform)go.transform;
         }
 
-        static Image Imagen(string nombre, Transform padre, Sprite sprite, Color color)
+        internal static Image Imagen(string nombre, Transform padre, Sprite sprite, Color color)
         {
             var img = Nuevo(nombre, padre).gameObject.AddComponent<Image>();
             img.sprite = sprite;
@@ -263,14 +328,14 @@ namespace Nbp
             return img;
         }
 
-        static void Centrar(RectTransform rt, Vector2 ancla, Vector2 pos, Vector2 tam)
+        internal static void Centrar(RectTransform rt, Vector2 ancla, Vector2 pos, Vector2 tam)
         {
             rt.anchorMin = rt.anchorMax = ancla;
             rt.anchoredPosition = pos;
             rt.sizeDelta = tam;
         }
 
-        static Text Texto(Transform padre, int tam, Color color)
+        internal static Text Texto(Transform padre, int tam, Color color)
         {
             var t = Nuevo("Texto", padre).gameObject.AddComponent<Text>();
             t.font = Graficos.Fuente;
@@ -283,7 +348,7 @@ namespace Nbp
             return t;
         }
 
-        static Button Boton(string nombre, Transform padre, Vector2 ancla, Vector2 pos, Vector2 tam, Color color, out Text texto, int tamTexto)
+        internal static Button Boton(string nombre, Transform padre, Vector2 ancla, Vector2 pos, Vector2 tam, Color color, out Text texto, int tamTexto)
         {
             var img = Imagen(nombre, padre, tam.x == tam.y ? Graficos.Circulo() : Graficos.Redondeado(), color);
             if (tam.x != tam.y) img.type = Image.Type.Sliced;

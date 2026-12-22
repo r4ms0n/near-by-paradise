@@ -40,6 +40,11 @@ namespace Nbp
 
         public override Gesto Gesto => Gesto.Girar;
 
+        // con el agua abierta, se lava las manos
+        public override string Accion2 => Abierto && !regadera && ManosSucias.Hay && !ManosSucias.I.LavandoSe ? "Lavarte las manos" : null;
+        public override Gesto Gesto2 => Gesto.Frotar;
+        public override void Usar2(Manos manos) => ManosSucias.I.Lavar();
+
         public override void Usar(Manos manos)
         {
             if (descompuesto)

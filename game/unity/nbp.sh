@@ -17,7 +17,8 @@
 #   all      build + install + run
 #   prueba   corre un recorrido automático en el teléfono y muestra su log:
 #              nbp.sh prueba recorrido   (guarda una captura por parada en Builds/recorrido/)
-#              nbp.sh prueba muebles | papel | cuerpo | embarrar | intendenta | asco | correcciones | dianoche | travesura | tv | objetos | alberca | apagadores | toalla
+#              nbp.sh prueba muebles | papel | cuerpo | embarrar | intendenta | asco | correcciones | dianoche | travesura | tv | objetos | alberca | apagadores | toalla | manos | taza
+#                              vida | diarrea | dinero | guardado (con --es nbpSigue 1) | sentarse
 #            se le pueden pasar extras: nbp.sh prueba travesura --es nbpSens 2
 set -euo pipefail
 
@@ -79,12 +80,12 @@ EOF
            trap 'kill $lc 2>/dev/null' EXIT
            "$ADB" shell am start -n "$APP/com.unity3d.player.UnityPlayerGameActivity" --es nbpPrueba "$esc" "$@" >/dev/null
            tail -f "$log" | while true; do
-             if ! IFS= read -r -t 120 l; then echo "El teléfono dejó de responder (¿se bloqueó la pantalla?)."; break; fi
+             if ! IFS= read -r -t 120 l; then echo "El teléfono dejó de responder (¿se bloqueó la pantalla?)."; pkill -PIPE -P $$ -x tail; break; fi
              [[ "$l" == *"[NBP]"* ]] || continue
              echo "${l#*Unity   : }"
              case "$l" in
                *"prueba: captura "*) n="${l##*captura }"; n="${n//[^A-Za-z0-9_]/}"; "$ADB" exec-out screencap -p > "$caps/$n.png" ;;
-               *"prueba: termina"*) break ;;
+               *"prueba: termina"*) pkill -PIPE -P $$ -x tail; break ;;
              esac
            done
            [[ "$esc" == recorrido ]] && echo "Capturas en $caps" || true ;;

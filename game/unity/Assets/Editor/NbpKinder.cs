@@ -37,7 +37,7 @@ namespace Nbp.EditorTools
             ["direccion"] = ("Dirección", "administracion"),
             ["audiovisual"] = ("Sala audiovisual", "administracion"),
             ["sentencias"] = ("Cuarto de las sentencias", "sentencias"),
-            ["comedor"] = ("Comedor de maestros", "administracion"),
+            ["comedor"] = ("Cafetería", "administracion"),
             ["explanada"] = ("Explanada", ""),
             ["vestidor_maestras"] = ("Vestidor de maestras", "alberca"),
             ["vestidor_ninas"] = ("Vestidor de niñas", "alberca"),
@@ -121,6 +121,9 @@ namespace Nbp.EditorTools
             maestra.AddComponent<Vestuario>();
             maestra.AddComponent<Nado>();
             maestra.AddComponent<Disimulo>();
+            maestra.AddComponent<Sentarse>();
+            maestra.AddComponent<Diarrea>();
+            maestra.AddComponent<ManosSucias>().materiales = new[] { "pipi", "popo", "rojo" }.Select(MaterialMugre).ToArray();
             CuerpoEntero(maestra.transform, "maestra", traje: false);
             CuerpoEntero(maestra.transform, "maestra_traje", traje: true);
             cam.cullingMask = ~(1 << Capas.SoloEspejo);
@@ -161,6 +164,7 @@ namespace Nbp.EditorTools
             banco.grupos = BancoSonidos.Nombres.Select(q => new BancoSonidos.Grupo { nombre = q, clips = Grabaciones(q) }).Where(g => g.clips.Length > 0).ToArray();
             sistema.AddComponent<AmbienteSonoro>();
             sistema.AddComponent<Vigilancia>();
+            sistema.AddComponent<VidaMaestra>();
             maestra.AddComponent<Nbp.Cuerpo>().materiales = MaterialesDePapel();
             CrearIntendenta();
             var prueba = sistema.AddComponent<PruebaAutomatica>();
@@ -355,6 +359,7 @@ namespace Nbp.EditorTools
             Tele(T("tv_audiovisual"));
             Dvds();
             CrearDirectora();
+            CrearCafeteria();
             Marcar<BotonTimbre>(T("boton_timbre"), Vector3.zero, new Vector3(0.12f, 0.2f, 0.16f));
             var cubeta = T("objeto_cubeta").gameObject;
             var fisica = Cuerpo(cubeta, 0.8f);
@@ -363,6 +368,20 @@ namespace Nbp.EditorTools
             cubeta.AddComponent<Agarrable>().nombre = "la cubeta";
             Ambientar();
             return GuardarZona($"{Zonas}/Administracion.unity");
+        }
+
+        /// El menú se abre desde la vitrina o desde la caja; los platillos de la vitrina son las muestras de lo que se compra.
+        static void CrearCafeteria()
+        {
+            var muestras = Todos("comida_").Select(t => t.GetComponent<MeshFilter>()).ToArray();
+            foreach (var m in muestras) Object.DestroyImmediate(m.GetComponent<Collider>());
+            foreach (var p in Menu.EnVenta) T("comida_" + p.id);                    // avisa si falta alguna
+            Marcar<Cafeteria>(T("menu_cafeteria"), Vector3.zero, new Vector3(0.48f, 0.48f, 2.24f)).muestras = muestras;
+            var caja = Marcar<Cafeteria>(T("caja_cafeteria"), Vector3.zero, new Vector3(0.44f, 0.42f, 0.42f));
+            caja.muestras = muestras;
+            caja.texto = "Comprar en la caja";
+            var olvidada = T("comida_" + Menu.Olvidada);
+            Marcar<TortaOlvidada>(olvidada, new Vector3(0, 0.07f, 0), new Vector3(0.26f, 0.20f, 0.28f));
         }
 
         static string CrearSentencias()
@@ -438,6 +457,25 @@ namespace Nbp.EditorTools
             return m;
         }
 
+        /// Manchas sobre la piel de la mano: recorte por alfa, y cuánto cubre lo decide el corte.
+        static Material MaterialMugre(string como)
+        {
+            var m = NbpRebanada.Lit("Mugre " + como, "#FFFFFF", 1f, 0.45f);
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Texturas/Papel/mugre_{como}.png"));
+            // cada color cae en otro lado, para que se vean los dos si se juntan
+            m.SetTextureOffset("_BaseMap", como == "pipi" ? new Vector2(0.37f, 0.61f) : como == "rojo" ? new Vector2(0.71f, 0.23f) : Vector2.zero);
+            m.SetTextureScale("_BaseMap", Vector2.one * 20f);          // la piel trae 1.7 m por unidad de textura: así una mancha mide un par de centímetros
+            m.SetFloat("_AlphaClip", 1);
+            m.SetFloat("_Cutoff", 0.99f);
+            m.SetFloat("_Smoothness", 0.12f);                          // con brillo refleja el cielo y lo café se ve gris
+            m.SetFloat("_EnvironmentReflections", 0f);
+            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            m.EnableKeyword("_ALPHATEST_ON");
+            m.renderQueue = (int)RenderQueue.AlphaTest;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
         /// La mancha de la ropa va centrada en el pivote de la prenda (Blender da las coordenadas en metros).
         static Material MaterialTela(string como)
         {
@@ -476,8 +514,13 @@ namespace Nbp.EditorTools
         public static void Wc(Transform t, Material agua, string zona)
         {
             var w = Marcar<Inodoro>(t, new Vector3(0, 0.08f, 0.05f), new Vector3(0.46f, 0.75f, 0.7f));
-            w.materialAgua = agua;
-            w.radioAgua = 0.085f;
+            w.superficie = NbpRebanada.Lit("Agua taza", "#C4DAD8", 0.60f, 0.97f);
+            w.superficie.SetFloat("_Cull", (float)CullMode.Off);
+            EditorUtility.SetDirty(w.superficie);
+            // lo que escurre por la cerámica: una película tenue, no hilos blancos
+            w.corriente = NbpRebanada.Lit("Agua escurriendo", "#DCECEE", 0.20f, 0.98f);
+            w.corriente.SetFloat("_Cull", (float)CullMode.Off);
+            EditorUtility.SetDirty(w.corriente);
             w.zona = zona;
             w.descompuesto = t.name.EndsWith("_roto");
             w.palanca = T("jala_" + t.name.Substring("inodoro_".Length));
@@ -618,6 +661,7 @@ namespace Nbp.EditorTools
 
         public static void Ambientar()
         {
+            Asientos();
             foreach (var frente in Todos("reloj_").Where(t => t.name.EndsWith("_frente")))
             {
                 var n = frente.name.Substring(0, frente.name.Length - "_frente".Length);
@@ -648,6 +692,20 @@ namespace Nbp.EditorTools
                 p.luz = l;
             }
             Apagadores();
+        }
+
+        /// Un lugar para sentarse por cada punto «asiento_<nombre>_g<giro>» de Blender.
+        static void Asientos()
+        {
+            int n = 0;
+            foreach (var t in Todos("asiento_"))
+            {
+                var m = Regex.Match(t.name, @"_g(\d+)$");
+                if (!m.Success) throw new System.Exception($"El asiento «{t.name}» no dice hacia dónde ve");
+                Marcar<Asiento>(t, new Vector3(0, 0.08f, 0), new Vector3(0.42f, 0.26f, 0.42f)).giro = float.Parse(m.Groups[1].Value);
+                n++;
+            }
+            if (n > 0) Debug.Log($"[NBP] asientos en {modelo.name}: {n}");
         }
 
         /// Un apagador por cuarto: junta sus piezas fijas («static_material__cuarto»), sus lámparas, tubos y ventiladores.

@@ -31,7 +31,7 @@ namespace Nbp.EditorTools
         {
             var android = NamedBuildTarget.Android;
             PlayerSettings.companyName = "Near By Paradise";
-            PlayerSettings.productName = "Biblioteca NBP";
+            PlayerSettings.productName = "Kinder Anáhuac";
             PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.Android.bundleVersionCode = 1;
             PlayerSettings.SetApplicationIdentifier(android, AppId);

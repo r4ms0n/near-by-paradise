@@ -330,6 +330,21 @@ namespace Nbp
             return true;
         }
 
+        /// ¿Está presente y con quien pueda darse cuenta?
+        public bool PuedeNotar => testigo != null && testigo.enabled && SituacionManos != null;
+        public bool VeAlgo(Vector3 punto) => EnSuVista(punto);
+        /// Qué dice cuando le ve (o le huele) las manos sucias a la maestra. null = no le importa.
+        protected virtual string SituacionManos => null;
+
+        public void NotarManos(Vector3 donde)
+        {
+            Voltear(donde, 4f);
+            if (!Ocupada) asco = 0.8f;
+            CancelInvoke(nameof(YaPaso));
+            Invoke(nameof(YaPaso), 3f);
+            Decir(SituacionManos);
+        }
+
         void YaPaso() { if (!Ocupada) asco = 0f; }
         protected abstract string SituacionPedo { get; }
 

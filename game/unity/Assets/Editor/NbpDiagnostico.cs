@@ -50,6 +50,18 @@ namespace Nbp.EditorTools
             ("d_toallero", new(14.2f, 1.5f, -11.6f), new(14.2f, 1.1f, -10.1f)),
             ("d_vestidor", new(12.0f, 1.62f, -14.6f), new(9.2f, .9f, -15.4f)),
             ("d_escalerilla", new(17.6f, 1.62f, -14.6f), new(14.2f, -.4f, -17.2f)),
+            ("d_cafe_vitrina", new(24.0f, 1.55f, 10.2f), new(25.1f, 1.05f, 10.2f)),
+            ("d_cafe_comida", new(24.55f, 1.35f, 9.9f), new(25.05f, 1.0f, 9.9f)),
+            ("d_cafe_bebida", new(24.55f, 1.35f, 10.75f), new(25.05f, 1.0f, 10.75f)),
+            ("d_cafe_caja", new(24.0f, 1.55f, 12.3f), new(25.05f, 1.05f, 11.95f)),
+            ("d_cafe_menu", new(23.2f, 1.62f, 10.5f), new(26.8f, 1.95f, 10.5f)),
+            ("d_cafe_casilleros", new(23.0f, 1.6f, 13.4f), new(21.3f, 1.1f, 12.7f)),
+            ("d_cafe_olvidada", new(22.05f, 1.45f, 13.0f), new(21.3f, 1.2f, 13.04f)),
+            ("d_cafe_mesas", new(21.5f, 1.62f, 13.7f), new(25.5f, .7f, 15.4f)),
+            ("d_cafe_cocina", new(26.0f, 1.62f, 8.7f), new(26.3f, 1.0f, 11.6f)),
+            ("d_cafe_entrada", new(26.2f, 1.62f, 16.4f), new(21.4f, 1.1f, 11.2f)),
+            ("d_cafe_techo_afuera", new(17.0f, 6.5f, 21.5f), new(24f, 2.6f, 13f)),
+            ("d_gas_afuera", new(24.2f, 1.6f, 18.9f), new(26.0f, .9f, 17.2f)),
             ("d_estantes", new(-21.4f, 1.62f, -9.2f), new(-19.4f, 1.3f, -13.5f)),
         };
 
@@ -76,7 +88,7 @@ namespace Nbp.EditorTools
             {
                 if (filtro.Length > 0 && !filtro.Any(n.Contains)) { continue; }
                 float h = n.Contains("noche") ? 21f : 10f, luz = Sol.Luz(h);
-                bool dentro = !new[] { "entrada", "patio", "juegos", "pasillo", "noche", "explanada", "jardin", "afuera", "sentencias", "clave", "Teclear" }.Any(n.Contains);
+                bool dentro = !new[] { "entrada", "patio", "juegos", "pasillo", "noche", "explanada", "jardin", "afuera", "sentencias", "clave", "Teclear", "cafeteria_afuera" }.Any(n.Contains);
                 ciclo.sol.transform.rotation = luz > 0.1f ? Quaternion.Euler(Sol.Elevacion(h), Sol.Azimut(h), 0) : Quaternion.Euler(55, 35, 0);
                 ciclo.sol.intensity = luz > 0.1f ? 1.25f : 0.22f;
                 CicloDiaNoche.Ambiente(luz, 0f, dentro);

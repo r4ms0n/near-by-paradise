@@ -48,6 +48,7 @@ namespace Nbp
             if (Existe) { Hud.I.Aviso("Sigue limpiando…"); return; }
             tamano = 0;
             Actualizar();
+            VidaMaestra.I?.Limpio();
             if (Consecuencias.Cumplir(Consecuencias.Charco)) Ivette.I?.Decir("ivette-charco");
             else
             {

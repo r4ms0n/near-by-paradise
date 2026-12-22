@@ -24,6 +24,7 @@ namespace Nbp
 
         protected override string Nombre => "Ivette";
         protected override string SituacionPedo => "ivette-pedo";
+        protected override string SituacionManos => "ivette-manos";
         protected override float BrazoOcupado => 24f;
         public int Golpes { get; private set; }
         Vector3 Bano => ruta[ruta.Length - 1].position;
@@ -124,7 +125,7 @@ namespace Nbp
         {
             if (Vigilancia.I == null || Vigilancia.I.Descubierta(e)) return;
             Vigilancia.I.Marcar(e);
-            if (!laVio && !Vigilancia.LaAcusan(e.Anonima, e.VistaEnElActo, 0, 1f)) { Hud.I?.Aviso("Ivette lo encontró… pero no sabe de quién es."); return; }
+            if (!laVio && !Vigilancia.LaAcusan(e.Anonima && !ManosSucias.Hay, e.VistaEnElActo, 0, 1f)) { Hud.I?.Aviso("Ivette lo encontró… pero no sabe de quién es."); return; }
             Decir("ivette-queja");
             Quejas.Levantar(e.Queja.Value, "la biblioteca", Zona);
         }
