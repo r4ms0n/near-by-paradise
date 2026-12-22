@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Atajos del proyecto Unity del kinder 3D (Android).
 # Uso: game/unity/nbp.sh <comando>
-#   setup    configura el proyecto (Android, calidad, escena de prueba)
+#   setup    configura el proyecto (Android y niveles de calidad)
 #   escena   arma el kinder: escena principal y una escena por zona (después de exportar desde Blender)
+#   previa   renderiza las vistas del recorrido en la Mac, sin teléfono (Builds/previa/); acepta nombres: previa banos,salon
 #   test     corre las pruebas de Unity (EditMode)
 #   build    compila el APK (agrega --dev para build de desarrollo)
 #   install  instala el APK en el teléfono conectado por USB
@@ -28,14 +29,15 @@ mkdir -p "$LOGS"
 
 unity() {
   local log="$LOGS/$1.log"; shift
-  "$UNITY" -batchmode -nographics -projectPath "$HERE" -buildTarget Android "$@" -logFile "$log" || {
+  "$UNITY" -batchmode $([[ -n "${GRAFICOS:-}" ]] || echo -nographics) -projectPath "$HERE" -buildTarget Android "$@" -logFile "$log" || {
     echo "Unity falló. Últimas líneas de $log:"; grep -E "error CS|Exception|\[NBP\]" "$log" | tail -20; exit 1; }
   grep -E "\[NBP\]" "$log" || true
 }
 
 case "${1:-}" in
   setup)   unity setup -executeMethod Nbp.EditorTools.NbpSetup.ConfigureAll -quit ;;
-  escena)  unity escena -executeMethod Nbp.EditorTools.NbpKinder.Crear -quit ;;
+  escena)  GRAFICOS=1 unity escena -executeMethod Nbp.EditorTools.NbpKinder.Crear -quit ;;   # hornear la luz usa la GPU
+  previa)  shift; GRAFICOS=1 unity previa -executeMethod Nbp.EditorTools.NbpDiagnostico.Previa -nbpVistas "${1:-}" -quit; echo "$HERE/Builds/previa" ;;
   test)    "$UNITY" -batchmode -nographics -projectPath "$HERE" -runTests -testPlatform EditMode \
              -testResults "$LOGS/pruebas.xml" -logFile "$LOGS/pruebas.log" || true
            python3 - "$LOGS/pruebas.xml" <<'EOF'
@@ -57,11 +59,13 @@ EOF
   prueba)  shift; esc="${1:-recorrido}"; shift || true
            log="$LOGS/prueba-$esc.log"; caps="$HERE/Builds/recorrido"
            [[ "$esc" == recorrido ]] && rm -rf "$caps" && mkdir -p "$caps"
+           "$ADB" shell input keyevent KEYCODE_WAKEUP; "$ADB" shell wm dismiss-keyguard   # pantalla prendida y sin bloqueo
            "$ADB" shell am force-stop "$APP"; "$ADB" logcat -c
            "$ADB" logcat -s Unity:I > "$log" & lc=$!
            trap 'kill $lc 2>/dev/null' EXIT
            "$ADB" shell am start -n "$APP/com.unity3d.player.UnityPlayerGameActivity" --es nbpPrueba "$esc" "$@" >/dev/null
-           tail -f "$log" | while IFS= read -r l; do
+           tail -f "$log" | while true; do
+             if ! IFS= read -r -t 120 l; then echo "El teléfono dejó de responder (¿se bloqueó la pantalla?)."; break; fi
              [[ "$l" == *"[NBP]"* ]] || continue
              echo "${l#*Unity   : }"
              case "$l" in
@@ -70,5 +74,5 @@ EOF
              esac
            done
            [[ "$esc" == recorrido ]] && echo "Capturas en $caps" || true ;;
-  *)       sed -n '2,18p' "$0"; exit 1 ;;
+  *)       sed -n '2,19p' "$0"; exit 1 ;;
 esac

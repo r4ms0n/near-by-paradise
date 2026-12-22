@@ -18,6 +18,8 @@ namespace Nbp
         public float minutosRealesPorDia = 24f;
         [Tooltip("Hora con la que empieza el juego (7.83 = 7:50, poco antes de que suene el timbre de entrada)")]
         public float horaInicial = 7.83f;
+        [Tooltip("Cielo de foto (Skybox/Cubemap): se oscurece de noche y se pone naranja al atardecer")]
+        public Material cielo;
         public Renderer[] faroles;
         public Material farolApagado, farolEncendido;
 
@@ -28,8 +30,8 @@ namespace Nbp
         static readonly Color CieloDia = new(0.62f, 0.82f, 0.98f), CieloOcaso = new(0.98f, 0.68f, 0.48f), CieloNoche = new(0.05f, 0.07f, 0.16f);
         static readonly Color SolMediodia = new(1f, 0.96f, 0.88f), SolBajo = new(1f, 0.62f, 0.38f), Luna = new(0.62f, 0.72f, 1f);
 
-        /// Cuánto del sol llega dentro de los edificios.
-        public const float SolBajoTecho = 0.4f;
+        /// Lo usa el precalentador para preparar también los materiales de noche (sin sombras).
+        public static bool SinSombras { get; set; }
 
         Periodo ultimoPeriodo;
         bool farolesIniciados;
@@ -97,26 +99,21 @@ namespace Nbp
                 sol.shadows = LightShadows.None;
             }
 
+            if (SinSombras) sol.shadows = LightShadows.None;
+
             var cielo = Color.Lerp(Color.Lerp(CieloNoche, CieloDia, luz), CieloOcaso, ocaso * 0.65f);
             if (camara != null) camara.backgroundColor = cielo;
             RenderSettings.fogColor = cielo;
+            RenderSettings.reflectionIntensity = Mathf.Lerp(0.12f, 1f, luz);
+            if (this.cielo != null)
+            {
+                this.cielo.SetFloat("_Exposure", Mathf.Lerp(0.03f, 1.05f, luz));
+                var tinte = Color.Lerp(new Color(0.28f, 0.33f, 0.55f), new Color(0.5f, 0.5f, 0.5f), luz);
+                this.cielo.SetColor("_Tint", Color.Lerp(tinte, new Color(0.62f, 0.44f, 0.34f), ocaso * 0.6f));
+                RenderSettings.fogColor = Color.Lerp(cielo, new Color(0.72f, 0.8f, 0.88f) * Mathf.Max(0.08f, luz), 0.6f);
+            }
 
-            if (GestorZonas.I != null && GestorZonas.I.EnInterior)
-            {
-                // bajo techo: el sol solo entra un poco (los techos no proyectan sombra para ahorrar) y mandan las
-                // lámparas, que iluminan parejo y también el plafón; de noche un poco más tenue
-                sol.intensity *= SolBajoTecho;
-                float k = Mathf.Lerp(0.85f, 1f, luz);
-                RenderSettings.ambientSkyColor = new Color(1f, 0.97f, 0.9f) * 0.92f * k;
-                RenderSettings.ambientEquatorColor = new Color(0.98f, 0.92f, 0.82f) * 0.85f * k;
-                RenderSettings.ambientGroundColor = new Color(0.9f, 0.86f, 0.78f) * 0.8f * k;
-            }
-            else
-            {
-                RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.16f, 0.2f, 0.36f), new Color(0.78f, 0.86f, 0.98f) * 0.92f, luz);
-                RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.12f, 0.14f, 0.25f), Color.Lerp(new Color(0.95f, 0.9f, 0.8f) * 0.8f, CieloOcaso * 0.7f, ocaso * 0.5f), luz);
-                RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.07f, 0.08f, 0.12f), new Color(0.55f, 0.6f, 0.42f) * 0.6f, luz);
-            }
+            Ambiente(luz, ocaso, GestorZonas.I != null && GestorZonas.I.EnInterior);
 
             bool encender = luz < 0.35f;
             if (encender != FarolesEncendidos || !farolesIniciados)
@@ -125,6 +122,25 @@ namespace Nbp
                 FarolesEncendidos = encender;
                 if (faroles != null)
                     foreach (var r in faroles) if (r != null) r.sharedMaterial = encender ? farolEncendido : farolApagado;
+            }
+        }
+
+        /// Luz ambiente de lo que no va horneado. También la usa la vista previa del editor.
+        public static void Ambiente(float luz, float ocaso, bool interior)
+        {
+            if (interior)
+            {
+                // los cuartos traen su luz horneada; esto ilumina lo que se mueve (personas, pelotas, puertas)
+                RenderSettings.reflectionIntensity = 0.12f;
+                RenderSettings.ambientSkyColor = new Color(0.80f, 0.77f, 0.70f) * 0.75f;
+                RenderSettings.ambientEquatorColor = new Color(0.72f, 0.68f, 0.60f) * 0.62f;
+                RenderSettings.ambientGroundColor = new Color(0.52f, 0.48f, 0.42f) * 0.45f;
+            }
+            else
+            {
+                RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.16f, 0.2f, 0.36f), new Color(0.78f, 0.86f, 0.98f) * 0.92f, luz);
+                RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.12f, 0.14f, 0.25f), Color.Lerp(new Color(0.95f, 0.9f, 0.8f) * 0.8f, CieloOcaso * 0.7f, ocaso * 0.5f), luz);
+                RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.07f, 0.08f, 0.12f), new Color(0.55f, 0.6f, 0.42f) * 0.6f, luz);
             }
         }
     }

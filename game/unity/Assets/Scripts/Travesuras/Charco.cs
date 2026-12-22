@@ -46,7 +46,7 @@ namespace Nbp
             if (Existe) { Hud.I.Aviso("Sigue limpiando…"); return; }
             tamano = 0;
             Actualizar();
-            if (Consecuencias.Cumplir()) Rosi.I?.Decir("¡Gracias, maestra! Así sí da gusto.");
+            if (Consecuencias.Cumplir()) Ivette.I?.Decir("¡Gracias, maestra! Así sí da gusto.");
             else
             {
                 Consecuencias.GanarEstrella();

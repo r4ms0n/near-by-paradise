@@ -2,14 +2,14 @@ using UnityEngine;
 
 namespace Nbp
 {
-    /// <summary>Personaje que puede darse cuenta de las travesuras (Rosi; después el intendente y otros).</summary>
+    /// <summary>Personaje que puede darse cuenta de las travesuras (Ivette; después el intendente y otros).</summary>
     public class Testigo : MonoBehaviour
     {
         public Transform ojos;
         public float campoVision = 120f;
         public float alcanceVista = 14f;
         public float alcanceOido = 24f;
-        /// Hacia dónde mira el modelo (Rosi mira hacia su -z local).
+        /// Hacia dónde mira el modelo (Ivette mira hacia su -z local).
         public bool frenteInvertido = true;
 
         public System.Action<Deteccion, EventoTravesura> AlDetectar;

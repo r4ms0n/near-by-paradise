@@ -16,37 +16,32 @@ namespace Nbp.EditorTools
         public const string Mats = "Assets/Settings/Juego";
         static GameObject biblioteca;
 
-        /// Arma la biblioteca como zona del kinder: solo su contenido (modelo, Rosi, puertas, grifo, TV, objetos).
+        /// Arma la biblioteca como zona del kinder: solo su contenido (modelo, Ivette, puertas, grifo, TV, objetos).
         /// La maestra, la luz, la interfaz y los sistemas viven en la escena principal (NbpKinder).
-        public static string CrearZona(Vector3 ancla)
+        public static string CrearZona()
         {
             Directory.CreateDirectory(Mats);
             Directory.CreateDirectory(Path.GetDirectoryName(Escena));
-            var escena = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            // ---------------------------------------------------------- modelo (Blender ya lo pone en su lugar del kinder)
+            biblioteca = NbpKinder.Nueva("kinder_biblioteca");
 
-            // ---------------------------------------------------------- biblioteca (FBX de Blender)
-            biblioteca = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Modelos/biblioteca_pb.fbx"));
-            biblioteca.name = "Biblioteca";
-            biblioteca.transform.position = ancla;
-            foreach (var r in biblioteca.GetComponentsInChildren<Renderer>())
-                if (Regex.IsMatch(r.name, "muro|techo|lampara")) r.shadowCastingMode = ShadowCastingMode.Off;
-
-            // ---------------------------------------------------------- Rosi
-            var rosi = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Modelos/bibliotecaria.fbx"));
-            rosi.name = "Rosi";
+            // ---------------------------------------------------------- Ivette (persona realista de MPFB2)
+            var rosi = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Modelos/Personajes/ivette.fbx"));
+            rosi.name = "Ivette";
             var npc = T("npc_bibliotecaria").position;
             rosi.transform.position = new Vector3(npc.x, 0f, npc.z);   // en el piso (la tarima era solo de la demo web)
             var cap = rosi.AddComponent<CapsuleCollider>();
-            cap.center = new Vector3(0, 1f, 0); cap.height = 2f; cap.radius = 0.35f;
+            cap.center = new Vector3(0, 0.85f, 0); cap.height = 1.7f; cap.radius = 0.3f;
             rosi.AddComponent<Testigo>();
-            var r0 = rosi.AddComponent<Rosi>();
+            var r0 = rosi.AddComponent<Ivette>();
             r0.ruta = Enumerable.Range(0, 6).Select(i => T($"ruta_rosi_{i}")).ToArray();
             r0.jugador = null;   // se busca al arrancar: la maestra está en la escena principal
 
-            // ---------------------------------------------------------- puertas
-            Puerta("puerta_entrada_L", -100f, "la puerta");
-            Puerta("puerta_entrada_R", 100f, "la puerta");
-            Puerta("puerta_bano", 100f, "la puerta del baño");
+            // ---------------------------------------------------------- puertas (abren hacia su punto «_dentro»)
+            NbpKinder.PuertaHacia(T("puerta_entrada_L"), "la puerta");
+            NbpKinder.PuertaHacia(T("puerta_entrada_R"), "la puerta");
+            NbpKinder.PuertaHacia(T("puerta_bano"), "la puerta del baño");
+            NbpKinder.Ambientar();
 
             // ---------------------------------------------------------- grifo (travesura) y TV
             var grifoGo = T("grifo_bano").gameObject;
@@ -75,9 +70,7 @@ namespace Nbp.EditorTools
                 Objeto($"Cojin_{i}", PrimitiveType.Cube, p + new Vector3(i * 0.6f, 0, 0), new Vector3(0.5f, 0.18f, 0.45f), colores[(i + 4) % 6], "el cojín", 0.4f, null);
             Objeto("Cubeta", PrimitiveType.Cylinder, T("spawn_cubeta").position, new Vector3(0.34f, 0.18f, 0.34f), "#5BC17F", "la cubeta", 0.8f, null);
 
-            EditorSceneManager.SaveScene(escena, Escena);
-            Debug.Log("[NBP] Zona de la biblioteca lista: " + Escena);
-            return Escena;
+            return NbpKinder.GuardarZona(Escena);
         }
 
         public static PhysicsMaterial Rebote()
@@ -95,13 +88,6 @@ namespace Nbp.EditorTools
             var t = biblioteca.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name == nombre);
             if (t == null) throw new System.Exception($"No encontré «{nombre}» en el modelo de Blender");
             return t;
-        }
-
-        public static void Puerta(string nodo, float angulo, string nombre)
-        {
-            var p = T(nodo).gameObject.AddComponent<Puerta>();
-            p.anguloAbierta = angulo;
-            p.nombre = nombre;
         }
 
         public static GameObject Objeto(string nombre, PrimitiveType tipo, Vector3 pos, Vector3 escala, string color, string etiqueta, float masa, PhysicsMaterial material)

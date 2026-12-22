@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Nbp
 {
-    /// <summary>Si pisas el charco, dejas huellas mojadas unos pasos. Rosi puede seguirlas hasta ti.</summary>
+    /// <summary>Si pisas el charco, dejas huellas mojadas unos pasos. Ivette puede seguirlas hasta ti.</summary>
     public class Huellas : MonoBehaviour
     {
         public static Huellas I { get; private set; }

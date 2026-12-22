@@ -10,6 +10,9 @@ namespace Nbp
         public Material materialAgua;
         public float radioAgua = 0.13f;
 
+        [Tooltip("Clausurado: no baja el agua")]
+        public bool descompuesto;
+
         public bool Descargando { get; private set; }
         public int Descargas { get; private set; }
 
@@ -27,7 +30,12 @@ namespace Nbp
         public override bool Disponible => !Descargando;
         public override string Accion => "Jalar la cadena";
 
-        public override void Usar(Manos manos) => StartCoroutine(Descargar());
+        public override void Usar(Manos manos)
+        {
+            if (!descompuesto) { StartCoroutine(Descargar()); return; }
+            Hud.I?.Aviso("No sirve. Hay que echarle agua con la cubeta.");
+            Debug.Log($"[NBP] mueble: {name} descompuesto");
+        }
 
         IEnumerator Descargar()
         {

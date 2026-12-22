@@ -44,16 +44,16 @@ namespace Nbp.Tests
 
     public class SuperficiesTests
     {
-        [TestCase("static_pasto", Superficie.Pasto)]
+        [TestCase("static_pasto_tierra", Superficie.Pasto)]
         [TestCase("static_terreno", Superficie.Pasto)]
         [TestCase("static_arena", Superficie.Arena)]
-        [TestCase("static_azulejo_ninas", Superficie.Azulejo)]
-        [TestCase("static_azulejo_alberca", Superficie.Azulejo)]
-        [TestCase("static_piso_bib", Superficie.Madera)]
-        [TestCase("static_piso_direccion", Superficie.Madera)]
+        [TestCase("static_azpiso", Superficie.Azulejo)]
+        [TestCase("static_azalberca", Superficie.Azulejo)]
+        [TestCase("static_madera", Superficie.Madera)]
+        [TestCase("static_madera_clara", Superficie.Madera)]
         [TestCase("charco", Superficie.Agua)]
-        [TestCase("static_camino", Superficie.Piso)]
-        [TestCase("static_piso_salon_2", Superficie.Piso)]
+        [TestCase("static_concreto", Superficie.Piso)]
+        [TestCase("static_granito", Superficie.Piso)]
         [TestCase(null, Superficie.Piso)]
         public void ElPisoSeReconocePorSuNombre(string nombre, Superficie esperada)
         {

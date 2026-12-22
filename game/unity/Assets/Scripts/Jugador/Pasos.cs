@@ -12,9 +12,9 @@ namespace Nbp
             nombre = (nombre ?? "").ToLowerInvariant();
             if (nombre.Contains("agua") || nombre.Contains("charco")) return Superficie.Agua;
             if (nombre.Contains("pasto") || nombre.Contains("terreno")) return Superficie.Pasto;
-            if (nombre.Contains("arena")) return Superficie.Arena;
-            if (nombre.Contains("azulejo") || nombre.Contains("bano_piso")) return Superficie.Azulejo;
-            if (nombre.Contains("madera") || nombre.Contains("piso_bib") || nombre.Contains("piso_direccion") || nombre.Contains("tablon")) return Superficie.Madera;
+            if (nombre.Contains("arena") || nombre.EndsWith("tierra")) return Superficie.Arena;
+            if (nombre.Contains("azulejo") || nombre.Contains("azpiso") || nombre.Contains("azalberca") || nombre.Contains("azmuro")) return Superficie.Azulejo;
+            if (nombre.Contains("madera")) return Superficie.Madera;
             return Superficie.Piso;
         }
     }

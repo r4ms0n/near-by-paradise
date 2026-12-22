@@ -1,0 +1,24 @@
+{
+ "ivette.body": {
+  "color": "young_lightskinned_female_diffuse.png"
+ },
+ "ivette.vestido": {
+  "color": "vestido_diffuse.png"
+ },
+ "ivette.ponytail01": {
+  "color": "ponytail01_diffuse.png"
+ },
+ "ivette.eyelashes01": {
+  "color": "eyelashes01.png"
+ },
+ "ivette.low-poly": {
+  "color": "brown_eye.png"
+ },
+ "ivette.shoes01": {
+  "color": "shoes01_diffuse.png",
+  "normal": "shoes01_normal.png"
+ },
+ "ivette.eyebrow010": {
+  "color": "eyebrow010.png"
+ }
+}

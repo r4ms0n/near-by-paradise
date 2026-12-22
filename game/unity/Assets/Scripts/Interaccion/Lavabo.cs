@@ -12,6 +12,9 @@ namespace Nbp
         public float largoChorro = 0.22f;
         public float grosorChorro = 0.025f;
 
+        [Tooltip("No sirve: al abrirlo solo rechina y no sale agua")]
+        public bool descompuesto;
+
         public bool Abierto { get; private set; }
 
         GameObject chorro;
@@ -43,6 +46,13 @@ namespace Nbp
 
         public override void Usar(Manos manos)
         {
+            if (descompuesto)
+            {
+                sonido.PlayOneShot(Sonidos.Puerta(), 0.6f);
+                Hud.I?.Aviso("No sale ni una gota. Está descompuesta.");
+                Debug.Log($"[NBP] mueble: {name} descompuesto");
+                return;
+            }
             Abierto = !Abierto;
             chorro.SetActive(Abierto);
             if (Abierto) sonido.Play(); else sonido.Stop();

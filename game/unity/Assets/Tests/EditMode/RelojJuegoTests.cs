@@ -162,4 +162,18 @@ namespace Nbp.Tests
             Assert.AreEqual(0f, Sol.Crepusculo(13f), 1e-4f);
         }
     }
+
+    public class RelojParedTests
+    {
+        [TestCase(3f, 90f, 0f)]
+        [TestCase(15.5f, 105f, 180f)]
+        [TestCase(0f, 0f, 0f)]
+        [TestCase(11.75f, 352.5f, 270f)]
+        public void LasManecillasMarcanLaHora(float hora, float gradosHora, float gradosMinuto)
+        {
+            var (h, m) = RelojPared.Angulos(hora);
+            Assert.AreEqual(gradosHora, h, 0.01f);
+            Assert.AreEqual(gradosMinuto, m, 0.01f);
+        }
+    }
 }

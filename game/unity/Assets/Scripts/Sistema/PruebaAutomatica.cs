@@ -39,6 +39,7 @@ namespace Nbp
                 case "travesura": yield return IrABiblioteca(); yield return Travesura(); break;
                 case "tv": yield return IrABiblioteca(); yield return Tv(); break;
                 case "objetos": yield return IrABiblioteca(); yield return Objetos(); break;
+                case "ivette": yield return IrABiblioteca(); yield return VerIvette(); break;
                 default: Log("escenario desconocido"); break;
             }
             Log("termina");
@@ -108,13 +109,16 @@ namespace Nbp
             yield return new WaitForSeconds(0.5f);
             Log($"lavabo abierto: {lavabo.Abierto}");
             yield return Usar(lavabo);
+            var roto = FindObjectsByType<Lavabo>().FirstOrDefault(l => l.descompuesto);
+            yield return Usar(roto);
+            Log($"lavabo descompuesto ({roto?.name}): abierto {roto?.Abierto}");
 
-            var inodoro = Buscar<Inodoro>("inodoro_ninas_1");
+            var inodoro = Buscar<Inodoro>("inodoro_ninas_0");
             yield return Usar(inodoro);
             yield return new WaitForSeconds(0.5f);
             Log($"inodoro descargando: {inodoro.Descargando} · descargas {inodoro.Descargas}");
 
-            var papel = Buscar<Dispensador>("papel_ninas_1");
+            var papel = Buscar<Dispensador>("papel_ninas_0");
             yield return Usar(papel);
             yield return new WaitForSeconds(1.2f);
             var pedazo = FindObjectsByType<Agarrable>().FirstOrDefault(a => a.nombre == "el papel");
@@ -213,7 +217,7 @@ namespace Nbp
             var centro = col != null ? col.bounds.center : objetivo.position;
             var orden = Enumerable.Range(0, 12).Select(k => k * 30f).ToList();
             if (desdeAfuera) orden.Reverse();
-            foreach (float d in new[] { 1.1f, 1.5f, 0.8f })
+            foreach (float d in new[] { 1.0f, 0.75f, 1.4f })
             foreach (float ang in orden)
             {
                 var dir = Quaternion.Euler(0, ang, 0) * Vector3.forward;
@@ -245,20 +249,47 @@ namespace Nbp
             Maestra.Teleportar(grifo.Charco.transform.position + Vector3.right * 0.2f, puerta.transform.position);
             yield return new WaitForSeconds(0.5f);
             var fuera = puerta.transform.position + new Vector3(3f, -puerta.transform.position.y, 0.8f);
-            Maestra.Teleportar(fuera, Rosi.I.transform.position + Vector3.up * 1.5f);
+            Maestra.Teleportar(fuera, Ivette.I.transform.position + Vector3.up * 1.5f);
             Log($"huellas recientes: {Huellas.I.Recientes} · puerta del baño abierta: {puerta.Abierta}");
 
             float limite = Time.time + 75f;
             while (Time.time < limite && Consecuencias.Pendiente == null && grifo.Abierto) yield return new WaitForSeconds(1f);
-            Log($"tras esperar: grifo abierto {grifo.Abierto} · consecuencia «{Consecuencias.Pendiente}» · Rosi ocupada {Rosi.I.Ocupada}");
-            while (Rosi.I.Ocupada && Time.time < limite + 30f) yield return new WaitForSeconds(1f);
+            Log($"tras esperar: grifo abierto {grifo.Abierto} · consecuencia «{Consecuencias.Pendiente}» · Ivette ocupada {Ivette.I.Ocupada}");
+            while (Ivette.I.Ocupada && Time.time < limite + 30f) yield return new WaitForSeconds(1f);
 
             // limpiar el charco
-            Maestra.Teleportar(grifo.Charco.transform.position + new Vector3(1.4f, -grifo.Charco.transform.position.y, 0), grifo.Charco.transform.position);
-            yield return new WaitForSeconds(0.6f);
+            yield return Apuntar(grifo.Charco.transform, _ => Manos.Objetivo == grifo.Charco);
             Log($"acción frente al charco: «{Manos.TextoAccion}»");
             for (int i = 0; i < 4 && grifo.Charco.Existe; i++) { Manos.Accion(); yield return new WaitForSeconds(0.4f); }
             Log($"charco limpio: {!grifo.Charco.Existe} · estrellas {Consecuencias.Estrellas} · consecuencia «{Consecuencias.Pendiente}»");
+        }
+
+        /// Capturas de Ivette: de frente en el mostrador y caminando en su ronda.
+        IEnumerator VerIvette()
+        {
+            var iv = Ivette.I;
+            var frente = iv.transform.position - iv.transform.forward * 2.3f;   // ella mira hacia su -z
+            Maestra.Teleportar(new Vector3(frente.x, 0.05f, frente.z), iv.transform.position + Vector3.up * 1.35f);
+            yield return new WaitForSeconds(2.5f);
+            Log("captura ivette_mostrador");
+            yield return new WaitForSeconds(3.5f);
+            var cerca = iv.transform.position - iv.transform.forward * 1.45f;
+            Maestra.Teleportar(new Vector3(cerca.x, 0.05f, cerca.z), iv.transform.position + Vector3.up * 1.55f);
+            yield return new WaitForSeconds(2f);
+            Log("captura ivette_cara");
+            yield return new WaitForSeconds(3.5f);
+            iv.IniciarRonda();
+            yield return new WaitForSeconds(3f);
+            var p = iv.transform.position;
+            Maestra.Teleportar(p + new Vector3(2.6f, 0.05f - p.y, 1.2f), p + Vector3.up * 1.1f);
+            yield return new WaitForSeconds(0.4f);
+            Log($"captura ivette_caminando · ocupada {iv.Ocupada}");
+            yield return new WaitForSeconds(3.5f);
+            // que termine su ronda: debe abrir y cerrar la puerta del baño
+            float fin = Time.time + 60f;
+            while (iv.Ocupada && Time.time < fin) yield return null;
+            var bano = FindObjectsByType<Puerta>().First(x => x.name == "puerta_bano");
+            Log($"ronda terminada · puerta del baño abierta al final: {bano.Abierta}");
         }
 
         IEnumerator Tv()
@@ -280,8 +311,7 @@ namespace Nbp
         {
             var pelota = FindObjectsByType<Agarrable>().First(a => a.nombre == "la pelota" && a.gameObject.scene.name == "Biblioteca");
             var p = pelota.transform.position;
-            Maestra.Teleportar(p + new Vector3(0, -p.y, -1.3f), p);
-            yield return new WaitForSeconds(1f);
+            yield return Apuntar(pelota.transform, a => a == pelota);
             Log($"pelota en {p} · acción: «{Manos.TextoAccion}»");
             Manos.Accion();
             yield return new WaitForSeconds(1f);

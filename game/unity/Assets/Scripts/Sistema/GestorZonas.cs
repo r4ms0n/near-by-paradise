@@ -38,8 +38,8 @@ namespace Nbp
         public Transform jugador;
         public Zona[] zonas;
         public Sala[] salas;
-        public float radioCarga = 10f;
-        public float radioDescarga = 16f;
+        public float radioCarga = 7f;
+        public float radioDescarga = 11f;
 
         public Sala SalaActual { get; private set; }
         /// Zona del edificio donde está la maestra; null si está al aire libre.

@@ -26,7 +26,23 @@ namespace Nbp
             Sonar();
         }
 
-        public void Abrir() => Abierta = true;
+        /// Para personajes: abre o cierra con su sonido (ellos tienen llave, así que ignora cerraduras).
+        public void Abrir()
+        {
+            if (Abierta) return;
+            Abierta = true;
+            Sonar();
+        }
+
+        public void Cerrar()
+        {
+            if (!Abierta) return;
+            Abierta = false;
+            Sonar();
+        }
+
+        /// Ya terminó de abrir (para no cruzarla a medio giro).
+        public bool TerminoDeAbrir => Abierta && Mathf.Abs(angulo) >= Mathf.Abs(anguloAbierta) * 0.85f;
 
         void Sonar()
         {

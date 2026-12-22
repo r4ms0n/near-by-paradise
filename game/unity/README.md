@@ -6,6 +6,32 @@ App instalada **solo para teléfonos Android**. En iPhone se usan los portales w
 - **Arte:** se modela en Blender con los scripts de `game/blender/`.
 - **Equipo de referencia:** OPPO CPH2205, con Helio P95 (GPU PowerVR GM9446), unos 6 GB de RAM, Android 13 y pantalla de 1080×2400. Debe correr igual en cualquier Android moderno.
 
+## Pase de realismo (en curso)
+
+El kinder pasa del estilo caricatura a uno realista, con recursos gratuitos CC0 (fuentes y licencias en [`Texturas/LICENCIAS.md`](Assets/Texturas/LICENCIAS.md)). La meta en el teléfono es algo del nivel de GTA San Andreas Definitive o Bully, a 30 fps.
+
+| Qué | Cómo |
+|---|---|
+| **Escala real** | Medidas de un kinder público: salones de 6 × 8 m, baños de 4 × 5.5 m, biblioteca de 12 × 14 m, dirección de 5 × 6 m y techos de 2.9 m. Antes la biblioteca medía 32 × 44 m. |
+| **Ambientación mexicana** | Tabique aparente con castillos y dalas de concreto, guardapolvo de color, herrería en las ventanas, pisos de granito, losa con impermeabilizante rojo, tinacos, techos de lámina, llantas pintadas, papel picado, avioncito, árboles con cajete y barda con el nombre pintado. |
+| **Años de uso** | Aplanado descarapelado, humedad en plafones, óxido escurrido, azulejos caídos, un WC clausurado con bolsa («NO SIRVE»), una puerta de cubículo vencida, una llave y una regadera que no dan agua, tubos que parpadean o ya se fundieron, relojes sin pila y sillas rotas arrumbadas. |
+| **Texturas** | Las de desgaste se generan por código ([`texturas_kinder.py`](../blender/texturas_kinder.py)), sin descargas. La madera, la alfombra y la tela son de foto ([`texturas.py`](../blender/texturas.py), ambientCG). El importador ([`ImportadorModelos.cs`](Assets/Editor/ImportadorModelos.cs)) se las pone a cada material según el prefijo de su nombre (`tabique`, `pintura_*`, `azmuro`, `metal_*`…), a tamaño real. |
+| **Luz horneada** | Cada interior trae la luz de sus lámparas ya calculada: rebotes, sombras suaves y esquinas oscuras. Se hornea sola al correr `nbp.sh escena` (unos segundos por zona). El sol sigue en tiempo real y entra por las ventanas. Los tubos que parpadean son luces en tiempo real. |
+| **Estantes llenos** | Filas de DVDs y libros con un atlas de lomos generado por código. |
+| **Cielo y reflejos** | Cielo HDRI de Poly Haven que se oscurece de noche. Pisos y vidrios lo reflejan; bajo techo, el reflejo baja. |
+| **Ajuste de color** | Contraste, saturación, brillo suave y viñeta ligera. Sigue a 30 fps en el OPPO. |
+| **Ivette** | [`personas.py`](../blender/personas.py) la crea con MPFB2: 23 años, delgada y atlética, piel clara, ojos cafés, cabello castaño claro en cola de caballo, vestido de algodón estampado a la rodilla hecho a su medida. Esqueleto `game_engine`, que Unity reconoce como humanoide. Mientras llegan las animaciones de Mixamo, [`Ivette.cs`](Assets/Scripts/Personajes/Ivette.cs) la anima por código: brazos abajo, caminar, escribir y mirar a la maestra. |
+
+Para regenerar (con los paquetes en `~/Documents/near-by-paradise-recursos` y MPFB2 instalado en Blender):
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender --background --python game/blender/texturas.py
+/Applications/Blender.app/Contents/MacOS/Blender --background --python game/blender/texturas_kinder.py
+/Applications/Blender.app/Contents/MacOS/Blender --background --python game/blender/personas.py
+game/unity/nbp.sh previa             # imágenes de todas las vistas en la Mac, sin compilar ni teléfono (~20 s)
+game/unity/nbp.sh prueba ivette      # capturas de Ivette en el mostrador, de cerca y caminando
+```
+
 ## Fase 2 · F2.1: el kinder completo
 
 Diseño y reglas de contenido: [docs/juego-fase2.md](../../docs/juego-fase2.md). La maestra entra por la reja (Lunes, 7:50) y puede recorrer todo el kinder.
@@ -22,9 +48,9 @@ Diseño y reglas de contenido: [docs/juego-fase2.md](../../docs/juego-fase2.md).
 | **Sala audiovisual** | TV grande y sillas | Ver el MP4 en la TV y a pantalla completa |
 | **Cuarto de las sentencias** | Cerrado con clave, junto a la sala audiovisual | «Solo dirección tiene la clave» (F2.3) |
 | **Intendencia** | Anaquel y cubeta | Para el minijuego de limpieza (F2.3) |
-| **Biblioteca** | La rebanada completa, con Rosi | Todo lo de abajo |
+| **Biblioteca** | La rebanada completa, con Ivette | Todo lo de abajo |
 
-**Carga por zonas.** Cada edificio es una escena aparte que se carga al acercarse (10 m) y se descarga al alejarse (16 m). El patio siempre está cargado y trae los muros, techos y puertas de los edificios, así que nunca se ve un hueco. La biblioteca, que trae sus propios muros, tiene un cascarón que se esconde cuando carga. En el OPPO cada zona carga en 70–180 ms sin tirones.
+**Carga por zonas.** Cada edificio es una escena aparte que se carga al acercarse (7 m) y se descarga al alejarse (11 m). El patio siempre está cargado y trae los muros, techos y puertas de los edificios, así que nunca se ve un hueco. En el OPPO cada zona carga en 70–180 ms sin tirones.
 
 **Día y noche.** Reloj configurable (`CicloDiaNoche.minutosRealesPorDia`, 24 por defecto: 1 minuto real = 1 hora). El sol sale a las 6:30 por el este y se pone a las 19:30. De noche se prenden los faroles, el cielo se oscurece y bajo techo siempre están las lámparas. El horario y los timbres están en [`RelojJuego.cs`](Assets/Scripts/Sistema/RelojJuego.cs):
 
@@ -44,10 +70,10 @@ Sábado y domingo no hay clases ni timbre.
 **Sonido ambiental.** Por zona y por hora, con fundido: pájaros en el patio, niños en el recreo y la salida, grillos de noche, goteo en los baños, eco y chapoteo en la alberca (más fuerte en la hora de natación), murmullo en clases, tic-tac en la dirección y silencio en la biblioteca. También hay pasos según el piso, puertas, timbre y descarga del inodoro. **Todos se generan por código** ([`Sonidos.cs`](Assets/Scripts/Sistema/Sonidos.cs)), sin archivos ni licencias. Son provisionales: se pueden cambiar por grabaciones CC0.
 
 **Rendimiento.**
-- Pasto por instancias solo cerca de la maestra y dentro de la vista. Densidad según el nivel: Bajo sin hojitas, Medio 90 por parche a 20 m, Alto 200 a 30 m.
-- Los techos, pisos y lámparas no proyectan sombra.
+- Pasto por instancias solo cerca de la maestra y dentro de la vista. Densidad según el nivel: Bajo sin hojitas, Medio 260 por parche a 14 m, Alto 600 a 24 m.
+- El pasto, las lámparas, los vidrios y las calcas no proyectan sombra.
 - Las puertas solo mueven su colisionador mientras giran.
-- Al arrancar se precalientan los shaders de los 153 materiales ([`Precalentador.cs`](Assets/Scripts/Sistema/Precalentador.cs)). Eso quitó el tirón del agua.
+- Al arrancar se precalientan los shaders de los 240 materiales, de día, de noche y con luz horneada ([`Precalentador.cs`](Assets/Scripts/Sistema/Precalentador.cs)). Eso quitó los tirones.
 
 ## Primera rebanada jugable (la biblioteca)
 
@@ -59,15 +85,15 @@ Sábado y domingo no hay clases ni timbre.
 | **Objetos con física** | Pelotas que rebotan, libros, cojines y una cubeta: se toman, se sueltan y se lanzan. Al caminar contra ellos se empujan. |
 | **Puertas** | Entrada doble y puerta del baño con bisagra. Cerradas tapan la vista y amortiguan el ruido. |
 | **TV con MP4** | El video se ve en la pantalla de la TV y, al tocarla otra vez, a pantalla completa con Pausa y Cerrar. Por ahora el video viene dentro de la app; después vendrá de la NAS por HTTPS. |
-| **Rosi** | Atiende el mostrador, te sigue con la mirada, habla en un globo y da **rondas al azar** (cada 50–95 s) hasta el baño. |
+| **Ivette** | La cuidadora de la biblioteca (persona realista hecha con MPFB2; su nombre se usa con su consentimiento). Atiende el mostrador, te sigue con la mirada, habla en un globo y da **rondas al azar** (cada 50–95 s) hasta el baño. |
 | **Travesura del agua** | Abrir el grifo hace que el agua se desborde y crezca un charco. El ruido se reporta al abrir y cada 6 s. |
-| **Testigos aleatorios** | Cada travesura tira un dado por testigo ([`Testigos.cs`](Assets/Scripts/Travesuras/Testigos.cs)). Ver depende de la línea de vista, el campo de visión y la distancia; oír depende del ruido y la distancia, y las paredes lo reducen. Si Rosi **oye**, va a revisar; si **ve**, te atrapa. |
-| **Evidencia** | Pisar el charco deja huellas mojadas: Rosi puede seguirlas (50 %). Si no te atrapa, el charco se queda. |
+| **Testigos aleatorios** | Cada travesura tira un dado por testigo ([`Testigos.cs`](Assets/Scripts/Travesuras/Testigos.cs)). Ver depende de la línea de vista, el campo de visión y la distancia; oír depende del ruido y la distancia, y las paredes lo reducen. Si Ivette **oye**, va a revisar; si **ve**, te atrapa. |
+| **Evidencia** | Pisar el charco deja huellas mojadas: Ivette puede seguirlas (50 %). Si no te atrapa, el charco se queda. |
 | **Consecuencias** | Si te atrapan, toca limpiar el charco. Si nadie te vio y limpias de todos modos, ganas una **estrella por responsable**. |
 
 Lo que se puede ajustar sin programar:
 - **Sensibilidad de los testigos:** `GestorTravesuras.sensibilidad`. 0 = nadie se da cuenta, 1 = normal, 2 = muy atentos.
-- **Frecuencia de las rondas de Rosi:** `Rosi.rondaCadaSegundos`.
+- **Frecuencia de las rondas de Rosi:** `Ivette.rondaCadaSegundos`.
 
 ## Configuración (hecha por código)
 
@@ -76,15 +102,15 @@ Lo que se puede ajustar sin programar:
 | [`NbpSetup.cs`](Assets/Editor/NbpSetup.cs) | Android 10+, ARM64/IL2CPP, solo horizontal, Vulkan con OpenGL ES 3 de respaldo, ASTC, 3 niveles de calidad URP. |
 | [`ImportadorModelos.cs`](Assets/Editor/ImportadorModelos.cs) | Reglas de importación de los FBX de Blender (colisiones, materiales URP). |
 | [`NbpKinder.cs`](Assets/Editor/NbpKinder.cs) | Arma el kinder: `Kinder.unity` (patio, luz, maestra, sistemas, interfaz, juegos, timbre, pasto) y una escena por zona en `Scenes/Zonas/` (baños, salones, alberca, administración). Las deja en la lista de compilación. |
-| [`NbpRebanada.cs`](Assets/Editor/NbpRebanada.cs) | Arma la zona de la biblioteca (`Zonas/Biblioteca.unity`): Rosi, puertas, grifo, TV y objetos. |
+| [`NbpRebanada.cs`](Assets/Editor/NbpRebanada.cs) | Arma la zona de la biblioteca (`Zonas/Biblioteca.unity`): Ivette, puertas, grifo, TV y objetos. |
 | [`NbpBuild.cs`](Assets/Editor/NbpBuild.cs) | Compila el APK. |
 
 Blender exporta **puntos de referencia con nombre**. Unity los busca por nombre, así que basta con mover algo en Blender y volver a exportar.
 - Biblioteca: `spawn_jugador`, `npc_bibliotecaria`, `ruta_rosi_0…5`, `salida_agua`, `punto_charco` y `spawn_pelotas`.
 - Kinder ([`kinder.py`](../blender/kinder.py)):
-  - `ancla_biblioteca`, `zona_*` y `sala_*`: rectángulos de carga y nombres de los lugares.
+  - `zona_*` y `sala_*`: rectángulos de carga y nombres de los lugares.
   - `puerta_*` con su `puerta_*_dentro` (hacia dónde abre), `lavabo_*` y `agua_*`, `inodoro_*`, `papel_*`, `basura_*`, `regadera_*`.
-  - `columpio_N`, `subebaja`, `timbre`, `tv_*`.
+  - `columpio_N`, `subebaja`, `timbre`, `tv_*`, `reloj_*`, `ventilador_*`, `tubo_parpadea_*` y `luz_*` (lámparas que se hornean). El sufijo `_roto` marca un mueble descompuesto.
   - `vista_NN_*` y `mirar_NN_*`: paradas del recorrido de prueba.
 
 ## Comandos
@@ -132,14 +158,14 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 
 | Prueba | Resultado |
 |---|---|
-| Fluidez en el recorrido | **30.1 fps de promedio** en las 13 paradas (mínimo 29.7), nivel Medio, OpenGL ES 3. Pasto: 851 parches. |
-| Carga de zonas | 70–180 ms cada una, con hasta 2 zonas cargadas a la vez. El peor cuadro al cambiar de zona fue de 66 ms. |
-| Agua (pendiente de la rebanada) | Sin tirón al abrir el grifo: peor cuadro de 33 ms (antes, 265 ms) |
+| Fluidez en el recorrido | **30.1 fps de promedio** en las 14 paradas (mínimo 29.7), nivel Medio, con luz horneada y sombras suaves |
+| Carga de zonas | Unos 70–280 ms cada una. El peor cuadro del recorrido fue de 66 ms. |
+| Tirones por shaders | El agua, los cuartos con luz horneada y la noche ya no dan tirón (antes, 265 a 546 ms): el precalentador prepara los 240 materiales en cada combinación de luz |
 | Muebles | Todos responden: cubículo (100°), lavabo, inodoro, papel a la basura, timbre fuera de horario (reportado), columpio (hasta 20°), sube y baja (13°), puerta de salón, puerta con clave. |
 | Día y noche | El sol de −68° a 68°, faroles prendidos de ~19:30 a ~6:45 y 4 timbres automáticos al día |
-| Rebanada dentro del kinder | Rosi vio el grifo abierto, impuso la consecuencia y la dio por cumplida al limpiar |
+| Rebanada dentro del kinder | Ivette (entonces Rosi) vio el grifo abierto, impuso la consecuencia y la dio por cumplida al limpiar |
 | Arranque | ~3 s hasta el primer cuadro fluido (incluye 0.8 s de precalentar shaders) |
-| APK | 42 MB |
+| APK | 67 MB |
 
 ### Biblioteca (rebanada)
 
@@ -158,8 +184,9 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 - Un tirón de ~180 ms la primera vez que aparece «…» en un aviso: la fuente dinámica agrega la letra.
 - Las zonas se reinician al descargarse: si dejas el grifo de la biblioteca abierto y te vas lejos, al volver está cerrado.
 - No hay oclusión precalculada. La carga por zonas y la distancia de dibujo de 100 m bastan para 30 fps.
+- Los espejos no reflejan de verdad: son una superficie clara.
 
-## Pruebas de Unity (59)
+## Pruebas de Unity (63)
 
 | Archivo | Qué prueba |
 |---|---|
