@@ -4,7 +4,7 @@ Requiere el complemento MPFB2 instalado en Blender y el paquete «makehuman_syst
 (ver game/unity/README.md, sección «Pase de realismo»). Cada persona se exporta a FBX con su esqueleto
 «game_engine» (compatible con Humanoid de Unity y con animaciones de Mixamo).
 
-Uso: Blender --background --python game/blender/personas.py -- [ivette]
+Uso: Blender --background --python game/blender/personas.py -- [ivette] [intendenta] [mano_maestra]
 """
 import json
 import os
@@ -37,7 +37,37 @@ PERSONAS = {
         "vestido": {"escote": (0.098, 0.105, 0.095), "manga": 0.42, "cintura": 0.985, "bajo": 0.47},
         "color_cabello": (0.55, 0.39, 0.25),   # castaño claro (sRGB)
     },
+    "intendenta": {
+        # Personaje ficticio: unos 32 años, piel clara, complexión media, trenza castaña y overol de trabajo. No se basa en nadie del kinder.
+        "phenotype": {"gender": 0.0, "age": 0.53, "muscle": 0.52, "weight": 0.50, "proportions": 0.78,
+                      "height": 0.48, "cupsize": 0.5, "firmness": 0.6,
+                      "race": {"asian": 0.18, "caucasian": 0.80, "african": 0.02}},
+        "skin_mhmat": "young_caucasian_female2/young_caucasian_female2.mhmat",
+        "eyes": "low-poly/low-poly.mhclo",
+        "eyebrows": "eyebrow010/eyebrow010.mhclo",
+        "eyelashes": "eyelashes01/eyelashes01.mhclo",
+        "hair": "braid01/braid01.mhclo",
+        "color_cabello": (0.36, 0.23, 0.15),
+        "clothes": ["male_worksuit01/male_worksuit01.mhclo", "shoes01/shoes01.mhclo"],
+    },
+    "mano_maestra": {
+        # Solo el antebrazo y la mano derecha: es lo que se ve en primera persona.
+        "phenotype": {"gender": 0.0, "age": 0.5, "muscle": 0.5, "weight": 0.42, "proportions": 0.6,
+                      "height": 0.5, "cupsize": 0.5, "firmness": 0.5,
+                      "race": {"asian": 0.2, "caucasian": 0.7, "african": 0.10}},
+        "skin_mhmat": "young_caucasian_female/young_caucasian_female.mhmat",
+        "tono_piel": (0.93, 0.84, 0.76),
+        "solo_mano": "r",
+    },
 }
+
+# Cara de todos los días: cejas relajadas y una sonrisa apenas marcada (el rostro neutro de MakeHuman se ve enojado).
+AMABLE = {"mouth-corner-puller": 0.42, "eyebrows-left-up": 0.22, "eyebrows-right-up": 0.22, "eyebrows-left-inner-up": 0.18, "eyebrows-right-inner-up": 0.18}
+
+# Cara de asco: unidades de expresión de MakeHuman y su peso. Unity la usa como blendshape «asco».
+ASCO = {"nose-left-elevation": 1.0, "nose-right-elevation": 1.0, "nose-compression": 0.6, "mouth-upward-retraction": 0.75,
+        "mouth-depression-retraction": 0.30, "mouth-part-later": 0.25, "eyebrows-left-down": 0.9, "eyebrows-right-down": 0.9,
+        "eye-left-slit": 0.6, "eye-right-slit": 0.6}
 
 
 def activar_mpfb():
@@ -66,7 +96,111 @@ def teñir_cabello(objeto, color):
             img.pixels.foreach_set(px.ravel())
             img.update()
             img.pack()
-            print(f"[nbp] cabello aclarado: {img.name}")
+            print(f"[nbp] cabello teñido: {img.name}")
+
+
+def entonar_piel(objeto, tono):
+    """Oscurece o entibia la piel de MakeHuman multiplicando su textura (una vez por imagen, aunque la usen varios nodos)."""
+    hechas = set()
+    for slot in objeto.material_slots:
+        if not slot.material or not slot.material.name.endswith(".body"):
+            continue
+        for n in slot.material.node_tree.nodes:
+            if n.type == "TEX_IMAGE" and n.image is not None and "normal" not in n.image.name.lower() and n.image.name not in hechas:
+                hechas.add(n.image.name)
+                px = np.empty(len(n.image.pixels), dtype=np.float32)
+                n.image.pixels.foreach_get(px)
+                px = px.reshape(-1, 4)
+                px[:, :3] *= np.array(tono, dtype=np.float32)
+                n.image.pixels.foreach_set(px.ravel())
+                n.image.update()
+                n.image.pack()
+
+
+def gesto_de_asco(cuerpo):
+    """Cuánto se mueve cada punto de la cara al hacer asco: lista de (posición, desplazamiento) sobre la malla ya formada."""
+    from bl_ext.user_default.mpfb.services.targetservice import TargetService
+    from bl_ext.user_default.mpfb.services.locationservice import LocationService
+    carpeta = os.path.join(LocationService.get_mpfb_data("targets"), "expression", "units", "caucasian")
+
+    def mezcla():
+        k = cuerpo.shape_key_add(name="_medir", from_mix=True)
+        c = np.empty(len(cuerpo.data.vertices) * 3, dtype=np.float32)
+        k.data.foreach_get("co", c)
+        cuerpo.shape_key_remove(k)
+        return c.reshape(-1, 3)
+    antes_de_sonreir = mezcla()
+    for i, (n, w) in enumerate(AMABLE.items()):               # se queda en la cara: se hornea junto con el resto
+        TargetService.load_target(cuerpo, os.path.join(carpeta, f"{n}.target.gz"), weight=w, name=f"amable_{i}").value = w
+    previa = antes_de_sonreir
+    antes = mezcla()
+    claves = [TargetService.load_target(cuerpo, os.path.join(carpeta, f"{n}.target.gz"), weight=w, name=f"asco_{i}") for i, (n, w) in enumerate(ASCO.items())]
+    for k, w in zip(claves, ASCO.values()):
+        k.value = w
+    mueve = mezcla() - antes
+    for k in claves:
+        cuerpo.shape_key_remove(k)
+    m = np.linalg.norm(mueve, axis=1)
+    print(f"[nbp] asco: {int((m > 1e-5).sum())} puntos, máximo {m.max() * 1000:.1f} mm")
+    return antes, mueve, previa
+
+
+def poner_asco(antes, mueve, previa):
+    """Agrega el blendshape «asco» a la cara, las cejas y las pestañas (estas siguen al punto de piel más cercano)."""
+    from mathutils.kdtree import KDTree
+    arbol = KDTree(len(antes))
+    for i, c in enumerate(antes):
+        arbol.insert(c, i)
+    arbol.balance()
+    arbol_previo = KDTree(len(previa))
+    for i, c in enumerate(previa):
+        arbol_previo.insert(c, i)
+    arbol_previo.balance()
+    for o in [o for o in bpy.data.objects if o.type == "MESH"]:
+        n = o.name.lower()
+        if not (n.endswith(".body") or "eyebrow" in n or "eyelash" in n or "human" in n):
+            continue
+        # las máscaras se aplican antes: el FBX no puede llevar blendshapes si un modificador cambia el número de puntos
+        bpy.context.view_layer.objects.active = o
+        for mod in [m for m in o.modifiers if m.type != "ARMATURE"]:
+            if mod.show_viewport and mod.type == "MASK":
+                bpy.ops.object.modifier_apply(modifier=mod.name)
+            else:
+                o.modifiers.remove(mod)
+        mx = np.array(o.matrix_world)[:3, :3]
+        if "eyebrow" in n or "eyelash" in n:                 # se hicieron para la cara neutra: suben con la amable
+            for v in o.data.vertices:
+                _, i, d = arbol_previo.find(o.matrix_world @ v.co)
+                if d < 0.03:
+                    v.co = v.co + type(v.co)(np.linalg.solve(mx, antes[i] - previa[i]))
+        base = o.shape_key_add(name="Basis")
+        asco = o.shape_key_add(name="asco")
+        for v in o.data.vertices:
+            _, i, d = arbol.find(o.matrix_world @ v.co)
+            if d < 0.03:
+                asco.data[v.index].co = v.co + type(v.co)(np.linalg.solve(mx, mueve[i]))
+        asco.value = 0
+
+
+def dejar_solo_mano(cuerpo, lado):
+    """Quita todo menos el antebrazo y la mano: la vista en primera persona solo enseña eso."""
+    import bmesh
+    for o in [o for o in bpy.data.objects if o.type == "MESH" and o is not cuerpo]:
+        bpy.data.objects.remove(o)
+    bpy.context.view_layer.objects.active = cuerpo
+    for mod in [m for m in cuerpo.modifiers if m.type != "ARMATURE"]:
+        if mod.type == "MASK":
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+    dedos = ("hand", "thumb", "index", "middle", "ring", "pinky")
+    grupos = {g.index for g in cuerpo.vertex_groups if g.name.endswith(f"_{lado}") and (g.name.startswith("lowerarm") or g.name.startswith(dedos))}
+    bm = bmesh.new()
+    bm.from_mesh(cuerpo.data)
+    capa = bm.verts.layers.deform.verify()
+    fuera = [f for f in bm.faces if any(sum(p for g, p in v[capa].items() if g in grupos) < 0.6 for v in f.verts)]
+    bmesh.ops.delete(bm, geom=fuera, context="FACES")
+    bm.to_mesh(cuerpo.data)
+    bm.free()
+    print(f"[nbp] mano: quedan {len(cuerpo.data.polygons)} caras")
 
 
 def crear(nombre, datos):
@@ -85,8 +219,11 @@ def crear(nombre, datos):
     cuerpo = HumanService.deserialize_from_dict(info, ajustes)
 
     for o in bpy.data.objects:
-        if o.type == "MESH" and "ponytail" in o.name.lower():
+        if o.type == "MESH" and ("ponytail" in o.name.lower() or "braid" in o.name.lower()):
             teñir_cabello(o, datos["color_cabello"])
+    if "tono_piel" in datos:
+        entonar_piel(cuerpo, datos["tono_piel"])
+    cara = None if "solo_mano" in datos else gesto_de_asco(cuerpo)
 
     # hornear las deformaciones del fenotipo (shape keys) para que Unity reciba la malla final
     for o in [o for o in bpy.data.objects if o.type == "MESH"]:
@@ -99,6 +236,10 @@ def crear(nombre, datos):
             o.shape_key_remove(o.data.shape_keys.key_blocks["final"])
     if "vestido" in datos:
         coser_vestido(nombre, cuerpo, datos["vestido"])
+    if "solo_mano" in datos:
+        dejar_solo_mano(cuerpo, datos["solo_mano"])
+    else:
+        poner_asco(*cara)
     return cuerpo
 
 

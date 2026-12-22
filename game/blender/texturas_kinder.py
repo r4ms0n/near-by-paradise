@@ -8,6 +8,7 @@ Todas se repiten sin costura (ruido periódico). Salen con el mismo formato que 
 Uso: Blender --background --python game/blender/texturas_kinder.py
 """
 import os
+import sys
 
 import bpy
 import numpy as np
@@ -292,7 +293,7 @@ def calcas():
     mug = escurrido(31, 26, 0.022) * (0.6 + 0.6 * ruido(n, 1.2, 6))
     oxi = escurrido(32, 9, 0.030) * (0.6 + 0.6 * ruido(n, 1.2, 6))
     pid, d, _, _ = rejilla(n, 4, 12, 7, trabado=True)
-    tab = plano(n, [0.55, 0.27, 0.18]) * (0.75 + 0.45 * rng.uniform(0, 1, 48)[pid])[..., None] * (0.8 + 0.4 * ruido(n, 1.2, 8))[..., None]
+    tab = plano(n, [0.50, 0.44, 0.38]) * (0.75 + 0.45 * rng.uniform(0, 1, 48)[pid])[..., None] * (0.8 + 0.4 * ruido(n, 1.2, 8))[..., None]
     tab = mezcla(plano(n, [0.50, 0.47, 0.42]), tab, paso(d, -1, 2))
     hueco = (1 - r) + (ruido(n, 2.0, 3) - 0.5) * 1.1
     a_tab = paso(hueco, 0.30, 0.33)
@@ -303,6 +304,81 @@ def calcas():
     guardar("Calcas", "Calcas_color.png", np.concatenate([arriba, abajo], 0), alfa)
     print("[nbp] textura Calcas")
 
+
+def vinil():
+    """1.2 × 1.2 m: duela de vinil claro en tablas de 15 cm, traslapadas. El piso nuevo de los salones: limpio, con poco uso."""
+    n, tablas = 1024, 8
+    r = np.random.default_rng(77)
+    y, x = np.mgrid[0:n, 0:n]
+    alto = n // tablas
+    fila = y // alto
+    corre = r.integers(0, n, tablas)[fila]                     # cada hilera empieza en otro lugar
+    xx = (x + corre) % n
+    media = n // 2
+    tabla = fila * 2 + xx // media
+    v = y - fila * alto
+    d = np.minimum(np.minimum(v, alto - v), np.minimum(xx % media, media - xx % media))
+    tono = r.uniform(-1, 1, tablas * 2)[tabla]
+    # veta: ruido muy estirado a lo largo de la tabla, distinto en cada una
+    base = ruido(n, 1.6, 3, 78)
+    f = np.fft.rfft2(r.standard_normal((n, n)))
+    ky, kx = np.abs(np.fft.fftfreq(n)[:, None] * n), np.fft.rfftfreq(n)[None, :] * n
+    f *= np.exp(-(kx / 5.0) ** 2) * np.exp(-((ky - 60) / 55.0) ** 2)
+    veta = np.fft.irfft2(f, s=(n, n))
+    veta = np.clip(veta / veta.std() * 0.18 + 0.5, 0, 1)
+    veta = veta[(y + tabla * 37) % n, (xx + tabla * 211) % n]
+    col = plano(n, [0.77, 0.65, 0.49]) * (1 + 0.055 * tono + 0.17 * (veta - 0.5) + 0.07 * (base - 0.5))[..., None]
+    junta = 1 - paso(d, 0.5, 2.5)
+    col = mezcla(col, [0.40, 0.31, 0.22], junta * 0.65)
+    juego("PisoVinil", col, 1 - junta * 0.5 + 0.03 * veta, 0.50 * (0.85 + 0.2 * base) * (1 - 0.6 * junta), 1.2)
+
+
+def papel():
+    """22 × 10 cm: dos hojas de papel de baño con su relieve y la línea de corte. Limpio, mojado y manchado (manchas de caricatura)."""
+    n = 256
+    y, x = np.mgrid[0:n, 0:n] / n                            # x a lo ancho, y a lo largo (dos hojas)
+    relieve = 0.5 + 0.5 * np.sin((x * 9 + y * 18) * np.pi) * np.sin((x * 9 - y * 18) * np.pi)
+    corte = np.exp(-((np.abs((y * 2) % 1 - 0.5) - 0.5) / 0.012) ** 2) * (np.sin(x * 60 * np.pi) > -0.2)
+    fibra = ruido(n, 1.0, 12, 91)
+    base = plano(n, [0.955, 0.950, 0.930]) * (0.93 + 0.07 * relieve + 0.05 * (fibra - 0.5) - 0.16 * corte)[..., None]
+
+    def manchas(semilla, cuantas, r0, r1):
+        q = np.random.default_rng(semilla)
+        m = np.zeros((n, n))
+        borde = ruido(n, 2.0, 3, semilla)
+        for _ in range(cuantas):
+            cx, cy, r = q.uniform(.2, .8), q.uniform(0, 1), q.uniform(r0, r1)
+            dy = (y - cy + .5) % 1 - .5
+            m = np.maximum(m, paso(1 - np.hypot(x - cx, dy * 1.3) / r + (borde - .5) * .9, 0.0, 0.22))
+        return m
+    guardar("Papel", "papel_limpio.png", base)
+    agua = 0.55 + 0.45 * ruido(n, 2.2, 2, 92)
+    guardar("Papel", "papel_mojado.png", mezcla(base * 0.80, [0.55, 0.62, 0.62], agua * 0.35))
+    a = manchas(93, 4, .22, .42)
+    guardar("Papel", "papel_pipi.png", mezcla(base, [0.90, 0.80, 0.30], a * (0.55 + 0.3 * (1 - paso(a, .3, 1)))))
+    b = manchas(94, 5, .12, .27)
+    guardar("Papel", "papel_popo.png", mezcla(base, np.array([0.36, 0.22, 0.10]) * (0.85 + 0.4 * fibra)[..., None], b * 0.95))
+
+    # rastro del embarrón: se repite a lo largo (x) y lleva las rayas del papel; las orillas quedan irregulares
+    f = np.fft.rfft2(np.random.default_rng(95).standard_normal((n, n)))
+    ky, kx = np.abs(np.fft.fftfreq(n)[:, None] * n), np.fft.rfftfreq(n)[None, :] * n
+    rayas = np.fft.irfft2(f * np.exp(-(kx / 2.0) ** 2) * np.exp(-((ky - 14) / 11.0) ** 2), s=(n, n))
+    rayas = np.clip(rayas / rayas.std() * 0.24 + 0.5, 0, 1)
+    orilla = ruido(n, 1.8, 3, 96)
+    forma = paso(0.5 - np.abs(y - 0.5) + (orilla - 0.5) * 0.42, 0.06, 0.17)
+    grumos = paso(ruido(n, 1.5, 6, 97), 0.52, 0.68)
+    for nombre, tono, base_a, extra in (("pipi", [0.88, 0.76, 0.22], 0.34, 0.25), ("popo", [0.34, 0.20, 0.09], 0.60, 0.40)):
+        a_m = forma * np.clip(base_a + extra * rayas + (0.35 * grumos if nombre == "popo" else 0), 0, 1) * paso(rayas, 0.10, 0.34)
+        guardar("Papel", f"rastro_{nombre}.png", plano(n, tono) * (0.72 + 0.5 * rayas)[..., None], a_m)
+    print("[nbp] texturas Papel")
+
+
+# con nombres, solo esas: Blender --background --python texturas_kinder.py -- vinil calcas
+_solo = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+if _solo:
+    for _t in _solo:
+        globals()[_t]()
+    sys.exit(0)
 
 tabique()
 pintura()
@@ -316,3 +392,5 @@ pasto()
 hojas()
 follaje()
 calcas()
+vinil()
+papel()

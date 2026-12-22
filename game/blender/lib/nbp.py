@@ -130,11 +130,14 @@ def box(name, size, center, material, pivot=None, bevel=0.0, rot_y=0.0,
 
 
 def cylinder(name, r, h, base, material, verts=12, r_top=None, pivot=None,
-             dynamic=False, solid=False, axis="y"):
-    """Cilindro (o cono) parado sobre `base` (x, y, z)."""
+             dynamic=False, solid=False, axis="y", suave=False):
+    """Cilindro (o cono) parado sobre `base` (x, y, z). suave = costado redondo, sin caras marcadas."""
     bm = bmesh.new()
     bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=verts,
                           radius1=r, radius2=r if r_top is None else r_top, depth=h)
+    if suave:
+        for f in bm.faces:
+            f.smooth = len(f.verts) == 4
     bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, h / 2))
     if axis == "z":   # acostado, apuntando hacia la cámara
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(-math.pi / 2, 3, "X"))
@@ -343,15 +346,43 @@ def puerta(name, eje, fijo, centro, ancho, alto, material, dentro, y0=0.0, groso
     return ob
 
 
+def marco(name, eje, fijo, q0, q1, alto, dentro, material, fondo=0.22, hoja=0.04, holgura=0.022):
+    """Marco de una puerta: tapa la holgura entre la hoja y el muro. Lleva un tope del lado contrario al que abre
+    (`dentro`, el mismo punto que se le da a puerta()), así no queda ninguna rendija por donde ver.
+    [q0, q1] es el hueco del muro a lo largo de `eje`."""
+    lado = 1 if (dentro[2] if eje == "x" else dentro[0]) > fijo else -1
+
+    def pieza(n, largo, alto_, grueso, a, y, b):
+        box(f"{name}_{n}", (largo, alto_, grueso) if eje == "x" else (grueso, alto_, largo),
+            (a, y, fijo + b) if eje == "x" else (fijo + b, y, a), material)
+    vista = 0.04                                   # lo que cubre del muro
+    tope = -lado * (hoja / 2 + 0.013)
+    for k, q, s in (("i", q0, 1), ("d", q1, -1)):
+        pieza(k, vista + holgura, alto + vista, fondo, q + s * (holgura - vista) / 2, (alto + vista) / 2, 0)
+        pieza(f"{k}_tope", holgura + 0.022, alto, 0.02, q + s * (holgura + 0.022) / 2, alto / 2, tope)
+    pieza("t", q1 - q0 + 2 * vista, vista, fondo, (q0 + q1) / 2, alto + vista / 2, 0)
+    box(f"{name}_umbral", (q1 - q0, 0.034, fondo) if eje == "x" else (fondo, 0.034, q1 - q0),      # sin él se asoma el terreno bajo la puerta
+        ((q0 + q1) / 2, 0.017, fijo) if eje == "x" else (fijo, 0.017, (q0 + q1) / 2), material)
+    pieza("t_tope", q1 - q0, 0.035, 0.02, (q0 + q1) / 2, alto - 0.0175, tope)
+
+
 def rect_marcadores(name, x0, z0, x1, z1):
     """Dos puntos con nombre (`<name>_a` y `<name>_b`) que marcan un rectángulo en el piso para Unity."""
     empty(f"{name}_a", (min(x0, x1), 0, min(z0, z1)))
     empty(f"{name}_b", (max(x0, x1), 0, max(z0, z1)))
 
 
-def loft(name, secciones, material, verts=20, dynamic=False, pivot=None, tapas=True):
+def loft(name, secciones, material, verts=20, dynamic=False, pivot=None, tapas=True, grueso=None):
     """Forma redondeada: une elipses apiladas. secciones = [(x, y, z, radio_x, radio_z)] de abajo hacia arriba.
-    Sirve para lo que no es una caja: inodoros, lavabos, macetas, tinacos, troncos."""
+    Sirve para lo que no es una caja: inodoros, lavabos, macetas, tinacos, troncos.
+    tapas=False: pieza abierta (una taza): sube por fuera y, si las secciones bajan, esa parte es el interior.
+    grueso: recipiente abierto (bote, cubeta): se le agrega su pared y su fondo por dentro."""
+    if grueso:
+        tapas = False
+        dentro = [(x, y, z, rx - grueso, rz - grueso) for x, y, z, rx, rz in reversed(secciones)]
+        x, y, z, rx, rz = dentro[-1]
+        dentro[-1] = (x, y + grueso, z, rx, rz)
+        secciones = [*secciones, *dentro, (x, y + grueso, z, .001, .001)]
     bm = bmesh.new()
     piv = G(*pivot) if pivot else G(*secciones[0][:3])
     aros = []
@@ -361,11 +392,12 @@ def loft(name, secciones, material, verts=20, dynamic=False, pivot=None, tapas=T
     for a0, a1 in zip(aros, aros[1:]):
         for i in range(verts):
             j = (i + 1) % verts
-            bm.faces.new((a0[i], a0[j], a1[j], a1[i])).smooth = True
+            bm.faces.new((a0[i], a1[i], a1[j], a0[j])).smooth = True
+    # una pieza abierta no tiene «afuera» que Blender pueda calcular: ahí manda el orden de las secciones
     if tapas:
         bm.faces.new(aros[0])
         bm.faces.new(aros[-1])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return _finish(name, bm, piv, material, dynamic)
 
 
