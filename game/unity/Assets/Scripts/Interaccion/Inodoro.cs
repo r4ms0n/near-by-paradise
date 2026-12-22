@@ -37,6 +37,7 @@ namespace Nbp
         public Vector3 Punto => transform.position;
         public string Zona => zona;
         public bool Sucio => true;
+        public Motivo? Queja => null;
         public bool ALaVista => Tapado;
 
         void Start()

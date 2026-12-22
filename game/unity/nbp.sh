@@ -16,7 +16,7 @@
 #   all      build + install + run
 #   prueba   corre un recorrido automático en el teléfono y muestra su log:
 #              nbp.sh prueba recorrido   (guarda una captura por parada en Builds/recorrido/)
-#              nbp.sh prueba muebles | papel | embarrar | intendenta | asco | correcciones | dianoche | travesura | tv | objetos
+#              nbp.sh prueba muebles | papel | cuerpo | embarrar | intendenta | asco | correcciones | dianoche | travesura | tv | objetos
 #            se le pueden pasar extras: nbp.sh prueba travesura --es nbpSens 2
 set -euo pipefail
 

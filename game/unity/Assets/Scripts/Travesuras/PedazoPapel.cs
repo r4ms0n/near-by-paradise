@@ -23,13 +23,17 @@ namespace Nbp
         SphereCollider bola;
         float quieto;
         bool pegado, enMano;
-        float tinta = 3f;                     // metros que alcanza a manchar
+        const float TintaLlena = 3f;
+        float tinta = TintaLlena;             // metros que alcanza a manchar
+        /// De dónde se vuelve a cargar solo (papel del bolso): lo que hay en el piso.
+        public Necesidad Fuente { get; set; }
         Mesh mallaTrozos;
         static PhysicsMaterial sinRebote;
 
         public Vector3 Punto => transform.position;
         public string Zona => Registro.zona;
         public bool Sucio => Registro.Sucio;
+        public Motivo? Queja => null;
         public bool ALaVista => Registro.enPiso;
         bool EnLaMano => Manos.I != null && Manos.I.Cargando == Agarrable;
 
@@ -138,6 +142,7 @@ namespace Nbp
         public bool Gastar(float metros)
         {
             tinta -= metros;
+            if (tinta <= 0.05f && Fuente != null && Fuente.Cargar()) tinta = TintaLlena;
             return tinta > 0f;
         }
 

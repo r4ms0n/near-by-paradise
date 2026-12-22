@@ -23,6 +23,7 @@ namespace Nbp
         readonly System.Random azar = new System.Random(System.Environment.TickCount + 7);
 
         protected override string Nombre => "Ivette";
+        protected override string SituacionPedo => "ivette-pedo";
         protected override float BrazoOcupado => 24f;
         public int Golpes { get; private set; }
         Vector3 Bano => ruta[ruta.Length - 1].position;
@@ -74,7 +75,7 @@ namespace Nbp
             var respuesta = Sospecha.AlOir(e.posicion, Bano, transform.position);
             if (d == Deteccion.Visto)
             {
-                if (e.tipo == TipoTravesura.Papel)
+                if (e.tipo is TipoTravesura.Papel or TipoTravesura.Necesidad)
                 {
                     if (!Ocupada && respuesta != RespuestaRuido.Ignorar) rutina = StartCoroutine(VerCochinada(e));
                     return;
@@ -109,11 +110,22 @@ namespace Nbp
             }
             yield return Caminar(camino, velocidadPrisa);
             yield return PonerCaraDeAsco(e.posicion, e.nombre != null && e.nombre.StartsWith("embarrada") ? "ivette-embarrada" : e.nombre == "inodoro tapado" ? "ivette-tapada" : e.sucio ? "ivette-sucio" : "ivette-papel", 3f, e.sucio ? 1f : 0.45f);
-            if (Evidencias.Imponer(Zona)) Decir("ivette-recoja");
-            yield return new WaitForSeconds(1.5f);
+            var suyo = Evidencias.ALaVista(Zona).Where(x => x.Queja != null && Plano(x.Punto, e.posicion) < 0.9f).FirstOrDefault();
+            if (suyo != null) Quejarse(suyo);
+            else if (Evidencias.Imponer(Zona)) Decir("ivette-recoja");
+            yield return new WaitForSeconds(2.5f);
             yield return Caminar(Rutas.Buscar(transform.position, ruta[0].position, Rutas.HayLugar).Append(ruta[0].position).ToArray(), velocidadCaminar, cerrarAlFinal: true);
             transform.rotation = Quaternion.LookRotation(Vector3.forward);
             Terminar();
+        }
+
+        /// Eso ya no se arregla con un regaño: lo reporta en dirección (una vez por cada cochinada).
+        void Quejarse(IEvidencia e)
+        {
+            if (Vigilancia.I == null || Vigilancia.I.Descubierta(e)) return;
+            Vigilancia.I.Marcar(e);
+            Decir("ivette-queja");
+            Quejas.Levantar(e.Queja.Value, "la biblioteca", Zona);
         }
 
         static float Plano(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
@@ -205,7 +217,8 @@ namespace Nbp
                 var peor = cochinadas[0];
                 yield return PonerCaraDeAsco(peor.Punto, Asqueroso(peor), 3.2f, peor.Sucio ? 1f : 0.45f);
                 // ella no lo recoge: la última que entró fue la maestra
-                if (Evidencias.Imponer(Zona)) Decir("ivette-recoja");
+                if (peor.Queja != null) Quejarse(peor);
+                else if (Evidencias.Imponer(Zona)) Decir("ivette-recoja");
             }
             else if (!agua) Decir("ivette-nada");
             yield return new WaitForSeconds(2f);

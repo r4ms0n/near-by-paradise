@@ -186,6 +186,73 @@ namespace Nbp
                 "¡Maestra! ¡No sea cochina, la estoy viendo!",
                 "¡¿Usted?! ¡Y yo culpando a los niños!",
             },
+            ["ivette-queja"] = new[]
+            {
+                "¡Esto ya es demasiado! Voy a levantar una queja en dirección.",
+                "¡Ah, no! De esto se entera la directora.",
+                "¡Se acabó! Queja por escrito, y con copia.",
+            },
+            ["ivette-pedo"] = new[]
+            {
+                "¡Maestra! ¡Es biblioteca, no gasera!",
+                "¿Eso fue la silla… o fue usted?",
+                "¡Uy! Abran una ventana, por favor.",
+                "Guarde silencio… en todos los sentidos.",
+            },
+            ["intendenta-pedo"] = new[]
+            {
+                "¡Salud, maestra!",
+                "¡Ándele! ¡Y luego dicen que es la tubería!",
+                "Eso no lo quita ni el cloro.",
+            },
+            ["directora-saludo"] = new[]
+            {
+                "Pásele, maestra. Y cierre… no, mejor deje abierto.",
+                "¿Ahora qué se le ofrece, maestra?",
+                "Si viene por permisos, hoy no hay.",
+            },
+            ["directora-amarillo"] = new[]
+            {
+                "Maestra, me reportan un charco… y no fue una gotera.",
+                "Tenemos tres baños, maestra. ¡Tres! Y usted escogió el piso.",
+                "¿Le doy un mapa para que encuentre el baño?",
+                "Llevo veinte años en esto y nunca había firmado una queja así.",
+                "Los niños ya dejaron el pañal, maestra. ¿Usted cuándo?",
+            },
+            ["directora-cafe"] = new[]
+            {
+                "Maestra… dígame que fue un perro. Por favor, dígame que fue un perro.",
+                "¡Eso que dejó tiene que ir en su expediente! ¡La queja, digo!",
+                "La intendenta pidió aumento por su culpa. ¡Y se lo voy a dar!",
+                "Hay cosas que se hacen sentada, maestra. En el baño.",
+                "¿Usted sabe lo que es explicarle esto a la supervisora?",
+            },
+            ["directora-embarrada"] = new[]
+            {
+                "El arte moderno se hace con pintura, maestra. ¡Con pintura!",
+                "¿Las paredes le hicieron algo, maestra?",
+                "Me pidieron murales para el kínder… ¡pero no de esos!",
+                "¿Con qué cara le digo a los papás que no es chocolate?",
+                "Va a tallar eso hasta que me vea reflejada.",
+            },
+            ["directora-pedo"] = new[]
+            {
+                "¡Maestra! ¡Que es mi oficina!",
+                "Y luego dicen que la que huele mal soy yo.",
+                "Lo voy a anotar, maestra. Con hora y todo.",
+                "¡Abra esa puerta! ¡Y la ventana también!",
+            },
+            ["directora-limpie"] = new[]
+            {
+                "Ahora vaya y límpielo. Y no quiero ver ni la sombra.",
+                "Agarre una jerga, maestra. Ya sabe dónde.",
+                "Limpie eso y aquí no pasó nada… casi.",
+            },
+            ["directora-ya"] = new[]
+            {
+                "Ya lo limpiaron por usted. Dé las gracias y no lo repita.",
+                "Váyase a su salón, y que sea la última.",
+            },
         };
 
         static readonly Dictionary<string, Queue<int>> pendientes = new();

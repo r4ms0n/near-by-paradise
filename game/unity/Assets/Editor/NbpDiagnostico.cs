@@ -16,16 +16,16 @@ namespace Nbp.EditorTools
         /// Acercamientos para revisar muebles (coordenadas de kinder.py: x este, y arriba, z sur): dónde se para la cámara y a dónde mira.
         static readonly (string nombre, Vector3 ojo, Vector3 mira)[] Detalles =
         {
-            ("d_inodoro_ninas", new(15.6f, 1.35f, -2.15f), new(15.6f, 0.3f, -3.05f)),
-            ("d_inodoro_maestras", new(19.95f, 1.45f, -2.0f), new(19.6f, 0.35f, -3.05f)),
-            ("d_papel", new(15.42f, 0.95f, -2.45f), new(16.0f, 0.55f, -2.72f)),
-            ("d_lavabo_ninas", new(17.95f, 1.2f, -0.35f), new(18.75f, 0.6f, -0.75f)),
-            ("d_lavabo_maestras", new(21.95f, 1.5f, -0.35f), new(22.75f, 0.85f, -0.75f)),
+            ("d_inodoro_ninas", new(19.20f, 1.35f, 20.65f), new(19.20f, 0.3f, 19.75f)),
+            ("d_inodoro_maestras", new(23.55f, 1.45f, 20.80f), new(23.20f, 0.35f, 19.75f)),
+            ("d_papel", new(19.02f, 0.95f, 20.35f), new(19.60f, 0.55f, 20.08f)),
+            ("d_lavabo_ninas", new(21.55f, 1.2f, 22.45f), new(22.35f, 0.6f, 22.05f)),
+            ("d_lavabo_maestras", new(25.55f, 1.5f, 22.45f), new(26.35f, 0.85f, 22.05f)),
             ("d_bano_biblioteca", new(-23.85f, 1.6f, -2.4f), new(-25.3f, 0.6f, -3.7f)),
             ("d_pc_publico", new(-16.35f, 1.6f, -4.05f), new(-15.95f, 1.2f, -5.05f)),
             ("d_pc_mostrador", new(-15.5f, 1.6f, -6.1f), new(-15.95f, 1.15f, -5.05f)),
             ("d_puerta_salon", new(-25.5f, 1.5f, 7.5f), new(-25.93f, 1.1f, 6.0f)),
-            ("d_puerta_clave", new(19.5f, 1.5f, 10.4f), new(21f, 1.05f, 10.4f)),
+            ("d_puerta_clave", new(-29.4f, 1.6f, 20.2f), new(-27.6f, 1.1f, 21.6f)),
             ("d_puerta_biblioteca", new(-20f, 1.5f, -4.0f), new(-20f, 1.05f, -2.0f)),
             ("d_puerta_bano", new(-22.0f, 1.5f, -3.3f), new(-23.6f, 1.05f, -3.3f)),
             ("d_timbre", new(12.9f, 1.5f, 11.3f), new(13.9f, 1.2f, 11.1f)),
@@ -56,7 +56,7 @@ namespace Nbp.EditorTools
             {
                 if (filtro.Length > 0 && !filtro.Any(n.Contains)) { continue; }
                 float h = n.Contains("noche") ? 21f : 10f, luz = Sol.Luz(h);
-                bool dentro = !new[] { "entrada", "patio", "juegos", "pasillo", "noche" }.Any(n.Contains);
+                bool dentro = !new[] { "entrada", "patio", "juegos", "pasillo", "noche", "explanada", "jardin", "afuera", "sentencias", "clave", "Teclear" }.Any(n.Contains);
                 ciclo.sol.transform.rotation = luz > 0.1f ? Quaternion.Euler(Sol.Elevacion(h), Sol.Azimut(h), 0) : Quaternion.Euler(55, 35, 0);
                 ciclo.sol.intensity = luz > 0.1f ? 1.25f : 0.22f;
                 CicloDiaNoche.Ambiente(luz, 0f, dentro);
@@ -77,20 +77,20 @@ namespace Nbp.EditorTools
         /// Tomas con alguien en pose: la cara de asco, agachada, y un momento de cada gesto de la mano.
         static (string n, Vector3 ojo, Vector3 mira)[] TomasActuadas(ManoMaestra mano)
         {
-            Object.FindAnyObjectByType<Intendenta>().transform.position = new Vector3(21f, 0.03f, 0.3f);   // en el baño, para verla bien
+            Object.FindAnyObjectByType<Intendenta>().transform.position = new Vector3(24.6f, 0.03f, -22.5f);   // en el baño, para verla bien
             Vector3 iv = Object.FindAnyObjectByType<Ivette>().transform.position, inte = Object.FindAnyObjectByType<Intendenta>().transform.position;
             return new[]
             {
                 ("a_asco_ivette", iv + new Vector3(0.35f, 1.5f, -1.15f), iv + Vector3.up * 1.42f),
                 ("a_asco_intendenta", inte + new Vector3(0.3f, 1.42f, -1.1f), inte + Vector3.up * 1.32f),
                 ("a_limpiar_intendenta", inte + new Vector3(1.6f, 1.3f, -0.9f), inte + Vector3.up * 0.75f),
-                ("m_JalarPalanca", Unity(new(15.55f, 1.45f, -2.35f)), Unity(new(15.44f, 0.6f, -3.2f))),
-                ("m_Desenrollar", Unity(new(15.5f, 1.25f, -2.3f)), Unity(new(15.98f, 0.6f, -2.65f))),
-                ("m_Cortar", Unity(new(15.5f, 1.25f, -2.3f)), Unity(new(15.98f, 0.6f, -2.65f))),
-                ("m_Teclear", Unity(new(20.3f, 1.5f, 9.75f)), Unity(new(20.95f, 1.3f, 9.62f))),
+                ("m_JalarPalanca", Unity(new(19.15f, 1.45f, 20.45f)), Unity(new(19.04f, 0.6f, 19.60f))),
+                ("m_Desenrollar", Unity(new(19.10f, 1.25f, 20.50f)), Unity(new(19.58f, 0.6f, 20.15f))),
+                ("m_Cortar", Unity(new(19.10f, 1.25f, 20.50f)), Unity(new(19.58f, 0.6f, 20.15f))),
+                ("m_Teclear", Unity(new(-28.4f, 1.5f, 21.9f)), Unity(new(-27.74f, 1.3f, 21.98f))),
                 ("m_AbrirPuerta", Unity(new(-22.8f, 1.5f, -3.1f)), Unity(new(-23.6f, 1.05f, -3.05f))),
                 ("m_Presionar", Unity(new(13.25f, 1.5f, 11.0f)), Unity(new(13.88f, 1.13f, 11.1f))),
-                ("m_Lanzar", Unity(new(16.6f, 1.62f, 0.6f)), Unity(new(17.0f, 1.2f, -2f))),
+                ("m_Lanzar", Unity(new(20.20f, 1.62f, 23.40f)), Unity(new(20.60f, 1.2f, 20.80f))),
             };
         }
 
@@ -114,9 +114,9 @@ namespace Nbp.EditorTools
                 float largo = r.name == "papel_ninas_0" ? 6f : r.name == "papel_biblioteca_0" ? 3.2f : 0.14f;
                 Papel(CintaPapel.Tira(largo, r.afuera * 0.055f, 0.032f - r.transform.position.y, Vector3.forward, r.afuera, r.direccion, r.alcance), r.transform.position, mats.limpio);
             }
-            float x = 16.4f;
+            float x = 20f;
             foreach (var (m, l) in new[] { (mats.limpio, 0.6f), (mats.limpio, 2.4f), (mats.mojado, 1.2f), (mats.pipi, 1.2f), (mats.popo, 1.2f) })
-                Papel(CintaPapel.Monton(l, (int)(x * 10)), Unity(new(x += 0.42f, 0.031f, -1.35f)), m);
+                Papel(CintaPapel.Monton(l, (int)(x * 10)), Unity(new(x += 0.42f, 0.031f, 21.45f)), m);
         }
 
         static void Papel(System.Collections.Generic.List<CintaPapel.Punto> puntos, Vector3 donde, Material m)

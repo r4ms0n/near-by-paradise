@@ -24,6 +24,7 @@ namespace Nbp
         public Vector3 Punto => transform.TransformPoint(malla.bounds.center);
         public bool ALaVista => terminada;
         public bool Sucio => true;
+        public Motivo? Queja => Motivo.Embarrada;
 
         struct Corte { public Vector3 centro, normal; public Vector3[] p, n; public bool[] bien; public float s; }
 

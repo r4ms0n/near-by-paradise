@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Nbp
 {
-    public enum TipoTravesura { Otra, Agua, Papel }
+    public enum TipoTravesura { Otra, Agua, Papel, Necesidad, Pedo }
 
     /// <summary>Una travesura en un punto del mundo: qué tanto ruido hace y qué tan fácil es verla.</summary>
     public struct EventoTravesura

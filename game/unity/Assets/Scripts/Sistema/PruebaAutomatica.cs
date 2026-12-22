@@ -42,6 +42,7 @@ namespace Nbp
                 case "tv": yield return IrABiblioteca(); yield return Tv(); break;
                 case "objetos": yield return IrABiblioteca(); yield return Objetos(); break;
                 case "papel": yield return Papel(); break;
+                case "cuerpo": yield return ProbarCuerpo(); break;
                 case "embarrar": yield return Embarrar(); break;
                 case "intendenta": yield return VerIntendenta(); break;
                 case "asco": yield return IrABiblioteca(); yield return AscoDeIvette(); break;
@@ -401,18 +402,93 @@ namespace Nbp
             // sucio de amarillo y contra la pared: no rebota, se pega y se escurre
             Manos.Accion2();
             yield return new WaitForSeconds(2f);
-            Maestra.Teleportar(new Vector3(16.6f, 0.05f, -0.4f), new Vector3(15.1f, 1.5f, -0.4f));
+            Maestra.Teleportar(new Vector3(20.20f, 0.05f, -23.20f), new Vector3(18.70f, 1.5f, -23.20f));
             if (Manos.Cargando) Manos.Cargando.Cuerpo.position = Manos.PuntoCarga;
             yield return new WaitForSeconds(0.5f);
             int manchas = Mancha.Todas.Count;
             Manos.Lanzar();
             yield return new WaitForSeconds(0.9f);
             var volado = MemoriaPapel.Papeles[^1].pedazo;
-            Log($"contra la pared: a {volado.transform.position.x - 15.08f:F2} m de ella · alto {volado.transform.position.y:F1} m · manchas nuevas {Mancha.Todas.Count - manchas}");
+            Log($"contra la pared: a {volado.transform.position.x - 18.68f:F2} m de ella · alto {volado.transform.position.y:F1} m · manchas nuevas {Mancha.Todas.Count - manchas}");
             Log("captura papel_pegado");
             yield return new WaitForSeconds(4.5f);
             Log($"aventado al piso: a la vista {MemoriaPapel.Papeles.Count(p => p.enPiso)} · zona «{MemoriaPapel.Papeles[^1].zona}»");
             Log($"gestos de la mano: {string.Join(", ", ManoMaestra.I.Hechos.Select(h => $"{h.Key} {h.Value}"))}");
+        }
+
+        /// Pedo en la biblioteca, no se puede con niños, lo deja en un salón vacío, lo encuentran, queja y regaño; y uno que alcanza a limpiar la intendenta.
+        IEnumerator ProbarCuerpo()
+        {
+            var reloj = CicloDiaNoche.I;
+            reloj.PonerHora(9.6f);
+            yield return IrA("biblioteca");
+            yield return new WaitForSeconds(0.8f);
+            Maestra.Teleportar(Ivette.I.transform.position + new Vector3(-0.3f, 0.05f - Ivette.I.transform.position.y, -2.3f), Ivette.I.transform.position + Vector3.up * 1.4f);
+            yield return new WaitForSeconds(1f);
+            Cuerpo.I.Pedo();
+            yield return new WaitForSeconds(0.8f);
+            Log("captura pedo");
+            yield return new WaitForSeconds(2.5f);
+            reloj.PonerHora(9f);
+            yield return IrA("salon_1");
+            yield return new WaitForSeconds(1.5f);
+            Log($"salón 1 a las 9:00 · gente {AmbienteSonoro.I.GenteActual}");
+            Cuerpo.I.Dejar(EstadoPapel.Popo);
+            yield return new WaitForSeconds(2f);
+            Log($"con niños: dejó {Necesidad.Todas.Count}");
+            GestorTravesuras.I.sensibilidad = 2f;                 // para que siempre lo encuentren
+            reloj.PonerHora(10.6f);
+            yield return new WaitForSeconds(1.5f);
+            Log($"en el receso · gente {AmbienteSonoro.I.GenteActual}");
+            Cuerpo.I.Dejar(EstadoPapel.Popo);
+            yield return new WaitForSeconds(4.5f);
+            Cuerpo.I.Dejar(EstadoPapel.Pipi);
+            yield return new WaitForSeconds(2.2f);
+            Log($"vacío: dejó {Necesidad.Todas.Count} · quejas {Quejas.Total}");
+            if (Necesidad.Todas.Count > 0) Maestra.Teleportar(Maestra.transform.position, Necesidad.Todas[0].Punto);
+            yield return new WaitForSeconds(0.5f);
+            Log("captura necesidad");
+            yield return new WaitForSeconds(2.5f);
+            // papel del bolso: recoge lo del piso y embarra la pared del salón varias veces
+            if (Necesidad.Todas.Count > 0)
+            {
+                var piso = Necesidad.Todas[0];
+                yield return Apuntar(piso.transform, _ => Manos.Objetivo == piso);
+                Log($"junto a lo del piso: «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»");
+                Manos.Accion2();
+                yield return new WaitForSeconds(0.5f);
+                for (int k = 0; k < 3; k++)
+                {
+                    Maestra.Teleportar(new Vector3(-22.6f, 0.05f, -12.2f - k * 0.5f), new Vector3(-21.1f, 1.5f - k * 0.3f, -12.4f - k * 0.5f));
+                    if (Manos.Cargando) Manos.Cargando.Cuerpo.position = Manos.PuntoCarga;
+                    yield return new WaitForSeconds(0.4f);
+                    Manos.Accion2();
+                    yield return new WaitForSeconds(3f);
+                }
+                Log($"embarradas con papel del bolso: {Mancha.Todas.Count} · queda en el piso {(piso != null ? piso.Queda : 0)} de {Necesidad.Cargas}");
+                Manos.Soltar();
+            }
+            reloj.PonerHora(11.02f);
+            yield return new WaitForSeconds(2.5f);
+            Log($"regresan a clase · quejas {Quejas.Total} · consecuencia «{Consecuencias.Pendiente}»");
+            yield return IrA("direccion");
+            Maestra.Teleportar(new Vector3(11.9f, 0.05f, -8.1f), Directora.I.transform.position + Vector3.up * 1.1f);
+            yield return new WaitForSeconds(1.2f);
+            Log($"captura directora · regaños {Directora.I.Regaños}");
+            yield return new WaitForSeconds(8f);
+            Log($"tras el regaño · consecuencia «{Consecuencias.Pendiente}»");
+            yield return new WaitForSeconds(9f);
+            Log($"regaños {Directora.I.Regaños} · consecuencia «{Consecuencias.Pendiente}»");
+            // la intendenta sale a las 12 y llega hasta el salón
+            GestorTravesuras.I.sensibilidad = 0f;
+            reloj.PonerHora(12f);
+            yield return null;
+            Time.timeScale = 4f;
+            yield return new WaitForSeconds(1f);
+            float limite = Time.time + 170f;
+            while (Intendenta.I.EnTurno && Time.time < limite) yield return null;
+            Time.timeScale = 1f;
+            Log($"turno terminado {!Intendenta.I.EnTurno} · {reloj.Reloj.Texto} · limpió {Intendenta.I.Limpiadas} · quedan {Necesidad.Todas.Count}");
         }
 
         /// Lleva papel café a un salón y embarra pizarrón, pared, banca y la manija; luego el lavabo. Al final limpia una.
@@ -446,7 +522,7 @@ namespace Nbp
                 Log($"captura rastro_{que}");
                 yield return new WaitForSeconds(2.5f);
             }
-            yield return En("lavabo", new Vector3(17.75f, 0.05f, 0.75f), new Vector3(18.62f, 0.56f, 0.75f));
+            yield return En("lavabo", new Vector3(21.35f, 0.05f, -22.05f), new Vector3(22.22f, 0.56f, -22.05f));
             int conLavabo = Mancha.Todas.Count;
             Log($"en el lavabo: «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»");
             for (int i = 0; i < 3; i++) { Manos.Accion2(); yield return new WaitForSeconds(0.4f); }
@@ -470,9 +546,9 @@ namespace Nbp
             yield return IrA("banos_ninas");
             var materiales = FindObjectsByType<PapelEnZona>().First(p => p.zona == "banos").materiales;
             PedazoPapel Tirar(float x, float z, EstadoPapel e) => PedazoPapel.Crear(new RegistroPapel { origen = "banos", zona = "banos", largo = 1.4f, semilla = 5, estado = e }, materiales, new Vector3(x, 0.2f, z));
-            Tirar(17.4f, 0.9f, EstadoPapel.Popo);
-            Tirar(17.9f, 0.1f, EstadoPapel.Limpio);
-            Mancha.Trazo(EstadoPapel.Popo, materiales, new Vector3(15.6f, 1.25f, -0.7f), new Vector3(15.6f, 1.1f, -0.1f), Vector3.left);
+            Tirar(21.0f, -21.9f, EstadoPapel.Popo);
+            Tirar(21.5f, -22.7f, EstadoPapel.Limpio);
+            Mancha.Trazo(EstadoPapel.Popo, materiales, new Vector3(19.20f, 1.25f, -23.50f), new Vector3(19.20f, 1.1f, -22.90f), Vector3.left);
             yield return new WaitForSeconds(2f);
             var inte = Intendenta.I;
             Log($"{CicloDiaNoche.I.Reloj.Texto} · en turno {inte.EnTurno} · papeles a la vista {MemoriaPapel.Papeles.Count(p => p.enPiso)}");

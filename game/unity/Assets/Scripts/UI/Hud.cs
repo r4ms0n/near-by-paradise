@@ -16,7 +16,9 @@ namespace Nbp
         public ControladorPrimeraPersona controlador;
 
         RectTransform raiz, baseJoystick, puntaJoystick, joystickGuia;
-        Button botonAccion, botonLanzar, botonExtra, botonExtra2;
+        Button botonAccion, botonLanzar, botonExtra, botonExtra2, botonCuerpo;
+        readonly System.Collections.Generic.List<Button> menuCuerpo = new();
+        float menuHasta;
         Text textoAccion, textoExtra, textoExtra2, textoAviso, textoObjetivo, textoEstrellas, textoReloj, textoLugar;
         GameObject panelAviso, panelObjetivo, panelVideo;
         RawImage imagenVideo;
@@ -45,6 +47,8 @@ namespace Nbp
             (botonLanzar.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonLanzar.transform, p)) ||
             (botonExtra.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonExtra.transform, p)) ||
             (botonExtra2.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonExtra2.transform, p)) ||
+            RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonCuerpo.transform, p) ||
+            menuCuerpo.Exists(b => b.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)b.transform, p)) ||
             panelVideo.activeSelf;
 
         void Update()
@@ -60,6 +64,11 @@ namespace Nbp
             var extra2 = panelVideo.activeSelf || negro.enabled ? null : manos.TextoAccion3;
             botonExtra2.gameObject.SetActive(extra2 != null);
             if (extra2 != null) textoExtra2.text = extra2;
+
+            // el menú de travesuras se cierra solo
+            botonCuerpo.gameObject.SetActive(!panelVideo.activeSelf);
+            bool abierto = Time.time < menuHasta && !panelVideo.activeSelf && !negro.enabled;
+            foreach (var b in menuCuerpo) if (b.gameObject.activeSelf != abierto) b.gameObject.SetActive(abierto);
 
             // joystick: aparece donde se pone el dedo
             var e = Entrada.I;
@@ -185,6 +194,22 @@ namespace Nbp
             botonExtra2 = Boton("Extra2", raiz, new Vector2(1, 0), new Vector2(-230, 500), new Vector2(180, 180), Graficos.Hex("#7A4A21"), out textoExtra2, 32);
             botonExtra2.onClick.AddListener(() => manos.Accion3());
             botonExtra2.gameObject.SetActive(false);
+
+            // travesuras del cuerpo: un botón chico arriba a la derecha que abre tres opciones
+            botonCuerpo = Boton("Cuerpo", raiz, new Vector2(1, 1), new Vector2(-105, -185), new Vector2(150, 150), new Color(0.55f, 0.36f, 0.62f, 0.85f), out var tcu, 25);
+            tcu.text = "Travesura";
+            botonCuerpo.onClick.AddListener(() => menuHasta = Time.time < menuHasta ? 0f : Time.time + 6f);
+            void Opcion(string texto, Color color, float x, System.Action hacer)
+            {
+                var b = Boton("Cuerpo_" + texto, raiz, new Vector2(1, 1), new Vector2(x, -185), new Vector2(150, 150), color, out var t, 27);
+                t.text = texto;
+                b.onClick.AddListener(() => { menuHasta = 0f; hacer(); });
+                b.gameObject.SetActive(false);
+                menuCuerpo.Add(b);
+            }
+            Opcion("Pedo", Graficos.Hex("#5F8F4E"), -275, () => Cuerpo.I.Pedo());
+            Opcion("Amarillo", Amarillo, -445, () => Cuerpo.I.Dejar(EstadoPapel.Pipi));
+            Opcion("Café", Graficos.Hex("#7A4A21"), -615, () => Cuerpo.I.Dejar(EstadoPapel.Popo));
 
             // subtítulos: sin fondo; un contorno oscuro delgado los hace legibles sobre paredes claras
             subtitulo = Texto(raiz, 30, Color.white);

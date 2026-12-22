@@ -13,6 +13,8 @@ namespace Nbp
         bool ALaVista { get; }
         /// Manchado: da asco, no solo coraje.
         bool Sucio { get; }
+        /// Por qué se quejarían de esto en dirección; null si no llega a tanto (papel tirado).
+        Motivo? Queja { get; }
         /// La intendenta lo recoge o lo arregla.
         void Limpiar();
     }
@@ -30,6 +32,8 @@ namespace Nbp
         public static void Quitar(IEvidencia e) => vivas.Remove(e);
 
         public static IEnumerable<IEvidencia> ALaVista(string zona) => vivas.Where(e => e.Zona == zona && e.ALaVista);
+
+        public static IEnumerable<IEvidencia> TodasALaVista => vivas.Where(e => e.ALaVista);
 
         public static bool Imponer(string zona)
         {

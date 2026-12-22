@@ -11,10 +11,19 @@ namespace Nbp
     public static class Rutas
     {
         public const float Celda = 0.3f;
-        const int MaximoCeldas = 5000;
+        const int MaximoCeldas = 12000;
 
         /// Camino de a hacia b en el plano. Termina en el punto libre más cercano a b; vacío si no hay por dónde acercarse.
         public static List<Vector3> Buscar(Vector3 a, Vector3 b, Func<Vector3, bool> libre)
+        {
+            List<Vector3> r = null;
+            var pasos = BuscarPorPartes(a, b, libre, c => r = c);
+            while (pasos.MoveNext()) { }
+            return r;
+        }
+
+        /// Lo mismo repartido en varios cuadros, para caminos largos (cruzar el patio) sin dar tirones.
+        public static System.Collections.IEnumerator BuscarPorPartes(Vector3 a, Vector3 b, Func<Vector3, bool> libre, Action<List<Vector3>> listo)
         {
             Vector2Int C(Vector3 p) => new(Mathf.RoundToInt((p.x - a.x) / Celda), Mathf.RoundToInt((p.z - a.z) / Celda));
             Vector3 P(Vector2Int c) => new(a.x + c.x * Celda, a.y, a.z + c.y * Celda);
@@ -32,6 +41,7 @@ namespace Nbp
             var cerradas = new HashSet<Vector2Int>();
             while (abiertas.Count > 0 && cerradas.Count < MaximoCeldas)
             {
+                if (cerradas.Count % 120 == 119) yield return null;
                 var (_, _, c) = abiertas.Min;
                 abiertas.Remove(abiertas.Min);
                 if (!cerradas.Add(c)) continue;
@@ -64,7 +74,7 @@ namespace Nbp
                 if (i < celdas.Count - 1 && celdas[i + 1] - celdas[i] == celdas[i] - previa) continue;
                 camino.Add(P(celdas[i]));
             }
-            return camino;
+            listo(camino);
         }
 
         static readonly Collider[] toca = new Collider[16];

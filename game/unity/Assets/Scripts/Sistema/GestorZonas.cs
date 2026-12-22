@@ -95,6 +95,13 @@ namespace Nbp
             }
         }
 
+        /// Sala donde cae un punto; null si es afuera de todas.
+        public Sala SalaEn(Vector3 p)
+        {
+            int i = Zonas.SalaEn(rectsSalas, new Vector2(p.x, p.z));
+            return i >= 0 ? salas[i] : null;
+        }
+
         /// Edificio donde cae un punto; vacío si es afuera.
         public string ZonaEn(Vector3 p)
         {

@@ -41,6 +41,7 @@ namespace Nbp
         public Vector3 Punto => transform.position + direccion * Mathf.Min(alcance, 0.5f);
         public string Zona => zona;
         public bool Sucio => false;
+        public Motivo? Queja => null;
         public bool ALaVista => estado != null && estado.fuera > Regado;
 
         void Start()

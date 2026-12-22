@@ -33,6 +33,7 @@ namespace Nbp.EditorTools
             ("pasto_tierra", "PastoTierra", Color.white, 1f / 3f, 1f, 1f),
             ("terreno", "PastoTierra", Color.white, 1f / 3f, 1f, 1f),
             ("lomos", "Lomos", Color.white, 1f, 0.35f, 0f),
+            ("follaje_lila", "FollajeLila", Color.white, 1f, 0.2f, 0f),
             ("follaje", "Follaje", Color.white, 1f, 0.2f, 0f),
             ("calca", "Calcas", Color.white, 1f, 0.1f, 0f),
         };
@@ -99,7 +100,7 @@ namespace Nbp.EditorTools
         static void Persona(string nombre, Material m)
         {
             nombre = nombre.ToLowerInvariant();
-            bool recorte = nombre.Contains("pony") || nombre.Contains("braid") || nombre.Contains("hair") || nombre.Contains("eyebrow") || nombre.Contains("eyelash");
+            bool recorte = nombre.Contains("pony") || nombre.Contains("braid") || nombre.Contains("bob0") || nombre.Contains("hair") || nombre.Contains("eyebrow") || nombre.Contains("eyelash");
             if (recorte)
             {
                 m.SetFloat("_Surface", 0);
@@ -232,9 +233,9 @@ namespace Nbp.EditorTools
             t.maxTextureSize = 1024;
             t.mipmapEnabled = true;
             t.anisoLevel = 4;
-            t.wrapMode = assetPath.Contains("/Lomos/") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Follaje/") || assetPath.Contains("/PastoHoja/") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
-            t.alphaIsTransparency = assetPath.Contains("/rastro_") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Follaje/");
-            if (assetPath.Contains("/Follaje/")) { t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = 0.5f; }
+            t.wrapMode = assetPath.Contains("/Lomos/") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Follaje") || assetPath.Contains("/PastoHoja/") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+            t.alphaIsTransparency = assetPath.Contains("/rastro_") || assetPath.Contains("/charquito") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Follaje");
+            if (assetPath.Contains("/Follaje")) { t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = 0.5f; }
             if (assetPath.Contains("_normal.")) t.textureType = TextureImporterType.NormalMap;
             else if (assetPath.EndsWith("_mascara.png") || assetPath.EndsWith("_ao.jpg")) t.sRGBTexture = false;
             if (assetPath.EndsWith(".hdr"))

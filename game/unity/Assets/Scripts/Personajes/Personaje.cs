@@ -37,6 +37,8 @@ namespace Nbp
         protected float asco;
         /// 0 = de pie, 1 = agachada limpiando.
         protected float agachada;
+        /// Sentada en una silla (la directora en su escritorio).
+        protected virtual bool Sentada => false;
         float ascoVisto, agachadaVista;
 
         public bool Ocupada => rutina != null;
@@ -245,6 +247,21 @@ namespace Nbp
             agachadaVista = Mathf.MoveTowards(agachadaVista, agachada, Time.deltaTime * 2.5f);
             float susto = Mathf.Sin(Mathf.Clamp01((golpeHasta - t) / 0.7f) * Mathf.PI);
             Pintar(caminando ? Mathf.Sin(fase) : 0f, susto, ascoVisto, agachadaVista, t);
+            if (Sentada && !caminando) Sentar();
+        }
+
+        /// Baja la cadera al asiento y dobla cadera y rodillas.
+        void Sentar()
+        {
+            var x = Vector3.right;
+            float baja = Mathf.Max(0, caderaReposo.y - 0.56f);
+            cadera.position = transform.TransformPoint(caderaReposo + Vector3.down * baja);
+            foreach (var (muslo, pierna, pie) in new[] { (musloIzq, pantorrillaIzq, pieIzq), (musloDer, pantorrillaDer, pieDer) })
+            {
+                Poner(muslo, Quaternion.AngleAxis(84f, x));
+                Poner(pierna, Quaternion.AngleAxis(-80f, x), muslo);
+                Poner(pie, Quaternion.identity);
+            }
         }
 
         /// Para las imágenes de prueba en el editor.
@@ -253,6 +270,7 @@ namespace Nbp
             Preparar();
             foreach (var m in GetComponentsInChildren<SkinnedMeshRenderer>(true)) { m.updateWhenOffscreen = true; m.forceMatrixRecalculationPerRender = true; }
             Pintar(0, 0, cuantoAsco, cuantoAgachada, 0);
+            if (Sentada) Sentar();
         }
 
         void Pintar(float paso, float susto, float a, float g, float t)
@@ -299,6 +317,21 @@ namespace Nbp
             // primero se dobla en ejes del cuerpo (el codo y la rodilla doblan hacia el frente) y luego se arrastra con el padre
             hueso.rotation = arrastre * cuerpo * giro * reposo[hueso];
         }
+
+        /// ¿Le llegó? Voltea y dice lo que piensa.
+        public bool OlerPedo(Vector3 donde)
+        {
+            if (!testigo.enabled || Vector3.Distance(donde, transform.position) > 6f) return false;
+            Voltear(donde, 3f);
+            if (!Ocupada) asco = 0.6f;
+            CancelInvoke(nameof(YaPaso));
+            Invoke(nameof(YaPaso), 2.4f);
+            Decir(SituacionPedo);
+            return true;
+        }
+
+        void YaPaso() { if (!Ocupada) asco = 0f; }
+        protected abstract string SituacionPedo { get; }
 
         // ------------------------------------------------------------ diálogo
 

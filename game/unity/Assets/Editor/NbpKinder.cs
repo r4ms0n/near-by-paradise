@@ -36,7 +36,11 @@ namespace Nbp.EditorTools
             ["alberca"] = ("Alberca", "alberca"),
             ["direccion"] = ("Dirección", "administracion"),
             ["audiovisual"] = ("Sala audiovisual", "administracion"),
-            ["sentencias"] = ("Cuarto de las sentencias", "administracion"),
+            ["sentencias"] = ("Cuarto de las sentencias", "sentencias"),
+            ["comedor"] = ("Comedor de maestros", "administracion"),
+            ["explanada"] = ("Explanada", ""),
+            ["vestidor_ninas"] = ("Vestidor de niñas", "alberca"),
+            ["vestidor_ninos"] = ("Vestidor de niños", "alberca"),
             ["intendencia"] = ("Intendencia", "administracion"),
             ["banos_ninos"] = ("Baño de niños", "banos"),
             ["banos_ninas"] = ("Baño de niñas", "banos"),
@@ -66,6 +70,7 @@ namespace Nbp.EditorTools
                 ["salones"] = Zona("salones", $"{Zonas}/Salones.unity", CrearSalones),
                 ["alberca"] = Zona("alberca", $"{Zonas}/Alberca.unity", CrearAlberca),
                 ["administracion"] = Zona("administracion", $"{Zonas}/Administracion.unity", CrearAdministracion),
+                ["sentencias"] = Zona("sentencias", $"{Zonas}/Sentencias.unity", CrearSentencias),
             };
             foreach (var z in solo.Where(z => z != "patio" && !zonas.ContainsKey(z))) throw new System.Exception($"No conozco la zona «{z}»");
             CrearPrincipal(zonas);
@@ -143,6 +148,9 @@ namespace Nbp.EditorTools
             gestor.salas = Salas.Select(s => new GestorZonas.Sala { id = s.Key, nombre = s.Value.nombre, zona = s.Value.zona, rect = Rect("sala_" + s.Key) }).ToArray();
 
             sistema.AddComponent<AmbienteSonoro>();
+            sistema.AddComponent<Vigilancia>();
+            maestra.AddComponent<Nbp.Cuerpo>().materiales = MaterialesDePapel();
+            CrearIntendenta();
             var prueba = sistema.AddComponent<PruebaAutomatica>();
             var vistas = Todos("vista_").OrderBy(t => t.name).ToArray();
             prueba.vistas = vistas;
@@ -155,7 +163,8 @@ namespace Nbp.EditorTools
 
             // ---------------------------------------------------------- puertas exteriores, timbre y juegos
             foreach (var t in Todos("puerta_").Where(t => !t.name.EndsWith("_dentro")))
-                PuertaHacia(t, "la puerta");
+                PuertaHacia(t, "la puerta", conClave: t.name == "puerta_sentencias");
+            T("puerta_sentencias").GetComponent<PuertaConClave>().teclado = T("teclado_sentencias");
             Ambientar();
             T("timbre").gameObject.AddComponent<Timbre>();   // solo suena: el botón está en dirección
 
@@ -220,7 +229,6 @@ namespace Nbp.EditorTools
             foreach (var t in Todos("papel_")) Papel(t, "banos", Vector3.left, Vector3.back, 3.4f);
             foreach (var t in Todos("basura_"))
                 if (t.name.StartsWith("basura_wc_")) Bote(t, 0.09f, 0.26f); else Bote(t, 0.18f, 0.5f);
-            CrearIntendenta();
             Ambientar();
             return GuardarZona($"{Zonas}/Banos.unity");
         }
@@ -263,6 +271,7 @@ namespace Nbp.EditorTools
                 r.largoChorro = 1.95f;
                 r.grosorChorro = 0.12f;
             }
+            foreach (var t in Todos("puerta_vestidor_").Where(t => !t.name.EndsWith("_dentro"))) PuertaHacia(t, "la puerta del vestidor", grados: 90f);
             var p = T("flotadores").position;
             for (int i = 0; i < 3; i++)
                 NbpRebanada.Objeto($"Flotador_{i}", PrimitiveType.Cylinder, p + new Vector3(i * 0.7f, i * 0.1f, 0), new Vector3(0.55f, 0.06f, 0.55f), Colores[i + 2], "el flotador", 0.3f, null);
@@ -274,9 +283,9 @@ namespace Nbp.EditorTools
         static string CrearAdministracion()
         {
             Nueva("kinder_administracion");
-            PuertaHacia(T("puerta_sentencias"), "la puerta", conClave: true);
-            T("puerta_sentencias").GetComponent<PuertaConClave>().teclado = T("teclado_sentencias");
+            PuertaHacia(T("puerta_comedor"), "la puerta");
             Tele(T("tv_audiovisual"));
+            CrearDirectora();
             Marcar<BotonTimbre>(T("boton_timbre"), Vector3.zero, new Vector3(0.12f, 0.2f, 0.16f));
             var cubeta = T("objeto_cubeta").gameObject;
             var fisica = Cuerpo(cubeta, 0.8f);
@@ -285,6 +294,13 @@ namespace Nbp.EditorTools
             cubeta.AddComponent<Agarrable>().nombre = "la cubeta";
             Ambientar();
             return GuardarZona($"{Zonas}/Administracion.unity");
+        }
+
+        static string CrearSentencias()
+        {
+            Nueva("kinder_sentencias");
+            Ambientar();
+            return GuardarZona($"{Zonas}/Sentencias.unity");
         }
 
         // ================================================================ ayudantes
@@ -299,8 +315,8 @@ namespace Nbp.EditorTools
             modelo.name = fbx;
             foreach (var r in modelo.GetComponentsInChildren<Renderer>())
                 if (SinSombra.IsMatch(r.name)) r.shadowCastingMode = ShadowCastingMode.Off;
-            // las manchas son calcas: no deben estorbar al caminar, a las puertas ni a la mira
-            foreach (var r in modelo.GetComponentsInChildren<Renderer>().Where(r => r.name == "static_calca" && r.GetComponent<Collider>()))
+            // las manchas son calcas y las hojas son tarjetas: no deben estorbar al caminar, a las puertas ni a la mira
+            foreach (var r in modelo.GetComponentsInChildren<Renderer>().Where(r => Regex.IsMatch(r.name, "^static_(calca|follaje)") && r.GetComponent<Collider>()))
                 Object.DestroyImmediate(r.GetComponent<Collider>());
             foreach (var r in modelo.GetComponentsInChildren<Renderer>().Where(r => r.name == "static_solo_sombra"))
             {
@@ -329,13 +345,13 @@ namespace Nbp.EditorTools
         public static MaterialesPapel MaterialesDePapel() => new()
         {
             limpio = MaterialPapel("limpio", 0.08f), mojado = MaterialPapel("mojado", 0.72f), pipi = MaterialPapel("pipi", 0.35f), popo = MaterialPapel("popo", 0.3f),
-            manchaPipi = MaterialMancha("pipi", 0.75f), manchaPopo = MaterialMancha("popo", 0.45f), trozo = NbpRebanada.Lit("Trozo", "#5A3617", 1f, 0.42f),
+            manchaPipi = MaterialMancha("pipi", 0.75f), manchaPopo = MaterialMancha("popo", 0.45f), trozo = NbpRebanada.Lit("Trozo", "#5A3617", 1f, 0.42f), charquito = MaterialMancha("charquito", 0.85f),
         };
 
         static Material MaterialMancha(string como, float brillo)
         {
             var m = NbpRebanada.Lit("Mancha " + como, "#FFFFFF", 0.99f, brillo);      // menos de 1: transparente
-            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Texturas/Papel/rastro_{como}.png"));
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Texturas/Papel/{(como == "charquito" ? como : "rastro_" + como)}.png"));
             EditorUtility.SetDirty(m);
             return m;
         }
@@ -374,6 +390,18 @@ namespace Nbp.EditorTools
             w.palanca = T("jala_" + t.name.Substring("inodoro_".Length));
             w.descarga = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Muebles/descarga_inodoro.wav")
                 ?? throw new System.Exception("Falta Assets/Audio/Muebles/descarga_inodoro.wav");
+        }
+
+        static void CrearDirectora()
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Modelos/Personajes/directora.fbx"));
+            go.name = "Directora";
+            var donde = T("npc_directora").position;
+            go.transform.SetPositionAndRotation(new Vector3(donde.x, 0.03f, donde.z), Quaternion.Euler(0, 180f, 0));     // detrás del escritorio, viendo a la puerta
+            var cap = go.AddComponent<CapsuleCollider>();
+            cap.center = new Vector3(0, 0.65f, 0); cap.height = 1.3f; cap.radius = 0.32f;
+            go.AddComponent<Testigo>();
+            go.AddComponent<Directora>().voces = Voces("directora");
         }
 
         static void CrearIntendenta()
