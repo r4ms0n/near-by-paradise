@@ -121,7 +121,7 @@ def tabique():
     base = np.array([[0.52, 0.24, 0.16], [0.60, 0.31, 0.20], [0.45, 0.20, 0.15], [0.66, 0.38, 0.26]])
     col = base[(rng.integers(0, 4, 48))[pid]] * (0.82 + 0.34 * tono)[..., None]
     col *= (0.82 + 0.36 * ruido(n, 1.2, 6))[..., None]
-    salitre = paso(ruido(n, 2.4, 2), 0.58, 0.78) * paso(ruido(n, 1.0, 20), 0.35, 0.7)
+    salitre = 0.45 * paso(ruido(n, 2.4, 2), 0.62, 0.82) * paso(ruido(n, 1.0, 20), 0.35, 0.7)
     col = mezcla(col, [0.78, 0.73, 0.68], salitre * 0.45)
     mortero = plano(n, [0.58, 0.55, 0.50]) * (0.75 + 0.45 * ruido(n, 1.0, 10))[..., None]
     pieza = paso(d, -1.5, 2.5)
@@ -132,23 +132,23 @@ def tabique():
 
 
 def pintura():
-    """2 × 2 m, gris claro neutro (se tiñe): aplanado pintado con brocha, escurrimientos y descarapelado."""
+    """2 × 2 m, gris claro neutro (se tiñe): pintada hace poco con rodillo; queda algún raspón y una grieta fina, nada más."""
     n = 1024
     trazos = ruido(n, 1.4, 3)
     trazos = (trazos + np.roll(trazos, 3, 1) + np.roll(trazos, 6, 1)) / 3
-    col = plano(n, [0.90, 0.90, 0.90]) * (0.90 + 0.18 * trazos)[..., None]
+    col = plano(n, [0.95, 0.95, 0.95]) * (0.95 + 0.08 * trazos)[..., None]
     mancha = paso(ruido(n, 3.0, 1), 0.50, 0.85)
-    col = mezcla(col, [0.66, 0.62, 0.54], mancha * 0.22)
+    col = mezcla(col, [0.66, 0.62, 0.54], mancha * 0.07)
     campo = ruido(n, 2.3, 4)
-    pelado = paso(campo + 0.10 * (ruido(n, 1.0, 40) - 0.5), 0.875, 0.887)
-    orilla = paso(campo, 0.845, 0.875) * (1 - pelado)
+    pelado = paso(campo + 0.10 * (ruido(n, 1.0, 40) - 0.5), 0.990, 0.997)
+    orilla = paso(campo, 0.975, 0.990) * (1 - pelado)
     yeso = plano(n, [0.70, 0.66, 0.60]) * (0.80 + 0.35 * ruido(n, 1.2, 12))[..., None]
     col = mezcla(col, yeso, pelado)
     col = mezcla(col, [1.0, 1.0, 1.0], orilla * 0.35)
-    g = grietas(n, 7, 4, 0.45, 1.1)
-    col = mezcla(col, [0.35, 0.32, 0.28], g * 0.6)
-    alt = 0.5 + 0.10 * ruido(n, 1.0, 30) + 0.12 * trazos - 0.35 * pelado + 0.10 * orilla - 0.4 * g
-    juego("PinturaVieja", col, alt, 0.28 * (1 - pelado) + 0.05, 4.0)
+    g = grietas(n, 7, 1, 0.35, 0.8)
+    col = mezcla(col, [0.55, 0.52, 0.48], g * 0.4)
+    alt = 0.5 + 0.10 * ruido(n, 1.0, 30) + 0.12 * trazos - 0.35 * pelado + 0.10 * orilla - 0.25 * g
+    juego("PinturaVieja", col, alt, 0.34 * (1 - pelado) + 0.05, 2.6)
 
 
 def granito():
@@ -198,6 +198,46 @@ def azulejo(nombre, piezas, tono, rotas, faltan, sarro):
     juego(nombre, col, alt, (0.80 - 0.45 * mugre) * pieza * (1 - f) + 0.08, 3.2)
 
 
+def azulejos():
+    azulejo("AzulejoMuro", 8, [0.92, 0.93, 0.91], rotas=1, faltan=0, sarro=0.16)      # 1.2 m: piezas de 15 cm
+    azulejo("AzulejoPiso", 6, [0.68, 0.72, 0.72], rotas=1, faltan=0, sarro=0.30)      # 1.2 m: piezas de 20 cm
+
+
+def salpicadura():
+    """Dos en una (izquierda: golpe con gotas alrededor; derecha: golpe que escurre) para la evacuación catastrófica."""
+    n = 512
+    y, x = np.mgrid[0:n, 0:n] / n
+    for nombre, tono, semilla, tope in (("pipi", [0.84, 0.70, 0.16], 71, 0.62), ("popo", [0.30, 0.18, 0.08], 72, 0.97)):
+        mitades, colores = [], []
+        for escurre in (False, True):
+            q = np.random.default_rng(semilla + 10 * escurre)
+            campo = np.full((n, n), -1.0)
+            cy = .34 if escurre else .5
+            for k in range(7):                                # el golpe: varias manchas encimadas
+                campo = np.maximum(campo, 1 - np.hypot(x - .5 - q.normal(0, .07), y - cy - q.normal(0, .06)) / q.uniform(.08, .19))
+            for k in range(46):                               # gotas que salieron volando, más chicas mientras más lejos
+                a, r = q.uniform(0, 2 * np.pi), q.uniform(.16, .44)
+                t = q.uniform(.006, .030) * (1.25 - r * 1.6)
+                u, v = x - .5 - r * np.cos(a), y - cy - r * np.sin(a) * (.7 if escurre else 1)
+                largo, ancho = u * np.cos(a) + v * np.sin(a), -u * np.sin(a) + v * np.cos(a)
+                campo = np.maximum(campo, 1 - np.hypot(largo / 2.0, ancho) / max(t, .004))
+            if escurre:
+                for k in range(8):
+                    cx, l, w = .5 + q.normal(0, .11), q.uniform(.16, .56), q.uniform(.007, .017)
+                    dx = x - cx - .006 * np.sin(y * q.uniform(18, 40))
+                    fin = np.clip((y - cy) / l, 0, 1)
+                    campo = np.maximum(campo, np.where((y > cy - .02) & (y < cy + l), 1 - np.abs(dx) / (w * (1 - .45 * fin)), -1))
+                    campo = np.maximum(campo, 1 - np.hypot(dx, (y - cy - l) * .8) / (w * 1.35))
+            borde = np.clip(np.minimum(np.minimum(x, 1 - x), np.minimum(y, 1 - y)) / .03, 0, 1)
+            campo = campo + (ruido(n, 1.8, 6, semilla + 3) - .5) * .55
+            dentro = paso(campo, .02, .20) * borde
+            grumo = ruido(n, 1.3, 10, semilla + 6)
+            mitades.append(dentro * (tope if nombre == "popo" else tope * (.72 + .35 * paso(campo, .5, .1))))
+            colores.append(plano(n, tono) * (.70 + .62 * grumo - .16 * np.exp(-((campo - .12) / .07) ** 2))[..., None])
+        guardar("Papel", f"salpica_{nombre}.png", np.concatenate(colores, 1), np.concatenate(mitades, 1))
+    print("[nbp] texturas de salpicadura")
+
+
 def concreto():
     """2 × 2 m: patio de concreto con manchas, grietas y parches."""
     n = 1024
@@ -216,9 +256,9 @@ def lamina():
     """0.6 × 0.6 m: metal pintado con golpes y óxido (neutro, se tiñe)."""
     n = 512
     ox = ruido(n, 2.0, 3)
-    o = paso(ox + 0.12 * (ruido(n, 0.8, 30) - 0.5), 0.830, 0.855)
-    halo = paso(ox, 0.75, 0.84) * (1 - o)
-    col = plano(n, [0.90, 0.90, 0.90]) * (0.88 + 0.16 * ruido(n, 1.8, 3))[..., None]
+    o = paso(ox + 0.12 * (ruido(n, 0.8, 30) - 0.5), 0.975, 0.990)
+    halo = paso(ox, 0.93, 0.98) * (1 - o)
+    col = plano(n, [0.90, 0.90, 0.90]) * (0.93 + 0.09 * ruido(n, 1.8, 3))[..., None]
     col = mezcla(col, [0.72, 0.52, 0.34], halo * 0.45)
     col = mezcla(col, plano(n, [0.42, 0.21, 0.10]) * (0.6 + 0.8 * ruido(n, 1.0, 12))[..., None], o)
     juego("MetalViejo", col, 0.5 - 0.25 * o + 0.18 * o * ruido(n, 0.8, 20) + 0.03 * ruido(n, 1.5, 4), 0.42 * (1 - o) + 0.05, 3.0)
@@ -545,8 +585,7 @@ if _solo:
 tabique()
 pintura()
 granito()
-azulejo("AzulejoMuro", 8, [0.86, 0.87, 0.84], rotas=5, faltan=0, sarro=0.55)     # 1.2 m: piezas de 15 cm
-azulejo("AzulejoPiso", 6, [0.62, 0.66, 0.66], rotas=4, faltan=0, sarro=0.8)      # 1.2 m: piezas de 20 cm
+azulejos()
 azulejo("AzulejoAlberca", 12, [0.40, 0.68, 0.80], rotas=4, faltan=0, sarro=0.25)  # 1.2 m: piezas de 10 cm
 concreto()
 lamina()
@@ -561,3 +600,4 @@ seto()
 dibujos()
 tela()
 mugre()
+salpicadura()
