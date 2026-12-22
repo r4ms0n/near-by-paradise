@@ -524,6 +524,17 @@ def tela():
     print("[nbp] texturas de tela manchada")
 
 
+def mugre():
+    """8 × 8 cm sin costura: embarradura para la piel. El alfa es un campo continuo: Unity mueve el corte y la mancha crece."""
+    n = 256
+    campo = np.clip(0.74 * ruido(n, 2.6, 2, 101) + 0.26 * ruido(n, 2.0, 7, 102), 0, 1)
+    campo = np.argsort(np.argsort(campo.ravel())).reshape(n, n) / (n * n - 1.0)      # parejo de 0 a 1: el corte equivale al área cubierta
+    grano = 0.70 + 0.60 * ruido(n, 1.1, 10, 104)
+    for nombre, tono in (("pipi", [0.80, 0.66, 0.16]), ("popo", [0.29, 0.17, 0.08]), ("rojo", [0.42, 0.08, 0.07])):
+        guardar("Papel", f"mugre_{nombre}.png", plano(n, tono) * grano[..., None], campo)
+    print("[nbp] texturas de mugre")
+
+
 # con nombres, solo esas: Blender --background --python texturas_kinder.py -- vinil calcas
 _solo = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 if _solo:
@@ -549,3 +560,4 @@ papel()
 seto()
 dibujos()
 tela()
+mugre()
