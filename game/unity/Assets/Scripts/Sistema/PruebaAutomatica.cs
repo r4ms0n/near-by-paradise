@@ -27,7 +27,7 @@ namespace Nbp
     ///   caseta     cuarto de máquinas: llave, tablero, bomba que se apaga sola, llaves de paso, caldera y demás aparatos
     ///   apertura   a las 19:30 se apaga todo; a las 7:50 la intendenta lo prende y llena los tinacos
     ///   direccion  todo lo que se usa en la oficina
-    ///   higiene, olor, ronda, guardar, multitud   en PruebaMejoras.cs
+    ///   higiene, olor, ronda, guardar, multitud, gente, salida, culpa   en PruebaMejoras.cs
     ///   sentarse   todos los asientos del mapa: que se les pueda apuntar, que la vista no quede dentro de nada y que haya dónde pararse
     ///   travesura, tv, objetos   los de la biblioteca (primero camina hasta ella para que cargue)
     /// Todo se reporta en el log con la etiqueta [NBP] prueba.
@@ -40,6 +40,8 @@ namespace Nbp
         static string pedido;
         /// La app se abrió para una prueba (con «nbpSigue 1» conserva lo que guardó la prueba anterior).
         public static bool EnPrueba => (pedido ??= Leer("nbpPrueba") ?? "").Length > 0;
+        /// Con cuál de las cuatro se prueba.
+        public static string Quien => Leer("nbpQuien") is { Length: > 0 } q ? q : "selene";
         public static bool Sigue => Leer("nbpSigue") == "1";
 
         IEnumerator Start()
@@ -87,6 +89,10 @@ namespace Nbp
                 case "olor": yield return ProbarOlor(); break;
                 case "ronda": yield return ProbarRonda(); break;
                 case "guardar": yield return ProbarGuardar(); break;
+                case "gente": yield return ProbarGente(); break;
+                case "culpa": yield return ProbarCulpa(); break;
+                case "costo": yield return ProbarCosto(); break;
+                case "salida": yield return ProbarSalida(); break;
                 case "multitud": yield return Multitud(); break;
                 case "ivette": yield return IrABiblioteca(); yield return VerIvette(); break;
                 default: Log("escenario desconocido"); break;
@@ -485,7 +491,8 @@ namespace Nbp
             GestorTravesuras.I.sensibilidad = 2f;                 // para que siempre lo encuentren
             reloj.PonerHora(10.6f);
             yield return new WaitForSeconds(1.5f);
-            Log($"en el receso · gente {AmbienteSonoro.I.GenteActual}");
+            for (float t = 0; t < 30f && Ocupacion.HayNinosAqui; t += Time.deltaTime) yield return null;      // que acaben de salir
+            Log($"en el receso · gente {AmbienteSonoro.I.GenteActual} · quedan niños cerca {Ocupacion.HayNinosAqui}");
             Cuerpo.I.Dejar(EstadoPapel.Popo);
             while (Disimulo.I.Activo) yield return null;
             yield return new WaitForSeconds(1.8f);
@@ -1211,8 +1218,10 @@ namespace Nbp
                 ciclo.PonerHora(7.9f);
                 yield return null;
                 ciclo.PonerHora(12.95f);
-                yield return IrA(entrega ? "entrada" : "patio");
+                yield return IrA(entrega ? "salon_1" : "patio");
+                if (entrega) { yield return new WaitForSeconds(1f); Grupos.I.Formar(); }
                 ciclo.PonerHora(13.05f);
+                if (entrega) yield return LlevarALaReja();
                 yield return new WaitForSeconds(0.3f);
                 ciclo.PonerHora(14.01f);
                 yield return new WaitForSeconds(0.3f);

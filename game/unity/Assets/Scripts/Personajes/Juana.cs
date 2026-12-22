@@ -1,4 +1,3 @@
-using System.Linq;
 using UnityEngine;
 
 namespace Nbp
@@ -31,7 +30,7 @@ namespace Nbp
         {
             I = this;
             base.Awake();
-            testigo.AlDetectar = (d, e) => { if (d == Deteccion.Visto && e.tipo == TipoTravesura.Necesidad) VioEso(e.posicion); };
+            testigo.AlDetectar = (d, e) => { if (d == Deteccion.Visto && e.tipo == TipoTravesura.Necesidad) Acusar(e.posicion, "juana-vio"); };
             cuerpo = GetComponentsInChildren<Renderer>(true);
             bulto = GetComponent<Collider>();
         }
@@ -68,16 +67,6 @@ namespace Nbp
             Ventas++;
             cobrando = Time.time + 1.2f;
             Decir(enAyunas ? "juana-ayunas" : p.chatarra ? "juana-chatarra" : "juana-venta");
-        }
-
-        void VioEso(Vector3 donde)
-        {
-            var e = Evidencias.TodasALaVista.Where(x => x.Queja != null).OrderBy(x => (x.Punto - donde).sqrMagnitude).FirstOrDefault();
-            if (e == null || Vigilancia.I.Descubierta(e)) return;
-            Vigilancia.I.Marcar(e);
-            Voltear(donde, 4f);
-            Decir("juana-vio");
-            Quejas.Levantar(e.Queja.Value, "la cafetería", e.Zona);
         }
     }
 }

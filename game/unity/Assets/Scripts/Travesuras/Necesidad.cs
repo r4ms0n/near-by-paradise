@@ -22,6 +22,8 @@ namespace Nbp
         public bool Sucio => true;
         public Motivo? Queja => Estado == EstadoPapel.Popo ? Motivo.Cafe : Motivo.Amarillo;
         int tallada;
+        /// Cuál de las otras maestras lo dejó; null = la que juega.
+        public string Autor { get; set; }
         Mesh malla;
         MaterialesPapel materiales;
 
@@ -136,12 +138,13 @@ namespace Nbp
         }
 
         /// El papel del bolso no se acaba mientras quede algo en el piso.
-        public override string Accion2 => Queda > 0 ? "Sacar papel del bolso" : null;
-        public override Gesto Gesto2 => Gesto.Tomar;
+        public override string Accion2 => Autor != null ? "Buscar pistas" : Queda > 0 ? "Sacar papel del bolso" : null;
+        public override Gesto Gesto2 => Autor != null ? Gesto.Ninguno : Gesto.Tomar;
 
         public override void Usar2(Manos manos)
         {
             if (Accion2 == null) return;
+            if (Autor != null) { Ajenas.I.Investigar(this); return; }
             var r = new RegistroPapel { origen = Zona, zona = Zona, largo = 1.1f, semilla = Random.Range(1, 1 << 20), estado = Estado, cuando = MemoriaPapel.Ahora };
             var p = PedazoPapel.Crear(r, materiales, manos.PuntoCarga);
             p.Fuente = this;
@@ -183,7 +186,7 @@ namespace Nbp
 
         public void Limpiar()
         {
-            if (!Vigilancia.I.Descubierta(this)) VidaMaestra.I?.Impune(Enorme);
+            if (Autor == null && !Vigilancia.I.Descubierta(this)) VidaMaestra.I?.Impune(Enorme);
             Quitar(false);
         }
     }

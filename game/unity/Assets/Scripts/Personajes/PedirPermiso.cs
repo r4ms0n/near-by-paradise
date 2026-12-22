@@ -8,6 +8,9 @@ namespace Nbp
         public override bool Disponible => Directora.I != null && Directora.I.EnSuOficina && !Directora.I.Ocupada && !Quejas.Hay;
         public override string Accion => "Pedir permiso";
         public override Gesto Gesto => Gesto.Ninguno;
+        public override string Accion2 => Ajenas.I != null && Ajenas.I.HayQueAcusar ? "Acusar a alguien" : null;
+        public override Gesto Gesto2 => Gesto.Ninguno;
+        public override void Usar2(Manos manos) { if (Accion2 != null) Ajenas.I.Acusar(); }
 
         public override void Usar(Manos manos)
         {

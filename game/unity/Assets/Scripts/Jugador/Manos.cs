@@ -227,7 +227,7 @@ namespace Nbp
 
         void Ensuciar(PedazoPapel papel, EstadoPapel como)
         {
-            if (papel.EsToalla && Ocupacion.HayNinos(Ocupacion.Ahora(GestorZonas.I?.SalaActual?.id))) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }
+            if (Ocupacion.HayNinosAqui) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }
             if (!VidaMaestra.Puede(como)) return;
             ManoMaestra.I?.Hacer(Gesto.Ensuciar, punto.position);
             Disimulo.I.Hacer(Cuerpo.De(como), () => { float cuanto = VidaMaestra.Gastar(como, Gasto.Papel); if (papel != null) papel.Ensuciar(como, cuanto); Hud.I?.Aviso("¡Qué cochina, maestra!", 1.8f); });

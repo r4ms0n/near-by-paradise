@@ -38,6 +38,8 @@ namespace Nbp
         Renderer[] dibujos;
         /// La malla de la piel, para pintarle la mugre encima.
         public SkinnedMeshRenderer Piel => modelo.GetComponentInChildren<SkinnedMeshRenderer>(true);
+        /// El tono de piel de la que juega.
+        public void Tono(Color c) => Piel.material.SetColor("_BaseColor", c);
         public void Agregar(Renderer r) { r.enabled = dibujos[0].enabled; System.Array.Resize(ref dibujos, dibujos.Length + 1); dibujos[^1] = r; }
         Renderer manga;
         Material piel;

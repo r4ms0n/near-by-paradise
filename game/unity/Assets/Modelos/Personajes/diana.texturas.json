@@ -1,0 +1,23 @@
+{
+ "diana.eyelashes02": {
+  "color": "eyelashes02.png"
+ },
+ "diana.ponytail01": {
+  "color": "ponytail01_diffuse.png"
+ },
+ "diana.vestido": {
+  "color": "vestido_diffuse.png"
+ },
+ "diana.body": {
+  "color": "young_lightskinned_female_diffuse2.png"
+ },
+ "diana.eyebrow010": {
+  "color": "eyebrow010.png"
+ },
+ "diana.shoes03": {
+  "color": "shoes03_diffuse.png"
+ },
+ "diana.low-poly": {
+  "color": "brown_eye.png"
+ }
+}

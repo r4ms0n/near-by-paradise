@@ -171,7 +171,7 @@ namespace Nbp
                 return;
             }
             var sala = GestorZonas.I != null ? GestorZonas.I.SalaActual : null;
-            if (sala?.id is "biblioteca" or "direccion") return;                 // ahí hay alguien de verdad
+            if (sala?.id is "biblioteca" or "direccion" || Personaje.HayAlguienCon(transform.position)) return;       // ahí hay alguien de verdad
             var g = Ocupacion.Ahora(sala?.id);
             if (azar.NextDouble() < Delacion.PorSegundo(fuerza, g) * 0.5f * sensible) { Delatar(sala?.nombre ?? "el patio"); return; }
             if (!avisoOlor && fuerza > 0.45f) { avisoOlor = true; Hud.I?.Aviso("Las manos te apestan. Lávatelas antes de que alguien se dé cuenta."); }

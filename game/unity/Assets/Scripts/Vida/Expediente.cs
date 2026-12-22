@@ -193,6 +193,16 @@ namespace Nbp
         /// La vieron en la taza con la puerta abierta. Devuelve si ya es para queja (la segunda del día).
         public bool Vista() { Perder(PuntosPena); return ++vistaHoy >= 2; }
 
+        /// Se supo quién había sido. Si se la habían echado a ella, le regresan la multa y los puntos.
+        public void Aclarar(int premio, int gana, bool laCulparon)
+        {
+            dinero += premio + (laCulparon ? MultaQueja : 0);
+            puntos += gana + (laCulparon ? PuntosQueja : 0);
+            if (!laCulparon) return;
+            quejasHoy = Mathf.Max(0, quejasHoy - 1);
+            ArrancarQueja();
+        }
+
         /// Devuelve si es nuevo.
         public bool Descubrir(string secreto)
         {

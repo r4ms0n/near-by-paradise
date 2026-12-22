@@ -11,6 +11,10 @@ namespace Nbp
     ///   olor       Juana lo nota de cerca; y los pedos que se salen solos
     ///   ronda      la directora sale: no encuentra a la maestra, luego sí, y con permiso; su oficina se queda sola
     ///   guardar    casilleros y gabinetes: abrirlos, tomar, esconder y sacar, el candado y la libreta
+    ///   gente      los niños y las maestras en el salón, la alberca, el recreo y el desayuno de Diana, con fps en cada lugar
+    ///   salida     formar al grupo desde el pizarrón, llevarlo a la reja y entregarlo
+    ///   culpa      las maldades de las otras maestras: pistas, acusar bien, acusar mal, y cuando se la echan a ella
+    ///   costo      cuántos milisegundos cuesta cada cosa en un salón lleno (niños, cuartos de junto, maestra)
     ///   multitud   cuántas personas caminando aguanta el teléfono
     /// </summary>
     public partial class PruebaAutomatica
@@ -245,6 +249,181 @@ namespace Nbp
             yield return new WaitForSeconds(0.4f);
             yield return Captura("expediente_nuevo");
             Hud.I.CerrarPaneles();
+        }
+
+        // ------------------------------------------------------------ J3: la gente
+
+        static string Resumen()
+        {
+            var ninos = string.Join(", ", Nino.Todos.Where(n => n.Estado != Nino.Modo.Guardado).GroupBy(n => $"{n.Lugar} {n.Estado}").Select(g => $"{g.Count()} {g.Key}"));
+            var maestras = string.Join(", ", Companera.Todas.Where(c => c.Presente).Select(c => $"{c.name} en {c.En}"));
+            return $"niños [{ninos}] · maestras [{maestras}]";
+        }
+
+        IEnumerator Foto(string nombre, float hora, string vista, Vector3? donde = null, Vector3? mira = null)
+        {
+            CicloDiaNoche.I.PonerHora(hora);
+            yield return IrA(vista);
+            if (donde != null) Maestra.Teleportar(donde.Value, mira.Value);
+            yield return new WaitForSeconds(4.5f);
+            Log($"{nombre} · {CicloDiaNoche.I.Reloj.Texto} · {MedidorFps.Fps:F1} fps (peor {MedidorFps.PeorMs:F0} ms) · {Resumen()}");
+            yield return Captura(nombre);
+        }
+
+        IEnumerator ProbarGente()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            Log($"juega {Cuenta.Quien} · salón {Cuenta.Grupo}");
+            yield return Foto("gente_entrada", 7.7f, "patio");
+            yield return Foto("gente_salon_1", 8.6f, "salon_1", new Vector3(-25.7f, 0.05f, -9.3f), new Vector3(-22f, 0.7f, -9.6f));
+            Cuerpo.I.Dejar(EstadoPapel.Popo);
+            yield return null;
+            Log($"con niños: empezó {Disimulo.I.Activo} (debe ser False)");
+            yield return Foto("gente_salon_2", 8.6f, "salon_2");
+            yield return Foto("gente_salon_4", 8.6f, "salon_4");
+            yield return Foto("gente_alberca", 9.7f, "alberca", new Vector3(22.2f, 0.05f, 13.6f), new Vector3(21.6f, -0.2f, 18.5f));
+            yield return Foto("gente_recreo", 10.6f, "juegos");
+            yield return Foto("gente_explanada", 10.6f, "explanada");
+            CicloDiaNoche.I.PonerHora(11.05f);
+            yield return IrA("comedor");
+            Time.timeScale = 4f;
+            for (float t = 0; t < 120f && !Companera.Todas.First(c => c.grupo == 4).Desayunando; t += Time.deltaTime) yield return null;
+            Time.timeScale = 1f;
+            Log($"Diana sentada a desayunar {Companera.Todas.First(c => c.grupo == 4).Desayunando} · {CicloDiaNoche.I.Reloj.Texto}");
+            yield return Foto("gente_desayuno", 11.2f, "comedor", new Vector3(23.6f, 0.05f, -12.6f), new Vector3(23.05f, 1.0f, -14.45f));
+            yield return Foto("gente_biblioteca", 11.15f, "biblioteca");
+            // suena la salida al receso: se paran y salen por la puerta, y la maestra también
+            yield return Foto("antes_del_receso", 10.40f, "salon_2");
+            CicloDiaNoche.I.PonerHora(10.5f);
+            yield return new WaitForSeconds(2.5f);
+            Log($"suena el receso · {Resumen()}");
+            yield return Captura("salen_al_receso");
+            yield return new WaitForSeconds(9f);
+            Log($"ya salieron · {Resumen()}");
+        }
+
+        /// Camina hacia la reja jalando la fila.
+        IEnumerator LlevarALaReja()
+        {
+            Time.timeScale = 3f;
+            foreach (var p in new[] { new Vector3(-25.9f, 0, -6.8f), new Vector3(-25.9f, 0, -4.4f), new Vector3(0f, 0, -4.2f), new Vector3(0f, 0, -21f) })
+            {
+                var q = new Vector3(Maestra.transform.position.x, 0f, Maestra.transform.position.z);
+                while (q != p)
+                {
+                    q = Vector3.MoveTowards(q, p, 2.2f * Time.deltaTime);
+                    Maestra.Teleportar(q + Vector3.up * 0.05f, p + Vector3.up * 1.5f + (p - q).normalized * 3f);
+                    yield return null;
+                }
+            }
+            Time.timeScale = 1f;
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        IEnumerator ProbarSalida()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(12.2f);
+            yield return IrA("salon_1");
+            yield return new WaitForSeconds(2f);
+            Maestra.Teleportar(new Vector3(-25.4f, 0.05f, -9.3f), new Vector3(-26.8f, 1.3f, -9.3f));
+            yield return new WaitForSeconds(0.4f);
+            Log($"frente al pizarrón a las 12:12: «{Manos.TextoAccion}»");
+            Manos.Accion();
+            CicloDiaNoche.I.PonerHora(12.9f);
+            yield return new WaitForSeconds(0.5f);
+            Log($"a las 12:54: «{Manos.TextoAccion}» · avisados {Grupos.I.Avisados}");
+            Manos.Accion();
+            yield return new WaitForSeconds(1.5f);
+            Log($"en fila {Grupos.I.EnFila} · contigo {Grupos.I.Contigo}");
+            GameObject.Find("puerta_salon_1").GetComponent<Puerta>().Abrir();
+            CicloDiaNoche.I.PonerHora(13.02f);
+            int antes = Expediente.dinero;
+            yield return LlevarALaReja();
+            Maestra.Teleportar(Maestra.transform.position, Maestra.transform.position + new Vector3(0.2f, 0.9f, 4f));
+            yield return new WaitForSeconds(0.4f);
+            Log($"en la reja · contigo {Grupos.I.Contigo} · en fila {Grupos.I.EnFila} · entregó {Expediente.entregoHoy} · +${Expediente.dinero - antes} · {MedidorFps.Fps:F1} fps");
+            yield return Captura("entrega");
+            yield return new WaitForSeconds(6f);
+            Log($"después: {Resumen()}");
+            CicloDiaNoche.I.PonerHora(13.6f);
+            yield return new WaitForSeconds(1.5f);
+            Log($"a las 13:36: {Resumen()}");
+        }
+
+        IEnumerator Medir(string que)
+        {
+            yield return new WaitForSeconds(0.8f);
+            int cuadros = Time.frameCount;
+            float t0 = Time.realtimeSinceStartup;
+            yield return new WaitForSecondsRealtime(3f);
+            float ms = (Time.realtimeSinceStartup - t0) * 1000f / (Time.frameCount - cuadros);
+            Log($"costo · {que}: {ms:F1} ms ({1000f / ms:F1} fps)");
+        }
+
+        IEnumerator ProbarCosto()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(8.6f);
+            yield return IrA("salon_1");
+            Maestra.Teleportar(new Vector3(-25.7f, 0.05f, -9.3f), new Vector3(-22f, 0.7f, -9.6f));
+            Application.targetFrameRate = 60;
+            yield return new WaitForSeconds(3f);
+            yield return Medir("todo");
+            CuartosTapados.Activo = false;
+            yield return Medir("dibujando los cuartos de junto");
+            CuartosTapados.Activo = true;
+            Grupos.I.enabled = false;
+            foreach (var n in Nino.Todos) n.gameObject.SetActive(false);
+            yield return Medir("sin niños");
+            foreach (var c in Companera.Todas) c.gameObject.SetActive(false);
+            yield return Medir("sin niños ni maestras");
+            Hud.I.gameObject.SetActive(false);
+            yield return Medir("sin interfaz");
+            Camera.main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>().renderPostProcessing = false;
+            yield return Medir("sin ajuste de color");
+        }
+
+        IEnumerator ProbarCulpa()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(9.7f);
+            yield return IrA("salon_4_afuera");
+            Expediente.puntos = 100;
+            // Miranda deja lo suyo en el jardín; la maestra lo encuentra y busca pistas
+            Log($"Miranda pudo: {Ajenas.I.Hacer(2)} · Selene es la que juega");
+            var n = Necesidad.Todas[^1];
+            yield return Apuntar(n.transform, _ => Manos.Objetivo == n);
+            Log($"frente a lo de otra: «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»");
+            Manos.Accion2();
+            yield return new WaitForSeconds(0.5f);
+            yield return Captura("pista");
+            yield return IrA("direccion");
+            yield return new WaitForSeconds(4f);
+            Maestra.Teleportar(new Vector3(12.2f, 0.05f, -9.45f), Directora.I.transform.position + Vector3.up * 1.0f);
+            yield return new WaitForSeconds(0.4f);
+            Log($"con la directora: «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»");
+            Manos.Accion2();
+            yield return new WaitForSeconds(0.5f);
+            yield return Captura("acusar");
+            int dinero = Expediente.dinero, puntos = Expediente.puntos;
+            FindObjectsByType<UnityEngine.UI.Button>().First(b => b.name == "Boton Miranda").onClick.Invoke();
+            yield return new WaitForSeconds(3f);
+            Log($"acertó: +${Expediente.dinero - dinero} · +{Expediente.puntos - puntos} puntos · quejas {Quejas.Total}");
+            // se la echan a ella, y luego acusa a la que no fue
+            n.Limpiar();
+            yield return IrA("patio");
+            Log($"Diana pudo: {Ajenas.I.Hacer(4)}");
+            n = Necesidad.Todas[^1];
+            int van = Quejas.Total;
+            for (int k = 0; k < 40 && Quejas.Total == van; k++) Ajenas.I.Descubrieron(n);
+            Log($"se la echaron: quejas {Quejas.Total - van} · casos {Ajenas.I.casos.Count}");
+            dinero = Expediente.dinero;
+            Log($"acusa a la que no fue: acertó {Ajenas.I.Resolver(Ajenas.I.casos[^1], "yunina")} (debe ser False) · quejas {Quejas.Total - van} · ${Expediente.dinero - dinero}");
+            // a las horas en que hay niños, no
+            CicloDiaNoche.I.PonerHora(11.7f);
+            yield return IrA("patio");
+            Log($"en la sala audiovisual con niños: pudo {Ajenas.I.Hacer(3)} (debe ser False)");
         }
 
         // ------------------------------------------------------------ J3: cuánta gente aguanta

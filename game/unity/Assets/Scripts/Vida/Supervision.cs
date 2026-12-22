@@ -8,8 +8,8 @@ namespace Nbp
     /// </summary>
     public static class Supervision
     {
-        /// El grupo de la maestra que se controla (en J3 dependerá de la cuenta).
-        public const string Salon = "salon_1";
+        /// El salón de la maestra que se controla.
+        public static string Salon => Cuenta.Salon;
         /// En qué tramo del día puede salir cada ronda: siempre en clases, y con tiempo de volver antes del timbre.
         static readonly (float desde, float hasta)[] Tramos = { (8.25f, 8.75f), (11.25f, 12.25f) };
         public static int Rondas => Tramos.Length;

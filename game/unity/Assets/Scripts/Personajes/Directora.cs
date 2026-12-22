@@ -42,6 +42,7 @@ namespace Nbp
         protected override string SituacionPedo => "directora-pedo";
         protected override string SituacionManos => "directora-manos";
         protected override bool Sentada => !dePie;
+        protected override bool SinPose => !seVe;
         protected override float BrazoOcupado => presionando ? 62f : 0f;
 
         protected override void Awake()
@@ -110,10 +111,15 @@ namespace Nbp
 
         // ------------------------------------------------------------ la ronda
 
+        bool pedida;
+        /// Se oye un escándalo en el salón de la que juega: sale a ver, aunque no le toque.
+        public void IrAVer() => pedida = true;
+
         bool TocaRonda()
         {
             if (PruebaAutomatica.EnPrueba && !RondaEnPruebas) return false;
             var r = CicloDiaNoche.I.Reloj;
+            if (pedida) { pedida = false; return r.Periodo == Periodo.Clases; }
             for (int k = 0; k < Supervision.Rondas; k++)
             {
                 if (ultimaRonda >= r.Dia * 10 + k || !Supervision.Toca(r.Dia, k, r.Hora, r.FinDeSemana)) continue;
@@ -159,7 +165,7 @@ namespace Nbp
         void Revisar()
         {
             var e = VidaMaestra.I.Expediente;
-            if (CicloDiaNoche.I.Reloj.Periodo != Periodo.Clases) return;
+            if (CicloDiaNoche.I.Reloj.Periodo != Periodo.Clases || !Grupos.MiGrupoEnSuSalon) return;      // si su grupo anda en otra parte, aquí no hay nada que ver
             bool esta = GestorZonas.I.SalaActual?.id == Supervision.Salon, permiso = e.ConPermiso(MemoriaPapel.Ahora);
             Debug.Log($"[NBP] ronda: en su salón {esta} · con permiso {permiso} · faltas {e.faltasHoy}");
             if (!esta && permiso) { Hud.I?.Aviso("La directora pasó a tu salón. Tenías permiso, así que no cuenta.", 4f); return; }

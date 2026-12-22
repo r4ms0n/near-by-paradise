@@ -82,6 +82,7 @@ EOF
            "$ADB" shell am start -n "$APP/com.unity3d.player.UnityPlayerGameActivity" --es nbpPrueba "$esc" "$@" >/dev/null
            tail -f "$log" | while true; do
              if ! IFS= read -r -t 120 l; then echo "El teléfono dejó de responder (¿se bloqueó la pantalla?)."; pkill -PIPE -P $$ -x tail; break; fi
+             if [[ "$l" == *"at Nbp.PruebaAutomatica"* ]]; then echo "La prueba «$esc» se detuvo por un error (ver $log)."; pkill -PIPE -P $$ -x tail; break; fi
              [[ "$l" == *"[NBP]"* ]] || continue
              echo "${l#*Unity   : }"
              case "$l" in

@@ -13,7 +13,7 @@ namespace Nbp
         {
             ["ivette-saludo"] = new[]
             {
-                "¡Hola, maestra Ana! Bienvenida a la biblioteca.",
+                "¡Hola, maestra! Bienvenida a la biblioteca.",
                 "Buenas, maestra. Pásele, está abierto.",
                 "¡Qué gusto verla, maestra! Bajito, por favor.",
             },
@@ -73,7 +73,7 @@ namespace Nbp
             },
             ["ivette-recoja"] = new[]
             {
-                "Eso no me toca a mí. ¡Maestra Ana, venga a recogerlo!",
+                "Eso no me toca a mí. ¡Maestra, venga a recogerlo!",
                 "Yo cuido libros, no cochinadas. ¡Recójalo, por favor!",
                 "A mí no me mire, maestra. Usted lo ensució, usted lo limpia.",
             },
@@ -94,12 +94,12 @@ namespace Nbp
             },
             ["ivette-agua-vio"] = new[]
             {
-                "¡Maestra Ana! ¡Vi lo del agua! Le toca limpiar el charco del baño.",
+                "¡Maestra! ¡Vi lo del agua! Le toca limpiar el charco del baño.",
                 "¡Ajá, la vi! Cierre esa llave y limpie el charco.",
             },
             ["ivette-agua-ahi"] = new[]
             {
-                "¡Maestra Ana! ¿Usted dejó el agua así? Le toca limpiar el charco.",
+                "¡Maestra! ¿Usted dejó el agua así? Le toca limpiar el charco.",
             },
             ["ivette-agua-huellas"] = new[]
             {
@@ -440,6 +440,112 @@ namespace Nbp
             {
                 "¿Qué busca en mi gabinete, maestra?",
                 "Eso se pide primero. ¡Ciérrele!",
+            },
+            ["companera-clase"] = new[]
+            {
+                "A ver, ¿quién me dice qué día es hoy?",
+                "Manos arriba los que ya terminaron.",
+                "Muy bien. Ahora todos juntos, otra vez.",
+                "Los crayones se comparten, no se muerden.",
+                "Uno por uno, que sí los oigo a todos.",
+            },
+            ["companera-recreo"] = new[]
+            {
+                "¡Sin empujar en la resbaladilla!",
+                "¡Túrnense los columpios!",
+                "Diez minutos más y a lavarse las manos.",
+            },
+            ["companera-alberca"] = new[]
+            {
+                "¡En la orilla no se corre!",
+                "Pataleen fuerte, ¡eso es!",
+                "Los que esperan, sentaditos.",
+            },
+            ["companera-desayuno"] = new[]
+            {
+                "Mis quince minutos de paz. No me los quite.",
+                "Si preguntan por mí, no me ha visto.",
+                "Pruebe los molletes, maestra. Hoy quedaron buenos.",
+            },
+            ["companera-vio"] = new[]
+            {
+                "¡Maestra! ¡¿Qué está haciendo?! Esto lo va a saber la directora.",
+                "¡No, no, no! ¡Aquí no! ¡Qué cochinada!",
+                "Yo eso no lo vi… ¡Claro que lo vi!",
+            },
+            ["companera-pedo"] = new[]
+            {
+                "¡Ay, maestra! ¡Avise!",
+                "Salud… supongo.",
+                "Voy a hacer como que fue la silla.",
+            },
+            ["companera-manos"] = new[]
+            {
+                "¿Qué trae en las manos? No, mejor no me diga.",
+                "Lávese antes de tocar nada, por favor.",
+                "¡Aléjese de mi café con esas manos!",
+            },
+            ["companera-olor"] = new[]
+            {
+                "Entre compañeras se lo digo: huele.",
+                "Traigo toallitas, ¿quiere una? ¿O cinco?",
+                "Maestra… el baño. Ahorita.",
+            },
+            ["companera-puerta"] = new[]
+            {
+                "¡Ay, cochina! ¡Cierre la puerta!",
+                "¡Maestra! ¡Para eso hay puerta!",
+                "¡Guácala! ¡Yo solo venía a lavarme las manos!",
+            },
+            ["ninos-pedo"] = new[]
+            {
+                "¡Fue la maestra! ¡Ja, ja, ja!",
+                "¡Otra vez, otra vez!",
+                "¡Se le salió uno!",
+            },
+            ["ninos-manos"] = new[]
+            {
+                "Maestra, ¿por qué tiene las manos sucias?",
+                "¡Guácala, sus manos!",
+                "Hay que lavarse con jabón, maestra.",
+            },
+            ["ninos-olor"] = new[]
+            {
+                "Maestra, huele raro.",
+                "¡Fuchi! ¿Qué huele?",
+                "¿Pisó algo, maestra?",
+            },
+            ["ninos-vio"] = new[]
+            {
+                "¡Maestra, yo vi quién fue!",
+                "¡Uy! ¡Eso no se hace!",
+                "Le voy a decir a la directora.",
+            },
+            ["ninos-recreo"] = new[]
+            {
+                "¡A que no me alcanzas!",
+                "¡Maestra, me toca a mí!",
+                "¡Mire, mire! ¡Míreme!",
+                "¡Vamos a la resbaladilla!",
+            },
+            ["directora-culpable"] = new[]
+            {
+                "Con que ella… Gracias, maestra. Esto se queda entre nosotras.",
+                "Ya decía yo que no era usted. Bueno, casi no decía.",
+                "Buen ojo, maestra. ¿No quiere ser detective?",
+            },
+            ["directora-inocente"] = new[]
+            {
+                "Ella estaba conmigo a esa hora, maestra.",
+                "No, maestra. Acusar sin pruebas también es una falta.",
+            },
+            ["directora-calumnia"] = new[]
+            {
+                "Levantar falsos es muy feo, maestra. Y le cuesta.",
+                "La próxima vez traiga pruebas, no chismes.",
+                "Me hizo regañar a una inocente. ¡Qué pena!",
+                "¿Y si la acusaran a usted sin deberla?",
+                "Vaya y discúlpese con su compañera.",
             },
         };
 

@@ -228,8 +228,24 @@ namespace Nbp
         // ------------------------------------------------------------ poses
 
         // Después de todo lo demás del cuadro, para que nada pise la pose.
+        /// Nadie la ve: no hace falta moverle los huesos.
+        protected virtual bool SinPose => false;
+
+        /// ¿Se podría ver a alguien parado ahí? Entre dos cuartos distintos hay muro: no se dibuja a la gente del salón de junto.
+        public static bool SePuedeVer(Vector3 punto, float lejos)
+        {
+            var g = GestorZonas.I;
+            var yo = ControladorPrimeraPersona.I;
+            if (g == null || yo == null) return true;
+            if (Vector3.Distance(yo.transform.position, punto) > lejos) return false;
+            string zona = g.ZonaEn(punto);
+            if (zona != "" && !g.Cargada(zona)) return false;
+            return !g.EnInterior || zona == "" || g.SalaEn(punto) == g.SalaActual;
+        }
+
         void LateUpdate()
         {
+            if (SinPose) return;
             float t = Time.time, k = 1f - Mathf.Exp(-Time.deltaTime * 10f);
             fase += Time.deltaTime * (caminando ? 6.5f : 0f);
 
@@ -256,7 +272,7 @@ namespace Nbp
         void Sentar(float k = 1f)
         {
             var x = Vector3.right;
-            float baja = Mathf.Max(0, caderaReposo.y - 0.56f);
+            float baja = Mathf.Max(0, caderaReposo.y - AlturaCadera);
             cadera.position = transform.TransformPoint(caderaReposo + Vector3.down * (baja * k));
             foreach (var (muslo, pierna, pie) in new[] { (musloIzq, pantorrillaIzq, pieIzq), (musloDer, pantorrillaDer, pieDer) })
             {
@@ -332,6 +348,14 @@ namespace Nbp
             return true;
         }
 
+        /// ¿Hay a la vista alguien que se pueda dar cuenta, en el mismo cuarto que ese punto?
+        public static bool HayAlguienCon(Vector3 punto)
+        {
+            var sala = GestorZonas.I.SalaEn(punto);
+            foreach (var p in FindObjectsByType<Personaje>()) if (p.PuedeNotar && Vector3.Distance(p.transform.position, punto) < 9f && GestorZonas.I.SalaEn(p.transform.position) == sala) return true;
+            return false;
+        }
+
         /// ¿Está presente y con quien pueda darse cuenta?
         public bool PuedeNotar => testigo != null && testigo.enabled && SituacionManos != null;
         public bool VeAlgo(Vector3 punto) => EnSuVista(punto);
@@ -367,7 +391,25 @@ namespace Nbp
             Decir(Raiz + "-puerta");
         }
 
-        string Raiz => Nombre.ToLowerInvariant();
+        /// Con qué empiezan sus frases.
+        protected virtual string Raiz => Nombre.ToLowerInvariant();
+        /// Cómo se llama su grabación de esa frase.
+        protected virtual string Voz(string id) => id;
+        /// A qué altura queda su cadera al sentarse.
+        protected virtual float AlturaCadera => 0.56f;
+
+        /// Vio a la maestra haciendo una cochinada: se lo dice y va el chisme a dirección.
+        protected void Acusar(Vector3 donde, string situacion)
+        {
+            IEvidencia e = null;
+            foreach (var x in Evidencias.TodasALaVista)
+                if (x.Queja != null && x is not Necesidad { Autor: not null } && (e == null || (x.Punto - donde).sqrMagnitude < (e.Punto - donde).sqrMagnitude)) e = x;
+            if (e == null || Vigilancia.I.Descubierta(e)) return;
+            Vigilancia.I.Marcar(e);
+            Voltear(donde, 4f);
+            Decir(situacion);
+            Quejas.Levantar(e.Queja.Value, GestorZonas.I.SalaEn(donde)?.nombre ?? "el patio", e.Zona);
+        }
 
         protected IEnumerator IrPorElPatio(Vector3 meta, float velocidad)
         {
@@ -393,7 +435,7 @@ namespace Nbp
         public float Decir(string situacion, AudioClip siNoHay = null)
         {
             var (id, texto) = Frases.Siguiente(situacion, azarFrases);
-            var clip = System.Array.Find(voces, v => v != null && v.name == id);
+            var clip = System.Array.Find(voces, v => v != null && v.name == Voz(id));
             bool grabada = clip != null;
             if (clip == null) clip = siNoHay;
             Debug.Log($"[NBP] {Nombre} [{id}{(grabada ? " · voz" : "")}{(SeOye ? "" : " · lejos")}]: {texto}");

@@ -50,6 +50,7 @@ namespace Nbp.EditorTools
             ["salon_1"] = ("Salón 1", "salones"),
             ["salon_2"] = ("Salón 2", "salones"),
             ["salon_3"] = ("Salón 3", "salones"),
+            ["salon_4"] = ("Salón 4", "salones"),
         };
 
         static readonly string[] Colores = { "#3DA5F5", "#FFC93C", "#FF6B6B", "#5BC17F", "#A78BFA", "#FF9F45" };
@@ -127,7 +128,7 @@ namespace Nbp.EditorTools
             maestra.AddComponent<Diarrea>();
             maestra.AddComponent<Olor>();
             maestra.AddComponent<ManosSucias>().materiales = new[] { "pipi", "popo", "rojo" }.Select(MaterialMugre).ToArray();
-            CuerpoEntero(maestra.transform, "maestra", traje: false);
+            foreach (var q in Cuenta.Ids) CuerpoEntero(maestra.transform, q, traje: false).quien = q;       // en el espejo se ve la que juega
             CuerpoEntero(maestra.transform, "maestra_traje", traje: true);
             cam.cullingMask = ~(1 << Capas.SoloEspejo);
 
@@ -156,6 +157,7 @@ namespace Nbp.EditorTools
             post.sharedProfile = PerfilPost();
 
             var gestor = sistema.AddComponent<GestorZonas>();
+            sistema.AddComponent<CuartosTapados>();
             gestor.jugador = maestra.transform;
             gestor.zonas = zonas.Select(z => new GestorZonas.Zona
             {
@@ -167,12 +169,15 @@ namespace Nbp.EditorTools
             banco.grupos = Grabaciones();
             sistema.AddComponent<AmbienteSonoro>();
             sistema.AddComponent<Vigilancia>();
+            sistema.AddComponent<Ajenas>();
             CrearMaquinas(sistema);
             sistema.AddComponent<SistemaCamaras>();
             sistema.AddComponent<VidaMaestra>();
             maestra.AddComponent<Nbp.Cuerpo>().materiales = MaterialesDePapel();
             CrearIntendenta();
             CrearDirectora();
+            CrearCompaneras();
+            CrearNinos(sistema);
             var prueba = sistema.AddComponent<PruebaAutomatica>();
             var vistas = Todos("vista_").OrderBy(t => t.name).ToArray();
             prueba.vistas = vistas;
@@ -266,6 +271,7 @@ namespace Nbp.EditorTools
         {
             Nueva("kinder_salones");
             foreach (var t in Todos("tv_salon_")) Tele(t);
+            foreach (var t in Todos("aviso_salon_")) Marcar<AvisarGrupo>(t, new Vector3(0.05f, 0, 0), new Vector3(0.10f, 1.10f, 2.80f)).grupo = int.Parse(t.name.Substring("aviso_salon_".Length));
             Dvds();
             Ropa("forma_sueter");
             var rebote = NbpRebanada.Rebote();
@@ -689,9 +695,85 @@ namespace Nbp.EditorTools
             d.voces = Voces("directora");
             d.boton = T("directora_boton");
             d.salida = Enumerable.Range(0, 4).Select(i => T($"directora_ruta_{i}")).ToArray();
-            d.salones = new[] { 1, 2, 3 }.Select(n => T($"salon_{n}_afuera")).ToArray();
-            d.puertas = new[] { 1, 2, 3 }.Select(n => T($"puerta_salon_{n}")).ToArray();
+            d.salones = new[] { 1, 2, 3, 4 }.Select(n => T($"salon_{n}_afuera")).ToArray();
+            d.puertas = new[] { 1, 2, 3, 4 }.Select(n => T($"puerta_salon_{n}")).ToArray();
             go.AddComponent<PedirPermiso>();
+        }
+
+        /// Las cuatro maestras. La que se escoge para jugar no aparece: es quien ve por los ojos.
+        static void CrearCompaneras()
+        {
+            for (int g = 1; g <= Agenda.Grupos; g++)
+            {
+                string id = Cuenta.Ids[g - 1];
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Modelos/Personajes/{id}.fbx"));
+                go.name = Cuenta.Nombre(id);
+                float alto = Alto(go);
+                var cap = go.AddComponent<CapsuleCollider>();
+                cap.center = new Vector3(0, alto / 2f, 0); cap.height = alto; cap.radius = 0.26f;
+                go.AddComponent<Testigo>();
+                var c = go.AddComponent<Companera>();
+                c.grupo = g;
+                c.voces = Voces("companera", id);
+                c.caminos = Enumerable.Range(1, Agenda.Grupos).Select(n => "salon_" + n).Where(s => s == "salon_" + g).Concat(new[] { "alberca", "biblioteca", "audiovisual", "comedor" })
+                    .Select(s => Ruta(s, s)).Append(Ruta(Agenda.Patio, "patio_" + g)).Append(Ruta(Agenda.Reja, "jardin_" + g)).ToArray();
+                go.transform.position = c.caminos[0].puntos[^1].position;
+                Debug.Log($"[NBP] maestra {go.name}: {alto:F2} m");
+            }
+        }
+
+        static readonly Dictionary<string, Transform[]> rutas = new();
+
+        /// Los puntos «va_<lugar>_N» en orden; el último queda viendo hacia «va_<lugar>_mira».
+        static Companera.Camino Ruta(string sala, string lugar)
+        {
+            if (!rutas.TryGetValue(lugar, out var p) || p[0] == null)
+            {
+                p = Todos($"va_{lugar}_").Where(t => Regex.IsMatch(t.name, @"_\d$")).OrderBy(t => t.name).ToArray();
+                if (p.Length == 0) throw new System.Exception($"No hay camino a «{lugar}»");
+                p[^1].LookAt(T($"va_{lugar}_mira"));
+                rutas[lugar] = p;
+            }
+            return new Companera.Camino { sala = sala, puntos = p };
+        }
+
+        /// Veinte niños de seis modelos distintos. El traje de natación es la misma malla con otra textura.
+        static void CrearNinos(GameObject sistema)
+        {
+            string[] modelos = { "nina_1", "nino_1", "nina_2", "nino_2", "nina_3", "nino_3" };
+            for (int k = 0; k < Grupos.Primeros + Grupos.Segundos; k++)
+            {
+                string m = modelos[k % modelos.Length];
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Modelos/Personajes/{m}.fbx"));
+                go.name = "Nino_" + k;
+                go.transform.localScale = Vector3.one * (1.03f + 0.09f * Mathf.Repeat(k * 0.37f, 1f));
+                var cap = go.AddComponent<CapsuleCollider>();
+                cap.center = new Vector3(0, 0.5f, 0); cap.height = 1f; cap.radius = 0.16f; cap.isTrigger = true;      // que no la atoren
+                var t = go.AddComponent<Testigo>();
+                t.alcanceVista = 8f;
+                var n = go.AddComponent<Nino>();
+                n.numero = k;
+                n.voces = Voces("ninos");
+                n.uniforme = go.GetComponentInChildren<SkinnedMeshRenderer>().sharedMaterials;
+                n.natacion = n.uniforme.Select(u => DeNatacion(m, u)).ToArray();
+                foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>()) r.quality = SkinQuality.Bone2;
+                foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;      // su sombra costaría otro tanto
+            }
+            var gr = sistema.AddComponent<Grupos>();
+            gr.reja = T("reja");
+            gr.afuera = Enumerable.Range(1, Agenda.Grupos).Select(n => T($"va_salon_{n}_0")).ToArray();
+            gr.dentro = Enumerable.Range(1, Agenda.Grupos).Select(n => T($"va_salon_{n}_1")).ToArray();
+        }
+
+        static Material DeNatacion(string modeloNino, Material uniforme)
+        {
+            string ruta = $"{Mats}/{uniforme.name.Replace('.', ' ')} natacion.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(ruta);
+            if (m == null) AssetDatabase.CreateAsset(m = new Material(uniforme), ruta);
+            m.CopyPropertiesFromMaterial(uniforme);
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Modelos/Personajes/{modeloNino}_texturas/atlas_natacion.png") ?? throw new System.Exception("Falta el traje de " + modeloNino));
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         static void CrearIntendenta()
@@ -727,11 +809,11 @@ namespace Nbp.EditorTools
         }
 
         /// Las grabaciones de un personaje que ya existan (ver docs/juego-guion-voces.md).
-        public static AudioClip[] Voces(string quien)
+        public static AudioClip[] Voces(string quien, string voz = null)
         {
             var ids = Frases.Por.Where(f => f.Key.StartsWith(quien + "-")).SelectMany(f => f.Value.Select((_, i) => Frases.Id(f.Key, i))).ToArray();
-            var clips = ids.Select(id => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/Voces/{id}.wav")).Where(c => c != null).ToArray();
-            Debug.Log($"[NBP] voces de {quien}: {clips.Length} grabadas de {ids.Length}");
+            var clips = ids.Select(id => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/Voces/{(voz == null ? id : id.Replace(quien, voz))}.wav")).Where(c => c != null).ToArray();
+            Debug.Log($"[NBP] voces de {voz ?? quien}: {clips.Length} grabadas de {ids.Length}");
             return clips;
         }
 
@@ -788,17 +870,27 @@ namespace Nbp.EditorTools
         }
 
         /// El cuerpo que se ve en el espejo: uno con su ropa y otro con el traje de baño. Los modelos miran hacia su -z.
-        static void CuerpoEntero(Transform maestra, string modeloPersona, bool traje)
+        static CuerpoMaestra CuerpoEntero(Transform maestra, string modeloPersona, bool traje)
         {
             var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Modelos/Personajes/{modeloPersona}.fbx"));
             go.name = "Cuerpo_" + modeloPersona;
             go.transform.SetParent(maestra, false);
             go.transform.localRotation = Quaternion.Euler(0, 180f, 0);
-            go.transform.localScale = Vector3.one * (1.74f / 1.60f);      // MakeHuman la hace de 1.60; sus ojos en primera persona van a 1.62
+            go.transform.localScale = Vector3.one * (1.74f / Alto(go));      // sus ojos en primera persona van a 1.62
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Capas.SoloEspejo;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
             go.AddComponent<Testigo>();
-            go.AddComponent<CuerpoMaestra>().traje = traje;
+            var c = go.AddComponent<CuerpoMaestra>();
+            c.traje = traje;
+            return c;
+        }
+
+        /// Estatura de un modelo recién puesto, en metros.
+        static float Alto(GameObject go)
+        {
+            float alto = 0f;
+            foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) alto = Mathf.Max(alto, r.bounds.max.y - go.transform.position.y);
+            return alto;
         }
 
         /// La mano de la maestra va pegada a la cámara.

@@ -117,7 +117,7 @@ namespace Nbp.EditorTools
         static void Persona(string nombre, Material m)
         {
             nombre = nombre.ToLowerInvariant();
-            bool recorte = nombre.Contains("pony") || nombre.Contains("braid") || nombre.Contains("bob0") || nombre.Contains("hair") || nombre.Contains("eyebrow") || nombre.Contains("eyelash");
+            bool recorte = nombre.Contains("pony") || nombre.Contains("braid") || nombre.Contains("bob0") || nombre.Contains("hair") || nombre.Contains("long0") || nombre.Contains("afro") || nombre.Contains("short0") || nombre.EndsWith(".atlas") || nombre.Contains("eyebrow") || nombre.Contains("eyelash");
             if (recorte)
             {
                 m.SetFloat("_Surface", 0);

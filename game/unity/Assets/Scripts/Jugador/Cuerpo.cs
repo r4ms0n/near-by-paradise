@@ -47,7 +47,10 @@ namespace Nbp
             Debug.Log($"[NBP] pedo {Pedos} (tipo {cual})");
             // lo oye quien esté cerca de verdad; si el lugar está ocupado, se nota
             bool alguien = false;
-            foreach (var p in FindObjectsByType<Personaje>()) alguien |= p.OlerPedo(transform.position);
+            // de los niños, solo los dos más cercanos: si no, hablarían todos a la vez
+            int ninos = 0;
+            foreach (var p in System.Linq.Enumerable.OrderBy(FindObjectsByType<Personaje>(), p => Vector3.Distance(p.transform.position, transform.position)))
+                if (p is not Nino || ninos++ < 2) alguien |= p.OlerPedo(transform.position);
             if (alguien) return;
             var g = Ocupacion.Ahora(Sala);
             if (Ocupacion.HayNinos(g)) Hud.I?.Aviso("Se oyen risitas…", 2f);
@@ -86,7 +89,7 @@ namespace Nbp
 
         /// Donde hay niños nunca, ni en el agua donde nadan. null = aquí sí se puede.
         public string PorQueAquiNo() =>
-            Ocupacion.HayNinos(Ocupacion.Ahora(Sala)) ? "Aquí hay niños." :
+            Ocupacion.HayNinosAqui ? "Aquí hay niños." :
             Nado.I != null && (Nado.I.EnAgua || Nado.I.Clavandose) ? "En la alberca no: ahí nadan los niños." : null;
 
         /// El piso frente a ella.
@@ -226,7 +229,7 @@ namespace Nbp
             if (Disimulo.I.Activo || Nado.I.EnAgua || Nado.I.Clavandose) return;
             if (Manos.I.Cargando != null) { Hud.I?.Aviso("Primero suelta lo que traes en la mano."); return; }
             if (Vestuario.ConTraje) { Hud.I?.Aviso("Con el traje de baño no traes."); return; }
-            if (Ocupacion.HayNinos(Ocupacion.Ahora(Sala))) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }
+            if (Ocupacion.HayNinosAqui) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }
             float ahora = MemoriaPapel.Ahora;
             if (!H.EnPeriodo(ahora)) { Hud.I?.Aviso("No estás en tus días: no hace falta."); return; }
             if (!ToallaSanitaria.YaToca(H.HorasPuesta(ahora)) && !(H.dePapel && H.bolso > 0)) { Hud.I?.Aviso("Te acabas de cambiar. Espera unas horas."); return; }

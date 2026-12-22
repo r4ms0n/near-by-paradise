@@ -13,6 +13,7 @@ namespace Nbp
         const float AnchoSolo = 1240f, AnchoDoble = 880f, Alto = 100f;
         RectTransform hoja;
         Text titulo;
+        GameObject cerrar;
         readonly List<GameObject> filas = new();
 
         public bool Abierto => gameObject.activeSelf;
@@ -33,12 +34,14 @@ namespace Nbp
             var cerrar = Hud.Boton("Cerrar", hoja.transform, new Vector2(1, 1), new Vector2(-130, -66), new Vector2(200, 84), Graficos.Fresa, out var t, 32);
             t.text = "Cerrar";
             cerrar.onClick.AddListener(() => alCerrar());
+            p.cerrar = cerrar.gameObject;
             p.gameObject.SetActive(false);
             return p;
         }
 
-        public void Mostrar(string encabezado, IReadOnlyList<Renglon> renglones, int columnas = 1)
+        public void Mostrar(string encabezado, IReadOnlyList<Renglon> renglones, int columnas = 1, bool conCerrar = true)
         {
+            cerrar.SetActive(conCerrar);
             foreach (var f in filas) Destroy(f);
             filas.Clear();
             titulo.text = encabezado;

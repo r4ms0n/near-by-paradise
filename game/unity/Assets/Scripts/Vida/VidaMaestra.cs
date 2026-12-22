@@ -29,7 +29,7 @@ namespace Nbp
         AudioSource sonido;
 
         /// Las pruebas automáticas usan su propio archivo: nunca tocan el avance de quien juega.
-        static string Archivo => Path.Combine(Application.persistentDataPath, PruebaAutomatica.EnPrueba ? "maestra-prueba.json" : "maestra.json");
+        static string Archivo => Path.Combine(Application.persistentDataPath, PruebaAutomatica.EnPrueba ? "maestra-prueba.json" : $"maestra-{Cuenta.Quien}.json");
 
         void Awake()
         {
@@ -40,6 +40,20 @@ namespace Nbp
 
         void Start()
         {
+            antes = MemoriaPapel.Ahora;
+            if (Cuenta.Elegida) Entrar(); else Hud.I.EscogerMaestra();
+        }
+
+        bool dentro;
+
+        /// Ya se sabe quién juega: su avance, su cuerpo en el espejo y su mano.
+        public void Entrar()
+        {
+            string viejo = Path.Combine(Application.persistentDataPath, "maestra.json");       // de cuando solo había una
+            if (!PruebaAutomatica.EnPrueba && File.Exists(viejo) && !File.Exists(Archivo)) File.Move(viejo, Archivo);
+            CuerpoMaestra.Elegir(Cuenta.Quien);
+            ManoMaestra.I?.Tono(Cuenta.Piel);
+            Debug.Log($"[NBP] cuenta: {Cuenta.Quien} · grupo {Cuenta.Grupo}");
             if (PruebaAutomatica.EnPrueba && !PruebaAutomatica.Sigue)
             {
                 if (File.Exists(Archivo)) File.Delete(Archivo);
@@ -48,12 +62,14 @@ namespace Nbp
             else if (!Cargar()) Energia.CerrarEdificios();          // el primer día empieza temprano: la intendenta todavía no prende
             rango = Expediente.Rango;
             antes = MemoriaPapel.Ahora;
+            dentro = true;
         }
 
         void Update()
         {
             float ahora = MemoriaPapel.Ahora, desde = antes;
             antes = ahora;
+            if (!dentro) return;
             if (ahora > desde) Pasar(desde, ahora);
             Anuncios();
             var control = ControladorPrimeraPersona.I;
@@ -87,13 +103,14 @@ namespace Nbp
         {
             var r = CicloDiaNoche.I.Reloj;
             if (Expediente.entregoHoy || !Turno.TocaEntregar(r.Hora, r.FinDeSemana)) return;
-            if (GestorZonas.I.SalaActual?.id == "jardin")
+            if (Grupos.I.PuedeEntregar)
             {
+                Grupos.I.Entregar();
                 int pago = Expediente.Entregar();
                 Cobrar($"Entregaste a tu grupo a tiempo: +${pago}.");
                 Debug.Log($"[NBP] vida: entregó al grupo · tiene ${Expediente.dinero}");
             }
-            else if (diaAvisado != r.Dia) { diaAvisado = r.Dia; Anunciar("Lleva a tu grupo a la reja antes de la 1:20."); }
+            else if (diaAvisado != r.Dia) { diaAvisado = r.Dia; Anunciar(Grupos.I.EnFila ? "Lleva a tu grupo a la reja antes de la 1:20." : "Es la salida: forma a tu grupo desde el pizarrón y llévalo a la reja antes de la 1:20."); }
         }
 
         void Cobrar(string texto)
@@ -181,6 +198,7 @@ namespace Nbp
 
         public void Guardar()
         {
+            if (!dentro) return;
             proximoGuardado = Time.unscaledTime + 15f;
             var r = CicloDiaNoche.I != null ? CicloDiaNoche.I.Reloj : null;
             if (r == null) return;

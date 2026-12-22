@@ -80,6 +80,9 @@ namespace Nbp.EditorTools
             ("d_maq_instrumentos", new(28.93f, 1.42f, -25.25f), new(28.93f, 1.27f, -26.3f)),
             ("d_maq_switch", new(28.95f, 1.55f, -21.2f), new(29.70f, 1.40f, -21.05f)),
             ("d_maq_valvula", new(28.6f, 1.55f, -21.2f), new(27.75f, 1.05f, -21.45f)),
+            ("d_salon_4", new(-3.6f, 1.6f, 7.0f), new(-8.6f, .8f, 11.0f)),
+            ("d_salon_4_afuera", new(-1.0f, 1.62f, 19.5f), new(-5.5f, 1.4f, 10f)),
+            ("d_salon_4_puerta_afuera", new(-4.6f, 1.62f, 3.0f), new(-8.0f, 1.4f, 6f)),
             ("d_estantes", new(-21.4f, 1.62f, -9.2f), new(-19.4f, 1.3f, -13.5f)),
         };
 

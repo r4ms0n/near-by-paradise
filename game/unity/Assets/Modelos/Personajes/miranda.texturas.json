@@ -1,0 +1,24 @@
+{
+ "miranda.body": {
+  "color": "young_lightskinned_female_diffuse.png"
+ },
+ "miranda.female_elegantsuit01": {
+  "color": "female_elegantsuit01_diffuse.png",
+  "normal": "female_elegantsuit01_normal.png"
+ },
+ "miranda.eyebrow010": {
+  "color": "eyebrow010.png"
+ },
+ "miranda.low-poly": {
+  "color": "iris.png"
+ },
+ "miranda.long01": {
+  "color": "long01_diffuse.png"
+ },
+ "miranda.eyelashes02": {
+  "color": "eyelashes02.png"
+ },
+ "miranda.shoes03": {
+  "color": "shoes03_diffuse.png"
+ }
+}

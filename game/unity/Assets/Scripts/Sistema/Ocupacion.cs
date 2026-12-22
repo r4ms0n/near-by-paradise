@@ -4,7 +4,7 @@ namespace Nbp
 
     /// <summary>
     /// Quién está en cada espacio según el horario. De aquí salen el sonido de fondo y el riesgo de que te descubran.
-    /// Mientras no haya niños y maestras caminando (entrega J3), esta tabla es la que dice quién «está».
+    /// Los salones y los lugares de paso de cada grupo salen de la Agenda, la misma que mueve a la gente que se ve.
     /// </summary>
     public static class Ocupacion
     {
@@ -17,18 +17,14 @@ namespace Nbp
             bool clases = p is Periodo.Clases or Periodo.Natacion;
             switch (sala)
             {
-                case "salon_1": return p == Periodo.Clases ? Gente.MaestrosYNinos : p is Periodo.Entrada or Periodo.Salida ? Gente.SoloMaestros : Gente.Nadie;   // en natación, su grupo está en la alberca
-                case "salon_2" or "salon_3": return clases ? Gente.MaestrosYNinos : p is Periodo.Entrada or Periodo.Salida ? Gente.SoloMaestros : Gente.Nadie;
-                case "alberca": return p == Periodo.Natacion ? Gente.MaestrosYNinos : Gente.Nadie;
+                case "salon_1" or "salon_2" or "salon_3" or "salon_4" or "alberca" or "audiovisual" or "comedor": return Agenda.En(sala, hora, finDeSemana);
                 // en clases van al baño solos, a ratos; en el receso siempre hay
                 case "banos_ninos" or "banos_ninas": return p == Periodo.Receso || (clases && minuto is >= 20f and < 30f) ? Gente.SoloNinos : Gente.Nadie;
                 case "banos_maestras": return p == Periodo.Receso ? Gente.SoloMaestros : Gente.Nadie;
-                case "biblioteca": return p == Periodo.Receso ? Gente.SoloNinos : hora is >= 9f and < 9.5f ? Gente.MaestrosYNinos : Gente.SoloMaestros;
+                case "biblioteca": return p == Periodo.Receso ? Gente.SoloNinos : Ocupacion.HayNinos(Agenda.En(sala, hora, finDeSemana)) ? Gente.MaestrosYNinos : Gente.SoloMaestros;      // Ivette siempre está
                 case "direccion": return Gente.SoloMaestros;
-                case "audiovisual": return hora is >= 11.5f and < 12f ? Gente.MaestrosYNinos : Gente.Nadie;
-                case "comedor": return hora is >= 11f and < 11.5f ? Gente.SoloMaestros : Gente.Nadie;
                 case "sentencias" or "intendencia" or "maquinas" or "vestidor_ninas" or "vestidor_ninos" or "vestidor_maestras": return Gente.Nadie;
-                default: return clases ? Gente.Nadie : Gente.MaestrosYNinos;      // patio, jardín, pasillo y explanada
+                default: return clases || p == Periodo.Salida && hora >= Agenda.SeFueron ? Gente.Nadie : Gente.MaestrosYNinos;      // patio, jardín, pasillo y explanada
             }
         }
 
@@ -37,6 +33,11 @@ namespace Nbp
             var r = CicloDiaNoche.I != null ? CicloDiaNoche.I.Reloj : null;
             return r == null ? Gente.Nadie : En(sala, r.Hora, r.FinDeSemana);
         }
+
+        /// A menos de esto de un niño que se vea, no se hace nada del cuerpo, diga lo que diga el horario.
+        public const float LejosDeUnNino = 12f;
+        /// ¿Hay niños donde está la maestra? Por horario o porque ahí se ven.
+        public static bool HayNinosAqui => HayNinos(Ahora(GestorZonas.I?.SalaActual?.id)) || (ControladorPrimeraPersona.I != null && Nino.Cerca(ControladorPrimeraPersona.I.transform.position, LejosDeUnNino));
 
         public static bool HayNinos(Gente g) => g is Gente.SoloNinos or Gente.MaestrosYNinos;
 

@@ -1,0 +1,146 @@
+using System.Collections;
+using System.Linq;
+using UnityEngine;
+
+namespace Nbp
+{
+    /// <summary>
+    /// Una de las cuatro maestras (personas reales, con su consentimiento) cuando la mueve el juego: da clase, cuida el recreo, lleva a su
+    /// grupo y desayuna, según la Agenda. La que escogió quien juega no aparece. Vive en la escena principal; si nadie la ve, no camina: llega.
+    /// </summary>
+    public class Companera : Personaje
+    {
+        public static readonly System.Collections.Generic.List<Companera> Todas = new();
+
+        [System.Serializable]
+        public class Camino { public string sala; public Transform[] puntos; }
+
+        public int grupo;
+        [Tooltip("Cómo se entra a cada lugar: afuera, adentro y dónde se queda (el último)")]
+        public Camino[] caminos;
+
+        /// Más lejos que esto no hace falta que camine.
+        const float SeNota = 26f;
+        Renderer[] cuerpo;
+        Collider bulto;
+        bool seVe = true, sentada, senala;
+        float callada;
+        public string En { get; private set; }
+        public bool Presente => En != null;
+        public bool Desayunando => sentada;
+
+        protected override string Nombre => Cuenta.NombreDe(grupo);
+        protected override string Raiz => "companera";
+        protected override string Voz(string id) => id.Replace("companera", Cuenta.Ids[grupo - 1]);
+        protected override string SituacionPedo => "companera-pedo";
+        protected override string SituacionManos => "companera-manos";
+        protected override bool Sentada => sentada;
+        protected override bool SinPose => !seVe;
+        protected override float BrazoOcupado => sentada ? 40f : senala ? 74f : 0f;
+
+        protected override void Awake()
+        {
+            Todas.RemoveAll(c => c == null);
+            Todas.Add(this);
+            base.Awake();
+            testigo.AlDetectar = (d, e) => { if (d == Deteccion.Visto && e.tipo == TipoTravesura.Necesidad) Acusar(e.posicion, "companera-vio"); };
+            cuerpo = GetComponentsInChildren<Renderer>(true);
+            bulto = GetComponent<Collider>();
+            Mostrar();
+        }
+
+        void OnDestroy() => Todas.Remove(this);
+
+        bool Soy => Cuenta.Elegida && Cuenta.Grupo == grupo;
+        static RelojJuego Reloj => CicloDiaNoche.I.Reloj;
+        Transform[] Puntos(string sala) => caminos.FirstOrDefault(c => c.sala == sala)?.puntos;
+        bool Cerca(Vector3 p) => jugador != null && Vector3.Distance(jugador.position, p) < SeNota;
+
+        protected override void Update()
+        {
+            base.Update();
+            Mostrar();
+            if (rutina != null || jugador == null || !Cuenta.Elegida) return;
+            string toca = Soy ? null : Agenda.Maestra(grupo, Reloj.Hora, Reloj.FinDeSemana);
+            if (toca != En) rutina = StartCoroutine(Mudarse(toca));
+            else if (En != null) rutina = StartCoroutine(Estar());
+        }
+
+        /// Adentro de un edificio que no está cargado, o muy lejos, no hay nada que dibujar.
+        void Mostrar()
+        {
+            bool ver = En != null && !Soy && SePuedeVer(transform.position, 40f);
+            if (ver == seVe) return;
+            seVe = ver;
+            foreach (var r in cuerpo) r.enabled = ver;
+            bulto.enabled = testigo.enabled = ver;
+        }
+
+        IEnumerator Mudarse(string sala)
+        {
+            sentada = senala = false;
+            var antes = Puntos(En);
+            var hacia = Puntos(sala);
+            string de = En;
+            if (hacia != null && antes != null && (Cerca(transform.position) || Cerca(hacia[^1].position)))
+            {
+                yield return Caminar(antes.Reverse().Skip(1).Select(t => t.position).ToArray(), 1.3f, cerrarAlFinal: true);
+                En = sala;
+                yield return IrPorElPatio(hacia[0].position, 1.5f);
+                yield return Caminar(hacia.Skip(1).Select(t => t.position).ToArray(), 1.3f, cerrarAlFinal: true);
+            }
+            else
+            {
+                En = sala;
+                if (hacia != null) transform.position = new Vector3(hacia[^1].position.x, hacia[^1].position.y, hacia[^1].position.z);
+            }
+            Debug.Log($"[NBP] {Nombre}: de {de ?? "su casa"} a {sala ?? "su casa"} · {Reloj.Texto}");
+            rutina = null;
+        }
+
+        /// Un ratito de lo que hace en ese lugar.
+        IEnumerator Estar()
+        {
+            var p = Puntos(En);
+            if (!seVe || p == null) { yield return new WaitForSeconds(1f); rutina = null; yield break; }
+            var lugar = p[^1];
+            if (En.StartsWith("salon_") || En == "audiovisual" || En == "biblioteca")
+            {
+                // al frente, explicando; de vez en cuando se da una vuelta entre las mesas
+                yield return Encarar(lugar.position + lugar.forward * 3f);
+                senala = Random.value < 0.6f;
+                Platicar("companera-clase");
+                yield return new WaitForSeconds(Random.Range(3f, 6f));
+                senala = false;
+                if (En.StartsWith("salon_") && Random.value < 0.5f)
+                {
+                    yield return Caminar(new[] { lugar.position + lugar.forward * 2.35f }, 0.9f);
+                    yield return MirarAlrededor(2.2f);
+                    yield return Caminar(new[] { lugar.position }, 0.9f);
+                }
+            }
+            else if (En == "comedor")
+            {
+                yield return Encarar(lugar.position + lugar.forward * 2f);
+                sentada = true;
+                Platicar("companera-desayuno");
+                yield return new WaitForSeconds(5f);
+            }
+            else
+            {
+                yield return Encarar(lugar.position + lugar.forward * 3f);
+                Platicar(En == "alberca" ? "companera-alberca" : "companera-recreo");
+                yield return MirarAlrededor(2.8f);
+                yield return new WaitForSeconds(Random.Range(2f, 4f));
+            }
+            rutina = null;
+        }
+
+        void Platicar(string situacion)
+        {
+            if (Time.time < callada || !SeOye) return;
+            callada = Time.time + Random.Range(14f, 26f);
+            Decir(situacion);
+        }
+    }
+}

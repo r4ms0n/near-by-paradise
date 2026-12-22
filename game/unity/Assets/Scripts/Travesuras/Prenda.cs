@@ -193,7 +193,7 @@ namespace Nbp
         /// No se muestra: ella voltea a otro lado y, al terminar, el traje ya está manchado. Nunca donde haya niños.
         public void Ensuciar(EstadoPapel como)
         {
-            if (Ocupacion.HayNinos(Ocupacion.Ahora(Sala))) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }
+            if (Ocupacion.HayNinosAqui) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }
             if (Datos.Tiene(como) || !VidaMaestra.Puede(como)) return;
             Disimulo.I.Hacer(Cuerpo.De(como), () => { Manchar(como, VidaMaestra.Gastar(como, Gasto.Prenda)); Hud.I?.Aviso("¡Qué cochina, maestra!", 1.8f); });
         }

@@ -181,6 +181,20 @@ namespace Nbp
             Abrir($"Cafetería · traes ${dinero}", filas, columnas: 2);
         }
 
+        /// Al entrar: cuál de las cuatro es. La contraseña llega con el servidor.
+        public void EscogerMaestra()
+        {
+            var filas = new System.Collections.Generic.List<PanelLista.Renglon>();
+            for (int g = 1; g <= Agenda.Grupos; g++)
+            {
+                string id = Cuenta.Ids[g - 1];
+                filas.Add(new PanelLista.Renglon { titulo = Cuenta.Nombre(id), detalle = $"Salón {g}{(g == 1 ? " · su grupo tiene natación a las 9:30" : g == 4 ? " · desayuna a las 11" : "")}", boton = "Entrar",
+                    alTocar = () => { Cuenta.Entrar(id); lista.Cerrar(); controlador.Bloqueado = false; VidaMaestra.I.Entrar(); } });
+            }
+            lista.Mostrar("¿Quién eres?", filas, conCerrar: false);
+            controlador.Bloqueado = true;
+        }
+
         /// Rango, dinero y medallas: se abre al tocar el letrero del dinero.
         public void AbrirExpediente()
         {
@@ -188,7 +202,7 @@ namespace Nbp
             int faltan = Rangos.Faltan(e.puntos);
             var filas = new System.Collections.Generic.List<PanelLista.Renglon>
             {
-                new() { titulo = $"Maestra {e.Rango} · {e.puntos} puntos", detalle = $"Gana ${Rangos.Sueldo(e.Rango)} por día" + (faltan > 0 ? $" · le faltan {faltan} puntos para subir" : " · es el rango más alto") },
+                new() { titulo = $"{Cuenta.NombreDe(Cuenta.Grupo)} · maestra {e.Rango} · {e.puntos} puntos", boton = "Cambiar", alTocar = () => { VidaMaestra.I.Guardar(); Cuenta.Salir(); Aviso("La próxima vez que abras el juego podrás escoger a otra maestra."); CerrarPaneles(); }, detalle = $"Gana ${Rangos.Sueldo(e.Rango)} por día" + (faltan > 0 ? $" · le faltan {faltan} puntos para subir" : " · es el rango más alto") },
             };
             var h = VidaMaestra.I.Higiene;
             float ahora = MemoriaPapel.Ahora;

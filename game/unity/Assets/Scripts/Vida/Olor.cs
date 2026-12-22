@@ -44,7 +44,7 @@ namespace Nbp
                 return;
             }
             var sala = GestorZonas.I.SalaActual;
-            if (sala?.id is "biblioteca" or "direccion") return;                  // ahí hay alguien de verdad
+            if (sala?.id is "biblioteca" or "direccion" || Personaje.HayAlguienCon(transform.position)) return;       // ahí hay alguien de verdad
             var g = Ocupacion.Ahora(sala?.id);
             if (azar.NextDouble() >= Olfato.PorSegundo(olor, g) * 0.5f * sensible) return;
             var dicen = H.EsPorLaToalla(ahora) ? Toalla : Bano;
