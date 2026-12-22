@@ -7,14 +7,18 @@ namespace Nbp
     [System.Serializable]
     public class MaterialesPapel
     {
-        public Material limpio, mojado, pipi, popo, manchaPipi, manchaPopo, trozo, charquito;
+        public Material limpio, mojado, pipi, popo, manchaPipi, manchaPopo, trozo, charquito, telaPipi, telaPopo, rojo, manchaRojo;
 
-        public Material Mancha(EstadoPapel e) => e == EstadoPapel.Popo ? manchaPopo : manchaPipi;
+        /// Mancha transparente para ropa y toallas.
+        public Material Tela(EstadoPapel e) => e == EstadoPapel.Popo ? telaPopo : telaPipi;
+
+        public Material Mancha(EstadoPapel e) => e switch { EstadoPapel.Popo => manchaPopo, EstadoPapel.Rojo => manchaRojo, _ => manchaPipi };
 
         public Material Elegir(EstadoPapel e, bool estaMojado) => e switch
         {
             EstadoPapel.Pipi => pipi,
             EstadoPapel.Popo => popo,
+            EstadoPapel.Rojo => rojo,
             _ => estaMojado ? mojado : limpio,
         };
     }

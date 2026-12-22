@@ -35,6 +35,8 @@ namespace Nbp.EditorTools
             ("lomos", "Lomos", Color.white, 1f, 0.35f, 0f),
             ("follaje_lila", "FollajeLila", Color.white, 1f, 0.2f, 0f),
             ("follaje", "Follaje", Color.white, 1f, 0.2f, 0f),
+            ("seto", "Seto", Color.white, 1f, 1f, 1f),
+            ("dibujo", "Dibujos", Color.white, 1f, 0.15f, 0f),
             ("calca", "Calcas", Color.white, 1f, 0.1f, 0f),
         };
 
@@ -74,6 +76,20 @@ namespace Nbp.EditorTools
             m.isReadable = false;
         }
 
+        /// Las hojas son tarjetas sueltas: con su normal de cara, unas salen negras y otras blancas. Se inclinan hacia arriba
+        /// para que la copa se ilumine pareja, como una masa de hojas.
+        void OnPostprocessModel(GameObject modelo)
+        {
+            if (!System.IO.Path.GetFileName(assetPath).StartsWith("kinder_")) return;
+            foreach (var f in modelo.GetComponentsInChildren<MeshFilter>())
+            {
+                if (!f.name.StartsWith("static_follaje")) continue;
+                var n = f.sharedMesh.normals;
+                for (int i = 0; i < n.Length; i++) n[i] = (n[i] * 0.55f + Vector3.up * 0.75f).normalized;
+                f.sharedMesh.normals = n;
+            }
+        }
+
         // Corre después del de URP (que pone el color de Blender), para que la textura gane.
         public override int GetPostprocessOrder() => 100;
 
@@ -83,6 +99,7 @@ namespace Nbp.EditorTools
             if (assetPath.StartsWith("Assets/Modelos/Personajes/")) { Persona(descripcion.materialName, material); TexturasPersona(descripcion.materialName, material); return; }
             var nombre = descripcion.materialName;
             if (nombre == "vidrio") { Transparente(material, 0.32f); material.SetFloat("_Smoothness", 0.92f); return; }
+            if (nombre == "garrafon") { Transparente(material, 0.62f); material.SetFloat("_Smoothness", 0.85f); return; }
             if (nombre == "ceramica") { material.SetFloat("_Smoothness", 0.72f); return; }
             if (nombre == "cromo") { material.SetFloat("_Smoothness", 0.6f); material.SetFloat("_Metallic", 0.75f); return; }
             if (nombre == "espejo") { material.SetFloat("_Smoothness", 0.9f); material.SetFloat("_Metallic", 0.25f); return; }
@@ -233,8 +250,8 @@ namespace Nbp.EditorTools
             t.maxTextureSize = 1024;
             t.mipmapEnabled = true;
             t.anisoLevel = 4;
-            t.wrapMode = assetPath.Contains("/Lomos/") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Follaje") || assetPath.Contains("/PastoHoja/") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
-            t.alphaIsTransparency = assetPath.Contains("/rastro_") || assetPath.Contains("/charquito") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Follaje");
+            t.wrapMode = assetPath.Contains("/Lomos/") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Dibujos/") || assetPath.Contains("/tela_") || assetPath.Contains("/Follaje") || assetPath.Contains("/PastoHoja/") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+            t.alphaIsTransparency = assetPath.Contains("/rastro_") || assetPath.Contains("/tela_") || assetPath.Contains("/charquito") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Follaje");
             if (assetPath.Contains("/Follaje")) { t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = 0.5f; }
             if (assetPath.Contains("_normal.")) t.textureType = TextureImporterType.NormalMap;
             else if (assetPath.EndsWith("_mascara.png") || assetPath.EndsWith("_ao.jpg")) t.sRGBTexture = false;

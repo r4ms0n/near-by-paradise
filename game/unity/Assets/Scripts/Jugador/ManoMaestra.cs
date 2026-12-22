@@ -36,6 +36,8 @@ namespace Nbp
         Transform pivote;
         readonly List<Falange> falanges = new();
         Renderer[] dibujos;
+        Renderer manga;
+        Material piel;
 
         Gesto gesto;
         float inicio, dura;
@@ -90,14 +92,16 @@ namespace Nbp
                 }
 
             // la manga de la blusa: tapa el corte del antebrazo
-            var manga = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            if (Application.isPlaying) Destroy(manga.GetComponent<Collider>()); else DestroyImmediate(manga.GetComponent<Collider>());
-            manga.name = "manga";
-            manga.transform.SetParent(pivote, false);
-            manga.transform.localRotation = Quaternion.Euler(90, 0, 0);
-            manga.transform.localScale = new Vector3(0.105f, 0.26f, 0.095f);
-            manga.transform.localPosition = pivote.InverseTransformPoint(codo) + new Vector3(0, 0, -0.26f + largo * 0.42f);
-            manga.GetComponent<Renderer>().sharedMaterial = materialManga;
+            var tubo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            if (Application.isPlaying) Destroy(tubo.GetComponent<Collider>()); else DestroyImmediate(tubo.GetComponent<Collider>());
+            tubo.name = "manga";
+            tubo.layer = gameObject.layer;
+            tubo.transform.SetParent(pivote, false);
+            tubo.transform.localRotation = Quaternion.Euler(90, 0, 0);
+            tubo.transform.localScale = new Vector3(0.105f, 0.26f, 0.095f);
+            tubo.transform.localPosition = pivote.InverseTransformPoint(codo) + new Vector3(0, 0, -0.26f + largo * 0.42f);
+            manga = tubo.GetComponent<Renderer>();
+            manga.sharedMaterial = materialManga;
 
             pivote.SetParent(transform, false);
             dibujos = pivote.GetComponentsInChildren<Renderer>(true);
@@ -108,6 +112,15 @@ namespace Nbp
             }
             posicion = Descanso;
             pose = Suelta;
+        }
+
+        /// Con el traje de baño no hay manga: el mismo tramo se ve del color de la piel.
+        public void ConManga(bool si)
+        {
+            if (manga == null) return;
+            if (piel == null) { piel = new Material(materialManga); piel.SetColor("_BaseColor", new Color(0.80f, 0.60f, 0.49f)); piel.SetFloat("_Smoothness", 0.35f); }
+            manga.sharedMaterial = si ? materialManga : piel;
+            manga.transform.localScale = si ? new Vector3(0.105f, 0.26f, 0.095f) : new Vector3(0.078f, 0.26f, 0.070f);
         }
 
         public void Hacer(Gesto g, Vector3 donde)

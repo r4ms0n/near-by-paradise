@@ -6,7 +6,7 @@ namespace Nbp
     public class Lavabo : Interactuable
     {
         public Transform salida;
-        public Material materialAgua;
+        public Material materialAgua, materialMojado;
         public string nombre = "la llave";
         [Tooltip("Largo del chorro en metros")]
         public float largoChorro = 0.22f;
@@ -15,26 +15,20 @@ namespace Nbp
         [Tooltip("No sirve: al abrirlo solo rechina y no sale agua")]
         public bool descompuesto;
 
+        [Tooltip("Al abrirla, quien esté abajo se enjuaga")]
+        public bool regadera;
+
         public bool Abierto { get; private set; }
 
-        GameObject chorro;
+        Chorro chorro;
         AudioSource sonido;
 
         void Start()
         {
-            chorro = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Destroy(chorro.GetComponent<Collider>());
-            chorro.name = "chorro";
-            chorro.transform.SetParent(transform, true);
-            chorro.transform.position = salida.position + Vector3.down * largoChorro / 2f;
-            chorro.transform.localScale = new Vector3(grosorChorro, largoChorro / 2f, grosorChorro);
-            var r = chorro.GetComponent<Renderer>();
-            r.sharedMaterial = materialAgua;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            chorro.SetActive(false);
+            chorro = Chorro.Crear(transform, salida.position, largoChorro, grosorChorro / 2f, regadera, materialAgua, materialMojado);
 
             sonido = gameObject.AddComponent<AudioSource>();
-            sonido.clip = Sonidos.Agua();
+            sonido.clip = regadera ? Sonidos.Regadera() : Sonidos.Agua();
             sonido.loop = true;
             sonido.spatialBlend = 1f;
             sonido.rolloffMode = AudioRolloffMode.Linear;
@@ -56,8 +50,9 @@ namespace Nbp
                 return;
             }
             Abierto = !Abierto;
-            chorro.SetActive(Abierto);
+            chorro.Abrir(Abierto);
             if (Abierto) sonido.Play(); else sonido.Stop();
+            if (Abierto && regadera) Cuerpo.I?.Enjuagar();
             Debug.Log($"[NBP] mueble: {name} {(Abierto ? "abierto" : "cerrado")}");
         }
     }

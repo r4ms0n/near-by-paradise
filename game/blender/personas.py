@@ -4,7 +4,7 @@ Requiere el complemento MPFB2 instalado en Blender y el paquete «makehuman_syst
 (ver game/unity/README.md, sección «Pase de realismo»). Cada persona se exporta a FBX con su esqueleto
 «game_engine» (compatible con Humanoid de Unity y con animaciones de Mixamo).
 
-Uso: Blender --background --python game/blender/personas.py -- [ivette] [intendenta] [directora] [mano_maestra]
+Uso: Blender --background --python game/blender/personas.py -- [ivette] [intendenta] [directora] [maestra] [maestra_traje] [mano_maestra]
 """
 import json
 import os
@@ -67,6 +67,28 @@ PERSONAS = {
         "solo_leggins": "sportsuit",                        # del conjunto deportivo solo se usan los leggins
         # blusa larga sobre los leggins; las alturas van en fracción de la estatura
         "vestido": {"escote": (0.105, 0.110, 0.085), "manga": 0.55, "cintura": 0.60, "bajo": 0.46, "fraccion": True, "tela": "lisa", "color": (0.46, 0.34, 0.44)},
+    },
+    "maestra": {
+        # La maestra que se controla (personaje ficticio): se ve completa solo en el espejo. Misma piel que su mano.
+        "phenotype": {"gender": 0.0, "age": 0.5, "muscle": 0.55, "weight": 0.45, "proportions": 0.65,
+                      "height": 0.5, "cupsize": 0.5, "firmness": 0.55,
+                      "race": {"asian": 0.2, "caucasian": 0.7, "african": 0.10}},
+        "skin_mhmat": "young_caucasian_female/young_caucasian_female.mhmat",
+        "tono_piel": (0.93, 0.84, 0.76),
+        "eyes": "low-poly/low-poly.mhclo",
+        "eyebrows": "eyebrow010/eyebrow010.mhclo",
+        "eyelashes": "eyelashes01/eyelashes01.mhclo",
+        "hair": "ponytail01/ponytail01.mhclo",
+        "color_cabello": (0.24, 0.16, 0.12),
+        "clothes": ["shoes03/shoes03.mhclo"],
+        "vestido": {"escote": (0.092, 0.100, 0.085), "manga": 0.95, "cintura": 0.60, "bajo": 0.29, "fraccion": True, "tela": "lisa", "color": (0.50, 0.64, 0.72), "manchitas": False},
+    },
+    "maestra_traje": {
+        # La misma, con el traje de baño deportivo de una pieza y pierna de short. El color se lo pone Unity según el que escogió.
+        "igual_que": "maestra",
+        "clothes": [],
+        "vestido": None,
+        "traje": {"escote": (0.105, 0.105, 0.100), "hombro": 0.02, "bajo": 0.405},
     },
     "mano_maestra": {
         # Solo el antebrazo y la mano derecha: es lo que se ve en primera persona.
@@ -222,6 +244,9 @@ def dejar_solo_mano(cuerpo, lado):
 
 
 def crear(nombre, datos):
+    if "igual_que" in datos:
+        datos = {**PERSONAS[datos["igual_que"]], **datos}
+        datos = {k: v for k, v in datos.items() if v is not None}
     from bl_ext.user_default.mpfb.services.humanservice import HumanService
 
     info = HumanService._create_default_human_info_dict()
@@ -261,6 +286,8 @@ def crear(nombre, datos):
             datos["vestido"] = {**v, "cintura": v["cintura"] * alto, "bajo": v["bajo"] * alto}
             print(f"[nbp] {nombre}: {alto:.2f} m")
         coser_vestido(nombre, cuerpo, datos["vestido"])
+    if "traje" in datos:
+        coser_traje(nombre, cuerpo, datos["traje"])
     if "solo_mano" in datos:
         dejar_solo_mano(cuerpo, datos["solo_mano"])
     else:
@@ -280,13 +307,93 @@ def quitar_blusa(cuerpo, prenda):
         bm.free()
 
 
-def tela_lisa(ruta, color, n=512):
+def coser_traje(nombre, cuerpo, v):
+    """Traje de baño deportivo a la medida: sale de la malla auxiliar «tights», sin mangas y con pierna de short.
+    bajo = altura de la pierna (fracción de la estatura); hombro = fracción del brazo que alcanza a cubrir el tirante."""
+    import bmesh
+    alto = max((cuerpo.matrix_world @ q.co).z for q in cuerpo.data.vertices if q.groups)
+    arm = cuerpo.find_armature()
+    hueso = {b.name: np.array(arm.matrix_world @ b.head_local) for b in arm.data.bones}
+    cuello = hueso["neck_01"] + np.array([0, -0.030, 0.020])
+
+    def dentro(co):
+        """Positivo = cubierto por el traje."""
+        c = np.array(co)
+        escote = np.linalg.norm((c - cuello) / np.array(v["escote"])) - 1
+        lado = "l" if c[0] > 0 else "r"
+        h, codo = hueso[f"upperarm_{lado}"], hueso[f"lowerarm_{lado}"]
+        # todo lo que está más afuera que la cadera es brazo o mano, aunque cuelgue
+        manga = v["hombro"] - np.dot(c - h, codo - h) / np.dot(codo - h, codo - h) if abs(c[0]) > .215 or (abs(c[0]) > abs(h[0]) * .72 and c[2] > alto * .62) else 1.0
+        return min(escote, manga * 2, (c[2] - v["bajo"] * alto) * 8, (hueso["neck_01"][2] + .015 - c[2]) * 8)      # arriba del cuello, nada
+
+    ob = cuerpo.copy()
+    ob.data = cuerpo.data.copy()
+    ob.name = f"{nombre}.traje"
+    bpy.context.scene.collection.objects.link(ob)
+    for m in list(ob.modifiers):
+        if m.type == "MASK":
+            ob.modifiers.remove(m)
+    gr = {g.name: g.index for g in ob.vertex_groups}
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    capa = bm.verts.layers.deform.verify()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not all(gr["helper-tights"] in q[capa] for q in f.verts)], context="FACES")
+    valor = {q: dentro(q.co) for q in bm.verts}
+    for e in list(bm.edges):
+        a, b = e.verts
+        if valor[a] * valor[b] < 0:
+            _, nuevo = bmesh.utils.edge_split(e, a, valor[a] / (valor[a] - valor[b]))
+            valor[nuevo] = 0.0
+    for f in list(bm.faces):
+        corte = [q for q in f.verts if valor[q] == 0.0]
+        if len(corte) == 2 and not any(corte[0] in e.verts and corte[1] in e.verts for e in f.edges):
+            bmesh.utils.face_split(f, corte[0], corte[1])
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if min(valor[q] for q in f.verts) < 0], context="FACES")
+    bm.normal_update()
+    for q in bm.verts:
+        q.co += q.normal * 0.0035
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=1, use_grid_fill=True, smooth=0.3)
+    bm.normal_update()
+    for uv in list(bm.loops.layers.uv.values()):
+        bm.loops.layers.uv.remove(uv)
+    uv = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        f.smooth = True
+        frente = abs(f.normal.y) >= abs(f.normal.x)
+        for lp in f.loops:
+            c = lp.vert.co
+            lp[uv].uv = ((c.x if frente else c.y) * 4, c.z * 4)
+    bm.to_mesh(ob.data)
+    bm.free()
+    mat = bpy.data.materials.new(f"{nombre}.traje")
+    mat.use_nodes = True
+    tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
+    os.makedirs(os.path.join(SALIDA, f"{nombre}_texturas"), exist_ok=True)
+    tex.image = tela_lisa(os.path.join(SALIDA, f"{nombre}_texturas", "traje_diffuse.png"), (0.95, 0.95, 0.95), manchitas=False)
+    mat.node_tree.links.new(tex.outputs[0], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+    ob.data.materials.clear()
+    ob.data.materials.append(mat)
+    for p in ob.data.polygons:
+        p.material_index = 0
+    # debajo del traje no hay nada: esa parte del cuerpo se quita del modelo
+    cb = bmesh.new()
+    cb.from_mesh(cuerpo.data)
+    lc = cb.verts.layers.deform.verify()
+    ig = {g.name: g.index for g in cuerpo.vertex_groups}
+    tapado = [f for f in cb.faces if all(ig["body"] in q[lc] and dentro(q.co) > .045 for q in f.verts)]
+    bmesh.ops.delete(cb, geom=tapado, context="FACES")
+    cb.to_mesh(cuerpo.data)
+    cb.free()
+    print(f"[nbp] {nombre}: traje con {len(ob.data.polygons)} caras; {len(tapado)} caras tapadas quitadas; estatura {alto:.2f} m")
+
+
+def tela_lisa(ruta, color, n=512, manchitas=True):
     """Tela lisa de uso diario: arrugas suaves y un par de manchitas."""
     r = np.random.default_rng(8)
     y, x = np.mgrid[0:n, 0:n].astype(float)
     arrugas = sum(np.sin((x * np.cos(a) + y * np.sin(a)) * 2 * np.pi * k / n + f) for a, k, f in ((.3, 3, 0), (1.9, 4, 2), (2.6, 7, 1), (.9, 5, 4))) / 4
     img = np.ones((n, n, 3)) * np.array(color) * (0.93 + 0.08 * arrugas + r.normal(0, 0.012, (n, n)))[..., None]
-    for cx, cy, t in ((150, 330, 26), (182, 352, 11)):
+    for cx, cy, t in ((150, 330, 26), (182, 352, 11)) if manchitas else ():
         d = np.hypot(x - cx, (y - cy) * 1.2)
         m = np.clip((t - d) / 6, 0, 1)[..., None] * 0.35
         img = img * (1 - m) + np.array([0.24, 0.15, 0.09]) * m
@@ -400,7 +507,7 @@ def coser_vestido(nombre, cuerpo, v):
     tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
     os.makedirs(os.path.join(SALIDA, f"{nombre}_texturas"), exist_ok=True)
     ruta_tela = os.path.join(SALIDA, f"{nombre}_texturas", "vestido_diffuse.png")
-    tex.image = tela_lisa(ruta_tela, v["color"]) if v.get("tela") == "lisa" else tela_estampada(ruta_tela)
+    tex.image = tela_lisa(ruta_tela, v["color"], manchitas=v.get("manchitas", True)) if v.get("tela") == "lisa" else tela_estampada(ruta_tela)
     mat.node_tree.links.new(tex.outputs[0], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
     ob.data.materials.clear()
     ob.data.materials.append(mat)

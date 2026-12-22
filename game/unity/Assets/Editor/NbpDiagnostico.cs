@@ -30,6 +30,26 @@ namespace Nbp.EditorTools
             ("d_puerta_bano", new(-22.0f, 1.5f, -3.3f), new(-23.6f, 1.05f, -3.3f)),
             ("d_timbre", new(12.9f, 1.5f, 11.3f), new(13.9f, 1.2f, 11.1f)),
             ("d_campana", new(4.0f, 1.62f, 4.6f), new(4.0f, 2.1f, 2.6f)),
+            ("d_pedazos", new(20.6f, 0.75f, 22.95f), new(20.7f, 0.03f, 22.2f)),
+            ("d_mochilas", new(-22.9f, 1.45f, 12.0f), new(-21.1f, 1.0f, 12.2f)),
+            ("d_mural", new(-22.7f, 1.6f, 9.6f), new(-21.1f, 1.55f, 9.6f)),
+            ("d_juguetero", new(-22.6f, 1.2f, 9.3f), new(-21.2f, .45f, 9.6f)),
+            ("d_dispensador", new(-25.0f, 1.45f, 12.7f), new(-26.7f, .8f, 13.3f)),
+            ("d_sueter", new(-25.3f, 1.35f, 13.1f), new(-26.6f, .65f, 12.4f)),
+            ("d_dvd", new(-25.4f, 1.6f, 12.5f), new(-26.9f, 1.5f, 12.45f)),
+            ("d_apagador", new(-25.0f, 1.5f, 7.0f), new(-25.16f, 1.25f, 6.1f)),
+            ("d_direccion_2", new(13.3f, 1.62f, 11.3f), new(9.6f, .8f, 7.2f)),
+            ("d_direccion_3", new(9.8f, 1.62f, 9.6f), new(13.6f, 1.1f, 8.2f)),
+            ("d_tinaco_afuera", new(8.0f, 2.6f, 17.5f), new(16.8f, 3.6f, 21.2f)),
+            ("d_seto_afuera", new(-3.4f, 1.3f, 11.0f), new(-1.75f, .3f, 9.5f)),
+            ("d_arbol_afuera", new(-3.2f, 1.62f, 15.5f), new(-6f, 2.6f, 20f)),
+            ("d_castillo_afuera", new(-12.2f, 1.62f, 16.2f), new(-13.4f, 1.3f, 14.1f)),
+            ("d_reciclaje_afuera", new(-7.0f, 1.5f, 4.3f), new(-7.4f, .5f, 2.05f)),
+            ("d_calle_afuera", new(8f, 1.62f, 33.5f), new(-6f, 1.2f, 28.5f)),
+            ("d_closet", new(21.0f, 1.62f, -12.4f), new(21.35f, 1.0f, -10.3f)),
+            ("d_toallero", new(14.2f, 1.5f, -11.6f), new(14.2f, 1.1f, -10.1f)),
+            ("d_vestidor", new(12.0f, 1.62f, -14.6f), new(9.2f, .9f, -15.4f)),
+            ("d_escalerilla", new(17.6f, 1.62f, -14.6f), new(14.2f, -.4f, -17.2f)),
             ("d_estantes", new(-21.4f, 1.62f, -9.2f), new(-19.4f, 1.3f, -13.5f)),
         };
 
@@ -79,8 +99,13 @@ namespace Nbp.EditorTools
         {
             Object.FindAnyObjectByType<Intendenta>().transform.position = new Vector3(24.6f, 0.03f, -22.5f);   // en el baño, para verla bien
             Vector3 iv = Object.FindAnyObjectByType<Ivette>().transform.position, inte = Object.FindAnyObjectByType<Intendenta>().transform.position;
+            var ropa = Object.FindObjectsByType<CuerpoMaestra>().First(c => !c.traje).transform;
+            var conTraje = Object.FindObjectsByType<CuerpoMaestra>().First(c => c.traje).transform;
+            ropa.SetPositionAndRotation(Unity(new(17.5f, 0.03f, -12.6f)), Quaternion.Euler(0, 180f, 0));
+            conTraje.SetPositionAndRotation(Unity(new(16.6f, 0.03f, -12.6f)), Quaternion.Euler(0, 180f, 0));
             return new[]
             {
+                ("a_maestra", Unity(new(17.05f, 1.2f, -14.9f)), Unity(new(17.05f, 0.88f, -12.6f))),
                 ("a_asco_ivette", iv + new Vector3(0.35f, 1.5f, -1.15f), iv + Vector3.up * 1.42f),
                 ("a_asco_intendenta", inte + new Vector3(0.3f, 1.42f, -1.1f), inte + Vector3.up * 1.32f),
                 ("a_limpiar_intendenta", inte + new Vector3(1.6f, 1.3f, -0.9f), inte + Vector3.up * 0.75f),
@@ -100,13 +125,15 @@ namespace Nbp.EditorTools
         {
             if (utileria != null) Object.DestroyImmediate(utileria);
             mano.gameObject.SetActive(n.StartsWith("m_"));
+            Camera.main.cullingMask = n == "a_maestra" ? ~0 : ~(1 << Capas.SoloEspejo);
+            if (n == "a_maestra") foreach (var c in Object.FindObjectsByType<CuerpoMaestra>()) c.Posar(0f);
             if (n == "a_asco_ivette") Object.FindAnyObjectByType<Ivette>().Posar(1f);
             if (n == "a_asco_intendenta") Object.FindAnyObjectByType<Intendenta>().Posar(1f);
             if (n == "a_limpiar_intendenta") Object.FindAnyObjectByType<Intendenta>().Posar(0.4f, 1f);
             if (n.StartsWith("m_") && System.Enum.TryParse<Gesto>(n.Substring(2), out var g))
                 mano.Posar(g, g == Gesto.Lanzar ? 0.6f : 0.5f, mano.transform.position + mano.transform.forward * 0.6f);
             // el papel solo existe jugando: aquí se dibuja una tira regada y unos pedazos en cada estado
-            if (n is not ("m_Desenrollar" or "04_banos_ninas" or "d_bano_biblioteca" or "d_papel")) return;
+            if (n is not ("m_Desenrollar" or "04_banos_ninas" or "d_bano_biblioteca" or "d_papel" or "d_pedazos")) return;
             utileria = new GameObject("utileria");
             var mats = NbpKinder.MaterialesDePapel();
             foreach (var r in Object.FindObjectsByType<RolloPapel>())
@@ -114,6 +141,8 @@ namespace Nbp.EditorTools
                 float largo = r.name == "papel_ninas_0" ? 6f : r.name == "papel_biblioteca_0" ? 3.2f : 0.14f;
                 Papel(CintaPapel.Tira(largo, r.afuera * 0.055f, 0.032f - r.transform.position.y, Vector3.forward, r.afuera, r.direccion, r.alcance), r.transform.position, mats.limpio);
             }
+            foreach (var (e, px) in new[] { (EstadoPapel.Popo, 20.3f), (EstadoPapel.Popo, 20.9f), (EstadoPapel.Pipi, 21.5f) })
+                Necesidad.Crear(e, mats, Unity(new(px, 0.031f, 22.2f))).transform.SetParent(utileria.transform);
             float x = 20f;
             foreach (var (m, l) in new[] { (mats.limpio, 0.6f), (mats.limpio, 2.4f), (mats.mojado, 1.2f), (mats.pipi, 1.2f), (mats.popo, 1.2f) })
                 Papel(CintaPapel.Monton(l, (int)(x * 10)), Unity(new(x += 0.42f, 0.031f, 21.45f)), m);

@@ -14,11 +14,24 @@ namespace Nbp
         int rafaga;
         bool encendida = true;
 
+        bool corriente = true;
+
         void Awake() => tubo = GetComponent<Renderer>();
+
+        /// La corta o la regresa el apagador del cuarto.
+        public void Corriente(bool si)
+        {
+            corriente = si;
+            cambio = 0f;
+            if (si) return;
+            if (tubo == null) tubo = GetComponent<Renderer>();
+            tubo.sharedMaterial = apagado;
+            if (luz != null) luz.enabled = false;
+        }
 
         void Update()
         {
-            if (Time.time < cambio) return;
+            if (!corriente || Time.time < cambio) return;
             if (rafaga > 0)
             {
                 rafaga--;

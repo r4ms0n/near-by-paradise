@@ -228,7 +228,10 @@ def pasto():
     """3 × 3 m: pasto pisado con manchones secos y de tierra."""
     n = 1024
     fino, medio, grande = ruido(n, 0.5, 40), ruido(n, 1.4, 8), ruido(n, 2.6, 1)
-    col = plano(n, [0.24, 0.33, 0.12]) * (0.45 + 1.1 * fino)[..., None]
+    col = plano(n, [0.24, 0.35, 0.11]) * (0.30 + 1.35 * fino)[..., None]
+    matas = ruido(n, 1.7, 14)
+    col = mezcla(col, plano(n, [0.38, 0.50, 0.17]) * (0.5 + 1.0 * fino)[..., None], paso(matas, 0.52, 0.70) * 0.75)
+    col = mezcla(col, plano(n, [0.10, 0.17, 0.05]) * (0.6 + 0.8 * fino)[..., None], paso(1 - matas, 0.55, 0.72) * 0.7)
     col = mezcla(col, plano(n, [0.46, 0.42, 0.20]) * (0.6 + 0.8 * fino)[..., None], paso(medio, 0.50, 0.75) * 0.6)
     tierra = paso(grande + 0.25 * (medio - 0.5), 0.64, 0.74)
     col = mezcla(col, plano(n, [0.42, 0.32, 0.21]) * (0.65 + 0.7 * ruido(n, 1.1, 10))[..., None], tierra)
@@ -364,6 +367,10 @@ def papel():
     b = manchas(94, 5, .12, .27)
     guardar("Papel", "papel_popo.png", mezcla(base, np.array([0.36, 0.22, 0.10]) * (0.85 + 0.4 * fibra)[..., None], b * 0.95))
 
+    # toalla sanitaria usada: una mancha alargada al centro
+    c_ = paso(1 - np.hypot((x - .5) / .20, (y - .5) / .30) + (ruido(n, 2.0, 3, 88) - .5) * .8, .02, .35)
+    guardar("Papel", "papel_rojo.png", mezcla(plano(n, [0.94, 0.93, 0.92]) * (0.95 + 0.05 * fibra)[..., None], np.array([0.45, 0.10, 0.09]) * (0.75 + 0.5 * fibra)[..., None], c_ * 0.92))
+
     # rastro del embarrón: se repite a lo largo (x) y lleva las rayas del papel; las orillas quedan irregulares
     f = np.fft.rfft2(np.random.default_rng(95).standard_normal((n, n)))
     ky, kx = np.abs(np.fft.fftfreq(n)[:, None] * n), np.fft.rfftfreq(n)[None, :] * n
@@ -372,13 +379,149 @@ def papel():
     orilla = ruido(n, 1.8, 3, 96)
     forma = paso(0.5 - np.abs(y - 0.5) + (orilla - 0.5) * 0.42, 0.06, 0.17)
     grumos = paso(ruido(n, 1.5, 6, 97), 0.52, 0.68)
-    for nombre, tono, base_a, extra in (("pipi", [0.88, 0.76, 0.22], 0.34, 0.25), ("popo", [0.34, 0.20, 0.09], 0.60, 0.40)):
+    for nombre, tono, base_a, extra in (("pipi", [0.88, 0.76, 0.22], 0.34, 0.25), ("popo", [0.34, 0.20, 0.09], 0.60, 0.40), ("rojo", [0.40, 0.09, 0.08], 0.42, 0.35)):
         a_m = forma * np.clip(base_a + extra * rayas + (0.35 * grumos if nombre == "popo" else 0), 0, 1) * paso(rayas, 0.10, 0.34)
         guardar("Papel", f"rastro_{nombre}.png", plano(n, tono) * (0.72 + 0.5 * rayas)[..., None], a_m)
     r = np.hypot(x - 0.5, y - 0.5) * 2
     charco = paso((1 - r) + (ruido(n, 2.2, 2, 98) - 0.5) * 0.75, 0.16, 0.24)
     guardar("Papel", "charquito.png", plano(n, [0.90, 0.78, 0.24]) * (0.9 + 0.15 * r)[..., None], charco * (0.50 + 0.22 * paso(r, 0.4, 0.9)))
     print("[nbp] texturas Papel")
+
+
+def seto():
+    """1 × 1 m sin costura: matorral tupido visto de frente. Hojas en capas (las de atrás, oscuras) para que el relleno no sea una caja lisa."""
+    n = 1024
+    col, alt = plano(n, [0.035, 0.055, 0.02]), np.zeros((n, n))
+    r = np.random.default_rng(12)
+    for k in range(5200):
+        capa = k / 5200
+        cx, cy, t = r.integers(0, n), r.integers(0, n), r.uniform(0, 2 * np.pi)
+        la, an = r.uniform(17, 27), r.uniform(7, 11)
+        m = int(la) + 2
+        yy, xx = np.mgrid[-m:m + 1, -m:m + 1].astype(float)
+        u, w = xx * np.cos(t) + yy * np.sin(t), -xx * np.sin(t) + yy * np.cos(t)
+        q = (np.abs(u) < la) & (np.abs(w) < an * (1 - (u / la) ** 2))
+        verde = (np.array([0.20, 0.33, 0.09]) * r.uniform(0.7, 1.35) + np.array([0.12, 0.05, 0.0]) * r.uniform(0, 1) ** 3) * (0.28 + 0.85 * capa)
+        luz = 0.86 + 0.22 * np.sign(w[q]) * 0.5 + 0.25 * (np.abs(w[q]) < 1.3)
+        j, i = (cy + yy[q].astype(int)) % n, (cx + xx[q].astype(int)) % n
+        col[j, i] = verde[None, :] * luz[:, None]
+        alt[j, i] = 0.25 + 0.65 * capa + 0.10 * (1 - np.abs(w[q]) / an)
+    juego("Seto", col, alt, 0.10 + 0.10 * alt, 5.0)
+
+
+def dibujos():
+    """Atlas 4 × 4 con crayones: 12 dibujos de niños para el periódico mural, tres carteles de letras y el escudo (simplificado) de la bandera."""
+    n, c = 1024, 256
+    y, x = np.mgrid[0:c, 0:c].astype(float) / c               # y hacia abajo
+    r = np.random.default_rng(40)
+    cera = ruido(c, 0.7, 18, 41)
+    R, A, V, N, M, C, K, F, B = ([.80, .16, .13], [.12, .33, .68], [.18, .50, .20], [.90, .48, .12], [.45, .22, .58], [.93, .74, .14], [.16, .15, .17], [.88, .45, .58], [.45, .27, .14])
+    lienzo = [None]
+
+    def pinta(d, color, g=.012):                             # d = distancia con signo: se rellena donde es negativa, con textura de cera
+        m = paso(-d / g + .5, 0, 1) * (0.62 + 0.55 * cera)
+        lienzo[0] = mezcla(lienzo[0], color, np.clip(m, 0, 1))
+
+    def raya(x0, y0, x1, y1, color, w=.012):
+        x0, y0, x1, y1 = (q + r.normal(0, .006) for q in (x0, y0, x1, y1))
+        t = np.clip(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / max(1e-6, (x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1)
+        pinta(np.hypot(x - x0 - t * (x1 - x0), y - y0 - t * (y1 - y0) + .008 * np.sin(t * 9)) - w, color, .008)
+
+    bola = lambda cx, cy, a, color, b=None: pinta(np.hypot((x - cx) / a, (y - cy) / (b or a)) * a - a, color)
+    aro = lambda cx, cy, a, color, w=.010: pinta(np.abs(np.hypot(x - cx, y - cy) - a) - w, color, .008)
+    caja = lambda x0, y0, x1, y1, color: pinta(np.maximum(np.abs(x - (x0 + x1) / 2) - (x1 - x0) / 2, np.abs(y - (y0 + y1) / 2) - (y1 - y0) / 2), color)
+    tri = lambda cx, y0, y1, a, color: pinta(np.maximum(np.maximum(y0 - y, y - y1), np.abs(x - cx) - a * (y - y0) / (y1 - y0)), color)
+
+    def sol(cx=.82, cy=.17):
+        bola(cx, cy, .075, C)
+        for k in range(9):
+            g = k / 9 * 2 * np.pi
+            raya(cx + .10 * np.cos(g), cy + .10 * np.sin(g), cx + .15 * np.cos(g), cy + .15 * np.sin(g), C, .008)
+
+    def persona(cx, y0, e, ropa, falda=False):
+        aro(cx, y0, .055 * e, K, .007)
+        for s in (-1, 1):
+            bola(cx + s * .020 * e, y0 - .008 * e, .008, K)
+            raya(cx, y0 + .12 * e, cx + s * .10 * e, y0 + .17 * e, K, .006)
+            raya(cx + s * .02 * e, y0 + .24 * e, cx + s * .05 * e, y0 + .38 * e, K, .006)
+        raya(cx - .02 * e, y0 + .022 * e, cx + .02 * e, y0 + .022 * e, R, .005)
+        tri(cx, y0 + .06 * e, y0 + .26 * e, .09 * e, ropa) if falda else caja(cx - .045 * e, y0 + .06 * e, cx + .045 * e, y0 + .25 * e, ropa)
+
+    def arbolito(cx, y1, e):
+        caja(cx - .025 * e, y1 - .22 * e, cx + .025 * e, y1, B)
+        for dx, dy in ((0, -.34), (-.09, -.27), (.09, -.27)):
+            bola(cx + dx * e, y1 + dy * e, .10 * e, V)
+
+    def flor(cx, y1, h, color):
+        raya(cx, y1 - h, cx, y1, V, .008)
+        for k in range(6):
+            bola(cx + .045 * np.cos(k * 1.047), y1 - h + .045 * np.sin(k * 1.047), .030, color)
+        bola(cx, y1 - h, .025, C)
+
+    pasto_ = lambda: [raya(q, .93, q + .02, .86, V, .008) for q in np.arange(.04, 1, .045)]
+
+    def d_casa(): sol(); caja(.22, .48, .62, .88, C); tri(.42, .24, .48, .27, R); caja(.37, .66, .47, .88, B); caja(.26, .55, .34, .63, A); caja(.50, .55, .58, .63, A); pasto_()
+    def d_familia(): [persona(cx, y0, e, k, f) for cx, y0, e, k, f in ((.18, .28, 1.4, A, False), (.42, .32, 1.3, R, True), (.64, .52, .85, V, False), (.83, .56, .75, F, True))]
+    def d_flores(): sol(.15, .16); [flor(cx, .9, h, k) for cx, h, k in ((.22, .38, R), (.42, .50, M), (.62, .40, F), (.82, .52, N))]; pasto_()
+    def d_arbol(): sol(); arbolito(.38, .9, 1.7); [bola(cx, cy, .022, R) for cx, cy in ((.30, .42), (.42, .34), (.48, .47))]; pasto_()
+    def d_arcoiris(): [aro(.5, .78, .44 - k * .05, q, .022) for k, q in enumerate((R, N, C, V, A, M))]; [bola(cx, .80, .085, A) for cx in (.10, .20, .80, .90)]
+    def d_carro(): sol(.16, .18); caja(.14, .52, .86, .74, R); caja(.30, .36, .66, .52, A); [(bola(cx, .76, .085, K), bola(cx, .76, .035, C)) for cx in (.30, .70)]; raya(.02, .86, .98, .86, K)
+    def d_pez(): bola(.46, .52, .27, N, .17); pinta(np.maximum(np.abs(y - .52) - (x - .66) * .75, x - .88), R); bola(.30, .47, .028, K); [aro(.12, .32 - k * .09, .022, A, .006) for k in range(3)]; [raya(q, .92, q + .05, .90, A, .010) for q in np.arange(.02, .95, .09)]
+    def d_gato(): bola(.5, .56, .24, N); [tri(.5 + s * .16, .22, .44, .08, N) for s in (-1, 1)]; [bola(.5 + s * .09, .51, .028, K) for s in (-1, 1)]; bola(.5, .60, .022, F); [raya(.5 + s * .06, .62 + k * .03, .5 + s * .34, .58 + k * .06, K, .005) for s in (-1, 1) for k in range(3)]
+    def d_mariposa(): [bola(.5 + s * dx, cy, a, q) for s in (-1, 1) for dx, cy, a, q in ((.19, .38, .15, M), (.16, .64, .12, F), (.19, .38, .06, C))]; raya(.5, .28, .5, .74, K, .020); [raya(.5, .28, .5 + s * .09, .15, K, .006) for s in (-1, 1)]
+    def d_corazon():
+        u, v = (x - .5) / .34, (.52 - y) / .34
+        pinta(np.cbrt((u * u + v * v - 1) ** 3 - u * u * v ** 3) * .12, R); [flor(cx, .97, .12, F) for cx in (.12, .88)]
+    def d_manos():
+        for cx, q in ((.29, A), (.71, N)):
+            bola(cx, .62, .12, q); [raya(cx + dx * .55, .54, cx + dx, .26 + abs(dx) * .9, q, .030) for dx in (-.10, -.035, .035, .10)]; raya(cx, .66, cx + (.2 if cx < .5 else -.2), .52, q, .030)
+    def d_barco(): sol(); pinta(np.maximum(np.maximum(.60 - y, y - .76), np.abs(x - .46) - .36 + (y - .60) * .9), B); raya(.46, .20, .46, .60, K, .010); tri(.58, .22, .56, .11, R); [raya(q, .82, q + .07, .79 + .03 * (k % 2), A, .014) for k, q in enumerate(np.arange(0, .98, .07))]
+
+    def cartel(fondo, letra):
+        def f():
+            lienzo[0] = plano(c, fondo) * (.92 + .12 * cera)[..., None]
+            for k in range(7):                               # renglones escritos
+                raya(.14, .30 + k * .088, .14 + r.uniform(.45, .72), .30 + k * .088, letra, .009)
+            caja(.14, .12, .78, .19, letra)
+        return f
+
+    def escudo():                                            # águila sobre el nopal con su guirnalda, simplificados
+        lienzo[0] = plano(c, [.89, .875, .825])
+        for s in (-1, 1):
+            for k in range(9):
+                g = .25 + k * .15
+                bola(.5 + s * .37 * np.sin(g), .47 + .37 * np.cos(g), .040, V if s < 0 else [.33, .42, .16])
+        bola(.5, .70, .10, V, .055); [bola(.5 + s * .10, .63, .045, V, .065) for s in (-1, 1)]
+        bola(.48, .47, .085, B, .13)
+        for k in range(6):
+            raya(.46, .42 + k * .018, .30 - .012 * abs(k - 2), .28 + k * .055, B, .017); raya(.52, .42 + k * .018, .68 + .012 * abs(k - 2), .28 + k * .055, [.36, .20, .10], .017)
+        bola(.43, .32, .045, B); tri(.375, .315, .355, .018, C); raya(.36, .35, .46, .60, [.35, .55, .30], .011)
+    hojas_ = [d_casa, d_familia, d_flores, d_arbol, d_arcoiris, d_carro, d_pez, d_gato, d_mariposa, d_corazon, d_manos, d_barco,
+              cartel([.95, .93, .86], K), cartel([.96, .88, .55], A), cartel([.80, .90, .95], R), escudo]
+    img = np.zeros((n, n, 3))
+    for k, f in enumerate(hojas_):
+        lienzo[0] = plano(c, [[.95, .94, .90], [.96, .93, .80], [.90, .94, .96], [.97, .91, .91]][k % 4]) * (.95 + .07 * ruido(c, 1.6, 4, 50 + k))[..., None]
+        f()
+        img[k // 4 * c:(k // 4 + 1) * c, k % 4 * c:(k % 4 + 1) * c] = lienzo[0]
+    guardar("Dibujos", "Dibujos_color.png", img)
+    print("[nbp] textura Dibujos")
+
+
+def tela():
+    """Mancha para ropa y toallas, con transparencia: va encima de la tela, del color que sea."""
+    n = 256
+    y, x = np.mgrid[0:n, 0:n] / n
+    for nombre, tono, semilla, tope in (("pipi", [0.86, 0.73, 0.20], 61, 0.72), ("popo", [0.33, 0.20, 0.09], 62, 0.95)):
+        campo = np.zeros((n, n))
+        q = np.random.default_rng(semilla)
+        for k in range(6):
+            cx, cy, a = .5 + q.normal(0, .10), .5 + q.normal(0, .12), q.uniform(.10, .24)
+            campo = np.maximum(campo, 1 - np.hypot(x - cx, y - cy) / a)
+        campo = campo + (ruido(n, 1.9, 3, semilla + 5) - .5) * 1.0 - .55 * paso(np.hypot(x - .5, y - .5), .34, .48)
+        dentro = paso(campo, .06, .22)
+        orilla = np.exp(-((campo - .16) / .08) ** 2)
+        guardar("Papel", f"tela_{nombre}.png", plano(n, tono) * (.86 + .25 * ruido(n, 1.2, 8, semilla + 9) - .14 * orilla)[..., None], dentro * tope)
+    print("[nbp] texturas de tela manchada")
 
 
 # con nombres, solo esas: Blender --background --python texturas_kinder.py -- vinil calcas
@@ -403,3 +546,6 @@ calcas()
 vinil()
 jacaranda()
 papel()
+seto()
+dibujos()
+tela()

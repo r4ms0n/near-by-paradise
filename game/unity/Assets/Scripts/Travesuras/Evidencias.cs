@@ -15,6 +15,9 @@ namespace Nbp
         bool Sucio { get; }
         /// Por qué se quejarían de esto en dirección; null si no llega a tanto (papel tirado).
         Motivo? Queja { get; }
+        /// No hay cómo saber de quién fue (salió de un clóset que usan todos), salvo que la hayan visto en el acto.
+        bool Anonima => false;
+        bool VistaEnElActo => false;
         /// La intendenta lo recoge o lo arregla.
         void Limpiar();
     }

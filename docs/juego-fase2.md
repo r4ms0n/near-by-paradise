@@ -131,10 +131,12 @@ Después de probar el pase de realismo se decidió cerrar primero el juego, en c
 |---|---|
 | **J1 · Correcciones** ✅ | Marcos en todas las puertas, baño de la biblioteca, lavabos, inodoros y papel, computadora de consulta, estantes más altos que la maestra, piso de los salones, timbre, Ivette solo revisa si sospecha, pelotazos con disculpa y sonido de la descarga. |
 | **J2 · Baños y espacios** ✅ | Papel continuo que se desenrolla, se acaba y se riega sin cortarse hasta que la maestra lo decide; se puede mojar en el inodoro. Más muebles en la biblioteca. Vestidores de la alberca (siempre vacíos). **Explanada** para honores a la bandera, donde también se juega en el recreo. **Plano nuevo:** el cuarto con clave atrás de los salones y los baños en un lugar más apartado; árboles rehechos y matorrales a lo largo de las banquetas. También: mano de la maestra, intendenta, directora, sonido según quién está en cada espacio, pedos, lo amarillo y lo café en cualquier lugar, quejas y comedor de maestros. |
+| **J2.5 · Pendientes del usuario** ✅ | Setos, árboles y pasto con hojas de verdad; castillos dentados, tinacos, mochilas, dibujos y dispensadores en vez de cilindros; DVD y apagador en cada cuarto; dirección amueblada; asta al fondo de la explanada; alberca honda con trampolín, nado y clavados; trajes, toallas, suéter y toalla sanitaria que se ensucian y embarran; espejo que refleja; agua que cae; tacones. |
 | **J3 · Personas** | Niños, directora, cuatro maestras con su rutina, cuarto salón y comedor de maestros: a las 11 una maestra se va a desayunar y deja libre su salón. |
 | **J4 · Travesuras completas** | Eventos, evidencia, bitácora, cámaras de seguridad (ubicaciones inventadas), queja, limpieza y sanción. |
+| **N1 a N4 · Infiltración y noche** | Exterior, guardia, lo abandonado y la sala secreta. El 22 de diciembre se decidió hacerlo **antes** del backend ([desglose](juego-pendientes.md)). |
 | *Corte* | Backend y web de la Fase 1. |
-| **Después** | Sala secreta de la dirección y modo noche ([juego-fase3-noche.md](juego-fase3-noche.md)). |
+| **Después** | Sueldo, medallas y tienda conectados al servidor ([juego-fase3-noche.md](juego-fase3-noche.md)). |
 
 **Reglas que salieron de esta ronda:**
 - **Timbre:** se toca únicamente con el botón de **dirección**; la campana del pasillo solo suena. Para hacer esa travesura, un niño tiene que entrar ahí, y puede hacerlo cuando la directora deja la puerta abierta.

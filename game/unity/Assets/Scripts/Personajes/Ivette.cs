@@ -111,7 +111,7 @@ namespace Nbp
             yield return Caminar(camino, velocidadPrisa);
             yield return PonerCaraDeAsco(e.posicion, e.nombre != null && e.nombre.StartsWith("embarrada") ? "ivette-embarrada" : e.nombre == "inodoro tapado" ? "ivette-tapada" : e.sucio ? "ivette-sucio" : "ivette-papel", 3f, e.sucio ? 1f : 0.45f);
             var suyo = Evidencias.ALaVista(Zona).Where(x => x.Queja != null && Plano(x.Punto, e.posicion) < 0.9f).FirstOrDefault();
-            if (suyo != null) Quejarse(suyo);
+            if (suyo != null) Quejarse(suyo, laVio: true);
             else if (Evidencias.Imponer(Zona)) Decir("ivette-recoja");
             yield return new WaitForSeconds(2.5f);
             yield return Caminar(Rutas.Buscar(transform.position, ruta[0].position, Rutas.HayLugar).Append(ruta[0].position).ToArray(), velocidadCaminar, cerrarAlFinal: true);
@@ -120,10 +120,11 @@ namespace Nbp
         }
 
         /// Eso ya no se arregla con un regaño: lo reporta en dirección (una vez por cada cochinada).
-        void Quejarse(IEvidencia e)
+        void Quejarse(IEvidencia e, bool laVio = false)
         {
             if (Vigilancia.I == null || Vigilancia.I.Descubierta(e)) return;
             Vigilancia.I.Marcar(e);
+            if (!laVio && !Vigilancia.LaAcusan(e.Anonima, e.VistaEnElActo, 0, 1f)) { Hud.I?.Aviso("Ivette lo encontró… pero no sabe de quién es."); return; }
             Decir("ivette-queja");
             Quejas.Levantar(e.Queja.Value, "la biblioteca", Zona);
         }

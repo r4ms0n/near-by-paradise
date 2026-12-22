@@ -51,6 +51,7 @@ namespace Nbp.EditorTools
             grifo.salidaAgua = T("salida_agua");
             grifo.puntoCharco = T("punto_charco");
             grifo.materialAgua = Lit("Agua", "#7CC8F8", 0.72f, 0.95f);
+            grifo.materialChorro = NbpKinder.AguaCorriente();
             var apuntar = grifoGo.AddComponent<BoxCollider>();   // más fácil de apuntar que la llave sola
             apuntar.center = new Vector3(0.12f, 0.1f, 0); apuntar.size = new Vector3(0.5f, 0.35f, 0.6f);
 
@@ -62,6 +63,7 @@ namespace Nbp.EditorTools
 
             var tv = T("tv_pantalla").gameObject.AddComponent<Television>();
             tv.materialPantalla = Unlit("Pantalla TV");
+            NbpKinder.Dvds();
 
             // ---------------------------------------------------------- objetos con física
             var rebote = Rebote();

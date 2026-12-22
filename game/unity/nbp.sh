@@ -7,6 +7,7 @@
 #   previa   renderiza las vistas del recorrido en la Mac, sin teléfono (Builds/previa/); acepta nombres: previa banos,salon
 #   puertas  abre todas las puertas en la Mac y avisa si alguna choca con un mueble o un muro
 #   voces    convierte las grabaciones de Assets/Audio/Voces/fuente (cualquier formato del celular) para el juego
+#   sonidos  corta las grabaciones de Assets/Audio/Cuerpo/fuente (tacones, pedos, clavados) en sonidos sueltos
 #   test     corre las pruebas de Unity (EditMode)
 #   build    compila el APK (agrega --dev para build de desarrollo)
 #   install  instala el APK en el teléfono conectado por USB
@@ -16,7 +17,7 @@
 #   all      build + install + run
 #   prueba   corre un recorrido automático en el teléfono y muestra su log:
 #              nbp.sh prueba recorrido   (guarda una captura por parada en Builds/recorrido/)
-#              nbp.sh prueba muebles | papel | cuerpo | embarrar | intendenta | asco | correcciones | dianoche | travesura | tv | objetos
+#              nbp.sh prueba muebles | papel | cuerpo | embarrar | intendenta | asco | correcciones | dianoche | travesura | tv | objetos | alberca | apagadores | toalla
 #            se le pueden pasar extras: nbp.sh prueba travesura --es nbpSens 2
 set -euo pipefail
 
@@ -50,6 +51,7 @@ case "${1:-}" in
              ffmpeg -v error -y -i "$f" -af "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5" -ac 1 -ar 44100 "$v/$n.wav"
              echo "voz lista: $n"
            done ;;
+  sonidos) python3 "$HERE/sonidos.py" "$HERE/Assets/Audio/Cuerpo" ;;
   test)    "$UNITY" -batchmode -nographics -projectPath "$HERE" -runTests -testPlatform EditMode \
              -testResults "$LOGS/pruebas.xml" -logFile "$LOGS/pruebas.log" || true
            python3 - "$LOGS/pruebas.xml" <<'EOF'
@@ -86,5 +88,5 @@ EOF
              esac
            done
            [[ "$esc" == recorrido ]] && echo "Capturas en $caps" || true ;;
-  *)       sed -n '2,22p' "$0"; exit 1 ;;
+  *)       sed -n '2,23p' "$0"; exit 1 ;;
 esac

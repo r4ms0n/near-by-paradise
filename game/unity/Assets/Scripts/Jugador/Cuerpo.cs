@@ -2,7 +2,10 @@ using UnityEngine;
 
 namespace Nbp
 {
-    /// <summary>Lo que hace el cuerpo de la maestra: pedos y dejar lo amarillo o lo café donde ella decida (nunca donde haya niños).</summary>
+    /// <summary>
+    /// Lo que hace el cuerpo de la maestra: pedos y dejar lo amarillo o lo café donde ella decida (nunca donde haya niños). Después queda
+    /// sucia hasta que se limpie con una toalla o se enjuague en la regadera. Con el traje de baño puesto, o en la mano, lo que se ensucia es el traje.
+    /// </summary>
     public class Cuerpo : MonoBehaviour
     {
         public static Cuerpo I { get; private set; }
@@ -14,6 +17,9 @@ namespace Nbp
         float proximoPedo, proximaVez;
         int ultimo = -1;
         public int Pedos { get; private set; }
+        bool amarilla, cafe;
+        public bool Sucia => amarilla || cafe;
+        public string Colores => DatosPrenda.Colorear(amarilla, cafe);
 
         void Awake()
         {
@@ -33,7 +39,7 @@ namespace Nbp
             if (cual == ultimo) cual = (cual + 1) % Sonidos.Pedos;
             ultimo = cual;
             Pedos++;
-            sonido.pitch = Random.Range(0.92f, 1.1f);
+            sonido.pitch = Random.Range(0.94f, 1.07f);
             sonido.PlayOneShot(Sonidos.Pedo(cual), 0.9f);
             Debug.Log($"[NBP] pedo {Pedos} (tipo {cual})");
             // lo oye quien esté cerca de verdad; si el lugar está ocupado, se nota
@@ -45,20 +51,83 @@ namespace Nbp
             else if (g == Gente.SoloMaestros) Hud.I?.Aviso("Alguien volteó a verte…", 2f);
         }
 
-        /// Deja lo suyo en el piso, frente a ella. No se muestra: la pantalla se oscurece un momento.
+        /// Deja lo suyo en el piso, frente a ella. No se muestra: mientras, ella voltea a ver que no venga nadie (Disimulo).
         public void Dejar(EstadoPapel que)
         {
-            if (Time.time < proximaVez) return;
+            if (Time.time < proximaVez || Disimulo.I.Activo) return;
             if (Ocupacion.HayNinos(Ocupacion.Ahora(Sala))) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }
+            if (Nado.I != null && (Nado.I.EnAgua || Nado.I.Clavandose)) { Hud.I?.Aviso("En la alberca no: ahí nadan los niños."); return; }
+            var enMano = Manos.I.PrendaEnMano;
+            if (enMano != null && enMano.Datos.tipo != TipoPrenda.Toalla && !enMano.Datos.Tiene(que)) { proximaVez = Time.time + 2f; enMano.Ensuciar(que); return; }
+            if (Vestuario.ConTraje)
+            {
+                proximaVez = Time.time + 4f;
+                Disimulo.I.Hacer(De(que), () => EnElTraje(que));
+                return;
+            }
             var desde = transform.position + transform.forward * 0.55f + Vector3.up * 1.1f;
             if (Physics.Linecast(transform.position + Vector3.up * 1.1f, desde, ~0, QueryTriggerInteraction.Ignore)) desde = transform.position + Vector3.up * 1.1f;
             if (!Mancha.Superficie(new Ray(desde, Vector3.down), 2.5f, out var hit) || hit.normal.y < 0.7f) { Hud.I?.Aviso("Aquí no se puede."); return; }
             proximaVez = Time.time + 4f;
-            Hud.I.Fundido(() => Aparece(que, hit.point), "…");
+            Disimulo.I.Hacer(De(que), () => Aparece(que, hit.point));
+        }
+
+        float ultimaToalla = -99f;
+
+        /// Se quita la toalla sanitaria (fuera de cuadro) y le queda en la mano: al bote, al piso o a embarrar.
+        public void QuitarseToalla()
+        {
+            if (Disimulo.I.Activo || Nado.I.EnAgua || Nado.I.Clavandose) return;
+            if (Manos.I.Cargando != null) { Hud.I?.Aviso("Primero suelta lo que traes en la mano."); return; }
+            if (Vestuario.ConTraje) { Hud.I?.Aviso("Con el traje de baño no traes."); return; }
+            if (Ocupacion.HayNinos(Ocupacion.Ahora(Sala))) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }
+            if (!ToallaSanitaria.YaToca(MemoriaPapel.Ahora, ultimaToalla)) { Hud.I?.Aviso("Te acabas de cambiar. Espera unas horas."); return; }
+            Disimulo.I.Hacer(Escena.Toalla, () =>
+            {
+                ultimaToalla = MemoriaPapel.Ahora;
+                string zona = GestorZonas.I.ZonaEn(transform.position);
+                var p = PedazoPapel.Crear(new RegistroPapel { origen = zona, zona = zona, largo = ToallaSanitaria.ComoPapel, semilla = Random.Range(1, 1 << 20), estado = EstadoPapel.Rojo, toalla = true, cuando = MemoriaPapel.Ahora }, materiales, Manos.I.PuntoCarga);
+                Manos.I.Tomar(p.Agarrable);
+                Debug.Log("[NBP] toalla sanitaria en la mano");
+            });
+        }
+
+        public static Escena De(EstadoPapel que) => que == EstadoPapel.Popo ? Escena.Cafe : Escena.Amarillo;
+
+        void EnElTraje(EstadoPapel que)
+        {
+            Vestuario.Traje.Manchar(que);
+            Ensuciarse(que);
+            Debug.Log($"[NBP] maldad: ensució el traje que trae puesto ({Vestuario.Traje.Colores})");
+            Hud.I?.Aviso("Ensuciaste el traje. Quítatelo en el vestidor de maestras y déjalo donde quieras…", 4.5f);
+        }
+
+        void Ensuciarse(EstadoPapel que) { if (que == EstadoPapel.Popo) cafe = true; else amarilla = true; }
+
+        /// Con la toalla: ella queda limpia y la toalla se lleva los colores. No se muestra.
+        public void LimpiarseCon(Prenda toalla)
+        {
+            if (!Sucia) return;
+            Disimulo.I.Hacer(Escena.Limpieza, () =>
+            {
+                if (amarilla) toalla.Manchar(EstadoPapel.Pipi);
+                if (cafe) toalla.Manchar(EstadoPapel.Popo);
+                amarilla = cafe = false;
+                Hud.I?.Aviso("Quedaste limpia. La toalla… ya no.");
+            });
+        }
+
+        /// En la regadera.
+        public void Enjuagar()
+        {
+            if (!Sucia) return;
+            amarilla = cafe = false;
+            Hud.I?.Aviso("Te enjuagaste: ya quedaste limpia.");
         }
 
         void Aparece(EstadoPapel que, Vector3 donde)
         {
+            Ensuciarse(que);
             var n = Necesidad.Crear(que, materiales, donde);
             var sala = GestorZonas.I.SalaEn(donde);
             Debug.Log($"[NBP] maldad: dejó lo {(que == EstadoPapel.Popo ? "café" : "amarillo")} en {sala?.nombre ?? "el patio"} · {Ocupacion.Ahora(sala?.id)}");

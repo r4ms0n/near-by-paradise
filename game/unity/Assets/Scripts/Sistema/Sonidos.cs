@@ -6,7 +6,7 @@ namespace Nbp
 {
     /// <summary>
     /// Sonidos generados por código (sin archivos ni licencias): agua, ambientes por zona, timbre, puertas,
-    /// papel, teclas y pasos. La descarga del inodoro es una grabación (Audio/Muebles). Son provisionales: se pueden cambiar por grabaciones CC0 sin tocar el resto.
+    /// papel, teclas y pasos. La descarga del inodoro es una grabación (Audio/Muebles). Los pedos, los tacones y los clavados usan las grabaciones de <see cref="BancoSonidos"/> si ya están.
     /// Cada sonido se genera la primera vez que se pide y se guarda.
     /// </summary>
     public static class Sonidos
@@ -27,27 +27,46 @@ namespace Nbp
 
         // ------------------------------------------------------------ sonidos
 
-        public static AudioClip Agua() => Clip("agua", () =>
+        /// Llave abierta: el chorro que pega en la cerámica, lleno de burbujas.
+        public static AudioClip Agua() => Grabado("llave") ?? Clip("agua", () => AguaCayendo(4f, 3, 1250f, 95, 480f, 1500f, 0.30f), true);
+
+        /// Regadera: muchas gotas finas en el piso, con el eco del azulejo.
+        public static AudioClip Regadera() => Grabado("regadera") ?? Clip("regadera", () => Eco(AguaCayendo(5f, 4, 2600f, 260, 1300f, 4200f, 0.13f), 0.021f, 0.28f), true);
+
+        /// Fondo de agua que nunca suena parejo, más burbujas y gotas sueltas (cada una sube de tono al cerrarse).
+        static float[] AguaCayendo(float seg, int semilla, float brillo, int burbujasPorSegundo, float grave, float agudo, float nivel)
         {
-            var d = new float[F * 2];
-            var azar = new System.Random(3);
-            float filtrado = 0, lento = 0;
+            var d = new float[(int)(F * seg)];
+            var azar = new System.Random(semilla);
+            var cuerpo = new Pasabanda(); cuerpo.Ajustar(brillo, 0.7f);
+            float lp = 0, hp = 0, vaiven = 0.5f;
             for (int i = 0; i < d.Length; i++)
             {
-                float ruido = (float)(azar.NextDouble() * 2 - 1);
-                filtrado += (ruido - filtrado) * 0.35f;
-                lento += ((float)azar.NextDouble() - lento) * 0.0008f;
-                d[i] = filtrado * (0.35f + lento * 0.5f);
+                lp += ((float)(azar.NextDouble() * 2 - 1) - lp) * 0.55f;
+                hp += (lp - hp) * 0.045f;
+                vaiven += ((float)azar.NextDouble() - vaiven) * 0.0012f;
+                d[i] = (cuerpo.Paso(lp - hp) + (lp - hp) * 0.18f) * (0.35f + 0.9f * vaiven) * 0.6f;
+            }
+            for (int k = 0; k < burbujasPorSegundo * seg; k++)
+            {
+                int o = azar.Next(0, d.Length), n = (int)(F * (0.012 + 0.03 * azar.NextDouble()));
+                float f = grave * Mathf.Pow(agudo / grave, (float)azar.NextDouble()), v = nivel * (0.25f + 0.75f * (float)azar.NextDouble()), fase = 0;
+                for (int i = 0; i < n && o + i < d.Length; i++)
+                {
+                    float u = i / (float)n;
+                    fase += f * (1f + 0.45f * u) / F;
+                    d[o + i] += Mathf.Sin(fase * 2 * Mathf.PI) * Mathf.Exp(-u * 4.5f) * Mathf.Clamp01(u * 20f) * v;
+                }
             }
             return d;
-        }, true);
+        }
 
         public static AudioClip Ambiente(Ambiente a) => a switch
         {
-            Nbp.Ambiente.Patio => Clip("patio_dia", () => Mezclar(Pajaros(8f, 11, 1), Aire(8f, 0.25f, 5)), true),
-            Nbp.Ambiente.PatioNoche => Clip("patio_noche", () => Mezclar(Grillos(6f, 4), Aire(6f, 0.12f, 7)), true),
+            Nbp.Ambiente.Patio => Grabado("pajaros") ?? Clip("patio_dia", () => Mezclar(Pajaros(8f, 11, 1), Aire(8f, 0.25f, 5)), true),
+            Nbp.Ambiente.PatioNoche => Grabado("grillos") ?? Clip("patio_noche", () => Mezclar(Grillos(6f, 4), Aire(6f, 0.12f, 7)), true),
             Nbp.Ambiente.Bano => Clip("bano", () => Mezclar(Goteo(7f, 8), Aire(7f, 0.08f, 9)), true),
-            Nbp.Ambiente.Alberca => Clip("alberca", () => Eco(Mezclar(Oleaje(8f, 10), Aire(8f, 0.1f, 11)), 0.19f, 0.45f), true),
+            Nbp.Ambiente.Alberca => Grabado("alberca") ?? Clip("alberca", () => Eco(Mezclar(Oleaje(8f, 10), Aire(8f, 0.1f, 11)), 0.19f, 0.45f), true),
             Nbp.Ambiente.Salon => Clip("salon", () => Mezclar(Aire(6f, 0.18f, 15), TicTac(6f, 0.25f)), true),
             Nbp.Ambiente.Oficina => Clip("oficina", () => Mezclar(TicTac(6f, 0.6f), Aire(6f, 0.12f, 18)), true),
             _ => Clip("silencio", () => Aire(6f, 0.1f, 19), true),
@@ -77,6 +96,7 @@ namespace Nbp
         /// null mientras se genera.
         public static AudioClip Gente(Gente g, Ambiente lugar)
         {
+            if (g == Nbp.Gente.SoloNinos && lugar == Nbp.Ambiente.Patio || g == Nbp.Gente.MaestrosYNinos && lugar == Nbp.Ambiente.Patio) if (Grabado("ninos") is { } real) return real;
             var t = Pedir(g, lugar);
             return t.IsCompletedSuccessfully ? Clip(ClaveGente(g, lugar), () => t.Result, true) : null;
         }
@@ -118,26 +138,230 @@ namespace Nbp
             return d;
         }
 
-        /// Un pedo. Hay cuatro: corto, largo, aflautado y de motorcito.
-        public const int Pedos = 4;
-        public static AudioClip Pedo(int cual) => Clip($"pedo_{cual}", () =>
+        static AudioClip[] Grabados(string cual) => BancoSonidos.De(cual);
+        static AudioClip Grabado(string cual) => BancoSonidos.De(cual) is { } g ? g[UnityEngine.Random.Range(0, g.Length)] : null;
+
+        /// Pedos: los grabados si ya están; si no, seis generados (seco, largo, apretado, retumbón, mojado y a brinquitos).
+        public static int Pedos => Grabados("pedo")?.Length ?? PedosGenerados;
+        public const int PedosGenerados = 6;
+        public static AudioClip Pedo(int cual) => Grabados("pedo") is { } g ? g[cual % g.Length] : Clip($"pedo_{cual}", () => GenerarPedo(cual), false);
+
+        /// Se genera pulso por pulso, como pasa de verdad: el aire junta presión, sale de golpe y se vuelve a cerrar. Cada pulso dura y pega
+        /// distinto (por eso no suena a motor), arrastra aire turbulento y resuena en una cavidad grave.
+        public static float[] GenerarPedo(int cual)
         {
-            var (dura, f0, f1, aleteo, aspero) = cual switch { 0 => (0.35f, 120f, 85f, 28f, 0.25f), 1 => (1.25f, 95f, 58f, 22f, 0.35f), 2 => (0.8f, 210f, 330f, 34f, 0.12f), _ => (1.0f, 72f, 66f, 13f, 0.3f) };
-            var d = new float[(int)(F * (dura + 0.05f))];
-            var azar = new System.Random(60 + cual);
-            float fase = 0, lp = 0, tiembla = 0;
-            var cuerpo = new Pasabanda(); cuerpo.Ajustar(380f, 1.1f);
+            //  dura, tono al inicio y al final, qué tan disparejo, cuánto aire, y cada cuánto se corta
+            var (dura, f0, f1, disparejo, aire, corte) = cual switch
+            {
+                0 => (0.38f, 118f, 78f, 0.16f, 0.30f, 0.00f),
+                1 => (1.45f, 92f, 52f, 0.20f, 0.34f, 0.04f),
+                2 => (0.85f, 190f, 255f, 0.10f, 0.22f, 0.02f),
+                3 => (1.05f, 66f, 44f, 0.26f, 0.30f, 0.03f),
+                4 => (1.10f, 104f, 62f, 0.42f, 0.75f, 0.13f),
+                _ => (1.15f, 128f, 86f, 0.22f, 0.32f, 0.24f),
+            };
+            var azar = new System.Random(160 + cual);
+            float R() => (float)(azar.NextDouble() * 2 - 1);
+            var crudo = new float[(int)(F * (dura + 0.12f))];
+            float t = 0.004f, paseo = 0;
+            while (t < dura)
+            {
+                float u = t / dura;
+                paseo = paseo * 0.86f + R() * 0.5f;                                     // el tono sube y baja solo, no en línea recta
+                float cola = Mathf.Clamp01((u - 0.72f) / 0.28f);                         // al final se le va acabando el aire
+                float f = Mathf.Lerp(f0, f1, u) * (1f + disparejo * (0.45f * paseo + 0.5f * R())) * (1f - 0.35f * cola);
+                float periodo = 1f / Mathf.Clamp(f, 24f, 420f);
+                float fuerza = Mathf.Clamp01(t / 0.018f) * (1f - 0.75f * cola * cola) * (0.72f + 0.28f * (float)azar.NextDouble());
+                if (azar.NextDouble() < corte + cola * 0.22f) { t += periodo * (1.2f + 1.8f * (float)azar.NextDouble()); continue; }
+                float abre = periodo * Mathf.Lerp(0.42f, 0.62f, (float)azar.NextDouble());
+                int o = (int)(t * F), n = Mathf.Max(6, (int)(abre * F));
+                for (int i = 0; i < n && o + i < crudo.Length; i++)
+                {
+                    float p = i / (float)n;
+                    float soplo = p < 0.68f ? 0.5f * (1f - Mathf.Cos(Mathf.PI * p / 0.68f)) : Mathf.Cos(Mathf.PI * 0.5f * (p - 0.68f) / 0.32f);   // junta y se cierra de golpe
+                    crudo[o + i] += fuerza * soplo * (1f + aire * R() * 0.9f);
+                }
+                t += periodo;
+            }
+            var pecho = new Pasabanda(); pecho.Ajustar(165f, 1.3f);
+            var medio = new Pasabanda(); medio.Ajustar(430f, 1.8f);
+            var alto = new Pasabanda(); alto.Ajustar(1050f, 1.4f);
+            float lp1 = 0, lp2 = 0, previo = 0;
+            for (int i = 0; i < crudo.Length; i++)
+            {
+                float x = crudo[i], cambio = x - previo;
+                previo = x;
+                float y = pecho.Paso(x) * 1.5f + medio.Paso(x) * 1.1f + alto.Paso(x) * 0.7f + cambio * 0.9f;
+                lp1 += (y - lp1) * 0.55f;                                                // sin agudos de chicharra
+                lp2 += (lp1 - lp2) * 0.62f;
+                crudo[i] = (float)Math.Tanh(lp2 * 1.6f);
+            }
+            return Eco(crudo, 0.019f, 0.12f);
+        }
+
+        /// Caer al agua: el golpe, el hueco que se cierra con un «glup» y las gotas que caen después.
+        public static AudioClip Clavado(bool fuerte) => Grabados("clavado") is { } g ? g[fuerte ? 0 : g.Length - 1] : Clip(fuerte ? "clavado_fuerte" : "clavado", () =>
+        {
+            var d = new float[(int)(F * 1.5f)];
+            var azar = new System.Random(fuerte ? 71 : 72);
+            float lp = 0, grave = 0, fase = 0;
             for (int i = 0; i < d.Length; i++)
             {
-                float t = i / (float)F, u = Mathf.Clamp01(t / dura);
-                tiembla += ((float)(azar.NextDouble() * 2 - 1) - tiembla) * 0.006f;
-                fase += Mathf.Lerp(f0, f1, u) * (1f + tiembla * 2.2f) / F;
-                float pulso = Mathf.Pow(Mathf.Repeat(fase, 1f), 3f) * 2f - 0.5f;                  // labios que se abren de golpe
-                lp += ((float)(azar.NextDouble() * 2 - 1) - lp) * 0.3f;
-                float env = Mathf.Clamp01(t / 0.015f) * Mathf.Clamp01((dura - t) / (dura * 0.3f));
-                float corta = 0.65f + 0.35f * Mathf.Sign(Mathf.Sin(t * 2 * Mathf.PI * aleteo * (1f - 0.3f * u)));
-                d[i] = (cuerpo.Paso(pulso) * 1.4f + pulso * 0.25f + lp * aspero) * env * corta;
+                float t = i / (float)F, r = (float)(azar.NextDouble() * 2 - 1);
+                lp += (r - lp) * Mathf.Lerp(0.75f, 0.18f, Mathf.Clamp01(t / 0.7f));
+                grave += (r - grave) * 0.05f;
+                float golpe = Mathf.Clamp01(t / 0.004f) * Mathf.Exp(-t * (fuerte ? 5.5f : 9f));
+                fase += (fuerte ? 95f : 140f) * (1f + 1.5f * Mathf.Max(0, t - 0.10f)) / F;
+                d[i] = lp * golpe + grave * 3.2f * Mathf.Exp(-t * 7f) + Mathf.Sin(fase * 2 * Mathf.PI) * Mathf.Exp(-Mathf.Abs(t - 0.17f) * 15f) * 0.35f;
             }
+            for (int k = 0; k < (fuerte ? 34 : 18); k++)
+            {
+                int o = (int)((0.35f + azar.NextDouble() * 0.95f) * F);
+                float f = 900f + (float)azar.NextDouble() * 1900f, v = 0.05f + 0.10f * (float)azar.NextDouble(), fg = 0;
+                for (int i = 0; i < F / 28 && o + i < d.Length; i++) { fg += f * (1f + i / (float)F * 9f) / F; d[o + i] += Mathf.Sin(fg * 2 * Mathf.PI) * Mathf.Exp(-i / (float)F * 95f) * v; }
+            }
+            return d;
+        }, false);
+
+        /// Lo que se oye mientras la maestra disimula.
+        public static AudioClip De(Escena e) => e switch
+        {
+            Escena.Amarillo => Grabado("chorrito") ?? Clip("chorrito", Chorrito, false),
+            Escena.Cafe => Grabado("pujido") ?? Clip("pujido", Pujido, false),
+            Escena.Cambio => Grabado("cierre") ?? Clip("cambio", CambioDeRopa, false),
+            Escena.Toalla => Clip("quitar_toalla", () =>
+            {
+                var d = Tela(1.7f, 4, 82);                    // tela, y el adhesivo que se despega
+                var r = new System.Random(83);
+                float lp = 0;
+                for (int i = 0, o = (int)(0.75f * F); i < 0.32f * F; i++)
+                {
+                    float x = (float)(r.NextDouble() * 2 - 1), u = i / (0.32f * F);
+                    lp += (x - lp) * 0.2f;
+                    d[o + i] += (x - lp) * (r.NextDouble() < 0.3 ? 0.55f : 0.16f) * Mathf.Clamp01(u * 12f) * Mathf.Clamp01((1f - u) * 5f);
+                }
+                return d;
+            }, false),
+            _ => Clip("frotar_tela", () => Tela(1.5f, 5, 81), false),
+        };
+
+        /// Chorrito que empieza tímido, agarra fuerza, se corta y termina a gotas.
+        public static float[] Chorrito()
+        {
+            var d = new float[(int)(F * 2.7f)];
+            var azar = new System.Random(77);
+            float lp = 0, hp = 0;
+            var charco = new Pasabanda(); charco.Ajustar(1500f, 0.9f);
+            float Caudal(float t) => t < 1.65f ? Mathf.Clamp01(t / 0.35f) * (0.75f + 0.25f * Mathf.Sin(t * 7f)) : t is > 1.80f and < 2.0f ? 0.6f : 0f;
+            float flujo = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)F, r = (float)(azar.NextDouble() * 2 - 1);
+                flujo += (Caudal(t) - flujo) * 0.0015f;
+                lp += (r - lp) * 0.5f;
+                hp += (lp - hp) * 0.05f;
+                d[i] = (charco.Paso(lp - hp) * 1.3f + (lp - hp) * 0.25f) * flujo;
+            }
+            // burbujas del chorro en el charquito y, al final, las gotas
+            void Gota(float t0, float f, float v) { float fase = 0; for (int i = 0, o = (int)(t0 * F); i < F / 22 && o + i < d.Length; i++) { fase += f * (1f + i / (float)F * 14f) / F; d[o + i] += Mathf.Sin(fase * 2 * Mathf.PI) * Mathf.Exp(-i / (float)F * 85f) * v; } }
+            for (float t = 0.15f; t < 1.95f; t += 0.010f + 0.022f * (float)azar.NextDouble()) if (Caudal(t) > 0.1f) Gota(t, 520f + 1100f * (float)azar.NextDouble(), 0.10f + 0.16f * (float)azar.NextDouble());
+            foreach (float t in new[] { 2.12f, 2.27f, 2.50f }) Gota(t, 760f, 0.42f);
+            return d;
+        }
+
+        /// «Mmmnnngh…» con la boca cerrada, y dos «plop». De caricatura.
+        public static float[] Pujido()
+        {
+            var d = new float[(int)(F * 2.8f)];
+            var azar = new System.Random(78);
+            var nariz = new Pasabanda(); nariz.Ajustar(280f, 2.2f);
+            var boca = new Pasabanda(); boca.Ajustar(1050f, 5f);
+            float fase = 0, tiembla = 0;
+            foreach (var (t0, dura, f0, f1) in new[] { (0.10f, 0.62f, 225f, 262f), (0.95f, 0.85f, 235f, 305f) })
+                for (int i = 0; i < dura * F; i++)
+                {
+                    float u = i / (dura * F);
+                    tiembla += ((float)(azar.NextDouble() * 2 - 1) - tiembla) * 0.01f;
+                    fase += Mathf.Lerp(f0, f1, u) * (1f + 0.022f * Mathf.Sin(i / (float)F * 2 * Mathf.PI * 17f) * u + tiembla * 0.35f) / F;
+                    float pulso = Mathf.Pow(Mathf.Repeat(fase, 1f), 2f) * 2f - 0.66f, env = Mathf.Clamp01(u / 0.12f) * Mathf.Clamp01((1f - u) / 0.10f) * (0.55f + 0.45f * u);
+                    d[(int)(t0 * F) + i] += (nariz.Paso(pulso) * 1.6f + boca.Paso(pulso) * 0.35f) * env * 0.8f;
+                }
+            foreach (var (t0, f, v) in new[] { (1.98f, 190f, 1f), (2.34f, 260f, 0.7f) })
+            {
+                float g = 0;
+                for (int i = 0, o = (int)(t0 * F); i < F / 5 && o + i < d.Length; i++)
+                {
+                    float t = i / (float)F;
+                    g += f * (1f + 5.5f * t) / F;
+                    d[o + i] += (Mathf.Sin(g * 2 * Mathf.PI) * Mathf.Exp(-t * 26f) + (float)(azar.NextDouble() * 2 - 1) * Mathf.Exp(-t * 160f) * 0.35f) * v * Mathf.Clamp01(t / 0.004f);
+                }
+            }
+            return d;
+        }
+
+        /// Un cierre que baja, tela, y otro cierre que sube.
+        static float[] CambioDeRopa()
+        {
+            var d = new float[(int)(F * 2.6f)];
+            var azar = new System.Random(79);
+            foreach (var (t0, dura, f0, f1) in new[] { (0.12f, 0.42f, 85f, 150f), (1.85f, 0.38f, 95f, 190f) })
+            {
+                float fase = 0, lp = 0;
+                var diente = new Pasabanda();
+                for (int i = 0; i < dura * F; i++)
+                {
+                    float u = i / (dura * F);
+                    if (i % 64 == 0) diente.Ajustar(Mathf.Lerp(2300f, 4200f, u), 2.2f);
+                    fase += Mathf.Lerp(f0, f1, u) / F;
+                    lp += ((float)(azar.NextDouble() * 2 - 1) - lp) * 0.8f;
+                    d[(int)(t0 * F) + i] += diente.Paso(lp) * (0.35f + 0.65f * Mathf.Exp(-Mathf.Repeat(fase, 1f) * 6f)) * Mathf.Clamp01(u / 0.08f) * Mathf.Clamp01((1f - u) / 0.08f) * 1.3f;
+                }
+            }
+            var tela = Tela(1.2f, 4, 80);
+            for (int i = 0; i < tela.Length; i++) d[(int)(0.58f * F) + i] += tela[i] * 0.55f;
+            return d;
+        }
+
+        /// Roces de tela.
+        static float[] Tela(float seg, int veces, int semilla)
+        {
+            var d = new float[(int)(F * seg)];
+            var azar = new System.Random(semilla);
+            float a = 0, b = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float u = i / (float)d.Length;
+                a += ((float)(azar.NextDouble() * 2 - 1) - a) * 0.42f;
+                b += (a - b) * 0.06f;
+                d[i] = (a - b) * Mathf.Pow(Mathf.Abs(Mathf.Sin(u * Mathf.PI * veces)), 1.6f) * Mathf.Clamp01((1f - u) * 12f);
+            }
+            return d;
+        }
+
+        /// Tecla del apagador: dos chasquidos de plástico muy juntos.
+        public static AudioClip Interruptor() => Grabado("interruptor") ?? Clip("interruptor", () =>
+        {
+            var d = new float[(int)(F * 0.09f)];
+            var azar = new System.Random(73);
+            Golpe(d, 0.002f, 1f, new[] { (2100f, 210f, 0.8f), (3700f, 320f, 0.5f), (640f, 120f, 0.35f) }, 0.6f, azar);
+            Golpe(d, 0.021f, 0.55f, new[] { (1700f, 230f, 0.8f), (3100f, 330f, 0.4f) }, 0.5f, azar);
+            return d;
+        }, false);
+
+        /// Motorcito de la charola del DVD.
+        public static AudioClip Charola() => Clip("charola", () =>
+        {
+            var d = new float[(int)(F * 0.62f)];
+            var azar = new System.Random(74);
+            float fase = 0, lp = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)F, env = Mathf.Clamp01(t / 0.05f) * Mathf.Clamp01((0.56f - t) / 0.05f);
+                fase += (235f + 25f * Mathf.Sin(t * 9f)) / F;
+                lp += ((float)(azar.NextDouble() * 2 - 1) - lp) * 0.25f;
+                d[i] = (Mathf.Sin(fase * 2 * Mathf.PI) * 0.35f + Mathf.Sin(fase * 6 * Mathf.PI) * 0.15f + lp * 0.35f) * env;
+            }
+            Golpe(d, 0.565f, 0.8f, new[] { (520f, 110f, 0.8f), (1500f, 190f, 0.4f) }, 0.4f, azar);
             return d;
         }, false);
 
@@ -249,7 +473,7 @@ namespace Nbp
         }
 
         /// Bisagra y pestillo de una puerta.
-        public static AudioClip Puerta() => Clip("puerta", () =>
+        public static AudioClip Puerta() => Grabado("puerta") ?? Clip("puerta", () =>
         {
             int n = (int)(F * 0.5f);
             var d = new float[n];
@@ -267,28 +491,77 @@ namespace Nbp
             return d;
         }, false);
 
-        /// Un paso según la superficie.
-        public static AudioClip Paso(Superficie s) => Clip("paso_" + s, () =>
+        /// Pasos de la maestra: tacón y, casi enseguida, la punta. Cuatro distintos por superficie.
+        public const int VariantesPaso = 4;
+
+        static bool Dura(Superficie s) => s is Superficie.Piso or Superficie.Azulejo or Superficie.Madera;
+
+        public static AudioClip Paso(Superficie s, int cual, bool descalza = false)
         {
-            int n = (int)(F * 0.16f);
-            var d = new float[n];
-            var azar = new System.Random(31 + (int)s);
-            float lp = 0, hp = 0, prev = 0;
-            float corte = s switch { Superficie.Pasto => 0.7f, Superficie.Arena => 0.35f, Superficie.Agua => 0.5f, Superficie.Madera => 0.12f, _ => 0.2f };
-            float caida = s switch { Superficie.Pasto => 28f, Superficie.Arena => 22f, Superficie.Agua => 16f, Superficie.Azulejo => 70f, _ => 55f };
-            for (int i = 0; i < n; i++)
+            if (!descalza && Dura(s) && Grabados("tacon") is { } g) return g[cual % g.Length];
+            return Clip($"paso_{s}_{cual}{(descalza ? "_pie" : "")}", () => descalza && Dura(s) ? PieDescalzo(cual) : GenerarPaso(s, cual), false);
+        }
+
+        public static float[] GenerarPaso(Superficie s, int cual)
+        {
+            var azar = new System.Random(310 + (int)s * 17 + cual);
+            float Vario(float x, float cuanto) => x * (1f + cuanto * (float)(azar.NextDouble() * 2 - 1));
+            var d = new float[(int)(F * (Dura(s) ? 0.26f : 0.20f))];
+            if (Dura(s))
+            {
+                // la tapa del tacón es chica y dura: un chasquido corto con varios modos; el piso le pone el cuerpo
+                (float f, float cae, float nivel)[] modos = s switch
+                {
+                    Superficie.Madera => new[] { (185f, 42f, 0.95f), (410f, 60f, 0.8f), (980f, 120f, 0.55f), (2250f, 230f, 0.30f) },
+                    Superficie.Azulejo => new[] { (240f, 75f, 0.40f), (1480f, 105f, 0.85f), (2750f, 150f, 0.75f), (4700f, 240f, 0.45f) },
+                    _ => new[] { (170f, 60f, 0.55f), (1120f, 110f, 0.85f), (2150f, 165f, 0.65f), (3900f, 260f, 0.35f) },
+                };
+                for (int i = 0; i < modos.Length; i++) modos[i].f = Vario(modos[i].f, 0.07f);
+                Golpe(d, 0.003f, 1f, modos, 0.55f, azar);
+                for (int i = 0; i < modos.Length; i++) modos[i] = (modos[i].f * 0.78f, modos[i].cae * 1.25f, modos[i].nivel);
+                Golpe(d, Vario(0.088f, 0.12f), Vario(0.30f, 0.25f), modos, 0.9f, azar);
+                return s == Superficie.Azulejo ? Eco(Eco(d, 0.027f, 0.22f), 0.041f, 0.16f) : Eco(d, 0.023f, 0.10f);
+            }
+            // en lo blando el tacón se hunde: golpe sordo y el roce del pasto, la arena o el agua
+            float lp = 0, previo = 0, corte = s == Superficie.Arena ? 0.38f : s == Superficie.Agua ? 0.5f : 0.7f, cae = Vario(s == Superficie.Agua ? 17f : 24f, 0.2f);
+            float golpe = Vario(s == Superficie.Agua ? 150f : 95f, 0.12f);
+            for (int i = 0; i < d.Length; i++)
             {
                 float t = i / (float)F;
-                float r = (float)(azar.NextDouble() * 2 - 1);
-                lp += (r - lp) * corte;
-                hp = lp - prev;   // un poco de agudos para el pasto y el agua
-                prev = lp;
-                float golpe = s is Superficie.Madera or Superficie.Piso or Superficie.Azulejo ? Mathf.Sin(t * 2 * Mathf.PI * (s == Superficie.Azulejo ? 420f : 160f)) * Mathf.Exp(-t * 60f) : 0f;
-                float cuerpo = s is Superficie.Pasto or Superficie.Agua ? hp * 2f : lp;
-                d[i] = (cuerpo + golpe * 0.6f) * Mathf.Exp(-t * caida) * Mathf.Clamp01(t / 0.004f);
+                lp += ((float)(azar.NextDouble() * 2 - 1) - lp) * corte;
+                float roce = s == Superficie.Arena ? lp * (azar.NextDouble() < 0.4 ? 1f : 0.45f) : (lp - previo) * 1.6f;
+                previo = lp;
+                d[i] = roce * Mathf.Exp(-t * cae) * Mathf.Clamp01(t / 0.012f) + Mathf.Sin(t * 2 * Mathf.PI * golpe) * Mathf.Exp(-t * 48f) * 0.55f;
             }
             return d;
-        }, false);
+        }
+
+        /// Pie descalzo en piso duro: palmada suave, sin chasquido.
+        static float[] PieDescalzo(int cual)
+        {
+            var d = new float[(int)(F * 0.18f)];
+            var azar = new System.Random(410 + cual);
+            float lp = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)F;
+                lp += ((float)(azar.NextDouble() * 2 - 1) - lp) * 0.16f;
+                d[i] = lp * Mathf.Exp(-t * 46f) * Mathf.Clamp01(t / 0.003f) * 1.6f + Mathf.Sin(t * 2 * Mathf.PI * (112f + cual * 7f)) * Mathf.Exp(-t * 50f) * 0.5f;
+            }
+            return d;
+        }
+
+        /// Golpe seco: suma de modos que se apagan (frecuencia, caída, nivel) más el chasquido del contacto.
+        static void Golpe(float[] d, float t0, float fuerza, (float f, float cae, float nivel)[] modos, float chasquido, System.Random azar)
+        {
+            int o = (int)(t0 * F);
+            for (int i = 0; o + i < d.Length; i++)
+            {
+                float t = i / (float)F, y = (float)(azar.NextDouble() * 2 - 1) * Mathf.Exp(-t * 850f) * chasquido;
+                foreach (var m in modos) y += Mathf.Sin(t * 2 * Mathf.PI * m.f) * Mathf.Exp(-t * m.cae) * m.nivel;
+                d[o + i] += y * fuerza * Mathf.Clamp01(t / 0.0006f);
+            }
+        }
 
         // ------------------------------------------------------------ ingredientes
 

@@ -25,7 +25,7 @@ namespace Nbp.EditorTools
         static GameObject modelo;
 
         /// Lo que no proyecta sombra: pisos, techos, lámparas, vidrios… (menos trabajo para el teléfono).
-        static readonly Regex SinSombra = new("^static_(lampara|pasto|terreno|arena|farol_luz|vidrio|calca|letra|cartulina|impermeable|agua|tubo)|^tv_|^agua_");
+        static readonly Regex SinSombra = new("^static_(lampara|pasto|terreno|arena|farol_luz|vidrio|calca|letra|cartulina|dibujo|garrafon|dvd_led|impermeable|agua|tubo)|^tv_|^agua_|^tecla_");
 
         static readonly Dictionary<string, (string nombre, string zona)> Salas = new()
         {
@@ -39,6 +39,7 @@ namespace Nbp.EditorTools
             ["sentencias"] = ("Cuarto de las sentencias", "sentencias"),
             ["comedor"] = ("Comedor de maestros", "administracion"),
             ["explanada"] = ("Explanada", ""),
+            ["vestidor_maestras"] = ("Vestidor de maestras", "alberca"),
             ["vestidor_ninas"] = ("Vestidor de niñas", "alberca"),
             ["vestidor_ninos"] = ("Vestidor de niños", "alberca"),
             ["intendencia"] = ("Intendencia", "administracion"),
@@ -112,8 +113,17 @@ namespace Nbp.EditorTools
             var manos = maestra.AddComponent<Manos>();
             manos.camara = cam;
             CrearMano(camGo.transform);
-            maestra.AddComponent<Huellas>().materialHuella = NbpRebanada.Lit("Huella", "#24476B", 0.55f, 0.8f);
+            var mojado = NbpRebanada.Lit("Huella", "#2A2F33", 0.42f, 0.85f);
+            mojado.SetColor("_BaseColor", new Color(0.15f, 0.17f, 0.19f, 0.42f));       // piso mojado: más oscuro, no azul
+            EditorUtility.SetDirty(mojado);
+            maestra.AddComponent<Huellas>().materialHuella = mojado;
             maestra.AddComponent<Pasos>();
+            maestra.AddComponent<Vestuario>();
+            maestra.AddComponent<Nado>();
+            maestra.AddComponent<Disimulo>();
+            CuerpoEntero(maestra.transform, "maestra", traje: false);
+            CuerpoEntero(maestra.transform, "maestra_traje", traje: true);
+            cam.cullingMask = ~(1 << Capas.SoloEspejo);
 
             // ---------------------------------------------------------- sistemas
             var sistema = new GameObject("Sistema");
@@ -147,6 +157,8 @@ namespace Nbp.EditorTools
             }).ToArray();
             gestor.salas = Salas.Select(s => new GestorZonas.Sala { id = s.Key, nombre = s.Value.nombre, zona = s.Value.zona, rect = Rect("sala_" + s.Key) }).ToArray();
 
+            var banco = sistema.AddComponent<BancoSonidos>();
+            banco.grupos = BancoSonidos.Nombres.Select(q => new BancoSonidos.Grupo { nombre = q, clips = Grabaciones(q) }).Where(g => g.clips.Length > 0).ToArray();
             sistema.AddComponent<AmbienteSonoro>();
             sistema.AddComponent<Vigilancia>();
             maestra.AddComponent<Nbp.Cuerpo>().materiales = MaterialesDePapel();
@@ -167,6 +179,12 @@ namespace Nbp.EditorTools
             T("puerta_sentencias").GetComponent<PuertaConClave>().teclado = T("teclado_sentencias");
             Ambientar();
             T("timbre").gameObject.AddComponent<Timbre>();   // solo suena: el botón está en dirección
+
+            foreach (var t in Todos("basura_patio_"))
+            {
+                var bote = Marcar<Basurero>(t, new Vector3(0, -0.12f, 0), new Vector3(0.36f, 0.55f, 0.16f));
+                bote.cerrado = true;
+            }
 
             foreach (var t in Todos("columpio_").Where(t => Regex.IsMatch(t.name, @"^columpio_\d+$")))
             {
@@ -221,8 +239,9 @@ namespace Nbp.EditorTools
                 var l = Marcar<Lavabo>(t, new Vector3(0, 0.05f, 0), new Vector3(0.46f, 0.36f, 0.54f));
                 l.descompuesto = t.name.EndsWith("_roto");
                 l.salida = T("agua_" + t.name.Substring("lavabo_".Length));
-                l.materialAgua = agua;
+                l.materialAgua = AguaCorriente();
                 l.largoChorro = 0.2f;
+                l.grosorChorro = 0.032f;
             }
             PapelDeZona("banos", pasaLaIntendenta: true);
             foreach (var t in Todos("inodoro_")) Wc(t, agua, "banos");
@@ -237,6 +256,8 @@ namespace Nbp.EditorTools
         {
             Nueva("kinder_salones");
             foreach (var t in Todos("tv_salon_")) Tele(t);
+            Dvds();
+            Ropa("forma_sueter");
             var rebote = NbpRebanada.Rebote();
             foreach (var t in Todos("juguetes_salon_"))
             {
@@ -249,6 +270,7 @@ namespace Nbp.EditorTools
                 {
                     var c = NbpRebanada.Objeto($"Crayon_{t.name}_{i}", PrimitiveType.Cylinder, t.position + new Vector3((i - 2.5f) * 0.05f, 0.01f, 0), new Vector3(0.011f, 0.045f, 0.011f), Colores[i], "el crayón", 0.02f, null);
                     c.transform.rotation = Quaternion.Euler(90f, 0, 0);
+                    PuntaDeCrayon(c);
                 }
             Ambientar();
             return GuardarZona($"{Zonas}/Salones.unity");
@@ -258,26 +280,72 @@ namespace Nbp.EditorTools
         {
             Nueva("kinder_alberca");
             var agua = T("agua_alberca").gameObject;
-            Object.DestroyImmediate(agua.GetComponent<Collider>());   // se puede meter uno a la alberca (60 cm)
+            var bordes = agua.GetComponent<Renderer>().bounds;
+            Object.DestroyImmediate(agua.GetComponent<Collider>());   // se puede meter uno a la alberca; esto es solo para apuntarle
+            var espejo = agua.AddComponent<BoxCollider>();
+            espejo.isTrigger = true;
+            espejo.size = new Vector3(espejo.size.x, 0.06f, espejo.size.z);
+            var alberca = agua.AddComponent<Alberca>();
+            alberca.rect = RectZona.Desde(bordes.min, bordes.max);
+            alberca.nivel = bordes.max.y;
+            alberca.gotas = NbpRebanada.Lit("Agua", "#7CC8F8", 0.72f, 0.95f);
+            var trampolin = Marcar<Trampolin>(T("trampolin"), new Vector3(0, -0.25f, 0), new Vector3(2.4f, 1.3f, 0.6f));
+            trampolin.atras = T("trampolin_atras");
+            trampolin.punta = T("trampolin_punta");
+            Marcar<Escalerilla>(T("escalerilla"), Vector3.zero, new Vector3(0.7f, 1.5f, 0.7f)).salida = T("salida_alberca");
             agua.GetComponent<Renderer>().sharedMaterial = NbpRebanada.Lit("Agua alberca", "#4FA9BE", 0.55f, 0.95f);
-            var chorro = NbpRebanada.Lit("Agua", "#7CC8F8", 0.72f, 0.95f);
             foreach (var t in Todos("regadera_"))
             {
                 var r = Marcar<Lavabo>(t, new Vector3(-0.1f, -0.1f, 0), new Vector3(0.45f, 1.9f, 0.4f));
                 r.salida = T("agua_" + t.name);
-                r.materialAgua = chorro;
+                r.materialAgua = AguaCorriente();
+                r.materialMojado = NbpRebanada.Lit("Huella", "#2A2F33", 0.42f, 0.85f);
                 r.nombre = "la regadera";
+                r.regadera = true;
                 r.descompuesto = t.name.EndsWith("_roto");
                 r.largoChorro = 1.95f;
-                r.grosorChorro = 0.12f;
+                r.grosorChorro = 0.10f;
             }
             foreach (var t in Todos("puerta_vestidor_").Where(t => !t.name.EndsWith("_dentro"))) PuertaHacia(t, "la puerta del vestidor", grados: 90f);
             var p = T("flotadores").position;
-            for (int i = 0; i < 3; i++)
-                NbpRebanada.Objeto($"Flotador_{i}", PrimitiveType.Cylinder, p + new Vector3(i * 0.7f, i * 0.1f, 0), new Vector3(0.55f, 0.06f, 0.55f), Colores[i + 2], "el flotador", 0.3f, null);
+            foreach (var t in Todos("flotador_"))
+            {
+                Cuerpo(t.gameObject, 0.3f).collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+                t.gameObject.AddComponent<MeshCollider>().convex = true;
+                t.gameObject.AddComponent<Agarrable>().nombre = "el flotador";
+            }
+            Ropa("forma_toalla");
+            var cambiador = Marcar<Cambiador>(T("cambiador"), Vector3.zero, new Vector3(0.3f, 0.9f, 0.9f));
+            cambiador.puerta = T("marca_puerta_vestidor");
+            cambiador.espejo = T("espejo_vestidor");
+            Object.DestroyImmediate(cambiador.espejo.GetComponent<Collider>());
+            var espejoReal = cambiador.espejo.gameObject.AddComponent<Espejo>();
+            espejoReal.material = NbpRebanada.Unlit("Pantalla TV");
+            espejoReal.frente = Vector3.forward;
             NbpRebanada.Objeto("Pelota_playa", PrimitiveType.Sphere, p + new Vector3(0, 0.3f, 1f), Vector3.one * 0.45f, Colores[1], "la pelota", 0.15f, NbpRebanada.Rebote());
             Ambientar();
             return GuardarZona($"{Zonas}/Alberca.unity");
+        }
+
+        /// Lo que se puede tomar, ensuciar y dejar donde sea: trajes de maestras, toallas y el suéter olvidado de un maestro.
+        /// Los trajes de los niños no: esos son fijos («traje_nino_…» se une al mueble en Blender).
+        static void Ropa(string forma)
+        {
+            var trapo = T(forma);
+            var arrugada = trapo.GetComponent<MeshFilter>().sharedMesh;
+            var materiales = MaterialesDePapel();
+            foreach (var t in Todos("traje_").Concat(Todos("toalla_")).Concat(Todos("sueter_")))
+            {
+                Object.DestroyImmediate(t.GetComponent<Collider>());
+                var b = t.gameObject.AddComponent<BoxCollider>();
+                b.isTrigger = true;
+                b.size += Vector3.one * 0.05f;
+                var p = t.gameObject.AddComponent<PrendaColgada>();
+                p.tipo = t.name.StartsWith("traje_") ? TipoPrenda.Traje : t.name.StartsWith("sueter_") ? TipoPrenda.Sueter : TipoPrenda.Toalla;
+                p.materiales = materiales;
+                if (p.tipo != TipoPrenda.Traje) p.mallaSuelta = arrugada;
+            }
+            Object.DestroyImmediate(trapo.gameObject);
         }
 
         static string CrearAdministracion()
@@ -285,6 +353,7 @@ namespace Nbp.EditorTools
             Nueva("kinder_administracion");
             PuertaHacia(T("puerta_comedor"), "la puerta");
             Tele(T("tv_audiovisual"));
+            Dvds();
             CrearDirectora();
             Marcar<BotonTimbre>(T("boton_timbre"), Vector3.zero, new Vector3(0.12f, 0.2f, 0.16f));
             var cubeta = T("objeto_cubeta").gameObject;
@@ -333,6 +402,19 @@ namespace Nbp.EditorTools
             return ruta;
         }
 
+        /// Agua que corre: casi transparente y con brillo, no el azul de plástico del charco.
+        public static Material AguaCorriente()
+        {
+            var m = NbpRebanada.Lit("Agua corriente", "#E4F1F6", 0.46f, 0.96f);
+            m.SetColor("_BaseColor", new Color(0.92f, 0.97f, 1f, 0.55f));
+            m.SetColor("_EmissionColor", new Color(0.24f, 0.29f, 0.32f));          // el agua recoge luz de todos lados: sin esto se pierde contra el azulejo
+            m.EnableKeyword("_EMISSION");
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            m.SetFloat("_Cull", (float)CullMode.Off);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
         /// Materiales del papel (texturas de texturas_kinder.py) y la regla de quién recoge en esta zona.
         public static void PapelDeZona(string zona, bool pasaLaIntendenta)
         {
@@ -345,13 +427,24 @@ namespace Nbp.EditorTools
         public static MaterialesPapel MaterialesDePapel() => new()
         {
             limpio = MaterialPapel("limpio", 0.08f), mojado = MaterialPapel("mojado", 0.72f), pipi = MaterialPapel("pipi", 0.35f), popo = MaterialPapel("popo", 0.3f),
-            manchaPipi = MaterialMancha("pipi", 0.75f), manchaPopo = MaterialMancha("popo", 0.45f), trozo = NbpRebanada.Lit("Trozo", "#5A3617", 1f, 0.42f), charquito = MaterialMancha("charquito", 0.85f),
+            manchaPipi = MaterialMancha("pipi", 0.75f), manchaPopo = MaterialMancha("popo", 0.45f), rojo = MaterialPapel("rojo", 0.2f), manchaRojo = MaterialMancha("rojo", 0.5f), telaPipi = MaterialTela("pipi"), telaPopo = MaterialTela("popo"), trozo = NbpRebanada.Lit("Trozo", "#5A3617", 1f, 0.42f), charquito = MaterialMancha("charquito", 0.85f),
         };
 
         static Material MaterialMancha(string como, float brillo)
         {
             var m = NbpRebanada.Lit("Mancha " + como, "#FFFFFF", 0.99f, brillo);      // menos de 1: transparente
             m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Texturas/Papel/{(como == "charquito" ? como : "rastro_" + como)}.png"));
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// La mancha de la ropa va centrada en el pivote de la prenda (Blender da las coordenadas en metros).
+        static Material MaterialTela(string como)
+        {
+            var m = NbpRebanada.Lit("Tela " + como, "#FFFFFF", 0.99f, 0.25f);
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Texturas/Papel/tela_{como}.png"));
+            m.SetTextureScale("_BaseMap", Vector2.one / 0.34f);
+            m.SetTextureOffset("_BaseMap", new Vector2(0.5f, como == "popo" ? 0.62f : 0.42f));
             EditorUtility.SetDirty(m);
             return m;
         }
@@ -442,6 +535,71 @@ namespace Nbp.EditorTools
             return clips;
         }
 
+        /// Grabaciones ya cortadas con «nbp.sh sonidos»: Assets/Audio/Cuerpo/pedo_1.wav, tacon_1.wav…
+        static AudioClip[] Grabaciones(string que)
+        {
+            const string carpeta = "Assets/Audio/Cuerpo";
+            var c = !Directory.Exists(carpeta) ? new AudioClip[0] : Directory.GetFiles(carpeta, que + "_*.wav").OrderBy(f => f)
+                .Select(f => AssetDatabase.LoadAssetAtPath<AudioClip>(f)).Where(a => a != null).ToArray();
+            Debug.Log($"[NBP] sonidos de {que}: {(c.Length > 0 ? c.Length + " grabados" : "generados por código")}");
+            return c;
+        }
+
+        /// Un DVD por TV: «dvd_X» controla a «tv_X». Los discos son los MP4 que haya en StreamingAssets/videos.
+        public static void Dvds()
+        {
+            var discos = Directory.GetFiles("Assets/StreamingAssets/videos", "*.mp4").OrderBy(f => f).Select(f => "videos/" + Path.GetFileName(f)).ToArray();
+            foreach (var t in Todos("dvd_"))
+            {
+                string id = t.name.Substring("dvd_".Length);
+                var d = Marcar<ReproductorDvd>(t, new Vector3(-0.08f, 0.02f, 0), new Vector3(0.28f, 0.14f, 0.46f));
+                d.tv = T("tv_" + id).GetComponent<Television>();
+                d.charola = T("charola_" + id);
+                d.discos = discos;
+                Object.DestroyImmediate(d.charola.GetComponent<Collider>());
+            }
+        }
+
+        /// La punta cónica del crayón, para que no sea un cilindro liso.
+        static void PuntaDeCrayon(GameObject crayon)
+        {
+            const string ruta = Mats + "/Punta crayon.asset";
+            var malla = AssetDatabase.LoadAssetAtPath<Mesh>(ruta);
+            if (malla == null)
+            {
+                const int n = 12;
+                var v = new List<Vector3>(); var t = new List<int>();
+                for (int i = 0; i < n; i++)
+                {
+                    Vector3 P(int k) => new(Mathf.Cos(k * Mathf.PI * 2 / n) * 0.42f, 0, Mathf.Sin(k * Mathf.PI * 2 / n) * 0.42f);
+                    t.AddRange(new[] { v.Count, v.Count + 1, v.Count + 2 });
+                    v.Add(P(i)); v.Add(new Vector3(0, 0.24f, 0)); v.Add(P(i + 1));
+                }
+                malla = new Mesh { name = "punta" };
+                malla.SetVertices(v); malla.SetTriangles(t, 0); malla.RecalculateNormals(); malla.RecalculateBounds();
+                AssetDatabase.CreateAsset(malla, ruta);
+            }
+            var punta = new GameObject("punta", typeof(MeshFilter), typeof(MeshRenderer));
+            punta.transform.SetParent(crayon.transform, false);
+            punta.transform.localPosition = Vector3.up;
+            punta.GetComponent<MeshFilter>().sharedMesh = malla;
+            punta.GetComponent<Renderer>().sharedMaterial = crayon.GetComponent<Renderer>().sharedMaterial;
+        }
+
+        /// El cuerpo que se ve en el espejo: uno con su ropa y otro con el traje de baño. Los modelos miran hacia su -z.
+        static void CuerpoEntero(Transform maestra, string modeloPersona, bool traje)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Modelos/Personajes/{modeloPersona}.fbx"));
+            go.name = "Cuerpo_" + modeloPersona;
+            go.transform.SetParent(maestra, false);
+            go.transform.localRotation = Quaternion.Euler(0, 180f, 0);
+            go.transform.localScale = Vector3.one * (1.74f / 1.60f);      // MakeHuman la hace de 1.60; sus ojos en primera persona van a 1.62
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Capas.SoloEspejo;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off;
+            go.AddComponent<Testigo>();
+            go.AddComponent<CuerpoMaestra>().traje = traje;
+        }
+
         /// La mano de la maestra va pegada a la cámara.
         static void CrearMano(Transform camara)
         {
@@ -453,6 +611,7 @@ namespace Nbp.EditorTools
             var m = go.AddComponent<ManoMaestra>();
             m.modelo = modeloMano.transform;
             m.materialManga = NbpRebanada.Lit("Manga", "#7FA3B8", 1f, 0.12f);
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Capas.SoloOjos;
         }
 
         // ================================================================ ambientación: relojes, ventiladores, tubos que parpadean
@@ -488,6 +647,38 @@ namespace Nbp.EditorTools
                 l.shadows = LightShadows.None;
                 p.luz = l;
             }
+            Apagadores();
+        }
+
+        /// Un apagador por cuarto: junta sus piezas fijas («static_material__cuarto»), sus lámparas, tubos y ventiladores.
+        static void Apagadores()
+        {
+            var todos = new List<Apagador>();
+            foreach (var t in Todos("apagador_"))
+            {
+                var a = Marcar<Apagador>(t, Vector3.zero, new Vector3(0.2f, 0.24f, 0.2f));
+                a.sala = t.name.Substring("apagador_".Length);
+                var suyas = modelo.GetComponentsInChildren<Renderer>(true).Where(r => r.name.EndsWith("__" + a.sala)).ToArray();
+                if (suyas.Length == 0) throw new System.Exception($"El cuarto «{a.sala}» no tiene piezas propias (CUARTOS en kinder.py)");
+                a.lamparas = suyas.Where(r => r.name.StartsWith("static_lampara")).ToArray();
+                a.piezas = suyas.Except(a.lamparas).ToArray();
+                var b = suyas[0].bounds;
+                foreach (var r in suyas) b.Encapsulate(r.bounds);
+                a.rect = RectZona.Desde(b.min, b.max);
+                a.tuboApagado = NbpRebanada.Lit("Tubo apagado", "#A9A89F", 1f, 0.4f);
+                a.teclaLuz = T("tecla_luz_" + a.sala);
+                a.teclaVentilador = Todos("tecla_vent_" + a.sala).FirstOrDefault(x => x.name == "tecla_vent_" + a.sala);
+                foreach (var k in new[] { a.teclaLuz, a.teclaVentilador }) if (k) Object.DestroyImmediate(k.GetComponent<Collider>());
+                todos.Add(a);
+            }
+            // cada tubo y cada ventilador le toca al cuarto más chico que lo contiene
+            Apagador De(Vector3 p) => todos.Where(a => a.rect.Contiene(new Vector2(p.x, p.z))).OrderBy(a => a.rect.Area).FirstOrDefault();
+            foreach (var a in todos)
+            {
+                a.tubos = modelo.GetComponentsInChildren<LuzParpadeante>().Where(x => De(x.GetComponent<Renderer>().bounds.center) == a).ToArray();
+                a.ventiladores = modelo.GetComponentsInChildren<Ventilador>().Where(x => De(x.transform.position) == a).ToArray();
+                Debug.Log($"[NBP] apagador {a.sala}: {a.piezas.Length} piezas · {a.lamparas.Length + a.tubos.Length} lámparas · {a.ventiladores.Length} ventiladores");
+            }
         }
 
         // ================================================================ luz horneada
@@ -498,7 +689,7 @@ namespace Nbp.EditorTools
         {
             foreach (var r in modelo.GetComponentsInChildren<Renderer>())
             {
-                if (!r.name.StartsWith("static_") || Regex.IsMatch(r.name, "calca|vidrio|follaje")) continue;
+                if (!r.name.StartsWith("static_") || Regex.IsMatch(r.name, "calca|vidrio|follaje|garrafon")) continue;
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.ContributeGI);
                 ((MeshRenderer)r).receiveGI = ReceiveGI.Lightmaps;
             }
@@ -512,7 +703,8 @@ namespace Nbp.EditorTools
                 l.lightmapBakeType = LightmapBakeType.Baked;
                 l.areaSize = t.name.EndsWith("_x") ? new Vector2(1.1f, 0.14f) : new Vector2(0.14f, 1.1f);
                 l.transform.rotation = Quaternion.LookRotation(Vector3.down, Vector3.forward);
-                l.intensity = fuerza;
+                bool chica = t.name.Contains("_ves_");               // los vestidores son de 3 × 2 m: con la de la nave se ven quemados
+                l.intensity = chica ? fuerza * 0.2f : fuerza;
                 l.color = new Color(1f, 0.95f, 0.86f);
                 l.range = alberca ? 14f : 9f;
                 // el tubo también alumbra hacia los lados y al plafón
@@ -521,7 +713,7 @@ namespace Nbp.EditorTools
                 halo.type = LightType.Point;
                 halo.lightmapBakeType = LightmapBakeType.Baked;
                 halo.shadows = LightShadows.Soft;
-                halo.intensity = fuerza * 0.11f;
+                halo.intensity = l.intensity * 0.11f;
                 halo.range = l.range;
                 halo.color = l.color;
             }
@@ -584,7 +776,6 @@ namespace Nbp.EditorTools
         {
             var tv = t.gameObject.AddComponent<Television>();
             tv.materialPantalla = NbpRebanada.Unlit("Pantalla TV");
-            tv.prepararAlInicio = false;
         }
 
         static Rigidbody Cuerpo(GameObject go, float masa)

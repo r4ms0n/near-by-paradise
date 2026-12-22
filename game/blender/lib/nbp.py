@@ -269,13 +269,22 @@ def uv_si_falta(ob):
     bm.free()
 
 
-def merge_static():
-    """Une toda la geometría estática por material: pocos draw calls en el navegador."""
+def cuarto_de(ob, cuartos):
+    """En qué cuarto cae una pieza (por su centro). cuartos = {nombre: (x0, z0, x1, z1)}; gana el más chico y, si ninguno la contiene, el más cercano."""
+    esquinas = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+    x, z = (min(c.x for c in esquinas) + max(c.x for c in esquinas)) / 2, -(min(c.y for c in esquinas) + max(c.y for c in esquinas)) / 2
+    fuera = lambda r: math.hypot(max(r[0] - x, 0, x - r[2]), max(r[1] - z, 0, z - r[3]))
+    return min(cuartos, key=lambda n: (round(fuera(cuartos[n]), 3), (cuartos[n][2] - cuartos[n][0]) * (cuartos[n][3] - cuartos[n][1])))
+
+
+def merge_static(cuartos=None):
+    """Une toda la geometría estática por material: pocos draw calls en el navegador.
+    Con `cuartos`, además por cuarto («static_<material>__<cuarto>»): así Unity puede oscurecer uno solo al apagar su luz."""
     bpy.context.view_layer.update()
     groups = {}
     for ob in list(bpy.data.collections[STATIC].objects):
-        groups.setdefault(ob.data.materials[0].name, []).append(ob)
-    for mname, obs in groups.items():
+        groups.setdefault((ob.data.materials[0].name, cuarto_de(ob, cuartos) if cuartos else ""), []).append(ob)
+    for (mname, cuarto), obs in groups.items():
         bm = bmesh.new()
         for ob in obs:
             me = ob.data.copy()
@@ -294,7 +303,7 @@ def merge_static():
             bpy.data.meshes.remove(me)
         for ob in obs:
             bpy.data.objects.remove(ob)
-        _finish(f"static_{mname}", bm, Vector((0, 0, 0)), _MATS.get(mname) or bpy.data.materials[mname], False)
+        _finish(f"static_{mname}" + (f"__{cuarto}" if cuarto else ""), bm, Vector((0, 0, 0)), _MATS.get(mname) or bpy.data.materials[mname], False)
 
 
 def muro(name, a, b, fijo, alto, material, eje="x", grosor=0.25, huecos=()):

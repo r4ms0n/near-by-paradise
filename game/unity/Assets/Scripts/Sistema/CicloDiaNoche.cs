@@ -114,7 +114,14 @@ namespace Nbp
                 RenderSettings.fogColor = Color.Lerp(cielo, new Color(0.72f, 0.8f, 0.88f) * Mathf.Max(0.08f, luz), 0.6f);
             }
 
-            Ambiente(luz, ocaso, GestorZonas.I != null && GestorZonas.I.EnInterior);
+            bool interior = GestorZonas.I != null && GestorZonas.I.EnInterior;
+            Ambiente(luz, ocaso, interior);
+            if (interior && camara != null)
+            {
+                float nivel = Apagador.NivelEn(camara.transform.position);
+                Atenuar(nivel);
+                if (elev <= 0f) sol.intensity *= nivel;        // la luna no lleva sombras: sin esto alumbraría un cuarto a oscuras
+            }
 
             bool encender = luz < 0.35f;
             if (encender != FarolesEncendidos || !farolesIniciados)
@@ -124,6 +131,16 @@ namespace Nbp
                 if (faroles != null)
                     foreach (var r in faroles) if (r != null) r.sharedMaterial = encender ? farolEncendido : farolApagado;
             }
+        }
+
+        /// Con la luz del cuarto apagada, lo que se mueve también se oscurece.
+        static void Atenuar(float nivel)
+        {
+            if (nivel > 0.996f) return;
+            RenderSettings.ambientSkyColor *= nivel;
+            RenderSettings.ambientEquatorColor *= nivel;
+            RenderSettings.ambientGroundColor *= nivel;
+            RenderSettings.reflectionIntensity *= nivel;
         }
 
         /// Luz ambiente de lo que no va horneado. También la usa la vista previa del editor.

@@ -9,7 +9,7 @@ namespace Nbp
     /// un momento y se escurre. Sucio, además, se puede embarrar.
     /// </summary>
     [RequireComponent(typeof(Agarrable))]
-    public class PedazoPapel : MonoBehaviour, IEvidencia
+    public class PedazoPapel : MonoBehaviour, IEvidencia, IEmbarra
     {
         const float RadioFisico = 0.045f;
 
@@ -33,7 +33,9 @@ namespace Nbp
         public Vector3 Punto => transform.position;
         public string Zona => Registro.zona;
         public bool Sucio => Registro.Sucio;
-        public Motivo? Queja => null;
+        public Motivo? Queja => !Registro.toalla ? null : Registro.estado switch { EstadoPapel.Popo => Motivo.Cafe, EstadoPapel.Pipi => Motivo.Amarillo, _ => null };
+        public bool EsToalla => Registro.toalla;
+        float Radio => EsToalla ? 0.11f : CintaPapel.RadioMonton(Registro.largo);
         public bool ALaVista => Registro.enPiso;
         bool EnLaMano => Manos.I != null && Manos.I.Cargando == Agarrable;
 
@@ -58,10 +60,10 @@ namespace Nbp
             forma.transform.SetParent(go.transform, false);
             forma.transform.localPosition = Vector3.down * RadioFisico;
             var malla = new Mesh { name = "papel" };
-            CintaPapel.Malla(malla, CintaPapel.Monton(r.largo, r.semilla));
+            if (r.toalla) ToallaSanitaria.Malla(malla); else CintaPapel.Malla(malla, CintaPapel.Monton(r.largo, r.semilla));
             forma.GetComponent<MeshFilter>().sharedMesh = malla;
 
-            go.AddComponent<Agarrable>().nombre = "el papel";
+            go.AddComponent<Agarrable>().nombre = r.toalla ? "la toalla sanitaria" : "el papel";
             var p = go.AddComponent<PedazoPapel>();
             p.materiales = materiales;
             r.pedazo = p;
@@ -95,7 +97,7 @@ namespace Nbp
                 Registro.enPiso = false;
                 quieto = 0;
                 // en la mano va apretado; al soltarlo se abre
-                if (EnLaMano) { dibujo.transform.localScale = Vector3.one * Mathf.Min(0.6f, 0.062f / CintaPapel.RadioMonton(Registro.largo)); dibujo.transform.localPosition = Vector3.down * 0.02f; enMano = true; }
+                if (EnLaMano) { dibujo.transform.localScale = Vector3.one * (EsToalla ? 0.8f : Mathf.Min(0.6f, 0.062f / Radio)); dibujo.transform.localPosition = Vector3.down * 0.02f; enMano = true; }
                 if (EnLaMano && !pegado && Agarrable.Cuerpo.isKinematic) Agarrable.Cuerpo.isKinematic = false;
                 return;
             }
@@ -112,7 +114,7 @@ namespace Nbp
 
         void Travesura()
         {
-            string que = Sucio ? "papel sucio en el piso" : Registro.mojado ? "papel mojado en el piso" : "papel tirado en el piso";
+            string que = EsToalla ? "tu toalla sanitaria en el piso" : Sucio ? "papel sucio en el piso" : Registro.mojado ? "papel mojado en el piso" : "papel tirado en el piso";
             Debug.Log($"[NBP] maldad: {que} · {Registro.largo:F1} m · «{Zona}»");
             Hud.I?.Aviso($"Maldad: dejaste {que}.");
             GestorTravesuras.I?.Reportar(new EventoTravesura
@@ -121,12 +123,13 @@ namespace Nbp
             });
         }
 
-        public bool SePuedeEnsuciar => !Sucio;
+        public bool SePuedeEnsuciar => !Sucio || (EsToalla && Registro.estado == EstadoPapel.Rojo);
 
-        /// Lo que pasa no se muestra: la pantalla se oscurece un momento y el papel ya está manchado.
+        /// Lo que pasa no se muestra (Disimulo): al terminar, el papel ya está manchado.
         public void Ensuciar(EstadoPapel como)
         {
             Registro.estado = como;
+            tinta = TintaLlena;
             Pintar();
             Debug.Log($"[NBP] papel: ensuciado ({como})");
         }
@@ -150,13 +153,13 @@ namespace Nbp
         {
             if (m == null || !m.Terminar()) return;
             ContarMancha(m);
-            if (!SePuedeEmbarrar) Hud.I?.Aviso("El papel ya no tiene con qué embarrar.");
+            if (!SePuedeEmbarrar) Hud.I?.Aviso(EsToalla ? "Ya no tiene con qué embarrar." : "El papel ya no tiene con qué embarrar.");
         }
 
-        void ContarMancha(Mancha m)
+        public static void ContarMancha(Mancha m)
         {
             string que = $"embarrada en {m.Lugar}";
-            Debug.Log($"[NBP] maldad: {que} · {Registro.estado} · {m.Largo:F2} m · «{m.Zona}»");
+            Debug.Log($"[NBP] maldad: {que} · {m.Estado} · {m.Largo:F2} m · «{m.Zona}»");
             Hud.I?.Aviso($"Maldad: dejaste una {que}.");
             GestorTravesuras.I?.Reportar(new EventoTravesura
             {
@@ -170,8 +173,9 @@ namespace Nbp
             if (Registro.estado != EstadoPapel.Popo || mallaTrozos != null) return;
             var puntos = CintaPapel.Monton(Registro.largo, Registro.semilla);
             var t = new Trozos(Registro.semilla);
-            float r = CintaPapel.RadioMonton(Registro.largo);
-            for (int k = 0; k < 9; k++)
+            float r = Radio;
+            if (EsToalla) for (int k = 0; k < 6; k++) t.Poner(new Vector3(t.Azar(-0.02f, 0.02f), 0.014f, t.Azar(-0.06f, 0.06f)), Vector3.up, t.Azar(0.008f, 0.016f));
+            for (int k = 0; k < 9 && !EsToalla; k++)
             {
                 var p = puntos[(int)t.Azar(0, puntos.Count - 1)];
                 var normal = Vector3.Lerp(Vector3.up, new Vector3(p.p.x, 0, p.p.z).normalized, 0.35f).normalized;
@@ -194,6 +198,14 @@ namespace Nbp
             if (pared && (Sucio || Registro.mojado) && Agarrable.RecienLanzado && c.relativeVelocity.magnitude > 1.5f) { StartCoroutine(Pegarse(c.GetContact(0).point, normal)); return; }
             // seco: pierde el vuelo y cae
             rb.linearVelocity = pared ? new Vector3(0, Mathf.Min(0, rb.linearVelocity.y), 0) + normal * 0.15f : Vector3.zero;
+        }
+
+        /// En el piso no patina: se frena casi al instante.
+        void OnCollisionStay(Collision c)
+        {
+            if (EnLaMano || pegado || Agarrable.Cuerpo.isKinematic || c.rigidbody != null || c.GetContact(0).normal.y < 0.5f) return;
+            var v = Agarrable.Cuerpo.linearVelocity;
+            Agarrable.Cuerpo.linearVelocity = new Vector3(v.x * 0.7f, v.y, v.z * 0.7f);
         }
 
         /// ¡Plaf! Se queda en la pared, se escurre un poco y cae. Si está sucio deja el rastro.
@@ -242,7 +254,7 @@ namespace Nbp
             transform.position = lugar;
             dibujo.transform.localPosition = Vector3.down * 0.01f;
             // cabe en la taza aunque sea mucho papel
-            dibujo.transform.localScale = Vector3.one * Mathf.Min(1f, 0.085f / CintaPapel.RadioMonton(Registro.largo));
+            dibujo.transform.localScale = Vector3.one * Mathf.Min(1f, 0.085f / Radio);
         }
 
         public void SalirDeTaza()

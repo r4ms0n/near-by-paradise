@@ -15,7 +15,7 @@ namespace Nbp
         public Material materialClaro;
         public Vector2 campoMin, campoMax;
         [Tooltip("Hojitas por parche de 2 × 2 m en Bajo, Medio y Alto")]
-        public int[] hojasPorNivel = { 0, 260, 600 };
+        public int[] hojasPorNivel = { 0, 420, 800 };
         [Tooltip("Distancia de dibujo en Bajo, Medio y Alto")]
         public float[] radioPorNivel = { 0f, 14f, 24f };
         const float Celda = 2f;
@@ -66,9 +66,9 @@ namespace Nbp
             for (int i = 0; i < hojas; i++)
             {
                 var c = new Vector3((R() - 0.5f) * Celda, 0, (R() - 0.5f) * Celda);
-                float ang = R() * Mathf.PI * 2, ancho = 0.006f + R() * 0.006f, alto = 0.05f + R() * R() * 0.13f;
+                float ang = R() * Mathf.PI * 2, ancho = 0.008f + R() * 0.008f, alto = 0.06f + R() * R() * 0.17f;
                 var lado = new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang)) * ancho;
-                var punta = c + new Vector3((R() - 0.5f) * 0.09f, alto, (R() - 0.5f) * 0.09f);
+                var punta = c + new Vector3((R() - 0.5f) * 0.13f, alto, (R() - 0.5f) * 0.13f);
                 int b = v.Count;
                 v.Add(c - lado); v.Add(c + lado); v.Add(punta);
                 // normales hacia arriba: las hojitas se iluminan como el piso y no parpadean por los dos lados

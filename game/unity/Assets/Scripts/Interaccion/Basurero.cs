@@ -9,6 +9,8 @@ namespace Nbp
 
         [Tooltip("Radio de la boca del bote")]
         public float radio = 0.12f;
+        [Tooltip("Con tapa (los del patio): lo que cae adentro ya no se ve")]
+        public bool cerrado;
 
         float ultimoAviso = -99f, contenido;
         MeshFilter relleno;
@@ -24,7 +26,7 @@ namespace Nbp
             Asomar(papel);
             papel.Desaparecer(porLaMaestra: true);
             TotalTirado++;
-            if (Time.time - ultimoAviso > 4f) { ultimoAviso = Time.time; Hud.I?.Aviso("Papel a la basura. ¡Muy bien!", 2f); }
+            if (Time.time - ultimoAviso > 4f) { ultimoAviso = Time.time; Hud.I?.Aviso("A la basura. ¡Muy bien!", 2f); }
             Debug.Log($"[NBP] mueble: papel a la basura ({TotalTirado})");
         }
 
@@ -36,6 +38,7 @@ namespace Nbp
 
         void Asomar(PedazoPapel p)
         {
+            if (cerrado) return;
             contenido += p.Registro.largo;
             if (relleno == null)
             {

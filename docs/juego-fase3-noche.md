@@ -1,6 +1,6 @@
 # Juego · Fase 3 — Modo noche (infiltración)
 
-Requerimientos del usuario (21 de diciembre de 2026), en estilo GTA, y las decisiones tomadas para implementarlos. Se construye **después** del pase de realismo y del backend de la Fase 1 (ver [roadmap.md](roadmap.md)), porque depende de cuentas, roles y del panel de dirección.
+Requerimientos del usuario (21 de diciembre de 2026), en estilo GTA, y las decisiones tomadas para implementarlos. El 22 de diciembre de 2026 se decidió construirla **antes** del backend de la Fase 1; lo que depende de cuentas (sueldo, medallas, reactivar desde dirección) se conecta después. Lo que falta está en [juego-pendientes.md](juego-pendientes.md).
 
 ## 1. Lo que se pidió
 
@@ -22,7 +22,7 @@ Requerimientos del usuario (21 de diciembre de 2026), en estilo GTA, y las decis
 | Castigo al ser descubierto | **Solo dentro del juego.** Pierde llaves, modo noche, tienda, sueldo y medallas. La plataforma de videos y los portales **no se tocan**. Dirección lo reactiva desde el panel de administración. |
 | Mapa de la infiltración | **Seguridad inventada.** El kinder se parece por fuera, pero entradas, cerraduras, ubicación de llaves, la obra, el easter egg y las rutas del guardia son ficticias. No corresponden a la escuela real, para que la app no sirva de guía para meterse al kinder real. |
 | Quién lo juega | **Solo maestros adultos** (sesión de maestro). Los niños ven el juego de día. |
-| Orden | Bugs → pase de realismo → backend y web de la Fase 1 → modo noche. |
+| Orden | Bugs → pase de realismo → personas (J3) → modo noche → backend y web de la Fase 1 (cambió el 22 de diciembre). |
 | Dinero | **Solo moneda del juego**, sin compras con dinero real. |
 
 ## 3. Lineamientos de contenido (obligatorios)

@@ -15,6 +15,8 @@ namespace Nbp
     ///   dianoche   un día completo en 48 s: hora, periodo, sol, faroles, ambiente y timbres
     ///   correcciones   puerta y taza del baño de la biblioteca, pelotazos a Ivette y que no vaya al baño sin sospechar
     ///   papel, intendenta, asco   desenrollar, cortar, ensuciar y tirar; el turno de las 12; Ivette ante una cochinada
+    ///   alberca    tomar un traje, cambiarse, clavado, bucear, salir, ensuciar el traje y abandonarlo; toalla
+    ///   apagadores luz y ventilador de un salón, y su DVD
     ///   travesura, tv, objetos   los de la biblioteca (primero camina hasta ella para que cargue)
     /// Todo se reporta en el log con la etiqueta [NBP] prueba.
     /// </summary>
@@ -47,6 +49,9 @@ namespace Nbp
                 case "intendenta": yield return VerIntendenta(); break;
                 case "asco": yield return IrABiblioteca(); yield return AscoDeIvette(); break;
                 case "correcciones": yield return IrABiblioteca(); yield return Correcciones(); break;
+                case "alberca": yield return ProbarAlberca(); break;
+                case "toalla": yield return ProbarToalla(); break;
+                case "apagadores": yield return ProbarApagadores(); break;
                 case "ivette": yield return IrABiblioteca(); yield return VerIvette(); break;
                 default: Log("escenario desconocido"); break;
             }
@@ -351,7 +356,7 @@ namespace Nbp
             yield return new WaitForSeconds(3f);
             Log($"colores: «{Manos.TextoAccion2}» y «{Manos.TextoAccion3}»");
             Manos.Accion3();
-            yield return new WaitForSeconds(2f);
+            while (Disimulo.I.Activo) yield return null;
             var sucio = MemoriaPapel.Papeles.Count > 0 ? MemoriaPapel.Papeles[^1] : null;
             if (sucio == null) { Log("FALLA: no hay papel en la mano"); yield break; }
             Log($"ensuciado: {sucio.estado}");
@@ -412,6 +417,11 @@ namespace Nbp
             Log($"contra la pared: a {volado.transform.position.x - 18.68f:F2} m de ella · alto {volado.transform.position.y:F1} m · manchas nuevas {Mancha.Todas.Count - manchas}");
             Log("captura papel_pegado");
             yield return new WaitForSeconds(4.5f);
+            for (int k = 0; k < 4 && !volado.ALaVista; k++)
+            {
+                Log($"todavía se mueve: en {volado.transform.position:F2} a {volado.Agarrable.Cuerpo.linearVelocity.magnitude:F2} m/s");
+                yield return new WaitForSeconds(0.7f);
+            }
             Log($"aventado al piso: a la vista {MemoriaPapel.Papeles.Count(p => p.enPiso)} · zona «{MemoriaPapel.Papeles[^1].zona}»");
             Log($"gestos de la mano: {string.Join(", ", ManoMaestra.I.Hechos.Select(h => $"{h.Key} {h.Value}"))}");
         }
@@ -441,9 +451,10 @@ namespace Nbp
             yield return new WaitForSeconds(1.5f);
             Log($"en el receso · gente {AmbienteSonoro.I.GenteActual}");
             Cuerpo.I.Dejar(EstadoPapel.Popo);
-            yield return new WaitForSeconds(4.5f);
+            while (Disimulo.I.Activo) yield return null;
+            yield return new WaitForSeconds(1.8f);
             Cuerpo.I.Dejar(EstadoPapel.Pipi);
-            yield return new WaitForSeconds(2.2f);
+            while (Disimulo.I.Activo) yield return null;
             Log($"vacío: dejó {Necesidad.Todas.Count} · quejas {Quejas.Total}");
             if (Necesidad.Todas.Count > 0) Maestra.Teleportar(Maestra.transform.position, Necesidad.Todas[0].Punto);
             yield return new WaitForSeconds(0.5f);
@@ -596,7 +607,7 @@ namespace Nbp
             Manos.Accion2();
             yield return new WaitForSeconds(0.6f);
             Manos.Accion2();                                // ensuciarlo
-            yield return new WaitForSeconds(2f);
+            while (Disimulo.I.Activo) yield return null;
             var bano = iv.ruta[^1].position;
             Maestra.Teleportar(new Vector3(bano.x + 0.3f, 0.05f, bano.z), bano + new Vector3(-0.6f, 0.4f, -0.4f));
             yield return new WaitForSeconds(0.5f);
@@ -667,17 +678,258 @@ namespace Nbp
 
         IEnumerator Tv()
         {
-            var tv = FindObjectsByType<Television>().First(t => t.prepararAlInicio);   // la de la biblioteca
+            var tv = Buscar<Television>("tv_pantalla");             // la de la biblioteca
             var b = tv.GetComponent<Renderer>().bounds;
-            Maestra.Teleportar(new Vector3(b.center.x + 2.2f, 0, b.center.z), b.center);
+            yield return PonerDvd(Buscar<ReproductorDvd>("dvd_pantalla"));
+            Maestra.Teleportar(new Vector3(b.center.x + 1.6f, 0, b.center.z), b.center);
             yield return new WaitForSeconds(1f);
             Log($"frente a la TV · acción: «{Manos.TextoAccion}»");
-            Manos.Accion();
-            yield return new WaitForSeconds(3f);
             Log($"video reproduciendo: {tv.Video.isPlaying} · tiempo {tv.Video.time:F1} s · acción: «{Manos.TextoAccion}»");
             Manos.Accion();
             yield return new WaitForSeconds(4f);
             Log($"pantalla completa · reproduciendo {tv.Video.isPlaying} · tiempo {tv.Video.time:F1} s");
+        }
+
+        IEnumerator PonerDvd(ReproductorDvd dvd)
+        {
+            yield return Usar(dvd);
+            yield return new WaitForSeconds(4.5f);
+            Log($"DVD {dvd.name}: disco {dvd.Puesto} de {dvd.discos.Length} · reproduciendo {dvd.tv.Video.isPlaying} · {dvd.tv.Video.time:F1} s · opciones «{dvd.Accion}» y «{dvd.Accion2}»");
+        }
+
+        /// La toalla sanitaria: con niños no; embarrarla, mancharla de café, y a la basura del patio. Y el siguiente cambio tiene que esperar.
+        IEnumerator ProbarToalla()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(9f);
+            yield return IrA("salon_2");
+            yield return new WaitForSeconds(1f);
+            Cuerpo.I.QuitarseToalla();
+            yield return null;
+            Log($"con niños: empezó {Disimulo.I.Activo}");
+            CicloDiaNoche.I.PonerHora(15f);
+            yield return new WaitForSeconds(1f);
+            Cuerpo.I.QuitarseToalla();
+            while (Disimulo.I.Activo) yield return null;
+            yield return new WaitForSeconds(0.6f);
+            Log($"en la mano: {Manos.Cargando?.nombre} · «{Manos.TextoAccion}», «{Manos.TextoAccion2}», «{Manos.TextoAccion3}»");
+            Log("captura toalla_mano");
+            yield return new WaitForSeconds(3f);
+            var p = Manos.Cargando.GetComponent<PedazoPapel>();
+            foreach (var como in new[] { EstadoPapel.Rojo, EstadoPapel.Popo })
+            {
+                Maestra.Teleportar(new Vector3(-16.6f, 0.05f, como == EstadoPapel.Rojo ? -12.9f : -12.2f), new Vector3(-15.1f, 1.45f, como == EstadoPapel.Rojo ? -13.0f : -12.2f));
+                Manos.Cargando.Cuerpo.position = Manos.PuntoCarga;
+                yield return new WaitForSeconds(0.4f);
+                if (como != EstadoPapel.Rojo) { p.Ensuciar(como); yield return new WaitForSeconds(0.2f); }
+                int antes = Mancha.Todas.Count;
+                Manos.Accion2();
+                yield return new WaitForSeconds(3.2f);
+                Log($"embarrar {como}: manchas nuevas {Mancha.Todas.Count - antes} · {(Mancha.Todas.Count > antes ? Mancha.Todas[^1].Estado + " en " + Mancha.Todas[^1].Lugar : "")}");
+            }
+            Log("captura toalla_embarrada");
+            yield return new WaitForSeconds(3f);
+            Maestra.Teleportar(new Vector3(-7.4f, 0.05f, -3.6f), new Vector3(-7.38f, 0.85f, -2.2f));
+            Manos.Cargando.Cuerpo.position = Manos.PuntoCarga;
+            yield return new WaitForSeconds(0.6f);
+            Log($"en el bote del patio: «{Manos.TextoAccion}»");
+            Manos.Accion();
+            yield return new WaitForSeconds(0.6f);
+            Log($"tirada: en la mano {(Manos.Cargando ? Manos.Cargando.nombre : "nada")} · papeles {MemoriaPapel.Papeles.Count}");
+            Cuerpo.I.QuitarseToalla();
+            yield return null;
+            Log($"otra enseguida: {Disimulo.I.Activo} (debe ser False)");
+            CicloDiaNoche.I.PonerHora(19f);
+            Maestra.Teleportar(new Vector3(-4f, 0.05f, -7.5f), new Vector3(-4f, 0f, -9f));
+            Cuerpo.I.QuitarseToalla();
+            while (Disimulo.I.Activo) yield return null;
+            yield return new WaitForSeconds(0.4f);
+            Manos.Soltar();
+            yield return new WaitForSeconds(1.8f);
+            var tirada = MemoriaPapel.Papeles.Count > 0 ? MemoriaPapel.Papeles[^1].pedazo : null;
+            Log($"a las 19:00 otra, tirada en el patio: a la vista {tirada != null && tirada.ALaVista}");
+            if (tirada != null) Maestra.Teleportar(Maestra.transform.position, tirada.Punto);
+            yield return new WaitForSeconds(0.4f);
+            Log("captura toalla_piso");
+            yield return new WaitForSeconds(3f);
+            // el agua de la regadera y del lavabo
+            yield return IrA("vestidores");
+            var reg = Buscar<Lavabo>("regadera_1");
+            yield return Usar(reg);
+            Maestra.Teleportar(new Vector3(11.6f, 0.05f, 18.5f), new Vector3(9.5f, 1.0f, 18.6f));
+            yield return new WaitForSeconds(2.8f);
+            Log($"captura regadera · abierta {reg.Abierto} · {MedidorFps.Fps:F1} fps");
+            yield return new WaitForSeconds(3f);
+            reg.Usar(Manos);
+            yield return IrA("banos_ninas");
+            var lav = Buscar<Lavabo>("lavabo_ninas_0");
+            yield return Usar(lav);
+            Maestra.Teleportar(new Vector3(21.75f, 0.05f, -22.05f), new Vector3(22.25f, 0.62f, -22.05f));
+            yield return new WaitForSeconds(1.5f);
+            Log($"captura lavabo · abierto {lav.Abierto}");
+            yield return new WaitForSeconds(3f);
+            lav.Usar(Manos);
+            // el suéter que un maestro olvidó: se ensucia y embarra
+            yield return IrA("salon_1");
+            yield return Usar(Buscar<PrendaColgada>("sueter_1"));
+            yield return new WaitForSeconds(0.4f);
+            Log($"suéter: «{Manos.TextoAccion}», «{Manos.TextoAccion2}», «{Manos.TextoAccion3}»");
+            Manos.Accion3();
+            while (Disimulo.I.Activo) yield return null;
+            Maestra.Teleportar(new Vector3(-22.6f, 0.05f, -13.1f), new Vector3(-21.1f, 1.7f, -13.2f));
+            Manos.Cargando.Cuerpo.position = Manos.PuntoCarga;
+            yield return new WaitForSeconds(0.4f);
+            int van = Mancha.Todas.Count;
+            Log($"con el suéter sucio: «{Manos.TextoAccion2}»");
+            Manos.Accion2();
+            yield return new WaitForSeconds(3.2f);
+            Log($"embarrada con el suéter: {Mancha.Todas.Count - van} · en {(Mancha.Todas.Count > van ? Mancha.Todas[^1].Lugar : "nada")}");
+            Log("captura sueter");
+            yield return new WaitForSeconds(3f);
+        }
+
+        IEnumerator ProbarApagadores()
+        {
+            CicloDiaNoche.I.PonerHora(9f);
+            yield return IrA("salon_1");
+            var a = Buscar<Apagador>("apagador_salon_1");
+            var aspas = a.ventiladores[0];
+            float antes = aspas.transform.eulerAngles.y;
+            yield return Usar(a);
+            Manos.Accion2();
+            yield return new WaitForSeconds(4f);
+            antes = aspas.transform.eulerAngles.y;
+            yield return new WaitForSeconds(0.5f);
+            Log($"salón 1 · luz {a.Luz} · nivel {a.Nivel:F2} · ventilador {a.Aire} · aspas quietas {Mathf.Abs(Mathf.DeltaAngle(antes, aspas.transform.eulerAngles.y)) < 0.5f}");
+            Maestra.Teleportar(vistas[6].position, mirar[6].position);
+            yield return new WaitForSeconds(0.6f);
+            Log("captura luz_apagada_dia");
+            yield return new WaitForSeconds(3f);
+            CicloDiaNoche.I.PonerHora(21f);
+            yield return new WaitForSeconds(1f);
+            Log($"de noche · nivel {a.Nivel:F2} · salón 2 prendido {Buscar<Apagador>("apagador_salon_2").Luz}");
+            Log("captura luz_apagada_noche");
+            yield return new WaitForSeconds(3f);
+            yield return Usar(a);
+            yield return new WaitForSeconds(1f);
+            Log($"prendida otra vez · nivel {a.Nivel:F2}");
+            yield return PonerDvd(Buscar<ReproductorDvd>("dvd_salon_1"));
+            Maestra.Teleportar(new Vector3(-24.6f, 0.05f, -11.9f), new Vector3(-26.8f, 1.65f, -12.4f));
+            yield return new WaitForSeconds(0.6f);
+            Log($"captura dvd_salon · {MedidorFps.Fps:F1} fps");
+            yield return new WaitForSeconds(3f);
+        }
+
+        /// Todo el ciclo del traje de baño y la toalla, con la alberca vacía.
+        IEnumerator ProbarAlberca()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(15f);
+            yield return IrA("closet");
+            Log("captura closet");
+            yield return new WaitForSeconds(3f);
+            var a = Alberca.I;
+            Maestra.Teleportar(new Vector3(16f, 0.05f, 14.6f), new Vector3(16f, -0.1f, 16.6f));
+            yield return new WaitForSeconds(0.4f);
+            Log($"en la orilla sin traje: «{Manos.TextoAccion}» · {Manos.TextoAccion2 ?? "sin segunda opción"}");
+            Manos.Accion();
+            yield return new WaitForSeconds(0.5f);
+            Log($"sin traje no se puede: clavándose {Nado.I.Clavandose}");
+
+            yield return Usar(Buscar<PrendaColgada>("traje_1"));
+            yield return new WaitForSeconds(0.5f);
+            Log($"en la mano: {Manos.Cargando?.nombre} · «{Manos.TextoAccion}», «{Manos.TextoAccion2}», «{Manos.TextoAccion3}»");
+            Log("captura traje_en_la_mano");
+            yield return new WaitForSeconds(3f);
+            var percha = Buscar<Cambiador>("cambiador").transform.position;
+            Maestra.Teleportar(percha + new Vector3(1.1f, 0.05f - percha.y, 0f), percha);
+            if (Manos.Cargando) Manos.Cargando.Cuerpo.position = Manos.PuntoCarga;
+            yield return new WaitForSeconds(0.6f);
+            Log($"en el vestidor: «{Manos.TextoAccion}» · «{Manos.TextoAccion2}»");
+            Manos.Accion();
+            yield return new WaitForSeconds(1.2f);
+            Log("captura cambiandose");
+            while (Disimulo.I.Activo) yield return null;
+            Log($"con traje {Vestuario.ConTraje} · el espejo trabaja {FindAnyObjectByType<Espejo>().Activo} · {MedidorFps.Fps:F1} fps");
+            var luna = FindAnyObjectByType<Espejo>().transform.position;
+            Maestra.Teleportar(new Vector3(luna.x + 0.15f, 0.05f, luna.z + 1.25f), luna);
+            yield return new WaitForSeconds(2.5f);
+            Log($"frente al espejo · {MedidorFps.Fps:F1} fps (peor {MedidorFps.PeorMs:F0} ms)");
+            Log("captura espejo_traje");
+            yield return new WaitForSeconds(3f);
+
+            Maestra.Teleportar(new Vector3(16f, 0.05f, 14.6f), new Vector3(16f, -0.1f, 16.6f));
+            yield return new WaitForSeconds(0.4f);
+            Log($"en la orilla con traje: «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»");
+            Manos.Accion();
+            yield return new WaitForSeconds(1.5f);
+            while (Nado.I.Clavandose) { if (Nado.I.Sumergida) { Log("captura bajo_el_agua"); yield return new WaitForSeconds(0.4f); break; } yield return null; }
+            while (Nado.I.Clavandose) yield return null;
+            yield return new WaitForSeconds(2.5f);
+            Log($"tras el clavado: en el agua {Nado.I.EnAgua} · ojos a {Camera.main.transform.position.y - a.nivel:F2} m del agua · clavados {Nado.I.Clavados}");
+            Log("captura flotando");
+            yield return new WaitForSeconds(3f);
+            var esc = Buscar<Escalerilla>("escalerilla");
+            esc.Usar(Manos);
+            yield return new WaitForSeconds(0.8f);
+            Log($"salió por la escalerilla: en el agua {Nado.I.EnAgua} · altura {Maestra.transform.position.y:F2}");
+            var tram = Buscar<Trampolin>("trampolin");
+            tram.Usar2(Manos);
+            yield return null;
+            while (Nado.I.Clavandose) yield return null;
+            yield return new WaitForSeconds(1f);
+            Log($"bombita del trampolín: clavados {Nado.I.Clavados} · en el agua {Nado.I.EnAgua} · y {Maestra.transform.position.y:F2}");
+            Maestra.Teleportar(new Vector3(23.2f, -0.35f, 18.2f), new Vector3(16f, 0f, 18.2f));
+            yield return new WaitForSeconds(0.8f);
+            Log($"en los escalones: en el agua {Nado.I.EnAgua} · altura {Maestra.transform.position.y:F2}");
+
+            // el traje se ensucia puesto, se lo quita y lo deja tirado en el pasillo
+            Maestra.Teleportar(new Vector3(18f, 0.05f, 12.5f), new Vector3(18f, 1f, 14f));
+            yield return new WaitForSeconds(0.4f);
+            Cuerpo.I.Dejar(EstadoPapel.Popo);
+            yield return new WaitForSeconds(0.8f);
+            Log("captura vigilando");
+            while (Disimulo.I.Activo) yield return null;
+            Log($"traje {Vestuario.Traje.Colores} · maestra sucia {Cuerpo.I.Sucia}");
+            Maestra.Teleportar(percha + new Vector3(1.1f, 0.05f - percha.y, 0f), percha);
+            yield return new WaitForSeconds(0.5f);
+            Manos.Accion();
+            while (Disimulo.I.Activo) yield return null;
+            Log($"se cambió: con traje {Vestuario.ConTraje} · en la mano {Manos.PrendaEnMano?.Datos.Colores}");
+            Maestra.Teleportar(new Vector3(2f, 0.05f, -3.4f), new Vector3(3.2f, 0f, -4.4f));
+            if (Manos.Cargando) Manos.Cargando.Cuerpo.position = Manos.PuntoCarga;
+            yield return new WaitForSeconds(0.6f);
+            Log($"en el pasillo: «{Manos.TextoAccion}»");
+            var tirado = Manos.PrendaEnMano;
+            Manos.Accion();
+            yield return new WaitForSeconds(2.5f);
+            Log($"tirado: a la vista {tirado.ALaVista} · anónimo {tirado.Anonima} · queja {tirado.Queja} · zona «{tirado.Zona}»");
+            Maestra.Teleportar(Maestra.transform.position, tirado.Punto);
+            yield return new WaitForSeconds(0.4f);
+            Log("captura traje_tirado");
+            yield return new WaitForSeconds(3f);
+            GestorTravesuras.I.sensibilidad = 2f;
+            int quejas = Quejas.Total;
+            CicloDiaNoche.I.PonerHora(10.6f);
+            yield return new WaitForSeconds(2.5f);
+            Log($"en el receso lo encuentran: descubierto {Vigilancia.I.Descubierta(tirado)} · quejas nuevas {Quejas.Total - quejas} (deben ser 0)");
+            GestorTravesuras.I.sensibilidad = 0f;
+
+            // la toalla la limpia y se queda con la mancha
+            CicloDiaNoche.I.PonerHora(15f);
+            yield return IrA("vestidores");
+            yield return Usar(Buscar<PrendaColgada>("toalla_2"));
+            yield return new WaitForSeconds(0.5f);
+            Log($"toalla: «{Manos.TextoAccion2}»");
+            Manos.Accion2();
+            while (Disimulo.I.Activo) yield return null;
+            Log($"maestra sucia {Cuerpo.I.Sucia} · toalla {Manos.PrendaEnMano?.Datos.Colores}");
+            Manos.Soltar();
+            yield return new WaitForSeconds(1.5f);
+            Maestra.Teleportar(Maestra.transform.position, Prenda.Todas[^1].Punto);
+            yield return new WaitForSeconds(0.4f);
+            Log($"captura toalla_tirada · {MedidorFps.Fps:F1} fps · pasos dados {FindAnyObjectByType<Pasos>().Dados}");
+            yield return new WaitForSeconds(3f);
         }
 
         IEnumerator Objetos()

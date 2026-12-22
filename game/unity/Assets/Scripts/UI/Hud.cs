@@ -26,8 +26,10 @@ namespace Nbp
         Television tvActual;
         float avisoHasta, lugarHasta;
         static readonly Color Amarillo = Graficos.Hex("#D9A81E");
-        Image negro;
-        Text textoNegro, subtitulo;
+        Image agua;
+        GameObject panelEstado;
+        Text textoEstado;
+        Text subtitulo;
         float subtituloHasta;
         GameObject panelLugar;
 
@@ -47,27 +49,28 @@ namespace Nbp
             (botonLanzar.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonLanzar.transform, p)) ||
             (botonExtra.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonExtra.transform, p)) ||
             (botonExtra2.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonExtra2.transform, p)) ||
-            RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonCuerpo.transform, p) ||
+            (botonCuerpo.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonCuerpo.transform, p)) ||
             menuCuerpo.Exists(b => b.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)b.transform, p)) ||
             panelVideo.activeSelf;
 
         void Update()
         {
             // botón de acción contextual
-            var accion = panelVideo.activeSelf ? null : manos.TextoAccion;
+            bool disimula = Disimulo.I != null && Disimulo.I.Activo;          // mientras tanto, sin botones
+            var accion = panelVideo.activeSelf || disimula ? null : manos.TextoAccion;
             botonAccion.gameObject.SetActive(accion != null);
             if (accion != null) textoAccion.text = accion;
-            botonLanzar.gameObject.SetActive(!panelVideo.activeSelf && manos.Cargando != null && !manos.Embarrando);
-            var extra = panelVideo.activeSelf || negro.enabled ? null : manos.TextoAccion2;
+            botonLanzar.gameObject.SetActive(!panelVideo.activeSelf && manos.Cargando != null && !manos.Embarrando && !disimula);
+            var extra = panelVideo.activeSelf || disimula ? null : manos.TextoAccion2;
             botonExtra.gameObject.SetActive(extra != null);
             if (extra != null) { textoExtra.text = extra; botonExtra.image.color = extra == Manos.Amarillo ? Amarillo : Graficos.Cielo; }
-            var extra2 = panelVideo.activeSelf || negro.enabled ? null : manos.TextoAccion3;
+            var extra2 = panelVideo.activeSelf || disimula ? null : manos.TextoAccion3;
             botonExtra2.gameObject.SetActive(extra2 != null);
             if (extra2 != null) textoExtra2.text = extra2;
 
             // el menú de travesuras se cierra solo
-            botonCuerpo.gameObject.SetActive(!panelVideo.activeSelf);
-            bool abierto = Time.time < menuHasta && !panelVideo.activeSelf && !negro.enabled;
+            botonCuerpo.gameObject.SetActive(!panelVideo.activeSelf && !disimula);
+            bool abierto = Time.time < menuHasta && !panelVideo.activeSelf && !disimula;
             foreach (var b in menuCuerpo) if (b.gameObject.activeSelf != abierto) b.gameObject.SetActive(abierto);
 
             // joystick: aparece donde se pone el dedo
@@ -91,9 +94,23 @@ namespace Nbp
             textoEstrellas.text = $"Estrellas: {Consecuencias.Estrellas}";
             var reloj = CicloDiaNoche.I != null ? CicloDiaNoche.I.Reloj : null;
             if (reloj != null) textoReloj.text = $"{reloj.NombreDia} {reloj.Texto} · {HorarioEscolar.Nombre(reloj.Periodo)}";
+            var estado = Estado();
+            panelEstado.SetActive(estado != null && !panelVideo.activeSelf);
+            if (estado != null) textoEstado.text = estado;
             panelLugar.SetActive(Time.time < lugarHasta && !panelAviso.activeSelf);
             if (panelVideo.activeSelf && tvActual != null) textoPausa.text = tvActual.Video.isPlaying ? "Pausa" : "Seguir";
         }
+
+        /// Cómo anda la maestra: con traje de baño, o sucia y sin limpiarse.
+        static string Estado()
+        {
+            string traje = Vestuario.ConTraje ? (Vestuario.Traje.Sucia ? "Traje de baño sucio" : "Traje de baño") : null;
+            string sucia = Cuerpo.I != null && Cuerpo.I.Sucia ? $"Sucia de {Cuerpo.I.Colores}: usa una toalla" : null;
+            return traje != null && sucia != null ? $"{traje} · {sucia}" : traje ?? sucia;
+        }
+
+        /// Velo azul mientras tiene los ojos bajo el agua.
+        public void BajoElAgua(bool si) => agua.enabled = si;
 
         public void Aviso(string texto, float segundos = 3.5f)
         {
@@ -107,29 +124,6 @@ namespace Nbp
         {
             subtitulo.text = $"{quien}: {texto}";
             subtituloHasta = Time.time + segundos;
-        }
-
-        /// La pantalla se oscurece un momento, pasa algo que no se muestra y vuelve a aclararse.
-        public void Fundido(System.Action enLoOscuro, string texto)
-        {
-            if (!negro.enabled) StartCoroutine(Fundir(enLoOscuro, texto));
-        }
-
-        System.Collections.IEnumerator Fundir(System.Action enLoOscuro, string texto)
-        {
-            negro.enabled = textoNegro.enabled = true;
-            textoNegro.text = texto;
-            bool hecho = false;
-            for (float t = 0; t < 1.5f; t += Time.deltaTime)
-            {
-                float a = Mathf.Clamp01(Mathf.Min(t / 0.35f, (1.5f - t) / 0.35f));
-                negro.color = new Color(0, 0, 0, a);
-                textoNegro.color = new Color(1, 1, 1, a);
-                if (!hecho && t > 0.7f) { hecho = true; enLoOscuro?.Invoke(); }
-                yield return null;
-            }
-            if (!hecho) enLoOscuro?.Invoke();
-            negro.enabled = textoNegro.enabled = false;
         }
 
         /// Nombre del lugar al entrar (por ejemplo «Baño de niñas»).
@@ -165,6 +159,10 @@ namespace Nbp
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = 1f;
             gameObject.AddComponent<GraphicRaycaster>();
+
+            agua = Imagen("Agua", transform, null, new Color(0.05f, 0.36f, 0.46f, 0.50f));
+            Graficos.Llenar(agua.rectTransform);
+            agua.enabled = false;
 
             // todo dentro del área segura (cámara frontal, bordes curvos)
             raiz = Nuevo("AreaSegura", transform);
@@ -210,6 +208,7 @@ namespace Nbp
             Opcion("Pedo", Graficos.Hex("#5F8F4E"), -275, () => Cuerpo.I.Pedo());
             Opcion("Amarillo", Amarillo, -445, () => Cuerpo.I.Dejar(EstadoPapel.Pipi));
             Opcion("Café", Graficos.Hex("#7A4A21"), -615, () => Cuerpo.I.Dejar(EstadoPapel.Popo));
+            Opcion("Toalla sanitaria", Graficos.Hex("#9C4452"), -785, () => Cuerpo.I.QuitarseToalla());
 
             // subtítulos: sin fondo; un contorno oscuro delgado los hace legibles sobre paredes claras
             subtitulo = Texto(raiz, 30, Color.white);
@@ -220,14 +219,11 @@ namespace Nbp
             contorno.effectDistance = new Vector2(1.6f, -1.6f);
             subtitulo.enabled = false;
 
-            negro = Imagen("Negro", transform, null, Color.clear);
-            Graficos.Llenar(negro.rectTransform);
-            textoNegro = Texto(negro.transform, 54, Color.white);
-            negro.enabled = textoNegro.enabled = false;
-
             panelAviso = Panel("Aviso", raiz, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(1100, 110), new Color(0.17f, 0.18f, 0.26f, 0.88f), out textoAviso, 36, Color.white).gameObject;
             panelObjetivo = Panel("Objetivo", raiz, new Vector2(0, 1), new Vector2(380, -170), new Vector2(700, 120), Graficos.Crema, out textoObjetivo, 32, Graficos.Tinta).gameObject;
             Panel("Reloj", raiz, new Vector2(0, 1), new Vector2(250, -60), new Vector2(440, 80), Graficos.Crema, out textoReloj, 30, Graficos.Tinta);
+            panelEstado = Panel("Estado", raiz, new Vector2(0, 1), new Vector2(330, -275), new Vector2(600, 70), new Color(0.55f, 0.36f, 0.62f, 0.9f), out textoEstado, 27, Color.white).gameObject;
+            panelEstado.SetActive(false);
             panelLugar = Panel("Lugar", raiz, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(700, 100), new Color(1f, 0.79f, 0.24f, 0.92f), out textoLugar, 40, Graficos.Tinta).gameObject;
             panelLugar.SetActive(false);
             Panel("Estrellas", raiz, new Vector2(1, 1), new Vector2(-170, -60), new Vector2(280, 80), Graficos.Crema, out textoEstrellas, 32, Graficos.Tinta);

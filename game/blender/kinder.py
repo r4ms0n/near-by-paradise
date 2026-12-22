@@ -46,7 +46,8 @@ EXPLANADA = (8.4, -8.8, 26.0, 2.0)
 SALONES = (-27, 6, -9, 14)
 ADMIN = (9, 6, 27, 12)
 ALBERCA = (9, -25, 27, -10)
-POOL = (13, -20.5, 23, -15.5)
+POOL = (14.2, -20.7, 23.8, -15.7)
+HONDO, BAJO = 2.5, 1.05    # profundidad del lado del trampolín y del lado de los escalones
 H = 2.9                 # altura de los cuartos
 H_ALB = 4.0
 G = 0.16                # muro exterior de tabique
@@ -69,6 +70,16 @@ VANOS = {
                        ("n", 17, 20, 2.2, 1.1), ("s", 10.5, 13, 2.2, 1.0), ("s", 23.2, 24.8, 2.4, 1.8)],
     "alberca": [("s", 17.2, 18.8, PTA, 0), ("s", 10.5, 15.5, 3.4, 2.3), ("s", 20.5, 25.5, 3.4, 2.3), ("e", -23, -12, 3.4, 2.3), ("o", -14.5, -11.5, 3.4, 2.3)],
 }
+# cuartos con su propio apagador: cada uno sale en piezas aparte («static_<material>__<cuarto>») para poder oscurecerlo solo
+VESTIDORES = [("maestras", "Vestidor maestras", -16.15, -14.2, "verde"), ("ninas", "Vestidor niñas", -14.2, -12.2, "naranja"), ("ninos", "Vestidor niños", -12.2, -10.1, "azul")]
+CUARTOS = {
+    "biblioteca": {"biblioteca": BIBLIOTECA, "bano_biblioteca": (-26, -4.3, -23.7, -2)},
+    "banos": {f"banos_{i}": (a, BANOS[1], b, BANOS[3]) for i, _, a, b, _ in SALAS_BANO},
+    "salones": {f"salon_{n}": (a, SALONES[1], b, SALONES[3]) for n, a, b, _ in SALAS_SALON},
+    "administracion": {"direccion": (9, 6, 14, 12), "audiovisual": (14, 6, 21, 12), "intendencia": (21, 6, 27, 8.4), "comedor": CLAVE0},
+    "alberca": {"alberca": ALBERCA, **{f"vestidor_{v}": (9, a + .05, 12.45, b - .05) for v, _, a, b, _ in VESTIDORES}},
+    "sentencias": {"sentencias": CLAVE},
+}
 RECTS = {"biblioteca": BIBLIOTECA, "banos": BANOS, "salones": SALONES, "administracion": ADMIN, "alberca": ALBERCA, "sentencias": CLAVE}
 
 # ------------------------------------------------------------------ materiales (Unity les pone textura según el prefijo)
@@ -78,8 +89,9 @@ TONOS = {
     "metal": {"negro": "2E3034", "gris": "8C9196", "blanco": "D9D7CF", "azul": "3E6C93", "rojo": "A93C34", "amarillo": "D3A233",
               "verde": "4B7F58", "crema": "CFC4A2"},
     "plas": {"rojo": "B0382F", "azul": "2F6299", "amarillo": "D8A628", "verde": "47844F", "naranja": "C66F2C", "morado": "6E5290",
-             "blanco": "E3DFD3", "gris": "85888B", "negro": "1F2023", "rosa": "C77C8C", "crema": "D9CDAE"},
-    "tela": {"rojo": "A8433C", "azul": "3F6C96", "naranja": "C4783B", "verde": "57845C", "crema": "D5C8A8"},
+             "blanco": "E3DFD3", "gris": "85888B", "negro": "1F2023", "rosa": "C77C8C", "crema": "D9CDAE", "turquesa": "3E9BA3"},
+    "tela": {"rojo": "A8433C", "azul": "3F6C96", "naranja": "C4783B", "verde": "57845C", "crema": "D5C8A8", "marino": "22344F", "negro": "2A2A2E",
+             "guinda": "6E2A38", "turquesa": "2F8F98", "blanca": "E6E2D8"},
     "alfombra": {"azul": "4C6B8F", "rojo": "8F453F"},
     "letra": {"blanca": "F1EEE4", "negra": "26262A", "roja": "A5302A", "azul": "2C5478"},
 }
@@ -88,7 +100,7 @@ FIJOS = {"tabique": "A0522D", "concreto": "8E8A82", "granito": "B5AC98", "azmuro
          "follaje": "4C6B2A", "follaje_lila": "8C78B8", "calca": "FFFFFF", "vidrio": "B9CDD2", "ceramica": "E9E6DB", "cromo": "B9BCC0", "lomos": "FFFFFF",
          "impermeable": "9A4238", "agua_wc": "9DB8B4", "agua_alberca": "5FB3C9", "tubo_apagado": "BDBDB6", "tierra": "5A4532",
          "cartulina": "E9E2C9", "espejo": "AEBDC2", "boton_panico": "C9241D", "tv_pantalla": "101318", "bolsa": "1B1C1E", "bascula": "D8D4C6",
-         "seto": "2F4A1E", "vinil": "C9AE86", "papel": "F3F1EA", "carton": "A98B66"}
+         "seto": "2F4A1E", "vinil": "C9AE86", "papel": "F3F1EA", "carton": "A98B66", "dibujo": "FFFFFF", "garrafon": "7FB4D6"}
 JUGUETES = ["rojo", "azul", "amarillo", "verde", "naranja", "morado"]
 
 
@@ -269,6 +281,298 @@ def maceta(n, x, z, esc=1.0, color="rojo"):
         girar([nbp.bpy.data.objects[f"{n}_h{k}"]], (x, .62 * esc, z), ry=k * 72 + 11, rx=random.uniform(-25, 25))
 
 
+def tubo(n, puntos, r, material, lados=8, dynamic=False, pivot=None):
+    """Tubo que sigue una línea de puntos: barandales, ganchos, tirantes, asas. Va en cualquier dirección (loft solo apila hacia arriba)."""
+    V = nbp.Vector
+    P = [nbp.G(*q) for q in puntos]
+    piv = nbp.G(*(pivot or puntos[0]))
+    bm = bmesh.new()
+    aros, lado = [], None
+    for i, q in enumerate(P):
+        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        if lado is None:
+            lado = t.cross(V((0, 0, 1)) if abs(t.z) < .9 else V((1, 0, 0))).normalized()
+        lado = (lado - t * lado.dot(t)).normalized()
+        otro = t.cross(lado)
+        aros.append([bm.verts.new(q - piv + (lado * math.cos(a) + otro * math.sin(a)) * r) for a in (k / lados * math.tau for k in range(lados))])
+    for a0, a1 in zip(aros, aros[1:]):
+        for k in range(lados):
+            bm.faces.new((a0[k], a0[(k + 1) % lados], a1[(k + 1) % lados], a1[k])).smooth = True
+    bm.faces.new(aros[0])
+    bm.faces.new(aros[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return nbp._finish(n, bm, piv, M(material), dynamic)
+
+
+def dibujo(n, cual, centro, ancho, alto, cara, giro=0.0):
+    """Recorte del atlas Dibujos: 0 a 11 dibujos de niños, 12 a 14 avisos escritos, 15 el escudo."""
+    c, f, e = cual % 4, cual // 4, .004
+    return tarjeta(n, centro, ancho, alto, cara, M("dibujo"), (c / 4 + e, 1 - (f + 1) / 4 + e, (c + 1) / 4 - e, 1 - f / 4 - e), math.radians(giro))
+
+
+def apagador(sala, x, y, z, cara, ventila=False, techo=H):
+    """Placa con una tecla para la luz y, si hay ventilador, otra. (x, y, z) = centro sobre la cara del muro. Las teclas las mueve Unity."""
+    s = -1 if cara.startswith("-") else 1
+    lat = cara in ("x", "-x")
+    en = lambda a, b, f: (x + f * s, y + b, z + a) if lat else (x + a, y + b, z + f * s)
+    tam = lambda a, b, f: (f, b, a) if lat else (a, b, f)
+    w = .125 if ventila else .078
+    box(f"apag_{sala}_placa", tam(w, .118, .009), en(0, 0, .0045), M("plas_crema"), bevel=.003)
+    box(f"apag_{sala}_tubo", tam(.022, techo - y - .06, .016), en(0, (techo - y + .06) / 2, .008), M("plas_blanco"))
+    for k, que in enumerate(("luz", "vent") if ventila else ("luz",)):
+        a = (k - .5) * .056 if ventila else 0
+        box(f"apag_{sala}_{que}_m", tam(.040, .072, .003), en(a, 0, .010), M("plas_blanco"))
+        box(f"tecla_{que}_{sala}", tam(.032, .060, .010), en(a, 0, .014), M("plas_blanco"), bevel=.003, dynamic=True)
+    empty(f"apagador_{sala}", en(0, 0, .012))
+
+
+def reproductor_dvd(ident, x, y, z):
+    """Reproductor de DVD con el frente al este (x = fondo del aparato, y = repisa) y su fila de discos. La charola la mueve Unity."""
+    frente = x + .235
+    box(f"dvd_{ident}_caja", (.23, .052, .38), (x + .115, y + .032, z), M("plas_negro"), bevel=.005)
+    for s in (-1, 1):
+        box(f"dvd_{ident}_pata{s}", (.17, .008, .03), (x + .115, y + .004, z + s * .15), M("plas_gris"))
+    box(f"dvd_{ident}_frente", (.004, .040, .366), (frente - .004, y + .032, z), M("metal_gris"))
+    box(f"dvd_{ident}_ranura", (.003, .013, .150), (frente - .001, y + .041, z + .085), M("plas_negro"))
+    box(f"charola_{ident}", (.140, .007, .138), (frente - .070, y + .041, z + .085), M("plas_gris"), dynamic=True)
+    box(f"dvd_{ident}_pantalla", (.003, .014, .080), (frente - .001, y + .040, z - .040), nbp.mat("dvd_led", "4FD08A", emission=1.2))
+    for k in range(4):
+        box(f"dvd_{ident}_b{k}", (.004, .008, .016), (frente, y + .018, z - .080 + k * .024), M("cromo"))
+    box(f"dvd_{ident}_enc", (.004, .012, .012), (frente, y + .032, z - .160), M("boton_panico"))
+    for k in range(6):                                       # los discos en su caja
+        zc = z + .225 + k * .0165
+        o = nuevos(box, f"dvd_{ident}_d{k}", (.135, .190, .0145), (x + .10, y + .098, zc), M(f"plas_{(JUGUETES + ['negro'])[(k * 3 + len(ident)) % 7]}"))
+        o += nuevos(box, f"dvd_{ident}_e{k}", (.002, .120, .0100), (x + .1690, y + .105, zc), M("cartulina"))
+        if k == 5:
+            girar(o, (x + .10, y + .003, zc), rx=7)
+    empty(f"dvd_{ident}", (frente, y + .035, z))
+
+
+def mochila(n, xw, y, z, color, otro, giro=0.0):
+    """Mochila escolar colgada de un gancho en el muro oriente (xw = cara del muro; y = altura del gancho)."""
+    def armar():
+        x = xw - .095
+        box(f"{n}_c", (.135, .33, .255), (x, y - .235, z), M(f"tela_{color}"), bevel=.045)
+        box(f"{n}_b", (.055, .155, .200), (x - .080, y - .300, z), M(f"tela_{otro}"), bevel=.022)
+        box(f"{n}_z1", (.010, .008, .205), (x - .062, y - .135, z), M("plas_negro"))
+        box(f"{n}_z2", (.006, .007, .150), (x - .106, y - .245, z), M("cromo"))
+        box(f"{n}_z3", (.008, .026, .008), (x - .110, y - .258, z + .055), M("cromo"))
+        tubo(f"{n}_a", [(x + .03, y - .085, z - .045), (x + .035, y - .030, z - .032), (x + .04, y - .004, z), (x + .035, y - .030, z + .032), (x + .03, y - .085, z + .045)], .009, "plas_negro", 6)
+        for s in (-1, 1):                                    # tirantes sueltos a los lados, bolsa de red y botella
+            tubo(f"{n}_t{s}", [(x + .055, y - .10, z + s * .085), (x + .045, y - .19, z + s * .148), (x + .045, y - .31, z + s * .150), (x + .055, y - .375, z + s * .095)], .013, f"tela_{otro}", 6)
+        loft(f"{n}_bot", [(x, y - .375, z + .150, .028, .028), (x, y - .235, z + .150, .028, .028), (x, y - .215, z + .150, .016, .016)], M("plas_azul"), 12)
+        loft(f"{n}_tap", [(x, y - .215, z + .150, .018, .018), (x, y - .185, z + .150, .018, .018)], M("plas_blanco"), 12)
+    girar(nuevos(armar), (xw, y, z), rx=giro)
+    tubo(f"{n}_g", [(xw - .004, y + .012, z), (xw - .055, y + .008, z), (xw - .070, y + .026, z)], .006, "cromo", 6)
+
+
+def dispensador(n, x, z, ry=0):
+    """Dispensador de agua: gabinete blanco con dos llaves y el garrafón de 20 litros con sus anillos, boca abajo. De frente al este."""
+    def armar():
+        box(f"{n}_g", (.30, .92, .31), (x, .49, z), M("plas_blanco"), bevel=.018)
+        box(f"{n}_h", (.012, .22, .23), (x + .150, .73, z), M("plas_gris"), bevel=.004)
+        for s, c in ((-1, "azul"), (1, "rojo")):
+            box(f"{n}_ll{s}", (.050, .030, .026), (x + .172, .800, z + s * .055), M(f"plas_{c}"), bevel=.005)
+            box(f"{n}_lp{s}", (.014, .040, .014), (x + .185, .772, z + s * .055), M("plas_blanco"))
+        box(f"{n}_ch", (.075, .016, .20), (x + .185, .625, z), M("plas_gris"), bevel=.004)
+        box(f"{n}_pta", (.008, .42, .25), (x + .151, .32, z), M("plas_crema"), bevel=.003)
+        loft(f"{n}_cuello", [(x, .945, z, .105, .105), (x, .975, z, .098, .098), (x, .985, z, .060, .060)], M("plas_gris"), 22)
+        r, filas = .134, [(.955, .030), (1.000, .034), (1.045, .092), (1.075, .128)]
+        for k in range(4):                                   # anillos del garrafón
+            b = 1.090 + k * .072
+            filas += [(b, r), (b + .034, r), (b + .044, r - .009), (b + .062, r - .009)]
+        filas += [(1.385, r), (1.400, r - .010), (1.408, r - .035)]
+        loft(f"{n}_agua", [(x, a, z, q, q) for a, q in filas], M("garrafon"), 20)
+        box(f"{n}_vasos", (.058, .20, .058), (x, .74, z - .185), M("cartulina"), bevel=.012)
+    girar(nuevos(armar), (x, 0, z), ry=ry)
+
+
+def tela_tendida(n, x, y, z, ancho, frente, atras, eje, s, color, dynamic=False, semilla=0):
+    """Toalla colgada de una barra que corre en `eje` (x o z): cae por los dos lados con pliegues y lleva franjas. s = hacia dónde da el frente."""
+    q = random.Random(semilla)
+    fases = [q.uniform(0, 6.28) for _ in range(3)]
+    r, g = .014, .011
+    alturas = [frente, frente - .035, frente - .065, frente - .085, frente - .105, frente * .55, frente * .25, .03]
+    ruta = [(r + g, -h) for h in alturas] + [((r + g) * math.cos(a), (r + g) * math.sin(a)) for a in (.4, 1.0, math.pi / 2, 2.1, 2.75)] + [(-(r + g), -h) for h in (.03, atras * .5, atras)]
+    ruta += [(-r, -h) for h in (atras, atras * .5, .03)] + [(r * math.cos(a), r * math.sin(a)) for a in (2.75, 2.1, math.pi / 2, 1.0, .4)] + [(r, -h) for h in reversed(alturas)]
+    cols = 15
+    piv = (x, y - frente / 2, z + s * (r + g)) if eje == "x" else (x + s * (r + g), y - frente / 2, z)
+    bm = bmesh.new()
+    aros = []
+    for i in range(cols + 1):
+        u = i / cols - .5
+        aro = []
+        for d, h in ruta:
+            cae = min(1, max(0, -h) / frente)
+            onda = (.013 * math.sin(u * 17 + fases[0]) + .008 * math.sin(u * 31 + fases[1]) + .010 * math.sin(h * 9 + u * 5 + fases[2])) * cae
+            a = u * ancho * (1 - .07 * cae) + .010 * math.sin(h * 8 + fases[1]) * cae
+            b = h - .010 * abs(math.sin(u * 9 + fases[2])) * cae
+            aro.append(bm.verts.new(nbp.G(*((x + a, y + b, z + s * (d + onda)) if eje == "x" else (x + s * (d + onda), y + b, z + a))) - nbp.G(*piv)))
+        aros.append(aro)
+    k = len(ruta)
+    franja = {1, 3, k - 4, k - 2}
+    for a0, a1 in zip(aros, aros[1:]):
+        for j in range(k):
+            f = bm.faces.new((a0[j], a0[(j + 1) % k], a1[(j + 1) % k], a1[j]))
+            f.smooth = True
+            f.material_index = 1 if j in franja else 0
+    bm.faces.new(aros[0])
+    bm.faces.new(aros[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if not dynamic:                                          # lo fijo se une por material: aquí va de un solo color
+        for f in bm.faces:
+            f.material_index = 0
+    o = nbp._finish(n, bm, nbp.G(*piv), M(f"tela_{color}"), dynamic)
+    if dynamic:
+        o.data.materials.append(M("tela_blanca" if color != "crema" else "tela_naranja"))
+    return o
+
+
+def tela_suelta(n, x, y, z, ancho, largo, material):
+    """La misma toalla tirada: un trapo con arrugas, para cuando se lleva en la mano o queda en el piso."""
+    q = random.Random(8)
+    ondas = [(q.uniform(7, 19), q.uniform(7, 19), q.uniform(0, 6.3), q.uniform(.008, .017)) for _ in range(6)]
+    N = 15
+    bm = bmesh.new()
+
+    def alto(u, v):
+        return max(.004, .022 + sum(a * math.sin(u * fx + v * fy * (1 if k % 2 else -1) + f) for k, (fx, fy, f, a) in enumerate(ondas)) * (1 - .5 * max(abs(u), abs(v))))
+    capas = []
+    for g in (.010, 0):
+        capas.append([[bm.verts.new(nbp.G(u * ancho * (1 - .16 * math.sin(v * 7 + 1)), alto(u, v) + g, v * largo * (1 - .14 * math.sin(u * 8)))) for v in (j / N - .5 for j in range(N + 1))] for u in (i / N - .5 for i in range(N + 1))])
+    for c, capa in enumerate(capas):
+        for i in range(N):
+            for j in range(N):
+                v = (capa[i][j], capa[i + 1][j], capa[i + 1][j + 1], capa[i][j + 1])
+                bm.faces.new(v if c else v[::-1]).smooth = True
+    a, b = capas
+    orilla = [(i, 0) for i in range(N)] + [(N, j) for j in range(N)] + [(i, N) for i in range(N, 0, -1)] + [(0, j) for j in range(N, 0, -1)]
+    for (i, j), (i2, j2) in zip(orilla, orilla[1:] + orilla[:1]):
+        bm.faces.new((a[i][j], a[i2][j2], b[i2][j2], b[i][j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return nbp._finish(n, bm, nbp.G(x, y, z), M(material), True)
+
+
+def sueter(n, x, y, z, color):
+    """Suéter olvidado en el respaldo de una silla que da al oriente (x, y = canto del respaldo): cuerpo doblado y las mangas colgando."""
+    o = tela_tendida(f"{n}_c", x, y, z, .43, .33, .36, "z", 1, color, dynamic=True, semilla=3)
+    o.data.materials.pop(index=1)
+    for p in o.data.polygons:
+        p.material_index = 0
+    piv = (x + .025, y - .165, z)
+    pz = [o]
+    for s in (-1, 1):
+        pz.append(tubo(f"{n}_m{s}", [(x - .01, y + .012, z + s * .165), (x + .035, y + .008, z + s * .180), (x + .055, y - .06, z + s * .190), (x + .058, y - .20, z + s * .183), (x + .066, y - .34, z + s * .196)], .034, f"tela_{color}", 10, True, piv))
+        pz.append(tubo(f"{n}_p{s}", [(x + .066, y - .335, z + s * .196), (x + .067, y - .385, z + s * .198)], .029, "tela_crema", 10, True, piv))
+    return join(pz, n)
+
+
+def gancho_ropa(n, x, y, z, ancho=.19):
+    """Gancho de ropa colgado de una barra que corre en x (y = la barra)."""
+    tubo(f"{n}_g1", [(x, y - .065, z), (x, y - .020, z), (x, y + .010, z + .012), (x, y + .014, z), (x, y + .008, z - .012)], .0035, "cromo", 6)
+    tubo(f"{n}_g2", [(x, y - .065, z), (x, y - .110, z + ancho), (x, y - .116, z), (x, y - .110, z - ancho), (x, y - .065, z)], .006, "plas_blanco", 6)
+
+
+def traje(n, x, y, z, e, color, vivo, dynamic=False):
+    """Traje de baño deportivo de una pieza, con pierna de short. Cuelga de su gancho, de perfil a quien mira el clóset. y = hombros."""
+    y0 = y - .72 * e
+    piv = (x, y0 + .20 * e, z)
+    c = M(f"tela_{color}")
+    L = lambda nn, filas, m, v=20: loft(f"{n}_{nn}", [(x + dx * e, y0 + yy * e, z + dz * e, rx * e, rz * e) for yy, dz, rz, rx, dx in filas], m, v, dynamic=dynamic, pivot=piv)
+    # aquí el ancho va en z (el gancho cuelga de una barra en x)
+    pz = [L("cuerpo", [(-.01, 0, .150, .030, 0), (.03, 0, .162, .034, 0), (.10, 0, .172, .036, 0), (.18, 0, .166, .034, 0), (.27, 0, .142, .030, 0), (.36, 0, .146, .031, 0),
+                       (.45, 0, .163, .034, 0), (.52, 0, .160, .032, 0), (.56, 0, .132, .027, 0), (.60, 0, .104, .021, 0), (.605, 0, .096, .012, 0)], c, 26)]
+    for s in (-1, 1):
+        pz.append(L(f"pierna{s}", [(-.155, s * .088, .068, .030, 0), (-.150, s * .088, .072, .033, 0), (-.06, s * .084, .076, .034, 0), (.02, s * .078, .080, .033, 0)], c, 18))
+        pz.append(L(f"vivo{s}", [(-.158, s * .088, .0725, .0335, 0), (-.140, s * .088, .0740, .0345, 0)], M(f"tela_{vivo}"), 18))
+        pz.append(L(f"costado{s}", [(.10, s * .150, .026, .0345, 0), (.20, s * .143, .024, .033, 0), (.30, s * .120, .025, .0305, 0), (.42, s * .137, .028, .033, 0), (.50, s * .144, .020, .030, 0)], M(f"tela_{vivo}"), 14))
+        pz.append(tubo(f"{n}_tir{s}", [(x + d * e, y0 + yy * e, z + s * dz * e) for d, yy, dz in ((.012, .585, .082), (.010, .66, .072), (.002, .722, .066), (-.010, .66, .070), (-.012, .585, .080))], .011 * e, f"tela_{color}", 6, dynamic, piv))
+    return join(pz, n) if dynamic else None
+
+
+def castillo(n, x, z, alto, eje, s, color=None, grueso=G):
+    """Castillo de concreto como se cuela en obra: fuste con aristas matadas y dientes que entran entre los tabiques.
+    s = hacia dónde sobresale (0 = por los dos lados, en la barda)."""
+    def pieza(nn, largo, h, y, prof, m, bevel=0.0):
+        t = grueso + prof * 2 if s == 0 else grueso
+        d = s * prof
+        box(nn, (largo, h, t) if eje == "x" else (t, h, largo), (x, y, z + d) if eje == "x" else (x + d, y, z), M(m), bevel=bevel)
+    pieza(f"{n}_f", .15, alto, alto / 2, .022, "concreto", .012 if s else 0)
+    k = 0
+    while .26 + k * .48 + .24 < alto - .1:
+        pieza(f"{n}_d{k}", .25 if k % 2 else .27, .24, .38 + k * .48, .010, "concreto")
+        k += 1
+    if color:                                                # el guardapolvo también pinta el castillo
+        pieza(f"{n}_p", .156, .95, .475, .026, f"pintura_{color}")
+
+
+def tinaco(n, x, y, z, color="negro"):
+    """Tinaco de polietileno: cuerpo con anillos, hombro redondo, tapa de rosca y su tubería, sobre una base con losa."""
+    for dx in (-.42, .42):
+        box(f"{n}_muro{dx}", (.16, .46, 1.10), (x + dx, y + .23, z), M("tabique"))
+    box(f"{n}_losa", (1.34, .09, 1.34), (x, y + .505, z), M("concreto"), bevel=.012)
+    b, r = y + .55, .53
+    filas = [(0, r - .03), (.015, r), (.05, r)]
+    for k in range(5):
+        a = .09 + k * .165
+        filas += [(a, r), (a + .020, r + .022), (a + .060, r + .022), (a + .080, r), (a + .125, r - .008)]
+    filas += [(.93, r), (.99, r - .020), (1.05, r - .070), (1.11, r - .150), (1.15, r - .235), (1.165, r - .270), (1.20, r - .272)]
+    m = M(f"plas_{color}")
+    loft(n, [(x, b + a, z, q, q) for a, q in filas], m, 24)
+    tapa = [(1.185, .285), (1.195, .295), (1.235, .295), (1.250, .280), (1.262, .200), (1.268, .060)]
+    loft(f"{n}_tapa", [(x, b + a, z, q, q) for a, q in tapa], M("plas_gris" if color == "negro" else "plas_negro"), 20)
+    for k in range(12):                                      # costillas de la tapa, para enroscarla
+        g = k / 12 * math.tau
+        box(f"{n}_c{k}", (.016, .038, .020), (x + math.cos(g) * .297, b + 1.215, z + math.sin(g) * .297), M("plas_gris" if color == "negro" else "plas_negro"), rot_y=-g)
+    tubo(f"{n}_salida", [(x + .50, b + .07, z), (x + .72, b + .07, z), (x + .76, b + .03, z), (x + .76, y - .02, z)], .022, "cromo", 10)
+    box(f"{n}_valvula", (.05, .05, .05), (x + .64, b + .07, z), M("metal_rojo"), bevel=.008)
+    box(f"{n}_llave", (.10, .012, .022), (x + .64, b + .108, z), M("metal_rojo"))
+    tubo(f"{n}_aire", [(x + .76, b + .03, z + .06), (x + .76, b + 1.42, z + .06), (x + .72, b + 1.50, z + .06), (x + .66, b + 1.46, z + .06)], .016, "cromo", 8)
+    tubo(f"{n}_llenado", [(x - .10, y - .02, z + .66), (x - .10, b + .98, z + .66), (x - .10, b + 1.02, z + .62), (x - .10, b + 1.02, z + .44)], .016, "cromo", 8)
+
+
+def bandera(n, x, y, z, ancho, alto, eje="z", s=1):
+    """Bandera con ondas, a lo largo de `eje` desde el asta. La franja blanca lleva el escudo."""
+    def punto(u, v):
+        onda = (.055 * math.sin(u * 7.5 + v * 1.3) + .020 * math.sin(u * 13)) * min(1, u * 2.2)
+        a, h = s * u * ancho, y - v * alto - .05 * u * u
+        return (x + onda, h, z + a) if eje == "z" else (x + a, h, z + onda)
+    q = alto / (ancho / 3)
+    for k, m in enumerate(("plas_verde", "dibujo", "plas_rojo")):
+        bm = bmesh.new()
+        capa = bm.loops.layers.uv.new("UVMap") if m == "dibujo" else None
+        nu, nv = 7, 9
+        for i in range(nu):
+            for j in range(nv):
+                esq = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                for orden in (esq, esq[::-1]):
+                    f = bm.faces.new([bm.verts.new(nbp.G(*punto((k + a / nu) / 3, b / nv))) for a, b in orden])
+                    if not capa:
+                        continue
+                    for lp, (a, b) in zip(f.loops, orden):
+                        # el escudo ocupa un cuadro al centro; arriba y abajo, el blanco de su orilla
+                        w = min(.98, max(.02, (b / nv - .5) * q + .5))
+                        lp[capa].uv = ((3 + min(.98, max(.02, a / nu)) if .02 < w < .98 else 3.03) / 4, (1 - w) / 4)
+        nbp._finish(f"{n}_{k}", bm, nbp.G(0, 0, 0), M(m), False)
+
+
+def bote_reciclaje(n, x, z, color, t, mira=0):
+    """Bote de patio con tapa a dos aguas, boca abatible y su letrero: uno por tipo de basura."""
+    def armar():
+        for sx in (-.20, .20):
+            for sz in (-.17, .17):
+                box(f"{n}_p{sx}{sz}", (.035, .98, .035), (x + sx, .46, z + sz), M("metal_negro"))
+        box(f"{n}_c", (.38, .70, .32), (x, .43, z), M(f"metal_{color}"), bevel=.014)
+        for k in range(3):
+            box(f"{n}_r{k}", (.385, .012, .325), (x, .22 + k * .17, z), M("metal_negro"))
+        for s in (-1, 1):
+            o = box(f"{n}_t{s}", (.48, .018, .27), (x, 1.00, z + s * .115), M(f"metal_{color}"))
+            o.rotation_euler.x = math.radians(-s * 24)
+        box(f"{n}_boca", (.27, .13, .012), (x, .87, z + .168), M("plas_negro"), bevel=.004)
+    empty(f"basura_patio_{n}", (x, .87, z + .17))
+    girar(nuevos(armar) + nuevos(letrero, f"{n}_l", t, x, .56, z + .172, "cartulina", "z", .045, "letra_negra", .32), (x, 0, z), ry=mira)
+
+
 def hojas(n, tarjetas, material):
     """Muchas tarjetas de follaje en una sola pieza. tarjetas = [(centro, normal, tamaño)]: cada una mira hacia afuera de la copa,
     con un giro al azar, para que la luz la redondee en vez de verse como papeles sueltos."""
@@ -302,10 +606,10 @@ def arbol(n, x, z, esc, especie="laurel"):
     if especie == "cipres":
         loft(f"{n}_tronco", [(x, -.05, z, .15 * esc, .15 * esc), (x, 1.0 * esc, z, .10 * esc, .10 * esc), (x, 3.9 * esc, z, .02, .02)], M("madera_osc"), 8)
         t = []
-        for k in range(120):
+        for k in range(230):
             u = random.random() ** .8
             r, g = (1 - u) * .62 * esc + .08, random.uniform(0, math.tau)
-            t.append(((x + math.cos(g) * r, (.45 + u * 3.7) * esc, z + math.sin(g) * r), (math.cos(g), .35, math.sin(g)), random.uniform(.5, .8) * esc * (1.1 - .5 * u)))
+            t.append(((x + math.cos(g) * r, (.45 + u * 3.7) * esc, z + math.sin(g) * r), (math.cos(g), .35, math.sin(g)), random.uniform(.34, .58) * esc * (1.15 - .5 * u)))
         hojas(f"{n}_copa", t, "follaje")
         return
     alto = (1.75 if especie == "laurel" else 2.1) * esc
@@ -327,13 +631,13 @@ def arbol(n, x, z, esc, especie="laurel"):
             rama(f"{n}_br{k}{d}", q, p2, .03 * esc, .012 * esc, .06)
         racimos.append(((q[0], q[1] + .30 * esc, q[2]), random.uniform(.62, .82) * esc))
     t = []
-    por = 26 if especie == "laurel" else 17                  # la jacaranda deja pasar más luz
+    por = 62 if especie == "laurel" else 44                  # la jacaranda deja pasar más luz
     for c, r in racimos:
         for _ in range(por):
             u, g = random.uniform(-.75, 1), random.uniform(0, math.tau)
             d = (math.sqrt(1 - u * u) * math.cos(g), u, math.sqrt(1 - u * u) * math.sin(g))
-            rr = r * random.uniform(.72, 1.0)
-            t.append(((c[0] + d[0] * rr, c[1] + d[1] * rr * .78, c[2] + d[2] * rr), d, random.uniform(.62, .92) * esc))
+            rr = r * (random.uniform(.80, 1.08) if random.random() < .75 else random.uniform(.35, .75))
+            t.append(((c[0] + d[0] * rr, c[1] + d[1] * rr * .78, c[2] + d[2] * rr), d, random.uniform(.38, .62) * esc))
     hojas(f"{n}_copa", t, hoja)
     if especie == "jacaranda":                               # alfombra de flores tiradas
         for k in range(46):
@@ -346,16 +650,41 @@ def seto(n, x0, z0, x1, z1, alto=.55, ancho=.5, flores=None):
     largo = math.hypot(x1 - x0, z1 - z0)
     ux, uz = (x1 - x0) / largo, (z1 - z0) / largo
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-    box(f"{n}_alma", (largo - .12, alto - .10, ancho - .14) if abs(ux) > .5 else (ancho - .14, alto - .10, largo - .12), (cx, (alto - .10) / 2 - .03, cz), M("seto"), bevel=.05)
+    # el cuerpo ya no es una caja: perfil redondeado que sube, baja y se abomba, con textura de hojas
+    a, h = ancho / 2 - .05, alto - .06
+    perfil = [(-a * .92, -.03), (-a * 1.02, h * .30), (-a, h * .62), (-a * .86, h * .87), (-a * .48, h * .99), (0, h * 1.02), (a * .48, h * .99), (a * .86, h * .87), (a, h * .62), (a * 1.02, h * .30), (a * .92, -.03)]
+    pasos = max(3, math.ceil(largo / .28))
+    bm = bmesh.new()
+    capa = bm.loops.layers.uv.new("UVMap")
+    aros = []
+    for i in range(pasos + 1):
+        s = -largo / 2 + .05 + (largo - .10) * i / pasos
+        k_ = .80 if i in (0, pasos) else 1 + .05 * math.sin(s * 2.3) + random.uniform(-.04, .04)
+        aros.append([(bm.verts.new(nbp.G(cx + ux * (s + d) - uz * w * k_, y if y < 0 else y * k_ + e, cz + uz * (s + d) + ux * w * k_)), s + d, v)
+                     for (w, y), v, d, e in ((q, j * h * .29, random.uniform(-.04, .04), random.uniform(-.025, .025)) for j, q in enumerate(perfil))])
+    for a0, a1 in zip(aros, aros[1:]):
+        for j in range(len(perfil) - 1):
+            v = (a0[j], a1[j], a1[j + 1], a0[j + 1])
+            f = bm.faces.new([q[0] for q in v])
+            f.smooth = True
+            for lp, q in zip(f.loops, v):
+                lp[capa].uv = (q[1], q[2])
+        bm.faces.new((a0[0][0], a0[-1][0], a1[-1][0], a1[0][0]))
+    for e, aro in ((-1, aros[0]), (1, aros[-1])):
+        f = bm.faces.new([q[0] for q in aro])
+        for lp, q, (w, y) in zip(f.loops, aro, perfil):
+            lp[capa].uv = (w, y)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    nbp._finish(f"{n}_alma", bm, nbp.G(0, 0, 0), M("seto"), False)
     t = []
-    for k in range(int(largo * (20 if alto < .8 else 95))):
+    for k in range(int(largo * (38 if alto < .8 else 120))):
         s, cara = random.uniform(-largo / 2, largo / 2), random.random()
         if cara < .36:                                       # arriba
-            w, y, nor = random.uniform(-ancho / 2, ancho / 2) * .85, alto - .07 + random.uniform(-.03, .05), (0, 1, 0)
+            w, y, nor = random.uniform(-ancho / 2, ancho / 2) * .85, alto - .05 + random.uniform(-.04, .05), (0, 1, 0)
         else:
             l = 1 if cara < .68 else -1
             w, y, nor = l * ancho / 2 * .9, random.uniform(.04, alto - .05), (-uz * l, .35, ux * l)
-        t.append(((cx + ux * s - uz * w, y, cz + uz * s + ux * w), nor, random.uniform(.24, .36)))
+        t.append(((cx + ux * s - uz * w, y, cz + uz * s + ux * w), nor, random.uniform(.17, .29)))
     for e in (-1, 1):                                        # las puntas
         for _ in range(int(6 * max(1, alto / .55))):
             w = random.uniform(-ancho / 2, ancho / 2) * .8
@@ -369,12 +698,16 @@ def seto(n, x0, z0, x1, z1, alto=.55, ancho=.5, flores=None):
 
 def mata(n, x, z, r=.4, flores=None):
     """Arbusto redondo suelto."""
-    sphere(f"{n}_alma", r * .78, (x, r * .5, z), M("seto"), subdiv=2, scale=(1, .8, 1))
+    alma = sphere(f"{n}_alma", r * .86, (x, r * .5, z), M("seto"), subdiv=3, scale=(1, .8, 1))
+    for v in alma.data.vertices:                             # bola dispareja, no esfera
+        v.co *= 1 + .07 * math.sin(v.co.x * 23 + x) * math.cos(v.co.y * 19 + z) + random.uniform(-.03, .03)
+    for f in alma.data.polygons:
+        f.use_smooth = True
     t = []
-    for _ in range(int(70 * r)):
+    for _ in range(int(150 * r)):
         u, g = random.uniform(-.2, 1), random.uniform(0, math.tau)
         d = (math.sqrt(1 - u * u) * math.cos(g), u, math.sqrt(1 - u * u) * math.sin(g))
-        t.append(((x + d[0] * r, r * .5 + d[1] * r * .8, z + d[2] * r), d, random.uniform(.26, .40)))
+        t.append(((x + d[0] * r, r * .5 + d[1] * r * .8, z + d[2] * r), d, random.uniform(.17, .28)))
     hojas(f"{n}_hojas", t, "follaje")
     if flores:
         for k in range(14):
@@ -602,8 +935,7 @@ def cascaron(n, rect, alto, color, losa=True):
         for j, c in enumerate(cortes):                          # castillos (donde no estorban a un vano)
             if any(h[0] - .1 < c < h[1] + .1 for h in v[lado]):
                 continue
-            box(f"{n}_{lado}_cas{j}", (.2, alto, G) if eje == "x" else (G, alto, .2),
-                (c, alto / 2, fijo + s * .02) if eje == "x" else (fijo + s * .02, alto / 2, c), M("concreto"))
+            castillo(f"{n}_{lado}_cas{j}", *((c, fijo) if eje == "x" else (fijo, c)), alto, eje, s, color)
         L, cc = i1 - i0, (i0 + i1) / 2
         box(f"{n}_{lado}_dala", (L + .04, .22, G) if eje == "x" else (G, .22, L),
             (cc, alto - .11, fijo + s * .02) if eje == "x" else (fijo + s * .02, alto - .11, cc), M("concreto"))
@@ -637,6 +969,26 @@ def cascaron(n, rect, alto, color, losa=True):
             cylinder(f"{n}_bajada{k}", .04, alto, (px, 0, pz), M("plas_gris"), verts=8)
 
 
+def dona(n, x, y, z, r, g, color):
+    """Flotador inflable: dona con franjas blancas, suelta (Unity le pone física)."""
+    bm = bmesh.new()
+    A, B = 32, 14
+    for i in range(A):
+        for j in range(B):
+            q = []
+            for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
+                t, f = a / A * math.tau, b / B * math.tau
+                q.append(bm.verts.new(nbp.G((r + g * math.cos(f)) * math.cos(t), g * .92 * math.sin(f), (r + g * math.cos(f)) * math.sin(t))))
+            f = bm.faces.new(q)
+            f.smooth = True
+            f.material_index = 1 if i % 8 < 2 else 0
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = nbp._finish(n, bm, nbp.G(x, y, z), M(f"plas_{color}"), True)
+    o.data.materials.append(M("plas_blanco"))
+    return o
+
+
 def llanta(n, x, z, color, ry=0):
     """Llanta pintada, media enterrada: el juego de todo kinder."""
     bm = bmesh.new()
@@ -665,18 +1017,23 @@ def banca(n, x, z, eje="x"):
 
 
 def farol(i, x, z):
-    cylinder(f"farol_{i}", .045, 3.0, (x, 0, z), M("metal_verde"), verts=10, r_top=.035)
-    box(f"farol_{i}_base", (.22, .12, .22), (x, .05, z), M("concreto"))
-    loft(f"farol_{i}_foco", [(x, 3.0, z, .06, .06), (x, 3.06, z, .13, .13), (x, 3.2, z, .13, .13), (x, 3.27, z, .05, .05)],
-         nbp.mat("farol_luz", "FFF1C2", emission=.2), 12)
+    """Farol de fundición: base con molduras, poste, collarín y globo con su remate."""
+    box(f"farol_{i}_base", (.34, .10, .34), (x, .02, z), M("concreto"), bevel=.012)
+    loft(f"farol_{i}_pie", [(x, .07, z, .13, .13), (x, .11, z, .13, .13), (x, .15, z, .10, .10), (x, .40, z, .075, .075), (x, .44, z, .092, .092), (x, .48, z, .092, .092), (x, .54, z, .052, .052),
+                            (x, 2.70, z, .038, .038), (x, 2.74, z, .062, .062), (x, 2.78, z, .062, .062), (x, 2.82, z, .040, .040), (x, 2.94, z, .046, .046), (x, 2.98, z, .115, .115), (x, 3.01, z, .115, .115)], M("metal_verde"), 11)
+    globo = [(3.01 + .15 - .15 * math.cos(a), .085 + .075 * math.sin(a)) for a in (k / 9 * math.pi for k in range(10))]
+    loft(f"farol_{i}_foco", [(x, y, z, r, r) for y, r in globo], nbp.mat("farol_luz", "FFF1C2", emission=.2), 14)
+    loft(f"farol_{i}_remate", [(x, 3.305, z, .105, .105), (x, 3.325, z, .100, .100), (x, 3.365, z, .045, .045), (x, 3.385, z, .020, .020), (x, 3.41, z, .028, .028), (x, 3.44, z, .004, .004)], M("metal_verde"), 11)
 
 
 def patio():
     X0, Z0, X1, Z1 = CAMPUS
     random.seed(21)
     # terreno: el pasto se corta bajo la alberca, que tiene su propio hueco
-    box("terreno", (240, .2, 240), (0, -1.2, 0), M("terreno"))
     ax0, az0, ax1, az1 = ALBERCA
+    # afuera de la barda, a un palmo del nivel del kinder: antes estaba un metro abajo y la escuela parecía flotar
+    for i, (a, b, c, d) in enumerate([(-120, -120, X0, 120), (X1, -120, 120, 120), (X0, -120, X1, Z0), (X0, Z1, X1, 120)]):
+        box(f"terreno_{i}", (c - a, .2, d - b), ((a + c) / 2, -.26, (b + d) / 2), M("terreno"))
     for i, (a, b, c, d) in enumerate([(X0, Z0, ax0, Z1), (ax1, Z0, X1, Z1), (ax0, Z0, ax1, az0), (ax0, az1, ax1, Z1)]):
         box(f"pasto_{i}", (c - a, .2, d - b), ((a + c) / 2, -.13, (b + d) / 2), M("pasto_tierra"))
 
@@ -698,8 +1055,10 @@ def patio():
             o.location.z += hb - .02
         k = a + 3
         while k < b - 1:
-            if not any(q[0] - .3 < k < q[1] + .3 for q in hs):
-                box(f"barda_{n}_c{k}", (.2, hb, .2) if eje == "x" else (.2, hb, .2), (k, hb / 2, f) if eje == "x" else (f, hb / 2, k), M("concreto"))
+            if not any(q[0] - .3 < k < q[1] + .3 for q in hs) and not (n == "s" and abs(abs(k) - 5.4) < 3.3):      # ni encima de la barda pintada
+                px, pz = (k, f) if eje == "x" else (f, k)
+                castillo(f"barda_{n}_c{k}", px, pz, hb, eje, 0, grueso=.16)
+                box(f"barda_{n}_t{k}", (.27, .05, .27), (px, hb + .165, pz), M("concreto"))
             k += 3
     for s in (-1, 1):
         box(f"pinta_{s}", (6.4, 1.7, .012), (s * 5.4, 1.05, Z1 + .09), M("pintura_crema"))
@@ -736,14 +1095,17 @@ def patio():
     box("sombra_pas", (17.0, .05, 3.9), (0, 2.84, 4), nbp.mat("solo_sombra"))
     for s, x in ((0, ax0), (1, ax1)):                    # tímpanos bajo el techo de lámina
         nbp.prism_roof(f"timpano_{s}", .16, az1 - az0, .95, (x, H_ALB, (az0 + az1) / 2), M("tabique"), axis="x")
-    # tinacos y tanque de gas en las azoteas: siluetas de cualquier colonia
-    for i, (x, z) in enumerate(((BANOS[0] + 2.2, BANOS[1] + 1.9), (-24.5, 12.4))):
-        y = H + .15
-        box(f"tinaco_{i}_base", (1.3, .5, 1.3), (x, y + .25, z), M("tabique"))
-        loft(f"tinaco_{i}", [(x, y + .5, z, .55, .55), (x, y + 1.45, z, .55, .55), (x, y + 1.7, z, .36, .36), (x, y + 1.78, z, .2, .2)], M("plas_negro"), 20)
-        cylinder(f"tinaco_{i}_tubo", .02, .9, (x + .62, y, z), M("cromo"), verts=6)
-    for x, z in ((26.2, 12.4), (25.8, 12.4)):
-        loft(f"gas_{x}", [(x, 0, z, .15, .15), (x, .95, z, .16, .16), (x, 1.1, z, .08, .08)], M("metal_gris"), 14)
+    # tinacos en las azoteas y los tanques de gas: siluetas de cualquier colonia
+    tinaco("tinaco_0", BANOS[0] + 2.2, H + .15, BANOS[1] + 1.9)
+    tinaco("tinaco_1", -24.5, H + .15, 12.4, "crema")
+    for x, z in ((26.2, 12.42), (25.8, 12.42)):              # con su aro de base, hombro, cuello protector y válvula
+        loft(f"gas_{x}", [(x, .05, z, .10, .10), (x, .08, z, .145, .145), (x, .13, z, .155, .155), (x, .52, z, .155, .155), (x, .53, z, .159, .159), (x, .55, z, .159, .159), (x, .56, z, .155, .155),
+                          (x, .93, z, .155, .155), (x, 1.00, z, .135, .135), (x, 1.05, z, .085, .085), (x, 1.07, z, .04, .04)], M("metal_gris"), 26)
+        loft(f"gas_{x}_aro", [(x, 0, z, .135, .135), (x, .09, z, .135, .135)], M("metal_gris"), 24, grueso=.008)
+        loft(f"gas_{x}_cuello", [(x, 1.03, z, .105, .105), (x, 1.19, z, .105, .105)], M("metal_gris"), 24, grueso=.007)
+        box(f"gas_{x}_val", (.035, .10, .035), (x, 1.11, z), M("metal_amarillo"), bevel=.006)
+        box(f"gas_{x}_man", (.075, .018, .075), (x, 1.17, z), M("metal_rojo"), bevel=.006)
+    tubo("gas_manguera", [(25.8, 1.11, 12.40), (25.86, 1.20, 12.30), (26.0, 1.26, 12.20), (26.0, 1.75, 12.11), (26.0, 1.80, 12.02)], .010, "plas_negro", 8)
 
     # letreros pintados sobre las puertas
     zb = BANOS[3] + G / 2 + .02
@@ -795,37 +1157,55 @@ def patio():
 
     # explanada cívica: templete con el asta para los honores, cancha pintada y porterías para el recreo
     ex0, ez0, ex1, ez1 = EXPLANADA
-    ecx, tz = (ex0 + ex1) / 2, ez0 + 1.3
-    box("templete", (6.4, .36, 2.0), (ecx, .16, tz), M("concreto"), bevel=.015)
-    box("templete_f", (6.42, .10, 2.02), (ecx, .27, tz), M("pintura_guinda"))
+    # el templete va al fondo, al oriente: de frente a quien llega por el pasillo y sin tapar la puerta de la alberca
+    tx, tzc = ex1 - 1.25, (ez0 + ez1) / 2
+    box("templete", (2.1, .36, 6.4), (tx, .16, tzc), M("concreto"), bevel=.015)
+    box("templete_f", (2.12, .10, 6.42), (tx, .27, tzc), M("pintura_guinda"))
     for k in range(2):
-        box(f"templete_esc{k}", (1.6, .22 - k * .11, .3), (ecx, .11 - k * .055, tz + 1.15 + k * .3), M("concreto"))
-    ax_ = ecx - 2.4
-    cylinder("asta", .04, 6.4, (ax_, .34, tz), M("metal_blanco"), verts=12, r_top=.022, suave=True)
-    sphere("asta_bola", .06, (ax_, 6.76, tz), M("metal_amarillo"), subdiv=2)
-    cylinder("asta_base", .22, .16, (ax_, .34, tz), M("concreto"), verts=16)
-    for k, c in enumerate(("verde", "blanco", "rojo")):      # bandera con una onda por franja
-        o = box(f"bandera_{k}", (.44, .74, .012), (ax_ + .05 + .22 + k * .43, 6.28, tz + (.02, -.03, .02)[k]), M(f"plas_{c}"))
-        o.rotation_euler.z = math.radians((5, -6, 5)[k])
-    box("atril", (.5, 1.05, .32), (ecx + 1.6, .86, tz + .2), M("madera"), bevel=.01)
-    box("atril_t", (.58, .04, .42), (ecx + 1.6, 1.40, tz + .2), M("madera_clara"), bevel=.008)
-    bx0, bz0, bx1, bz1 = ex0 + 1.6, tz + 2.2, ex1 - 1.6, ez1 - .5
+        box(f"templete_esc{k}", (.3, .22 - k * .11, 1.6), (tx - 1.2 - k * .3, .11 - k * .055, tzc), M("concreto"))
+    ax_ = tx + .35                                           # el asta, al centro y atrás, sobre su pedestal
+    box("asta_ped1", (.90, .16, .90), (ax_, .42, tzc), M("concreto"), bevel=.015)
+    box("asta_ped2", (.60, .30, .60), (ax_, .65, tzc), M("pintura_guinda"), bevel=.012)
+    loft("asta_pie", [(ax_, .80, tzc, .12, .12), (ax_, .84, tzc, .12, .12), (ax_, .90, tzc, .055, .055), (ax_, 1.0, tzc, .048, .048)], M("metal_blanco"), 18)
+    cylinder("asta", .042, 6.6, (ax_, .8, tzc), M("metal_blanco"), verts=14, r_top=.024, suave=True)
+    loft("asta_punta", [(ax_, 7.38, tzc, .024, .024), (ax_, 7.41, tzc, .050, .050), (ax_, 7.45, tzc, .055, .055), (ax_, 7.49, tzc, .040, .040), (ax_, 7.62, tzc, .003, .003)], M("metal_amarillo"), 14)
+    tubo("asta_cuerda", [(ax_ - .06, 7.30, tzc), (ax_ - .075, 4.2, tzc), (ax_ - .06, 1.75, tzc)], .005, "plas_blanco", 5)
+    box("asta_cleat", (.05, .14, .025), (ax_ - .055, 1.75, tzc), M("cromo"), bevel=.006)
+    bandera("bandera", ax_, 7.25, tzc + .05, 1.55, .89)
+    box("placa_asta", (.012, .16, .36), (ax_ - .306, .66, tzc), M("metal_amarillo"), bevel=.004)
+    box("atril", (.32, 1.05, .5), (tx - .55, .86, tzc + 1.9), M("madera"), bevel=.01)
+    o = box("atril_t", (.44, .04, .60), (tx - .55, 1.41, tzc + 1.9), M("madera_clara"), bevel=.008)
+    o.rotation_euler.y = math.radians(-12)
+    tubo("atril_mic", [(tx - .62, 1.43, tzc + 1.9), (tx - .60, 1.58, tzc + 1.9), (tx - .50, 1.66, tzc + 1.9)], .007, "plas_negro", 6)
+    sphere("atril_mic_b", .024, (tx - .49, 1.665, tzc + 1.9), M("plas_negro"), subdiv=2)
+    for k, dz in enumerate((-2.7, 2.7)):
+        maceta(f"mac_templete_{k}", tx + .5, tzc + dz, 1.1, "blanco")
+        for o in [q for q in nbp.bpy.data.objects if q.name.startswith(f"mac_templete_{k}")]:
+            o.location.z += .34
+    bx0, bz0, bx1, bz1 = ex0 + 1.4, ez0 + 1.2, ex0 + 9.0, ez1 - .5      # cancha de norte a sur: deja libres la vista al asta y la puerta de la alberca
     raya = lambda nn, w, d, x, z, m="pintura_blanca": box(nn, (w, .003, d), (x, .0015, z), M(m))
-    for k, z in enumerate((bz0, bz1)):
+    for k, z in enumerate((bz0, (bz0 + bz1) / 2, bz1)):
         raya(f"can_h{k}", bx1 - bx0, .06, (bx0 + bx1) / 2, z)
-    for k, x in enumerate((bx0, (bx0 + bx1) / 2, bx1)):
+    for k, x in enumerate((bx0, bx1)):
         raya(f"can_v{k}", .06, bz1 - bz0, x, (bz0 + bz1) / 2)
     for k in range(28):                                       # círculo central
         g = k / 28 * math.tau
         box(f"can_c{k}", (.06, .003, .29), ((bx0 + bx1) / 2 + math.cos(g) * 1.25, .0015, (bz0 + bz1) / 2 + math.sin(g) * 1.25), M("pintura_blanca"), rot_y=-g)
-    for s_, x in ((1, bx0), (-1, bx1)):                      # porterías de tubo
-        zc_ = (bz0 + bz1) / 2
-        for dz in (-1.1, 1.1):
-            cylinder(f"port_{s_}{dz}", .035, 1.5, (x, 0, zc_ + dz), M("metal_blanco"), verts=10, suave=True)
-        cylinder(f"port_t{s_}", .035, 2.2, (x, 1.5, zc_ + 1.1), M("metal_blanco"), verts=10, axis="z", suave=True)
-    for k in range(6):                                        # puntos de formación, un color por grupo
+    xc_ = (bx0 + bx1) / 2
+    for s_, z in ((1, bz0), (-1, bz1)):                      # porterías de tubo, de una pieza y con su red
+        tubo(f"port_{s_}", [(xc_ - 1.1, 0, z), (xc_ - 1.1, 1.44, z), (xc_ - 1.04, 1.50, z), (xc_ + 1.04, 1.50, z), (xc_ + 1.1, 1.44, z), (xc_ + 1.1, 0, z)], .035, "metal_blanco", 10)
+        for dx in (-1.1, 1.1):
+            tubo(f"port_a{s_}{dx}", [(xc_ + dx, 1.48, z), (xc_ + dx, .04, z - s_ * .55), (xc_ + dx, .04, z)], .018, "metal_blanco", 8)
+        tubo(f"port_b{s_}", [(xc_ - 1.1, .04, z - s_ * .55), (xc_ + 1.1, .04, z - s_ * .55)], .018, "metal_blanco", 8)
+        for k in range(12):
+            x = xc_ - 1.0 + k * 2.0 / 11
+            tubo(f"port_r{s_}{k}", [(x, 1.48, z), (x, .04, z - s_ * .55)], .003, "plas_blanco", 4)
+        for k in range(7):
+            q = k / 7
+            box(f"port_q{s_}{k}", (2.1, .005, .005), (xc_, .04 + 1.44 * q, z - s_ * .55 * (1 - q)), M("plas_blanco"))
+    for k in range(6):                                        # puntos de formación, un color por grupo, viendo al asta
         for q in range(7):
-            cylinder(f"form_{k}{q}", .07, .003, (ecx - 4.4 + k * 1.76, .0005, tz + 2.75 + q * .62), M(f"pintura_{['amarilla', 'azul', 'rosa', 'verde', 'naranja', 'blanca'][k]}"), verts=14)
+            cylinder(f"form_{k}{q}", .07, .003, (tx - 2.75 - q * .62, .0005, tzc - 3.0 + k * 1.2), M(f"pintura_{['amarilla', 'azul', 'rosa', 'verde', 'naranja', 'blanca'][k]}"), verts=14)
     for k, (x, z) in enumerate(((3.6, 1.6), (3.6, 1.0), (3.3, .4), (3.9, .4), (3.6, -.2), (3.3, -.8), (3.9, -.8), (3.6, -1.4))):
         for a, b, w, d in ((0, -.29, .6, .04), (0, .29, .6, .04), (-.28, 0, .04, .6), (.28, 0, .04, .6)):
             box(f"avion_{k}_{a}{b}", (w, .003, d), (x + a, .002, z + b), M("pintura_amarilla"))
@@ -893,7 +1273,7 @@ def patio():
         llanta(f"llanta_{k}", -11.6 + k * .95, -5.2, ["rojo", "amarillo", "azul", "verde"][k % 4], ry=90)
 
     # vegetación, bancas, macetas y faroles
-    for i, (x, z, e, esp) in enumerate(((-5.5, -13, 1.25, "laurel"), (6, -19, 1.35, "jacaranda"), (-11.5, -21.5, 1.1, "laurel"), (-5, 11, 1.15, "jacaranda"), (5, 10.5, 1.1, "laurel"),
+    for i, (x, z, e, esp) in enumerate(((-5.5, -13, 1.25, "laurel"), (4.4, -19.6, 1.25, "jacaranda"), (-11.5, -21.5, 1.1, "laurel"), (-5, 11, 1.15, "jacaranda"), (5, 10.5, 1.1, "laurel"),
                                         (-6, 20, 1.25, "laurel"), (7, 20.5, 1.25, "jacaranda"), (-17.2, 21, 1.35, "laurel"), (-12.5, 17.5, 1.1, "jacaranda"), (12, 16.2, 1.2, "laurel"),
                                         (28.4, 15.5, 1.0, "cipres"), (-28.2, -1, 1.0, "cipres"), (28, -5.5, 1.0, "cipres"), (28, -1.0, 1.05, "cipres"), (-28.2, -9, 1.05, "cipres"), (20.5, 16.4, 1.1, "jacaranda"))):
         arbol(f"arbol_{i}", x, z, e, esp)
@@ -926,8 +1306,8 @@ def patio():
     for k, (x, z) in enumerate(((25.2, 2.6), (25.7, 2.3), (25.4, 3.1))):
         loft(f"bolsa_{k}", [(x, -.03, z, .22, .2), (x, .2, z, .27, .25), (x + .02, .4, z, .15, .14), (x, .5, z, .03, .03)], M("bolsa"), 12)
     girar(silla("silla_rota", 26.6, -1.5, "naranja", alto=.45), (26.6, .1, -1.5), rx=82, ry=30)
-    for k in range(3):
-        loft(f"tambo_{k}", [(-8.0 + k * .7, -.03, 2.05, .24, .24), (-8.0 + k * .7, .8, 2.05, .24, .24)], M(f"metal_{['verde', 'gris', 'amarillo'][k]}"), 18, grueso=.012)
+    for k, (c, t) in enumerate((("verde", "Orgánica"), ("azul", "Papel"), ("gris", "Inorgánica"))):
+        bote_reciclaje(f"reciclaje_{k}", -8.0 + k * .62, 2.05, c, t)
     # poste de luz con cables hacia la calle
     cylinder("poste_luz", .13, 7.5, (12, 0, Z1 + 2.3), M("concreto"), verts=10, r_top=.09)
     box("poste_cruceta", (1.6, .09, .09), (12, 7.0, Z1 + 2.3), M("madera_osc"))
@@ -956,7 +1336,7 @@ def patio():
         rect_marcadores(f"zona_{zid}", *r)
     salas = {"patio_juegos": (-13, -24, 7.5, -4.2), "jardin": (-30, 15, 30, 28), "pasillo": (-8.5, 2.2, 8.5, 5.8), "biblioteca": BIBLIOTECA, "alberca": ALBERCA,
              "direccion": (9, 6, 14, 12), "audiovisual": (14, 6, 21, 12), "intendencia": (21, 6, 27, 8.4), "comedor": CLAVE0, "sentencias": CLAVE, "explanada": EXPLANADA,
-             "vestidor_ninas": (9, -14.3, 12.6, -12.2), "vestidor_ninos": (9, -12.2, 12.6, -10)}
+             **{f"vestidor_{v}": (9, a, 12.5, b) for v, _, a, b, _ in VESTIDORES}}
     for sid, _, a, b, _ in SALAS_BANO:
         salas[f"banos_{sid}"] = (a, BANOS[1], b, BANOS[3])
     for n, a, b, _ in SALAS_SALON:
@@ -968,9 +1348,10 @@ def patio():
               ("banos_ninos", (12.0 + D_BANOS[0], 0, 1.2 + D_BANOS[1]), (13.6 + D_BANOS[0], .7, -2.6 + D_BANOS[1])),
               ("salon_1", (-22.0, 0, 13.0), (-26.5, .9, 7.6)), ("salon_2", (-20.2, 0, 7.0), (-16, .8, 13)), ("alberca", (18.6, 0, -11.2), (15.5, .4, -21)),
               ("direccion", (10.2, 0, 7.1), (12.4, .9, 11.5)), ("audiovisual", (20.2, 0, 7), (14.4, 1.2, 9.8)), ("sentencias", (CLAVE[0] - 1.5, 0, 10.0 + D_CLAVE[1]), (CLAVE[0], 1.3, 10.6 + D_CLAVE[1])),
-              ("biblioteca", (-20.2, 0, -3.0), (-20.4, 1.1, -13)), ("noche", (0, 0, 14), (0, 1.8, 3)), ("explanada", (9.4, 0, 3.0), (18.5, 1.2, -6.5)),
-              ("jardin", (-1.0, 0, 26.6), (-9, 1.6, 15)), ("banos_afuera", (9.5, 0, 26.7), (19, 1.3, 25.0)), ("vestidores", (16.4, 0, -12.0), (12.4, 1.1, -12.3)), ("comedor", (21.7, 0, 11.4), (25.6, .9, 9.6)),
-              ("biblioteca_2", (-24.6, 0, -9.0), (-15, 1.0, -9.6))]
+              ("biblioteca", (-20.2, 0, -3.0), (-20.4, 1.1, -13)), ("noche", (0, 0, 14), (0, 1.8, 3)), ("explanada", (12.2, 0, -1.2), (24.6, 2.3, -3.6)),
+              ("jardin", (-1.0, 0, 26.6), (-9, 1.6, 15)), ("banos_afuera", (9.5, 0, 26.7), (19, 1.3, 25.0)), ("vestidores", (16.6, 0, -12.6), (12.4, 1.1, -13.4)), ("comedor", (21.7, 0, 11.4), (25.6, .9, 9.6)),
+              ("biblioteca_2", (-24.6, 0, -9.0), (-15, 1.0, -9.6)),
+              ("closet", (20.6, 0, -13.0), (21.2, 1.0, -10.3)), ("trampolin", (17.5, 0, -13.6), (14.2, .5, -18.4))]
     for i, (n, pos, m) in enumerate(vistas):
         empty(f"vista_{i:02d}_{n}", pos)
         empty(f"mirar_{i:02d}_{n}", m)
@@ -1030,6 +1411,7 @@ def banos():
         # luz: en el de niños una funciona y la otra parpadea
         lampara(f"b_{sid}_0", (x0 + x1) / 2, H, -.4, "x", "parpadea" if sid == "ninos" else "bien")
         lampara(f"b_{sid}_1", (x0 + x1) / 2, H, -2.5, "x", "bien" if sid != "ninas" else "fundida")
+        apagador(f"banos_{sid}", a + 1.98, 1.25, z1, "-z")
         # deterioro
         calca(f"b_{sid}_hum", "humedad", ((x0 + x1) / 2 + .6, H - .02, z0 + 1.1), 2.2, 1.9, "-y", 20)
         calca(f"b_{sid}_mug", "mugre", (x0, 2.1, .3), 2.2, 1.4, "x")
@@ -1066,11 +1448,29 @@ def salones():
         box(f"tv_marco_{n}", (.07, .58, .98), (x0 + .16, 1.95, 12.4), M("plas_negro"), bevel=.012)
         box(f"tv_salon_{n}", (.01, .51, .90), (x0 + .20, 1.95, 12.4), M("tv_pantalla"), dynamic=True)
         box(f"tv_rep_{n}", (.3, .025, 1.0), (x0 + .16, 1.62, 12.4), M("metal_negro"))
+        # el DVD, en su repisa debajo de la TV
+        box(f"dvd_rep_{n}", (.28, .022, .74), (x0 + .14, 1.36, 12.44), M("metal_negro"))
+        for dz in (-.30, .30):
+            box(f"dvd_mens_{n}{dz}", (.22, .10, .016), (x0 + .11, 1.305, 12.44 + dz), M("metal_negro"))
+        reproductor_dvd(f"salon_{n}", x0 + .02, 1.372, 12.36)
+        tubo(f"dvd_cable_{n}", [(x0 + .03, 1.42, 12.25), (x0 + .015, 1.50, 12.22), (x0 + .015, 1.70, 12.26)], .005, "plas_negro", 5)
         # escritorio y silla de la maestra
         mesa(f"esc_{n}", x0 + .95, 12.4, .6, 1.2, .74, "madera")
         silla(f"esc_silla_{n}", x0 + .45, 12.4, "negro", -90, .45)
         for k in range(4):
             box(f"esc_lib_{n}_{k}", (.2, .022, .27), (x0 + .95, .77 + k * .022, 12.7), M(["cartulina", "plas_verde", "plas_azul", "plas_rojo"][k]), rot_y=k * .15)
+        # lapicera con lápices, lista de asistencia con su pluma y la manzana de siempre
+        ex, ez, ey = x0 + 1.05, 12.02, .756
+        loft(f"lapicera_{n}", [(ex, ey, ez, .036, .036), (ex, ey + .10, ez, .040, .040)], M("plas_azul"), 16, grueso=.004)
+        for k in range(5):
+            g = k * 1.3
+            tubo(f"lapiz_{n}_{k}", [(ex + .010 * math.cos(g), ey + .01, ez + .010 * math.sin(g)), (ex + .030 * math.cos(g), ey + .165 + k * .006, ez + .030 * math.sin(g))], .0038, f"plas_{JUGUETES[k]}", 6)
+        box(f"lista_{n}", (.21, .008, .28), (x0 + .90, ey + .004, 12.33), M("plas_negro"), rot_y=-.08)
+        box(f"lista_{n}h", (.195, .003, .25), (x0 + .90, ey + .010, 12.33), M("cartulina"), rot_y=-.08)
+        tubo(f"lista_{n}p", [(x0 + .84, ey + .017, 12.27), (x0 + .93, ey + .017, 12.37)], .0045, "plas_azul", 6)
+        loft(f"manzana_{n}", [(x0 + 1.08, ey, 12.45, .012, .012), (x0 + 1.08, ey + .010, 12.45, .027, .027), (x0 + 1.08, ey + .038, 12.45, .038, .038), (x0 + 1.08, ey + .060, 12.45, .031, .031), (x0 + 1.08, ey + .066, 12.45, .014, .014), (x0 + 1.08, ey + .058, 12.45, .004, .004)], M("plas_rojo"), 18)
+        tubo(f"manzana_{n}r", [(x0 + 1.08, ey + .058, 12.45), (x0 + 1.086, ey + .082, 12.45)], .002, "madera_osc", 5)
+        sueter(f"sueter_{n}", x0 + .245, .853, 12.4, ["guinda", "marino", "verde"][n - 1])       # lo olvidó un maestro
         # mesas de trabajo y sillitas (una está rota y arrumbada)
         for i, (mx, mz) in enumerate(((x0 + 2.35, 8.2), (x0 + 4.2, 8.2), (x0 + 2.35, 10.4), (x0 + 4.2, 10.4))):
             mesa(f"m_{n}_{i}", mx, mz, 1.15, .62, .52, "madera_clara", "metal_gris")
@@ -1081,22 +1481,60 @@ def salones():
             girar(silla("s_rota", x1 - .5, z1 - .5, "verde"), (x1 - .5, .12, z1 - .5), rx=96, ry=35)
         # juguetero bajo y ganchos con mochilas en el muro este
         librero(f"jug_{n}", x1 - .19, 9.6, 2.4, .8, 2, .36, "z", ("-x",))
-        for k in range(6):
-            loft(f"jug_{n}_t{k}", [(x1 - .2, .12 + (k % 2) * .35, 8.65 + (k // 2) * .85 + .0, .12, .16), (x1 - .2, .32 + (k % 2) * .35, 8.65 + (k // 2) * .85, .14, .19)], M(f"plas_{JUGUETES[(k + n) % 6]}"), 18, grueso=.006)
+        # cajas de juguetes ordenadas en el juguetero: bloques, pelotas, carritos y osos
+        for k in range(8):
+            cz, cy, cx_ = 8.71 + (k % 4) * .595, .095 + (k // 4) * .35, x1 - .195
+            color_c = f"plas_{(JUGUETES + ['blanco'])[(k * 2 + n) % 7]}"
+            for nn, t, d in (("f", (.29, .010, .46), (0, .005, 0)), ("a", (.012, .15, .46), (-.140, .08, 0)), ("b", (.012, .15, .46), (.140, .08, 0)), ("c", (.27, .15, .012), (0, .08, -.224)), ("d", (.27, .15, .012), (0, .08, .224))):
+                box(f"caja_{n}_{k}{nn}", t, (cx_ + d[0], cy + d[1], cz + d[2]), M(color_c))
+            box(f"caja_{n}_{k}e", (.003, .060, .15), (cx_ - .148, cy + .085, cz), M("cartulina"))
+            que = (k + n) % 4
+            for j in range((9, 6, 3, 3)[que]):
+                c_ = M(f"plas_{JUGUETES[(j + k) % 6]}")
+                jx, jz = cx_ + ((j % 3) - 1) * .078, cz + ((j // 3) - 1) * .13
+                if que == 0:
+                    box(f"jug_{n}_{k}{j}", (.062, .062, .062), (jx, cy + .135 + random.uniform(-.01, .025), jz), c_, rot_y=random.uniform(0, 1.5))
+                elif que == 1:
+                    sphere(f"jug_{n}_{k}{j}", .043, (jx, cy + .135 + random.uniform(-.01, .02), jz), c_, subdiv=2)
+                elif que == 2:                               # carrito: carrocería, cabina y llantas
+                    jz = cz + (j - 1) * .14
+                    box(f"jug_{n}_{k}{j}", (.150, .040, .070), (cx_, cy + .165, jz), c_, bevel=.010)
+                    box(f"jug_{n}_{k}{j}c", (.070, .036, .060), (cx_ + .010, cy + .200, jz), M("plas_blanco"), bevel=.010)
+                    for q in range(4):
+                        cylinder(f"jug_{n}_{k}{j}r{q}", .017, .012, (cx_ + (.045 if q % 2 else -.045), cy + .147, jz + (.042 if q < 2 else -.030)), M("plas_negro"), verts=12, axis="z")
+                else:                                        # oso de peluche asomado
+                    jz, oso = cz + (j - 1) * .14, M(f"tela_{['naranja', 'crema', 'guinda'][j]}")
+                    sphere(f"jug_{n}_{k}{j}", .052, (cx_, cy + .130, jz), oso, subdiv=2)
+                    sphere(f"jug_{n}_{k}{j}c", .044, (cx_ - .008, cy + .205, jz), oso, subdiv=2)
+                    sphere(f"jug_{n}_{k}{j}h", .017, (cx_ - .046, cy + .198, jz), M("tela_crema"))
+                    for q in (-1, 1):
+                        sphere(f"jug_{n}_{k}{j}o{q}", .017, (cx_, cy + .240, jz + q * .032), oso)
+                        sphere(f"jug_{n}_{k}{j}y{q}", .005, (cx_ - .047, cy + .215, jz + q * .016), M("plas_negro"))
         empty(f"juguetes_salon_{n}", (x1 - .2, .95, 9.3))
         empty(f"crayones_salon_{n}", (x0 + 2.35, .56, 8.2))
         box(f"ganchos_{n}", (.02, .09, 2.2), (x1 - .012, 1.15, 12.2), M("madera"))
         for k in range(5):
-            if random.random() < .8:
-                z = 11.35 + k * .42
-                loft(f"mochila_{n}_{k}", [(x1 - .13, .72, z, .10, .13), (x1 - .13, .95, z, .10, .13), (x1 - .11, 1.08, z, .05, .09)], M(f"plas_{(JUGUETES + ['rosa'])[(k * 2 + n) % 7]}"), 12)
+            z = 11.32 + k * .44
+            box(f"gancho_{n}_{k}", (.004, .045, .11), (x1 - .024, 1.165, z), M("cartulina"))          # cada gancho con su nombre
+            text(f"gancho_{n}_{k}t", ["Sofi", "Leo", "Vale", "Iker", "Mía", "Beto", "Ana Lu", "Dani", "Regi", "Hugo", "Lía", "Toño", "Ximena", "Gael", "Pau"][(n - 1) * 5 + k], .030, (x1 - .0265, 1.163, z), M("letra_azul"), extrude=.0006, facing="-x")
+            if (n, k) in ((1, 3), (2, 0), (3, 2)):
+                tubo(f"gancho_{n}_{k}g", [(x1 - .024, 1.122, z), (x1 - .070, 1.118, z), (x1 - .085, 1.136, z)], .006, "cromo", 6)
+                continue
+            c1, c2 = [("azul", "rojo"), ("guinda", "crema"), ("verde", "naranja"), ("turquesa", "marino"), ("naranja", "azul"), ("marino", "rojo")][(k + n * 2) % 6]
+            mochila(f"mochila_{n}_{k}", x1 - .022, 1.110, z, c1, c2, random.uniform(-4, 4))
         # periódico mural, cartel de cumpleaños y garrafón
         box(f"corcho_{n}", (.015, 1.0, 1.5), (x1 - .008, 1.85, 9.6), M("madera"))
         letrero(f"corcho_{n}_t", ["Cumpleaños", "Reglas del salón", "Nuestros trabajos"][n - 1], x1 - .02, 2.22, 9.6, "cartulina", "-x", .10, "letra_roja")
-        for k in range(8):
-            box(f"dibujo_{n}_{k}", (.004, .2, .27), (x1 - .018, 1.95 - (k // 4) * .28, 9.05 + (k % 4) * .36), M(["cartulina", "plas_amarillo", "plas_blanco", "plas_rosa"][k % 4]), rot_y=0)
-        gx, gz = x0 + .3, z1 - .45
-        loft(f"garrafon_{n}", [(gx, .03, gz, .13, .13), (gx, .36, gz, .135, .135), (gx, .43, gz, .07, .07), (gx, .49, gz, .03, .03)], M("plas_azul"), 16)
+        for dz in (-.76, .76):
+            box(f"corcho_{n}_m{dz}", (.026, 1.05, .035), (x1 - .013, 1.85, 9.6 + dz), M("madera_clara"))
+        for y in (1.34, 2.36):
+            box(f"corcho_{n}_h{y}", (.026, .035, 1.55), (x1 - .013, y, 9.6), M("madera_clara"))
+        for k in range(8):                                   # dibujos de verdad, cada uno con su chinche y algo chueco
+            dy, dz = 1.93 - (k // 4) * .33, 9.05 + (k % 4) * .366
+            dibujo(f"dibujo_{n}_{k}", (k * 5 + n * 3) % 12, (x1 - .019, dy, dz), .30, .30, "-x", random.uniform(-5, 5))
+            sphere(f"chinche_{n}_{k}", .008, (x1 - .022, dy + .132, dz), M(f"plas_{JUGUETES[(k + n) % 6]}"))
+        dispensador(f"agua_{n}", x0 + .19, z1 - .42)
+        apagador(f"salon_{n}", a + 1.84, 1.25, z0, "z", ventila=True)
         # techo: dos lámparas y ventilador
         cx = (x0 + x1) / 2
         lampara(f"s{n}_0", cx, H, 8.0, "x", "bien")
@@ -1108,6 +1546,7 @@ def salones():
         calca(f"s{n}_mug", "mugre", (x0 + 5.4, 1.5, z0), .9, 1.3, "z")
         if n != 2:
             calca(f"s{n}_cai", "tabique", (x0, .45 if n == 1 else 2.45, 11.3), .8, .6, "x")
+    tela_suelta("forma_sueter", -24, .06, 13.2, .56, .50, "tela_guinda")
     reloj("reloj_salon_1", -26.88, 2.45, 9.3, "x")
     reloj("reloj_salon_2", -20.90, 2.45, 9.3, "x", parado=(4, 37))
     reloj("reloj_salon_3", -14.90, 2.45, 9.3, "x")
@@ -1187,6 +1626,11 @@ def biblioteca():
              M(f"tela_{c}"), 22)
     box("tv_marco", (.07, .66, 1.12), (x0 + .10, 1.55, rz), M("plas_negro"), bevel=.012)
     box("tv_pantalla", (.01, .58, 1.03), (x0 + .14, 1.55, rz), M("tv_pantalla"), dynamic=True)
+    # el DVD de la biblioteca, en su repisa
+    box("dvd_rep", (.28, .022, .74), (x0 + .14, 1.09, rz + .06), M("madera"))
+    reproductor_dvd("pantalla", x0 + .02, 1.102, rz - .02)
+    tubo("dvd_cable", [(x0 + .03, 1.15, rz - .12), (x0 + .015, 1.18, rz - .14), (x0 + .02, 1.26, rz - .12)], .005, "plas_negro", 5)
+    apagador("biblioteca", -18.92, 1.25, z1, "-z", ventila=True)
     # asiento de lectura bajo la ventana del poniente, con cojines y cajones
     zv = oz - 4.0
     box("asiento", (.52, .36, 3.0), (x0 + .27, .22, zv), M("madera_clara"), bevel=.008)
@@ -1256,6 +1700,7 @@ def biblioteca():
     inodoro("biblioteca_0", gx + .55, q2, 1.0)      # lejos del giro de la puerta
     portarrollo("biblioteca_0", gx, .72, q2 + .72, 1)
     bote_pedal("biblioteca", gx + .95, q2 + .22)
+    apagador("bano_biblioteca", q1, 1.25, oz + 6.42, "-x")
     letrero("bwc_t", "Baño", bb + .075, 2.3, oz + 5.7, "pintura_azul", "x", .12)
     calca("bwc_h", "humedad", (gx, 2.0, oz + 6.3), 1.0, 1.2, "x")
     lampara("bibwc", (q0 + q1) / 2, H, (q2 + q3) / 2, "x", "bien", .6)
@@ -1299,6 +1744,49 @@ def biblioteca():
 
 # ==================================================================== alberca
 
+def closet(x0, zp):
+    """Clóset de los trajes de baño contra el muro sur (zp = pared): a la izquierda los de las maestras (se usan) y a la derecha, más abajo,
+    los de los niños, que solo están colgados."""
+    an, al, fo = 2.6, 2.06, .60
+    z = zp - fo / 2
+    m = M("madera_clara")
+    for k, x in enumerate((x0, x0 + an * .46, x0 + an)):
+        box(f"clo_l{k}", (.03, al, fo), (x, al / 2 + .03, z), m, bevel=.004)
+    box("clo_fondo", (an, al, .012), (x0 + an / 2, al / 2 + .03, zp - .008), M("madera"))
+    for y in (.09, al + .02):
+        box(f"clo_h{y}", (an + .06, .035, fo + .02), (x0 + an / 2, y, z), m, bevel=.004)
+    box("clo_zoclo", (an, .07, .02), (x0 + an / 2, .055, z - fo / 2 + .03), M("madera_osc"))
+    box("clo_rep", (an, .025, fo - .02), (x0 + an / 2, 1.88, z), m)
+    medio = x0 + an * .46
+    tubo("clo_barra1", [(x0 + .015, 1.76, z), (medio - .015, 1.76, z)], .014, "cromo", 12)
+    tubo("clo_barra2", [(medio + .015, 1.42, z), (x0 + an - .015, 1.42, z)], .014, "cromo", 12)
+    for k, (c, v) in enumerate((("marino", "turquesa"), ("negro", "guinda"), ("guinda", "crema"), ("turquesa", "marino"))):
+        x = x0 + .22 + k * .25
+        gancho_ropa(f"clo_g{k}", x, 1.76, z)
+        traje(f"traje_{k}", x, 1.655, z, 1.0, c, v, dynamic=True)
+    for k, (c, v) in enumerate((("rojo", "marino"), ("azul", "naranja"), ("naranja", "marino"), ("verde", "crema"), ("turquesa", "rojo"), ("azul", "rojo"), ("rojo", "crema"))):
+        x = medio + .17 + k * .175
+        gancho_ropa(f"clo_n{k}", x, 1.42, z, .13)
+        traje(f"traje_nino_{k}", x, 1.315, z, .62, c, v)
+    # abajo: chanclas en pares y gorras; arriba, toallas dobladas
+    for k in range(5):
+        x, c = x0 + .20 + k * .205, M(f"plas_{(JUGUETES + ['negro'])[(k * 2) % 7]}")
+        for s in (-1, 1):
+            loft(f"clo_ch{k}{s}", [(x + s * .045, .110, z - .08, .036, .115), (x + s * .045, .126, z - .08, .038, .118), (x + s * .045, .130, z - .08, .034, .112)], c, 18)
+            tubo(f"clo_ct{k}{s}", [(x + s * .045 - .034, .128, z - .10), (x + s * .045 - .018, .160, z - .125), (x + s * .045, .168, z - .13), (x + s * .045 + .018, .160, z - .125), (x + s * .045 + .034, .128, z - .10)], .006, "plas_negro", 6)
+    for k in range(6):
+        c = M(f"tela_{['azul', 'crema', 'rojo', 'turquesa', 'verde', 'crema'][k]}")
+        for q in range(3):
+            box(f"clo_t{k}{q}", (.34, .036, .40), (x0 + .24 + (k % 6) * .41, 1.912 + q * .036, z), c, bevel=.015)
+    box("clo_canasta", (.62, .30, .42), (medio + .42, .26, z), M("plas_blanco"), bevel=.03)
+    for k in range(7):                                       # gorras de natación asomadas en su canasta
+        sphere(f"clo_go{k}", .078, (medio + .20 + (k % 4) * .145, .405 + (k // 4) * .035, z - .09 + (k // 4) * .16), M(f"plas_{JUGUETES[k % 6]}"), subdiv=3, scale=(1, .72, 1.12))
+    letrero("clo_t", "Trajes de baño", x0 + an / 2, al + .32, zp - .012, "pintura_blanca", "-z", .13, "letra_azul")
+    letrero("clo_t1", "Maestras", x0 + an * .23, 1.985, z - fo / 2 - .012, "cartulina", "-z", .055, "letra_azul")
+    letrero("clo_t2", "Niñas y niños", x0 + an * .73, 1.985, z - fo / 2 - .012, "cartulina", "-z", .055, "letra_roja")
+    empty("closet_trajes", (x0 + an * .23, 1.1, z))
+
+
 def alberca():
     random.seed(6)
     X0, Z0, X1, Z1 = ALBERCA
@@ -1312,22 +1800,65 @@ def alberca():
             o.location.z += 1.5
     for i, (q0, q1, q2, q3) in enumerate([(a, c, b, pz0), (a, pz1, b, d), (a, pz0, px0, pz1), (px1, pz0, b, pz1)]):
         box(f"alb_piso_{i}", (q2 - q0, .03, q3 - q1), ((q0 + q2) / 2, .015, (q1 + q3) / 2), M("azpiso"))
-    # alberca infantil de 60 cm con escalones
+    # alberca con lado hondo (2.5 m, para los clavados), rampa y lado bajo (1.05 m) con escalones
     cx, cz, w, l = (px0 + px1) / 2, (pz0 + pz1) / 2, px1 - px0, pz1 - pz0
-    box("pool_fondo", (w, .1, l), (cx, -.65, cz), M("azalberca"))
+    r0, r1, esc = 18.0, 20.6, px1 - .1 - 4 * .29              # dónde empieza y termina la rampa, y dónde empiezan los escalones
+    box("pool_fondo", (r0 - px0, .1, l), ((px0 + r0) / 2, -HONDO - .05, cz), M("azalberca"))
+    box("pool_bajo", (px1 - r1, .1, l), ((r1 + px1) / 2, -BAJO - .05, cz), M("azalberca"))
+    bm = bmesh.new()
+    v_ = [bm.verts.new(nbp.G(x, y, z)) for z in (pz0, pz1) for x, y in ((r0, -HONDO), (r1, -BAJO), (r1, -BAJO - .1), (r0, -HONDO - .1))]
+    for q in ((0, 1, 5, 4), (3, 2, 6, 7), (0, 1, 2, 3), (4, 5, 6, 7), (0, 3, 7, 4), (1, 2, 6, 5)):
+        bm.faces.new([v_[k] for k in q])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    nbp._finish("pool_rampa", bm, nbp.G(0, 0, 0), M("azalberca"), False)
     for i, (sx, sz, x, z) in enumerate(((w, .1, cx, pz0 + .05), (w, .1, cx, pz1 - .05), (.1, l, px0 + .05, cz), (.1, l, px1 - .05, cz))):
-        box(f"pool_p{i}", (sx, .63, sz), (x, -.285, z), M("azalberca"))
+        box(f"pool_p{i}", (sx, HONDO + .13, sz), (x, (.03 - HONDO - .1) / 2, z), M("azalberca"))
         box(f"pool_b{i}", (sx + .2, .035, sz + .2), (x, .04, z), M("concreto"), bevel=.012)
-    for k, (xa, xb, t) in enumerate(((px1 - 1.0, px1 - .55, -.4), (px1 - .55, px1 - .1, -.2))):
-        box(f"pool_e{k}", (xb - xa, t + .6, l - .2), ((xa + xb) / 2, (t - .6) / 2, cz), M("azalberca"))
-    box("agua_alberca", (w - .2, .01, l - .2), (cx, -.14, cz), M("agua_alberca"), dynamic=True)
-    cylinder("carril", .008, w - .2, (px0 + .1, -.12, cz), M("plas_blanco"), verts=6, axis="x")
-    for j in range(int(w / .28)):
-        cylinder(f"carril_{j}", .035, .11, (px0 + .25 + j * .28, -.12, cz), M(f"plas_{['rojo', 'blanco', 'azul'][j % 3]}"), verts=10, axis="x")
-    for s in (-.22, .22):                                    # escalerilla oxidada
-        cylinder(f"esc_{s}", .02, 1.5, (px0 + .14, -.6, cz + s + 1.4), M("metal_gris"), verts=8)
+    for k in range(4):
+        t = -BAJO + (k + 1) * .22
+        box(f"pool_e{k}", (.29, t + BAJO, l - .2), (esc + (k + .5) * .29, (t - BAJO) / 2, cz), M("azalberca"))
+        box(f"pool_en{k}", (.03, .004, l - .2), (esc + k * .29 + .015, t + .002, cz), M("plas_azul"))
+    for z in (pz0 + 1.25, cz, pz1 - 1.25):                   # rayas de los carriles en el fondo
+        box(f"pool_raya{z}", (r0 - px0 - 1.0, .003, .16), ((px0 + r0) / 2 + .2, -HONDO + .002, z), M("plas_azul"))
+    box("agua_alberca", (w - .2, .01, l - .2), (cx, -.10, cz), M("agua_alberca"), dynamic=True)
+    # línea de boyas que separa lo hondo de lo bajo, y la profundidad escrita en la orilla
+    xb = r1 + .1
+    tubo("carril", [(xb, -.09, pz0 + .1), (xb, -.095, cz), (xb, -.09, pz1 - .1)], .007, "plas_blanco", 6)
+    for j in range(int((l - .4) / .26)):
+        z = pz0 + .28 + j * .26
+        c_ = M(f"plas_{['rojo', 'blanco', 'azul'][j % 3]}")
+        o = nuevos(loft, f"carril_{j}", [(xb, -.09, z, .018, .018), (xb, -.075, z, .042, .042), (xb, -.02, z, .042, .042), (xb, -.005, z, .018, .018)], c_, 14)
+        girar(o, (xb, -.0475, z), rx=90)
+        for q in o:
+            q.location.z -= .045
+    for x, t, m in ((15.6, "2.50 m", "letra_azul"), (22.2, "1.05 m", "letra_azul"), (18.9, "BAJA", "letra_roja")):
+        for z in (pz1 + .33, pz0 - .33):
+            o = text(f"prof_{x}{z}", t, .20, (x, .033, z), M(m), extrude=.001)
+            o.rotation_euler = (0, 0, 0)
+    ez = cz + 1.4                                            # escalerilla: pasamanos curvos y peldaños
+    for s in (-.24, .24):
+        tubo(f"esc_{s}", [(px0 - .42, .03, ez + s), (px0 - .42, .60, ez + s), (px0 - .36, .78, ez + s), (px0 - .20, .86, ez + s), (px0 + .02, .80, ez + s), (px0 + .13, .62, ez + s), (px0 + .15, .30, ez + s), (px0 + .15, -1.55, ez + s)], .021, "cromo", 12)
+    for k in range(5):
+        box(f"esc_p{k}", (.09, .025, .46), (px0 + .15, -1.45 + k * .28, ez), M("cromo"), bevel=.006)
+    empty("escalerilla", (px0 + .12, .25, ez))
+    empty("salida_alberca", (px0 - 1.0, .05, ez))
+    # trampolín del lado hondo: base, escalones, barandal y tabla con antiderrapante
+    tz_, ty = cz - .4, .86
+    box("tram_base", (1.0, .10, .62), (px0 - 1.0, .08, tz_), M("concreto"), bevel=.015)
+    for s in (-1, 1):
+        for x in (px0 - 1.35, px0 - .65):
+            box(f"tram_pata{s}{x}", (.055, ty - .12, .055), (x, (ty + .10) / 2, tz_ + s * .19), M("metal_azul"), bevel=.006)
+        box(f"tram_larg{s}", (1.0, .055, .05), (px0 - 1.0, ty - .04, tz_ + s * .19), M("metal_azul"), bevel=.006)
+        tubo(f"tram_bar{s}", [(px0 - 1.95, .06, tz_ + s * .27), (px0 - 1.50, ty + .62, tz_ + s * .27), (px0 - 1.38, ty + .74, tz_ + s * .27), (px0 - .72, ty + .74, tz_ + s * .27), (px0 - .62, ty + .64, tz_ + s * .27), (px0 - .62, .13, tz_ + s * .27)], .018, "cromo", 10)
+    box("tram_rodillo", (.07, .07, .42), (px0 - .62, ty + .015, tz_), M("cromo"), bevel=.02)
     for k in range(3):
-        box(f"esc_p{k}", (.05, .025, .42), (px0 + .14, -.45 + k * .2, cz + 1.4), M("metal_gris"))
+        box(f"tram_esc{k}", (.19, .03, .46), (px0 - 1.86 + k * .13, .22 + k * .215, tz_), M("plas_azul"), bevel=.006)
+    box("tram_tabla", (2.85, .045, .46), (px0 - .10, ty + .07, tz_), M("plas_blanco"), bevel=.014)
+    box("tram_grip", (2.55, .004, .38), (px0 - .02, ty + .094, tz_), M("plas_turquesa"))
+    empty("trampolin", (px0 - .55, ty + .15, tz_))
+    empty("trampolin_atras", (px0 - 1.25, ty + .10, tz_))
+    empty("trampolin_punta", (px0 + 1.20, ty + .10, tz_))
+    apagador("alberca", 19.25, 1.30, d - F, "-z", techo=H_ALB)
     # gradas de concreto pintado
     for k, col in enumerate(("azul", "amarilla", "guinda")):
         h = .34 * (3 - k)
@@ -1340,7 +1871,8 @@ def alberca():
         box(f"reg_b{i}", (.28, .02, .02), (xo + .18, 2.08, z), M("cromo"))
         loft(f"reg_c{i}", [(xo + .32, 2.0, z, .06, .06), (xo + .32, 2.03, z, .06, .06), (xo + .32, 2.08, z, .02, .02)], M("cromo"), 14)
         box(f"reg_l{i}", (.05, .05, .05), (xo + .07, 1.05, z), M("cromo"), bevel=.01)
-        box(f"reg_m{i}", (.7, 1.9, .04), (xo + .35, .98, z + .8), M("azmuro"))
+        if i < 2:                                            # después de la tercera ya sigue el muro del vestidor
+            box(f"reg_m{i}", (.7, 1.9, .04), (xo + .35, .98, z + .8), M("azmuro"))
         s = "_roto" if i == 2 else ""
         empty(f"regadera_{i}{s}", (xo + .32, 1.2, z))
         empty(f"agua_regadera_{i}{s}", (xo + .32, 1.99, z))
@@ -1359,17 +1891,24 @@ def alberca():
     box("silla_alta_r", (.5, .5, .03), (24.6, 1.6, -21.04), M("metal_blanco"))
     for k in range(4):
         box(f"silla_alta_e{k}", (.44, .03, .03), (24.6, .3 + k * .28, -20.56), M("metal_blanco"))
-    box("toallero", (2.4, .03, .03), (13, 1.35, d - F - .06), M("cromo"))
-    for k in range(4):
-        box(f"toalla_{k}", (.42, .62, .025), (12.1 + k * .58, 1.05, d - F - .06), M(f"tela_{['azul', 'rojo', 'crema', 'verde'][k]}"))
+    # toallero con cuatro toallas de verdad (se pueden usar) y el clóset de los trajes
+    zt = d - F - .09
+    tubo("toallero", [(12.95, 1.42, d - F), (12.95, 1.42, zt - .02), (12.99, 1.42, zt), (15.35, 1.42, zt), (15.39, 1.42, zt - .02), (15.39, 1.42, d - F)], .013, "cromo", 10)
+    for k, col in enumerate(("azul", "rojo", "crema", "verde")):
+        tela_tendida(f"toalla_{k}", 13.30 + k * .58, 1.42, zt, .44, .66, .50, "x", -1, col, dynamic=True, semilla=k)
+    tela_suelta("forma_toalla", 13.3, .06, -11.2, .52, .46, "tela_azul")
+    closet(20.05, d - F)
+    for k in range(3):                                       # flotadores de dona, con sus franjas
+        dona(f"flotador_{k}", 24.3 + k * .62, .10 + (k % 2) * .16, -11.9 - (k % 2) * .25, .20, .075, ["naranja", "azul", "rojo"][k])
     empty("flotadores", (24.8, .2, -12))
-    # vestidores: dos cuartos de muro bajo en la esquina, con banca, ganchos y puerta (siempre vacíos)
+    # vestidores: tres cuartos de muro bajo en la esquina, con banca, ganchos y puerta (siempre vacíos)
     vx0, vx1 = a + F, 12.5
-    for k, (vid, t, z0v, z1v, col) in enumerate((("ninas", "Vestidor niñas", -14.2, -12.2, "naranja"), ("ninos", "Vestidor niños", -12.2, d - F, "azul"))):
+    for k, (vid, t, z0v, z1v, col) in enumerate(VESTIDORES):
+        metal = {"ninas": "rojo", "ninos": "azul", "maestras": "verde"}[vid]
         muro(f"ves_{vid}_n", vx0, vx1, z0v, 2.2, M("azmuro"), "x", .08)
         pc = (z0v + z1v) / 2
         muro(f"ves_{vid}_e", z0v, z1v, vx1, 2.2, M("azmuro"), "z", .08, [(pc - .42, pc + .42, 2.05)])
-        puerta(f"puerta_vestidor_{vid}", "z", vx1, pc, .84, 1.95, M(f"metal_{'rojo' if vid == 'ninas' else 'azul'}"), (vx1 + 1, 0, pc), y0=.08, grosor=.03, jaladera=M("cromo"))
+        puerta(f"puerta_vestidor_{vid}", "z", vx1, pc, .84, 1.95, M(f"metal_{metal}"), (vx1 + 1, 0, pc), y0=.08, grosor=.03, jaladera=M("cromo"))
         marco(f"marco_vestidor_{vid}", "z", vx1, pc - .42, pc + .42, 2.05, (vx1 + 1, 0, 0), M("metal_gris"), fondo=.12, hoja=.03)
         letrero(f"ves_{vid}_t", t, vx1 + .055, 2.36, pc, f"pintura_{col}", "x", .11)
         box(f"ves_{vid}_banca", (.34, .04, 1.5), (vx0 + .22, .42, pc), M("madera"), bevel=.006)
@@ -1377,8 +1916,28 @@ def alberca():
             box(f"ves_{vid}_bp{s}", (.28, .40, .05), (vx0 + .22, .21, pc + s), M("metal_gris"))
         box(f"ves_{vid}_perchero", (.02, .08, 1.5), (vx0 + .012, 1.25, pc), M("madera"))
         for q in range(5):
-            cylinder(f"ves_{vid}_g{q}", .008, .06, (vx0 + .02, 1.25, pc - .6 + q * .3), M("cromo"), verts=8, axis="x")
-        box(f"ves_{vid}_toalla", (.03, .5, .34), (vx0 + .06, 1.0, pc + .3), M(f"tela_{'rojo' if vid == 'ninas' else 'azul'}"))
+            tubo(f"ves_{vid}_g{q}", [(vx0 + .02, 1.25, pc - .6 + q * .3), (vx0 + .075, 1.245, pc - .6 + q * .3), (vx0 + .090, 1.268, pc - .6 + q * .3)], .007, "cromo", 6)
+        # una toalla colgada del gancho, juntada por el centro
+        zt_ = pc + .3
+        loft(f"ves_{vid}_toalla", [(vx0 + .075, .62, zt_, .040, .150), (vx0 + .078, .64, zt_, .048, .165), (vx0 + .080, .85, zt_ + .01, .052, .130), (vx0 + .082, 1.05, zt_, .046, .085), (vx0 + .084, 1.20, zt_, .034, .042), (vx0 + .085, 1.255, zt_, .018, .020), (vx0 + .085, 1.262, zt_, .004, .004)], M(f"tela_{metal}"), 22)
+        for q in range(4):
+            loft(f"ves_{vid}_plieg{q}", [(vx0 + .105, .62, zt_ - .105 + q * .07, .024, .026), (vx0 + .110, .86, zt_ - .080 + q * .053, .022, .022), (vx0 + .105, 1.08, zt_ - .044 + q * .029, .017, .015), (vx0 + .092, 1.24, zt_ - .012 + q * .008, .008, .008)], M(f"tela_{metal}"), 12)
+        # forro por dentro, luz propia sobre un travesaño y su apagador
+        for nn, eje, i0, i1, fijo, hs in (("n", "x", vx0, vx1 - .04, z0v + .045, ()), ("s", "x", vx0, vx1 - .04, z1v - .045, ()), ("e", "z", z0v + .05, z1v - .05, vx1 - .045, [(pc - .42, pc + .42, 2.05)]), ("o", "z", z0v + .05, z1v - .05, vx0 + .006, ())):
+            muro(f"ves_{vid}_f{nn}", i0, i1, fijo, 2.19, M("azmuro"), eje, .008, hs)
+        box(f"ves_{vid}_trav", (.07, .07, z1v - z0v - .10), (vx0 + 1.65, 2.235, (z0v + z1v) / 2), M("metal_gris"))
+        lampara(f"ves_{vid}", vx0 + 1.65, 2.20, pc, "z", "bien", .9)
+        apagador(f"vestidor_{vid}", vx1 - .049, 1.25, pc + .62, "-x", techo=2.18)
+        if vid == "maestras":
+            empty("cambiador", (vx0 + .12, 1.15, pc - .30))
+            box("marca_puerta_vestidor", (.004, .10, .10), (vx1 + .02, 1.05, pc), M("plas_gris"), dynamic=True)        # hacia aquí voltea al cambiarse (queda dentro de la hoja)
+            # espejo de cuerpo entero, frente a los casilleros
+            ex_, ey_, ez_ = vx0 + 1.95, 1.10, z1v - .052
+            box("espejo_vestidor", (.80, 1.76, .010), (ex_, ey_, ez_ - .008), M("espejo"), dynamic=True)
+            for dx in (-.42, .42):
+                box(f"espejo_ves_v{dx}", (.045, 1.85, .035), (ex_ + dx, ey_, ez_ - .012), M("madera_clara"), bevel=.006)
+            for dy in (-.90, .90):
+                box(f"espejo_ves_h{dy}", (.885, .045, .035), (ex_, ey_ + dy, ez_ - .012), M("madera_clara"), bevel=.006)
         librero(f"ves_{vid}_cas", vx0 + 1.75, z0v + .20, 1.5, 1.2, 3, .30, "x", ("z",), "metal_gris")
     # estructura del techo: armaduras pintadas y lámina por dentro
     for x in (12.6, 18, 23.4):
@@ -1401,6 +1960,99 @@ def alberca():
 
 
 # ==================================================================== administración
+
+def muebles_direccion(x0, z0, x1, z1):
+    """Lo que hace oficina a la dirección: sala de espera, tapete, credenza con impresora, bandera, diplomas, avisos, llaves y lo del escritorio."""
+    # tapete bajo las visitas
+    box("dir_tapete", (2.5, .012, 1.7), (12.2, .036, 9.15), M("alfombra_rojo"))
+    for s in (-1, 1):
+        box(f"dir_tap_o{s}", (2.5, .013, .07), (12.2, .037, 9.15 + s * .76), M("tela_crema"))
+    # sillón de dos plazas contra el muro poniente, con cojines, mesita y lámpara
+    sx, sz = x0 + .42, 8.05
+    box("dir_sof_b", (.74, .22, 1.42), (sx, .23, sz), M("tela_guinda"), bevel=.035)
+    box("dir_sof_r", (.20, .56, 1.42), (sx - .27, .58, sz), M("tela_guinda"), bevel=.055)
+    for s in (-1, 1):
+        box(f"dir_sof_a{s}", (.74, .38, .17), (sx, .42, sz + s * .72), M("tela_guinda"), bevel=.055)
+        box(f"dir_sof_c{s}", (.54, .13, .60), (sx + .08, .40, sz + s * .315), M("tela_guinda"), bevel=.045)
+        for q in (-.30, .30):
+            box(f"dir_sof_p{s}{q}", (.05, .10, .05), (sx + q, .075, sz + s * .66), M("madera_osc"))
+    o = box("dir_cojin", (.12, .34, .36), (sx - .10, .60, sz + .40), M("tela_crema"), bevel=.05)
+    o.rotation_euler.y = math.radians(-14)
+    mesa("dir_mesita", x0 + .34, 9.18, .46, .46, .50, "madera_osc", "madera_osc")
+    loft("dir_lamp", [(x0 + .34, .515, 9.18, .075, .075), (x0 + .34, .535, 9.18, .075, .075), (x0 + .34, .555, 9.18, .022, .022), (x0 + .34, .62, 9.18, .045, .045), (x0 + .34, .70, 9.18, .055, .055), (x0 + .34, .78, 9.18, .022, .022), (x0 + .34, .84, 9.18, .010, .010)], M("ceramica"), 20)
+    loft("dir_pant", [(x0 + .34, .82, 9.18, .145, .145), (x0 + .34, 1.02, 9.18, .095, .095)], M("tela_crema"), 24, grueso=.004)
+    # tablero de avisos arriba del sillón
+    box("dir_corcho", (.016, .82, 1.44), (x0 + .009, 1.62, sz), M("madera"))
+    for dy in (-.42, .42):
+        box(f"dir_corcho_h{dy}", (.028, .035, 1.51), (x0 + .014, 1.62 + dy, sz), M("madera_osc"))
+    for dz in (-.74, .74):
+        box(f"dir_corcho_v{dz}", (.028, .84, .035), (x0 + .014, 1.62, sz + dz), M("madera_osc"))
+    for k, (dz, dy, cual, w, h) in enumerate(((-.50, .16, 12, .24, .32), (-.20, .18, 13, .24, .30), (.10, .16, 0, .30, .30), (.46, .18, 14, .25, .33), (-.46, -.20, 9, .28, .28), (-.08, -.20, 12, .24, .32), (.24, -.22, 13, .22, .28), (.53, -.21, 4, .27, .27))):
+        dibujo(f"dir_aviso_{k}", cual, (x0 + .020, 1.62 + dy, sz + dz), w, h, "x", random.uniform(-3, 3))
+        sphere(f"dir_chin_{k}", .008, (x0 + .024, 1.62 + dy + h / 2 - .02, sz + dz), M(f"plas_{JUGUETES[k % 6]}"), subdiv=2)
+    # credenza bajo la ventana del norte: impresora, carpetas y caja fuerte asomada
+    kx, kz = 12.42, z0 + .235
+    box("dir_cre", (1.74, .70, .44), (kx, .40, kz), M("madera"), bevel=.006)
+    box("dir_cre_t", (1.80, .03, .47), (kx, .765, kz), M("madera_osc"), bevel=.006)
+    for k in range(3):
+        box(f"dir_cre_p{k}", (.54, .60, .014), (kx - .57 + k * .57, .41, kz + .225), M("madera_clara"), bevel=.004)
+        box(f"dir_cre_j{k}", (.10, .014, .018), (kx - .57 + k * .57, .62, kz + .238), M("cromo"))
+    box("dir_imp", (.44, .19, .34), (kx - .52, .875, kz), M("plas_gris"), bevel=.018)
+    box("dir_imp_t", (.40, .03, .30), (kx - .52, .982, kz), M("plas_negro"), bevel=.008)
+    box("dir_imp_b", (.30, .012, .16), (kx - .52, .835, kz + .22), M("plas_negro"), bevel=.003)
+    box("dir_imp_h", (.21, .004, .15), (kx - .52, .844, kz + .22), M("cartulina"))
+    box("dir_imp_l", (.05, .010, .003), (kx - .38, .93, kz + .171), nbp.mat("dvd_led", "4FD08A", emission=1.2))
+    for k in range(6):                                       # carpetas de argollas, paradas
+        x = kx - .02 + k * .072
+        box(f"dir_car_{k}", (.064, .30, .26), (x, .93, kz), M(f"plas_{['azul', 'rojo', 'negro', 'verde', 'azul', 'amarillo'][k]}"), bevel=.003)
+        box(f"dir_car_e{k}", (.040, .10, .002), (x, .97, kz + .131), M("cartulina"))
+    box("dir_caja", (.32, .055, .22), (kx + .62, .81, kz), M("carton"), bevel=.003)
+    box("dir_caja2", (.30, .055, .21), (kx + .63, .866, kz), M("cartulina"), rot_y=.12)
+    # bandera en su nicho, en la esquina
+    bx_, bz_ = x1 - .28, z0 + .30
+    loft("dir_ban_b", [(bx_, .03, bz_, .16, .16), (bx_, .07, bz_, .16, .16), (bx_, .10, bz_, .05, .05), (bx_, .16, bz_, .035, .035)], M("madera_osc"), 24)
+    tubo("dir_ban_a", [(bx_, .12, bz_), (bx_, 2.12, bz_)], .014, "madera_clara", 10)
+    loft("dir_ban_p", [(bx_, 2.11, bz_, .016, .016), (bx_, 2.15, bz_, .030, .030), (bx_, 2.20, bz_, .020, .020), (bx_, 2.29, bz_, .002, .002)], M("metal_amarillo"), 12)
+    for k, c in enumerate(("plas_verde", "plas_blanco", "plas_rojo")):       # la tela cae en pliegues, un color junto al otro
+        dx = -.075 + k * .062
+        loft(f"dir_ban_{k}", [(bx_ + dx * 1.5, .82 + k * .06, bz_ + .055, .050, .034), (bx_ + dx * 1.5, .84 + k * .06, bz_ + .055, .062, .040), (bx_ + dx * 1.3, 1.25, bz_ + .048, .052, .036), (bx_ + dx * .8, 1.70, bz_ + .034, .036, .028), (bx_ + dx * .3, 2.04, bz_ + .012, .018, .018), (bx_ + dx * .2, 2.08, bz_ + .004, .006, .006)], M(c), 14)
+    # diplomas y calendario en el muro oriente, entre el librero y el timbre
+    for k, (z, y, w, h, cual) in enumerate(((9.28, 1.92, .46, .36, 13), (9.86, 1.92, .46, .36, 12), (9.28, 1.46, .40, .30, 12), (9.84, 1.45, .32, .38, 1))):
+        box(f"dir_dip_{k}", (.020, h + .07, w + .07), (x1 - .010, y, z), M("madera_osc" if k % 2 else "metal_amarillo"), bevel=.005)
+        dibujo(f"dir_dip_{k}h", cual, (x1 - .0215, y, z), w, h, "-x")
+    # llavero junto a la puerta, perchero de pie con un suéter, y cortinas a los lados de la ventana de atrás
+    box("dir_llaves", (.30, .40, .05), (11.16, 1.62, z0 + .025), M("metal_gris"), bevel=.006)
+    letrero("dir_llaves_t", "Llaves", 11.16, 1.74, z0 + .058, "cartulina", "z", .035, "letra_negra", .16)
+    sphere("dir_llaves_c", .010, (11.27, 1.60, z0 + .055), M("cromo"), subdiv=2)
+    px, pz = 13.62, 10.45 - .02
+    for q, (z_, lado_) in enumerate(((10.42, -1), (13.10, 1))):
+        for k in range(8):
+            o = box(f"dir_cor_{q}{k}", (.052, 1.52, .045), (z_ - .16 + k * .046, 1.56, z1 - .075 - (k % 2) * .030), M("tela_crema"), bevel=.014)
+        box(f"dir_cor_a{q}", (.40, .05, .10), (z_, 1.30, z1 - .085), M("tela_guinda"), bevel=.012)
+    tubo("dir_cortinero", [(10.12, 2.36, z1 - .09), (13.42, 2.36, z1 - .09)], .013, "cromo", 10)
+    # lo del escritorio: teléfono, placa con el cargo, portarretratos, charola de pendientes, lapicera y taza
+    y = .768
+    box("dir_tel", (.17, .045, .19), (12.86, y + .022, 10.42), M("plas_negro"), bevel=.010)
+    box("dir_tel_a", (.048, .035, .20), (12.81, y + .062, 10.42), M("plas_negro"), bevel=.014)
+    for k in range(12):
+        box(f"dir_tel_{k}", (.016, .005, .016), (12.862 + (k % 3) * .024, y + .047, 10.37 + (k // 3) * .026), M("plas_blanco"))
+    letrero("dir_placa", "DIRECTORA", 12.2, y + .045, 9.875, "madera_osc", "-z", .042, "letra_blanca", .34)
+    box("dir_porta", (.15, .19, .012), (12.42, y + .098, 10.46), M("metal_amarillo"), bevel=.004)
+    dibujo("dir_porta_f", 1, (12.42, y + .098, 10.468), .125, .165, "z")
+    for k in range(2):
+        box(f"dir_char_{k}", (.25, .008, .33), (12.72, y + .10 + k * .07, 10.08), M("plas_negro"))
+        box(f"dir_char_h{k}", (.21, .012, .29), (12.72, y + .11 + k * .07, 10.08), M("cartulina"), rot_y=.03)
+    for dx in (-.12, .12):
+        for dz in (-.15, .15):
+            box(f"dir_char_p{dx}{dz}", (.008, .17, .008), (12.72 + dx, y + .085, 10.08 + dz), M("plas_negro"))
+    loft("dir_lapicera", [(12.30, y, 10.08, .034, .034), (12.30, y + .095, 10.08, .038, .038)], M("plas_negro"), 16, grueso=.004)
+    for k in range(4):
+        g = k * 1.6
+        tubo(f"dir_lapiz{k}", [(12.30 + .010 * math.cos(g), y + .01, 10.08 + .010 * math.sin(g)), (12.30 + .028 * math.cos(g), y + .155, 10.08 + .028 * math.sin(g))], .0038, f"plas_{JUGUETES[k]}", 6)
+    loft("dir_taza", [(11.98, y, 10.12, .033, .033), (11.98, y + .085, 10.12, .038, .038)], M("plas_blanco"), 18, grueso=.004)
+    tubo("dir_taza_a", [(11.945, y + .070, 10.12), (11.915, y + .062, 10.12), (11.915, y + .030, 10.12), (11.948, y + .020, 10.12)], .005, "plas_blanco", 6)
+    apagador("direccion", 10.90, 1.25, z0, "z", ventila=True)
+
 
 def administracion():
     random.seed(12)
@@ -1443,20 +2095,22 @@ def administracion():
             box(f"arch_{k}_{j}j", (.02, .02, .12), (x + .27, .28 + j * .32, z), M("cromo"))
     filas = librero("dir_lib", x1 - .16, 8.0, 1.8, 1.8, 4, .30, "z", ("-x",), "madera")
     libros("lomos_dir", filas, 5)
-    for k in range(4):                                       # trofeos
+    for k in range(4):                                       # trofeos, cada uno con su base y sus asas
         z, y = 11.0 - k * .22, 1.36
-        loft(f"trofeo_{k}", [(x0 + .3, y, z, .05, .05), (x0 + .3, y + .05, z, .04, .04), (x0 + .3, y + .09, z, .012, .012), (x0 + .3, y + .14, z, .035, .035), (x0 + .3, y + .24, z, .055, .055)], M("metal_amarillo"), 12)
+        loft(f"trofeo_{k}", [(x0 + .3, y, z, .05, .05), (x0 + .3, y + .05, z, .04, .04), (x0 + .3, y + .09, z, .012, .012), (x0 + .3, y + .14, z, .035, .035), (x0 + .3, y + .24, z, .055, .055)], M("metal_amarillo"), 18)
+        box(f"trofeo_{k}_b", (.11, .05, .11), (x0 + .3, y - .005, z), M("madera_osc"), bevel=.006)
+        for s in (-1, 1):
+            tubo(f"trofeo_{k}_a{s}", [(x0 + .3, y + .220, z + s * .052), (x0 + .3, y + .215, z + s * .085), (x0 + .3, y + .165, z + s * .080), (x0 + .3, y + .140, z + s * .034)], .006, "metal_amarillo", 6)
     for k, x in enumerate((13.35,)):
         maceta("dir_pl", x, 11.45, .95, "blanco")
-    box("dir_foto_m", (.02, .55, .8), (x0 + .012, 1.95, 8.2), M("madera_osc"))
-    box("dir_foto", (.006, .45, .7), (x0 + .025, 1.95, 8.2), M("cartulina"))
+    muebles_direccion(x0, z0, x1, z1)
     letrero("dir_t", "Dirección", x0 + .012, 2.45, 10.6, "pintura_blanca", "x", .14, "letra_negra")
     reloj("reloj_direccion", x1, 2.35, 10.8, "-x")
     lampara("dir_0", 11.5, H, 7.6, "x", "bien")
     lampara("dir_1", 11.5, H, 10.4, "x", "bien")
     ventilador("dir", 11.5, H, 9.0, .5)
     calca("dir_h", "humedad", (13.2, H - .02, 7.2), 1.6, 1.4, "-y", 15)
-    calca("dir_m", "mugre", (x1, 2.2, 9.6), .9, 1.0, "-x")
+    calca("dir_m", "mugre", (x0, 2.35, 9.75), .7, .9, "x")
 
     # sala audiovisual: TV en mueble de herrería, sillitas y cortina
     x0, z0, x1, z1 = a0
@@ -1473,8 +2127,11 @@ def administracion():
         for o in silla(f"av_pila_{k}", 20.4, 11.4, "gris", 200):
             o.location.z += k * .07
     for q in range(26):                                      # cortina con pliegues, a medio cerrar
-        box(f"av_cortina_{q}", (.075, 1.4, .05), (17.0 + q * .068, 1.6, z0 + .07 + (q % 2) * .035), M("tela_azul"))
+        box(f"av_cortina_{q}", (.075, 1.4, .05), (17.0 + q * .062, 1.6, z0 + .07 + (q % 2) * .026), M("tela_azul"), bevel=.018)
     cylinder("av_cortinero", .012, 3.6, (16.7, 2.32, z0 + .09), M("cromo"), verts=8, axis="x")
+    reproductor_dvd("audiovisual", x0 + .10, .815, 9.72)
+    ventilador("av", 17.5, H, 9.9, .55)
+    apagador("audiovisual", 15.96, 1.25, z0, "z", ventila=True)
     letrero("av_com", "Comedor de maestros", x1 - .012, 2.35, 10.4, "cartulina", "-x", .085, "letra_azul")
     puerta("puerta_comedor", "z", 21, 10.4, .9, PTA - .02, M("madera"), (22, 0, 10.4), grosor=.045, jaladera=M("cromo"))
     lampara("av_0", 16, H, 9.2, "z", "bien")
@@ -1495,6 +2152,7 @@ def administracion():
         girar(o, (23.4 + k * .3, .03, 8.1), rx=7)
     girar(silla("int_silla", 25.6, 7.0, "rojo"), (25.6, .1, 7.0), rx=-92, ry=60)
     cubeta("objeto_cubeta", 24.2, .035, 7.3)
+    apagador("intendencia", 22.98, 1.25, z0, "z")
     lampara("int_0", 23.5, H, 7.2, "x", "bien", .6)
     calca("int_h", "humedad", (22.4, 1.2, z1), 1.6, 1.8, "-z")
 
@@ -1521,13 +2179,14 @@ def administracion():
         box(f"com_refri_j{y}", (.03, .26, .02), (x1 - .65, y, 11.24), M("cromo"))
     for k in range(4):
         box(f"com_iman{k}", (.006, .09, .07), (x1 - .634, 1.42 + (k % 2) * .11, 11.42 + (k // 2) * .12), M(["cartulina", "plas_amarillo", "plas_rosa", "cartulina"][k]), rot_y=0)
-    loft("com_garrafon", [(x0 + .3, .32, 11.5, .13, .13), (x0 + .3, .65, 11.5, .135, .135), (x0 + .3, .72, 11.5, .06, .06)], M("plas_azul"), 16)
-    box("com_garrafon_b", (.30, .34, .30), (x0 + .3, .17, 11.5), M("metal_gris"), bevel=.01)
+    dispensador("com_agua", x0 + .20, 11.62)
     for k, (x, z) in enumerate(((23.1, 10.1), (23.9, 10.5), (24.4, 10.15))):
         loft(f"com_taza{k}", [(x, .755, z, .032, .032), (x, .84, z, .038, .038)], M(f"plas_{['rojo', 'azul', 'blanco'][k]}"), 14, grueso=.004)
     letrero("com_t", "Lave su taza, por favor", x1 - .012, 1.75, 9.6, "cartulina", "-x", .07, "letra_azul", chueco=2)
     reloj("reloj_comedor", 22.4, 2.35, z1, "-z")
-    lampara("com_0", 23.7, H, 10.2, "x", "bien")
+    lampara("com_0", 23.0, H, 10.2, "x", "bien")
+    ventilador("com", 25.0, H, 10.2, .5)
+    apagador("comedor", x0, 1.25, 11.10, "x", ventila=True)
     calca("com_h", "humedad", (x0, 2.2, 11.5), .9, 1.0, "x")
 
 
@@ -1546,6 +2205,7 @@ def sentencias():
     silla("sen_silla", 23.0, 9.75, "gris", 0)
     empty("video_sancion", (24.0, .9, z1 - .3))
     lampara("sent_0", 23.6, H, 10.2, "x", "bien", .6)
+    apagador("sentencias", x0, 1.25, 11.14, "x")
     calca("sen_h", "humedad", (x0, 1.9, 11.4), 1.0, 1.4, "x")
     calca("sen_m", "mugre", (22.2, 2.0, z1), 1.4, 1.4, "-z")
     recorrer(D_CLAVE)
@@ -1558,7 +2218,7 @@ if __name__ == "__main__":
     for nombre in [a for a in args if a in ZONAS] or list(ZONAS):
         nbp.reset()
         ZONAS[nombre]()
-        nbp.merge_static()
+        nbp.merge_static(CUARTOS.get(nombre))
         mallas = [o for o in nbp.bpy.data.objects if o.type == "MESH"]
         print(f"[nbp] kinder_{nombre}: {len(mallas)} mallas, ~{sum(len(p.vertices) - 2 for o in mallas for p in o.data.polygons)} triángulos")
         nbp.export_fbx(nbp.UNITY_MODELS, f"kinder_{nombre}")

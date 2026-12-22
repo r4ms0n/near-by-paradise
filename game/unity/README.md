@@ -43,12 +43,12 @@ Diseño y reglas de contenido: [docs/juego-fase2.md](../../docs/juego-fase2.md).
 | **Timbre** | La campana está en el pasillo techado; el botón, en dirección | Suena sola según el horario, corta y con un aviso de qué toca. Tocar el botón fuera de horario es travesura (se reporta a los testigos) |
 | **Baños públicos** | Atrás de administración, con las puertas hacia la barda. Niños, niñas y maestras: cubículos, inodoros, lavabos con espejo, papel, basurero | Abrir cubículos, jalar la palanca, abrir la llave y todo lo del papel (ver abajo) |
 | **Salones (3)** | Mesas y sillas de niños, pizarrón, escritorio, juguetero, TV, abecedario | Bloques, pelotas y crayones con física; TV con MP4 |
-| **Alberca techada** | Alberca infantil de 60 cm con escalones, carriles, gradas, regaderas, silla de la maestra, botón de pánico | Abrir las regaderas, flotadores y pelota de playa. El botón de pánico llega en F2.4 |
+| **Alberca techada** | De 1.05 m a 2.50 m de hondo, con rampa, escalones, escalerilla, trampolín, gradas, regaderas, clóset de trajes y toallero | Nadar, bucear, clavado y bombita (solo en lo hondo y con traje); abrir las regaderas; las pelotas y flotadores flotan. El botón de pánico llega en F2.4 |
 | **Dirección** | Escritorio de la directora, librero, archivero | La queja y la clave llegan en F2.3 |
 | **Sala audiovisual** | TV grande y sillas | Ver el MP4 en la TV y a pantalla completa |
 | **Explanada** | Templete con asta y bandera, cancha pintada, porterías y puntos de formación por grupo | Honores y recreo |
 | **Comedor de maestros** | Junto a la sala audiovisual: mesa, cocineta, refrigerador, cafetera | La rutina de las 11 llega en J3 |
-| **Vestidores** | Dos en la alberca, siempre vacíos | Entrar |
+| **Vestidores** | Tres en la alberca: niñas, niños y maestras | En el de maestras, cambiarse y verse en el espejo |
 | **Cuarto de las sentencias** | Edificio aparte, atrás de los salones y escondido por un seto alto; cerrado con clave | «Solo dirección tiene la clave» (F2.3) |
 | **Intendencia** | Anaquel y cubeta | Para el minijuego de limpieza (F2.3) |
 | **Biblioteca** | La rebanada completa, con Ivette | Todo lo de abajo |
@@ -63,14 +63,25 @@ Diseño y reglas de contenido: [docs/juego-fase2.md](../../docs/juego-fase2.md).
 | **Ensuciar** | Solo en un baño, con dos botones: amarillo o café (este con pegotes de caricatura). Lo que pasa no se muestra: la pantalla se oscurece un momento. |
 | **Aventarlo** | No rebota. Seco, cae; mojado o sucio, se pega a la pared, se escurre y, si está sucio, deja rastro. |
 | **Embarrar** | Deja un camino que sigue la mano durante 2.6 s (mueve la vista para llevarlo). Sirve en paredes, pizarrón, bancas, lavabo, borde de la taza, puertas y manijas. Se quita tallando tres veces. |
-| **Botón «Travesura»** | Tres opciones: pedo, amarillo o café. Lo amarillo y lo café se pueden dejar en cualquier lugar **donde no haya niños** en ese momento; no se muestra cómo pasa. |
+| **Botón «Travesura»** | Cuatro opciones: pedo, amarillo, café (pedazos sueltos) o toalla sanitaria. Lo amarillo y lo café se pueden dejar en cualquier lugar **donde no haya niños** en ese momento; no se muestra cómo pasa. |
 | **Papel del bolso** | Junto a lo que quedó en el piso: recoge y embarra sin acabarse hasta que se termine lo del piso (cinco cargas, unos 15 m de rastro). |
 | **Que te descubran** | [`Ocupacion.cs`](Assets/Scripts/Sistema/Ocupacion.cs) dice quién está en cada espacio según la hora. Si llega gente antes que la intendenta, lo encuentran ([`Vigilancia.cs`](Assets/Scripts/Travesuras/Vigilancia.cs)) y casi siempre saben quién fue: queja en dirección. |
 | **Directora** | Está en su escritorio de 7:30 a 14:00. Te regaña con una frase según lo que hiciste y te manda a limpiar. |
 | **Mano** | [`ManoMaestra.cs`](Assets/Scripts/Jugador/ManoMaestra.cs): un gesto por acción (jalar la palanca, teclear, abrir, presionar, girar, desenrollar, cortar, embarrar, lanzar…). |
+| **Fuera de cuadro** | [`Disimulo.cs`](Assets/Scripts/Jugador/Disimulo.cs): en vez de pantalla negra, la cámara voltea a vigilar y se entiende por el sonido. |
+| **Prendas** | [`Prenda.cs`](Assets/Scripts/Travesuras/Prenda.cs): trajes de maestra, toallas y un suéter olvidado se toman, se ensucian, embarran y se dejan donde sea. Son anónimas: solo hay culpable si alguien la vio. Los trajes de los niños no se tocan. |
+| **Quedar sucia** | Después de una travesura la maestra queda sucia hasta usar una toalla (que se mancha) o la regadera. |
 | **Intendenta** | Personaje ficticio. Limpia **solo a las 12:00 y a las 16:00**, de lunes a viernes: sale de su cuarto, pasa por los baños y luego por donde haya otra cochinada en el kinder. Hace cara de asco y limpia. Si te ve tirándolo, te toca a ti. Lo que dejas sigue ahí hasta su turno, aunque te alejes. |
 | **Ivette** | Camina hasta donde está la cochinada y ahí hace la cara. Si tardaste en el baño y dejaste algo, va a ver. Ella no limpia: te manda a ti. |
 | **Voces** | [`Frases.cs`](Assets/Scripts/Personajes/Frases.cs) y el [guion para grabarlas](../../docs/juego-guion-voces.md). Se oyen a 10 m o menos; con grabación no sale subtítulo. |
+
+**Luz por cuarto.** Cada cuarto tiene su apagador (luz y, si hay, ventilador). La luz va horneada, así que Blender exporta aparte las piezas de cada cuarto (`static_<material>__<cuarto>`, ver `CUARTOS` en `kinder.py`) y [`Apagador.cs`](Assets/Scripts/Interaccion/Apagador.cs) las oscurece: de día queda la claridad de la ventana.
+
+**DVD.** Cada TV tiene su reproductor ([`ReproductorDvd.cs`](Assets/Scripts/Interaccion/ReproductorDvd.cs)). Los discos son los MP4 de `StreamingAssets/videos`.
+
+**Espejo.** [`Espejo.cs`](Assets/Scripts/Mundo/Espejo.cs) dibuja el cuarto con una segunda cámara, solo cuando la maestra está enfrente. Su cuerpo completo (`maestra.fbx` y `maestra_traje.fbx`) está en una capa que solo ve el espejo.
+
+**Agua.** [`Chorro.cs`](Assets/Scripts/Mundo/Chorro.cs): chorro que se adelgaza y salpica en las llaves; hilos, gotas y charquito en las regaderas.
 
 **Carga por zonas.** Cada edificio es una escena aparte que se carga al acercarse (7 m) y se descarga al alejarse (11 m). El patio siempre está cargado y trae los muros, techos y puertas de los edificios, así que nunca se ve un hueco. En el OPPO cada zona carga en 70–180 ms sin tirones.
 
@@ -89,7 +100,7 @@ Diseño y reglas de contenido: [docs/juego-fase2.md](../../docs/juego-fase2.md).
 
 Sábado y domingo no hay clases ni timbre.
 
-**Sonido ambiental.** En dos capas con fundido: la del lugar (pájaros, grillos, goteo, eco, tic-tac) y la de la gente que haya en ese espacio a esa hora: maestros con niños, solo niños (más ruido, risas y gritos), solo maestros o nadie. También hay pasos según el piso, puertas y timbre. **Se generan por código** ([`Sonidos.cs`](Assets/Scripts/Sistema/Sonidos.cs)), sin archivos ni licencias, salvo la descarga del inodoro, que es una grabación CC0. Son provisionales: se pueden cambiar por grabaciones CC0.
+**Sonido ambiental.** En dos capas con fundido: la del lugar (pájaros, grillos, goteo, eco, tic-tac) y la de la gente que haya en ese espacio a esa hora: maestros con niños, solo niños (más ruido, risas y gritos), solo maestros o nadie. También hay pasos según el piso, puertas y timbre. **Se generan por código** ([`Sonidos.cs`](Assets/Scripts/Sistema/Sonidos.cs)), sin archivos ni licencias, salvo la descarga del inodoro, que es una grabación CC0. Se cambian por grabaciones CC0 con `nbp.sh sonidos` ([lista y enlaces](../../docs/juego-sonidos.md)).
 
 **Rendimiento.**
 - Pasto por instancias solo cerca de la maestra y dentro de la vista. Densidad según el nivel: Bajo sin hojitas, Medio 260 por parche a 14 m, Alto 600 a 24 m.
@@ -145,6 +156,7 @@ python3 game/blender/build_all.py   # exporta modelos (GLB para la web, FBX para
 game/unity/nbp.sh escena             # arma el kinder: escena principal y una escena por zona
 game/unity/nbp.sh escena banos       # rehace solo esa zona (varias: banos,salones; solo la principal: patio)
 game/unity/nbp.sh voces              # convierte las grabaciones de Assets/Audio/Voces/fuente
+game/unity/nbp.sh sonidos            # corta las grabaciones de Assets/Audio/Cuerpo/fuente
 game/unity/nbp.sh puertas            # abre todas las puertas en la Mac y avisa si alguna choca
 game/unity/nbp.sh test               # pruebas de Unity
 game/unity/nbp.sh all                # compila, instala y abre en el teléfono
@@ -170,6 +182,9 @@ game/unity/nbp.sh prueba travesura --es nbpSens 2
 | `cuerpo` | Pedo en la biblioteca, no se puede con niños, papel del bolso, queja, regaño y limpieza a las 12. |
 | `embarrar` | Lavabo, pizarrón, banca, manija y pared; y limpiarlo. |
 | `intendenta`, `asco` | El turno de las 12 completo; Ivette ante una cochinada en el baño y en la sala. |
+| `alberca` | Traje, vestidor, espejo, clavado, bombita, buceo, traje sucio abandonado y toalla. |
+| `apagadores` | Luz y ventilador de un salón, de día y de noche, y su DVD. |
+| `toalla` | Toalla sanitaria, bote del patio, regadera, lavabo y suéter olvidado. |
 | `muebles` | Cubículo, lavabo, inodoro, timbre fuera de horario, columpio, sube y baja, puerta de salón y puerta con clave. |
 | `correcciones` | Puerta, inodoro y papel del baño de la biblioteca, dos pelotazos con su disculpa, dos minutos sin travesuras (Ivette no se mueve) y su reacción al timbre y al grifo. |
 | `dianoche` | Un día completo en 48 s: hora, periodo, altura del sol, luz, faroles, ambiente y timbres. |
@@ -212,14 +227,13 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 **Pendientes conocidos:**
 - Los personajes son provisionales, en espera de los realistas (MPFB2 + Mixamo).
 - La computadora de la biblioteca ya tiene su pantalla de búsqueda, pero todavía no se usa: necesita el catálogo.
-- Los sonidos son sintéticos. Se pueden cambiar por grabaciones CC0, pero descargarlas requiere el permiso del usuario.
 - Al arrancar hay ~3 s con la imagen congelada (carga, precalentado y pasto). Conviene una pantalla de carga.
 - Un tirón de ~180 ms la primera vez que aparece «…» en un aviso: la fuente dinámica agrega la letra.
 - Las zonas se reinician al descargarse: si dejas el grifo de la biblioteca abierto y te vas lejos, al volver está cerrado.
 - No hay oclusión precalculada. La carga por zonas y la distancia de dibujo de 100 m bastan para 30 fps.
-- Los espejos no reflejan de verdad: son una superficie clara.
+- Los espejos de los baños no reflejan: solo el del vestidor de maestras.
 
-## Pruebas de Unity (114)
+## Pruebas de Unity (132)
 
 | Archivo | Qué prueba |
 |---|---|
@@ -231,4 +245,5 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 | [`PapelTests.cs`](Assets/Tests/EditMode/PapelTests.cs) | La tira mide lo desenrollado y no atraviesa el piso; el horario de limpieza, incluido el fin de semana; cuándo sospecha Ivette y cuándo se tapa la taza. |
 | [`RutasTests.cs`](Assets/Tests/EditMode/RutasTests.cs) | Los personajes rodean los muebles sin atravesarlos. |
 | [`FrasesTests.cs`](Assets/Tests/EditMode/FrasesTests.cs) | Las frases rotan sin repetirse y el guion las trae todas. |
+| [`AlbercaYRopaTests.cs`](Assets/Tests/EditMode/AlbercaYRopaTests.cs) | Profundidad y clavados, penumbra, discos, prendas anónimas, agua, y que los pasos y los sonidos del cuerpo salgan como deben. |
 | [`AmbienteTests.cs`](Assets/Tests/EditMode/AmbienteTests.cs) | El sonido de cada lugar, quién está en cada espacio según la hora, las quejas, y qué piso es según el nombre del colisionador (pasos). |

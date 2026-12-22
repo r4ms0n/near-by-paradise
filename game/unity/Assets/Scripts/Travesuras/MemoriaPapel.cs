@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Nbp
 {
-    public enum EstadoPapel { Limpio, Pipi, Popo }
+    public enum EstadoPapel { Limpio, Pipi, Popo, Rojo }
 
     /// <summary>Un pedazo de papel que alguien sacó.</summary>
     public class RegistroPapel
@@ -16,6 +16,8 @@ namespace Nbp
         public PedazoPapel pedazo;
         public EstadoPapel estado;
         public bool mojado, enPiso;
+        /// No es papel: es la toalla sanitaria usada de la maestra.
+        public bool toalla;
         /// Hora absoluta del juego (días × 24 + hora) en que quedó ahí.
         public float cuando;
         public bool Sucio => estado != EstadoPapel.Limpio;

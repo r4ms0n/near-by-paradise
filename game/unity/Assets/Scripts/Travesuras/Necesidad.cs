@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Nbp
 {
     /// <summary>
-    /// Lo amarillo o lo café que dejó la maestra: un charquito o un montoncito de caricatura. Solo se ve la evidencia, nunca cómo pasó.
+    /// Lo amarillo o lo café que dejó la maestra: un charquito o unos pedazos sueltos. Solo se ve la evidencia, nunca cómo pasó.
     /// Lo limpia ella tallando, o la intendenta en su turno si nadie lo encuentra antes.
     /// </summary>
     public class Necesidad : Interactuable, IEvidencia
@@ -39,7 +39,7 @@ namespace Nbp
             n.materiales = materiales;
             n.Zona = GestorZonas.I != null ? GestorZonas.I.ZonaEn(punto) : "";
             n.malla = new Mesh { name = "necesidad" };
-            if (estado == EstadoPapel.Popo) Espiral(n.malla); else Charquito(n.malla);
+            if (estado == EstadoPapel.Popo) Pedazos(n.malla, Random.Range(1, 1 << 20)); else Charquito(n.malla);
             go.GetComponent<MeshFilter>().sharedMesh = n.malla;
             var r = go.GetComponent<MeshRenderer>();
             r.sharedMaterial = estado == EstadoPapel.Popo ? materiales.trozo : materiales.charquito;
@@ -53,29 +53,38 @@ namespace Nbp
             return n;
         }
 
-        /// Montoncito en espiral, terminado en punta.
-        static void Espiral(Mesh m)
+        /// Pedazos sueltos e irregulares, unos junto a otros: nada de espiral. Cada vez salen distintos.
+        static void Pedazos(Mesh m, int semilla)
         {
-            const int pasos = 64, vueltas = 10;
-            var v = new List<Vector3>(); var nor = new List<Vector3>(); var t = new List<int>();
-            for (int i = 0; i <= pasos; i++)
+            const int anillos = 8, gajos = 10;
+            var azar = new System.Random(semilla);
+            float R(float a, float b) => a + (float)azar.NextDouble() * (b - a);
+            var v = new List<Vector3>(); var t = new List<int>();
+            int cuantos = azar.Next(6, 10);
+            for (int k = 0; k < cuantos; k++)
             {
-                float u = i / (float)pasos, a = u * Mathf.PI * 2f * 3.1f, radio = Mathf.Lerp(0.072f, 0.004f, Mathf.Pow(u, 0.85f)), grueso = Mathf.Lerp(0.034f, 0.004f, u * u);
-                var c = new Vector3(Mathf.Cos(a) * radio, 0.022f + u * 0.115f, Mathf.Sin(a) * radio);
-                var fuera = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
-                for (int k = 0; k < vueltas; k++)
-                {
-                    float b = k / (float)vueltas * Mathf.PI * 2f;
-                    var d = fuera * Mathf.Cos(b) + Vector3.up * Mathf.Sin(b);
-                    var p = c + d * grueso;
-                    v.Add(new Vector3(p.x, Mathf.Max(0, p.y), p.z));
-                    nor.Add(d);
-                    if (i == pasos) continue;
-                    int q = i * vueltas + k, r = i * vueltas + (k + 1) % vueltas;
-                    t.AddRange(new[] { q, r, q + vueltas, r, r + vueltas, q + vueltas });
-                }
+                // los primeros son los grandes y quedan al centro; los demás, migajas regadas alrededor
+                float grande = k < 3 ? R(0.026f, 0.036f) : R(0.010f, 0.020f), largo = R(1.0f, 1.9f), lejos = k < 3 ? 0.045f : R(0.05f, 0.13f), a = k * 2.4f + R(-0.5f, 0.5f);
+                var centro = new Vector3(Mathf.Cos(a) * lejos, grande * 0.72f, Mathf.Sin(a) * lejos);
+                var giro = Quaternion.Euler(R(-14f, 14f), R(0f, 360f), 0);
+                float f1 = R(0f, 6f), f2 = R(0f, 6f), f3 = R(0f, 6f);
+                int b = v.Count;
+                for (int i = 0; i <= anillos; i++)
+                    for (int g = 0; g < gajos; g++)
+                    {
+                        float la = Mathf.PI * i / anillos, lo = Mathf.PI * 2f * g / gajos;
+                        var d = new Vector3(Mathf.Sin(la) * Mathf.Cos(lo), Mathf.Sin(la) * Mathf.Sin(lo), Mathf.Cos(la));
+                        // bultos y hendiduras, con las puntas chatas
+                        float bulto = 1f + 0.17f * Mathf.Sin(d.x * 5f + f1) * Mathf.Cos(d.z * 4f + f2) + 0.10f * Mathf.Sin(d.y * 9f + d.z * 6f + f3);
+                        var p = centro + giro * Vector3.Scale(d * (grande * bulto), new Vector3(1f, 0.85f, largo));
+                        v.Add(new Vector3(p.x, Mathf.Max(0f, p.y), p.z));
+                        if (i == anillos) continue;
+                        int q = b + i * gajos + g, r = b + i * gajos + (g + 1) % gajos;
+                        t.AddRange(new[] { q, q + gajos, r, r, q + gajos, r + gajos });
+                    }
             }
-            m.SetVertices(v); m.SetNormals(nor); m.SetTriangles(t, 0);
+            m.SetVertices(v); m.SetTriangles(t, 0);
+            m.RecalculateNormals();
             m.RecalculateBounds();
         }
 
