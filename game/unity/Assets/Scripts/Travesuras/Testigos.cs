@@ -2,6 +2,8 @@ using UnityEngine;
 
 namespace Nbp
 {
+    public enum TipoTravesura { Otra, Agua, Papel }
+
     /// <summary>Una travesura en un punto del mundo: qué tanto ruido hace y qué tan fácil es verla.</summary>
     public struct EventoTravesura
     {
@@ -11,6 +13,9 @@ namespace Nbp
         public float ruido;
         /// 0 = no se nota, 1 = imposible de no ver.
         public float visibilidad;
+        public TipoTravesura tipo;
+        /// Da asco (papel manchado, inodoro tapado).
+        public bool sucio;
     }
 
     /// <summary>Lo que un personaje puede notar: sus ojos, hacia dónde mira y qué tan lejos ve y oye.</summary>

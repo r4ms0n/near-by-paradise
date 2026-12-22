@@ -30,6 +30,7 @@ namespace Nbp
         {
             foreach (var t in FindObjectsByType<Testigo>())
             {
+                if (!t.enabled) continue;           // la intendenta fuera de su turno
                 var r = Evaluar(t, e);
                 if (r != Deteccion.Nada) t.Reaccionar(r, e);
             }

@@ -51,6 +51,8 @@ namespace Nbp
 
         public override string Accion => Video != null && Video.isPlaying ? "Ver en grande" : "Prender la TV";
 
+        public override Gesto Gesto => Gesto.Presionar;
+
         public override void Usar(Manos manos)
         {
             if (!Video.isPlaying) Video.Play();

@@ -16,13 +16,17 @@ namespace Nbp
         public ControladorPrimeraPersona controlador;
 
         RectTransform raiz, baseJoystick, puntaJoystick, joystickGuia;
-        Button botonAccion, botonLanzar;
-        Text textoAccion, textoAviso, textoObjetivo, textoEstrellas, textoReloj, textoLugar;
+        Button botonAccion, botonLanzar, botonExtra, botonExtra2;
+        Text textoAccion, textoExtra, textoExtra2, textoAviso, textoObjetivo, textoEstrellas, textoReloj, textoLugar;
         GameObject panelAviso, panelObjetivo, panelVideo;
         RawImage imagenVideo;
         Text textoPausa;
         Television tvActual;
         float avisoHasta, lugarHasta;
+        static readonly Color Amarillo = Graficos.Hex("#D9A81E");
+        Image negro;
+        Text textoNegro, subtitulo;
+        float subtituloHasta;
         GameObject panelLugar;
 
         void Awake()
@@ -39,6 +43,8 @@ namespace Nbp
         bool SobreBoton(Vector2 p) =>
             (botonAccion.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonAccion.transform, p)) ||
             (botonLanzar.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonLanzar.transform, p)) ||
+            (botonExtra.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonExtra.transform, p)) ||
+            (botonExtra2.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)botonExtra2.transform, p)) ||
             panelVideo.activeSelf;
 
         void Update()
@@ -47,7 +53,13 @@ namespace Nbp
             var accion = panelVideo.activeSelf ? null : manos.TextoAccion;
             botonAccion.gameObject.SetActive(accion != null);
             if (accion != null) textoAccion.text = accion;
-            botonLanzar.gameObject.SetActive(!panelVideo.activeSelf && manos.Cargando != null);
+            botonLanzar.gameObject.SetActive(!panelVideo.activeSelf && manos.Cargando != null && !manos.Embarrando);
+            var extra = panelVideo.activeSelf || negro.enabled ? null : manos.TextoAccion2;
+            botonExtra.gameObject.SetActive(extra != null);
+            if (extra != null) { textoExtra.text = extra; botonExtra.image.color = extra == Manos.Amarillo ? Amarillo : Graficos.Cielo; }
+            var extra2 = panelVideo.activeSelf || negro.enabled ? null : manos.TextoAccion3;
+            botonExtra2.gameObject.SetActive(extra2 != null);
+            if (extra2 != null) textoExtra2.text = extra2;
 
             // joystick: aparece donde se pone el dedo
             var e = Entrada.I;
@@ -63,6 +75,7 @@ namespace Nbp
             }
 
             panelAviso.SetActive(Time.time < avisoHasta);
+            subtitulo.enabled = Time.time < subtituloHasta && !panelVideo.activeSelf;
             var pendiente = Consecuencias.Pendiente;
             panelObjetivo.SetActive(pendiente != null);
             if (pendiente != null) textoObjetivo.text = "Consecuencia: " + pendiente;
@@ -78,6 +91,36 @@ namespace Nbp
             textoAviso.text = texto;
             avisoHasta = Time.time + segundos;
             Debug.Log($"[NBP] aviso: {texto}");
+        }
+
+        /// Lo que dice un personaje: letra blanca chica en la parte de abajo, sin caja.
+        public void Subtitulo(string quien, string texto, float segundos)
+        {
+            subtitulo.text = $"{quien}: {texto}";
+            subtituloHasta = Time.time + segundos;
+        }
+
+        /// La pantalla se oscurece un momento, pasa algo que no se muestra y vuelve a aclararse.
+        public void Fundido(System.Action enLoOscuro, string texto)
+        {
+            if (!negro.enabled) StartCoroutine(Fundir(enLoOscuro, texto));
+        }
+
+        System.Collections.IEnumerator Fundir(System.Action enLoOscuro, string texto)
+        {
+            negro.enabled = textoNegro.enabled = true;
+            textoNegro.text = texto;
+            bool hecho = false;
+            for (float t = 0; t < 1.5f; t += Time.deltaTime)
+            {
+                float a = Mathf.Clamp01(Mathf.Min(t / 0.35f, (1.5f - t) / 0.35f));
+                negro.color = new Color(0, 0, 0, a);
+                textoNegro.color = new Color(1, 1, 1, a);
+                if (!hecho && t > 0.7f) { hecho = true; enLoOscuro?.Invoke(); }
+                yield return null;
+            }
+            if (!hecho) enLoOscuro?.Invoke();
+            negro.enabled = textoNegro.enabled = false;
         }
 
         /// Nombre del lugar al entrar (por ejemplo «Baño de niñas»).
@@ -135,6 +178,27 @@ namespace Nbp
             botonLanzar = Boton("Lanzar", raiz, new Vector2(1, 0), new Vector2(-470, 170), new Vector2(180, 180), Graficos.Fresa, out var tl, 34);
             tl.text = "Lanzar";
             botonLanzar.onClick.AddListener(() => manos.Lanzar());
+
+            botonExtra = Boton("Extra", raiz, new Vector2(1, 0), new Vector2(-440, 400), new Vector2(180, 180), Graficos.Cielo, out textoExtra, 32);
+            botonExtra.onClick.AddListener(() => manos.Accion2());
+            botonExtra.gameObject.SetActive(false);
+            botonExtra2 = Boton("Extra2", raiz, new Vector2(1, 0), new Vector2(-230, 500), new Vector2(180, 180), Graficos.Hex("#7A4A21"), out textoExtra2, 32);
+            botonExtra2.onClick.AddListener(() => manos.Accion3());
+            botonExtra2.gameObject.SetActive(false);
+
+            // subtítulos: sin fondo; un contorno oscuro delgado los hace legibles sobre paredes claras
+            subtitulo = Texto(raiz, 30, Color.white);
+            Centrar(subtitulo.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 78), new Vector2(1080, 100));
+            subtitulo.alignment = TextAnchor.LowerCenter;
+            var contorno = subtitulo.gameObject.AddComponent<Outline>();
+            contorno.effectColor = new Color(0, 0, 0, 0.85f);
+            contorno.effectDistance = new Vector2(1.6f, -1.6f);
+            subtitulo.enabled = false;
+
+            negro = Imagen("Negro", transform, null, Color.clear);
+            Graficos.Llenar(negro.rectTransform);
+            textoNegro = Texto(negro.transform, 54, Color.white);
+            negro.enabled = textoNegro.enabled = false;
 
             panelAviso = Panel("Aviso", raiz, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(1100, 110), new Color(0.17f, 0.18f, 0.26f, 0.88f), out textoAviso, 36, Color.white).gameObject;
             panelObjetivo = Panel("Objetivo", raiz, new Vector2(0, 1), new Vector2(380, -170), new Vector2(700, 120), Graficos.Crema, out textoObjetivo, 32, Graficos.Tinta).gameObject;

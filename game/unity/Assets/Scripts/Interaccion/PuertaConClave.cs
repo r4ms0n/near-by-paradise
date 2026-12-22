@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace Nbp
 {
     /// <summary>
@@ -9,13 +11,18 @@ namespace Nbp
         public bool cerrada = true;
         public string mensaje = "Cerrada con clave. Solo dirección tiene la clave.";
 
-        public override string Accion => cerrada ? "Puerta con clave" : base.Accion;
+        [Tooltip("Teclado junto a la puerta")]
+        public Transform teclado;
+
+        public override Gesto Gesto => cerrada ? Gesto.Teclear : base.Gesto;
+        public override Vector3? PuntoGesto => cerrada && teclado != null ? teclado.position : null;
+        public override string Accion => cerrada ? "Teclear la clave" : base.Accion;
 
         public override void Usar(Manos manos)
         {
             if (!cerrada) { base.Usar(manos); return; }
             Hud.I?.Aviso(mensaje);
-            UnityEngine.Debug.Log($"[NBP] mueble: {name} cerrada con clave");
+            Debug.Log($"[NBP] mueble: {name} cerrada con clave");
         }
     }
 }

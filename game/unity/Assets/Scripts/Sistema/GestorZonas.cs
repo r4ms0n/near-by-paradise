@@ -95,6 +95,13 @@ namespace Nbp
             }
         }
 
+        /// Edificio donde cae un punto; vacío si es afuera.
+        public string ZonaEn(Vector3 p)
+        {
+            foreach (var z in zonas) if (z.rect.Distancia(new Vector2(p.x, p.z)) <= 0.001f) return z.id;
+            return "";
+        }
+
         public bool Cargada(string id) => zonas.Any(z => z.id == id && z.cargada && !z.ocupada);
 
         IEnumerator Cargar(Zona z)

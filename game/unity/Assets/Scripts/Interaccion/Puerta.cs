@@ -20,6 +20,8 @@ namespace Nbp
 
         public override string Accion => Abierta ? $"Cerrar {nombre}" : $"Abrir {nombre}";
 
+        public override Gesto Gesto => Gesto.AbrirPuerta;
+
         public override void Usar(Manos manos)
         {
             Abierta = !Abierta;

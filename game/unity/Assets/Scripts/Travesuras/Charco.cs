@@ -39,6 +39,8 @@ namespace Nbp
         public override bool Disponible => Existe;
         public override string Accion => "Limpiar el charco";
 
+        public override Gesto Gesto => Gesto.Frotar;
+
         public override void Usar(Manos manos)
         {
             tamano = Mathf.Max(0f, tamano - 0.34f);
@@ -46,7 +48,7 @@ namespace Nbp
             if (Existe) { Hud.I.Aviso("Sigue limpiando…"); return; }
             tamano = 0;
             Actualizar();
-            if (Consecuencias.Cumplir()) Ivette.I?.Decir("¡Gracias, maestra! Así sí da gusto.");
+            if (Consecuencias.Cumplir(Consecuencias.Charco)) Ivette.I?.Decir("ivette-charco");
             else
             {
                 Consecuencias.GanarEstrella();

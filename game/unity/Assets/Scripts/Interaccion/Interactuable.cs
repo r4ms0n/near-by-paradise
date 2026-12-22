@@ -9,5 +9,14 @@ namespace Nbp
         public abstract string Accion { get; }
         public virtual bool Disponible => true;
         public abstract void Usar(Manos manos);
+
+        /// Qué hace la mano al usarlo y dónde toca (sin punto = donde apunta la mira).
+        public virtual Gesto Gesto => Gesto.Empujar;
+        public virtual Vector3? PuntoGesto => null;
+
+        /// Segunda opción (botón chico), por ejemplo «Cortar» en el papel. null = no hay.
+        public virtual string Accion2 => null;
+        public virtual Gesto Gesto2 => Gesto.Tomar;
+        public virtual void Usar2(Manos manos) { }
     }
 }

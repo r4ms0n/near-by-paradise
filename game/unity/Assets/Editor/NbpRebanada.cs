@@ -34,7 +34,9 @@ namespace Nbp.EditorTools
             cap.center = new Vector3(0, 0.85f, 0); cap.height = 1.7f; cap.radius = 0.3f;
             rosi.AddComponent<Testigo>();
             var r0 = rosi.AddComponent<Ivette>();
+            rosi.AddComponent<DisculpaIvette>();
             r0.ruta = Enumerable.Range(0, 6).Select(i => T($"ruta_rosi_{i}")).ToArray();
+            r0.voces = NbpKinder.Voces("ivette");
             r0.jugador = null;   // se busca al arrancar: la maestra está en la escena principal
 
             // ---------------------------------------------------------- puertas (abren hacia su punto «_dentro»)
@@ -52,6 +54,12 @@ namespace Nbp.EditorTools
             var apuntar = grifoGo.AddComponent<BoxCollider>();   // más fácil de apuntar que la llave sola
             apuntar.center = new Vector3(0.12f, 0.1f, 0); apuntar.size = new Vector3(0.5f, 0.35f, 0.6f);
 
+            // el inodoro, el papel y el bote del baño de la biblioteca también se usan
+            NbpKinder.PapelDeZona("biblioteca", pasaLaIntendenta: false);
+            NbpKinder.Wc(T("inodoro_biblioteca_0"), grifo.materialAgua, "biblioteca");
+            NbpKinder.Papel(T("papel_biblioteca_0"), "biblioteca", Vector3.right, new Vector3(1f, 0, -0.1f), 1.5f);
+            NbpKinder.Bote(T("basura_biblioteca"), 0.125f, 0.38f);
+
             var tv = T("tv_pantalla").gameObject.AddComponent<Television>();
             tv.materialPantalla = Unlit("Pantalla TV");
 
@@ -68,7 +76,6 @@ namespace Nbp.EditorTools
             p = T("spawn_cojines").position;
             for (int i = 0; i < 3; i++)
                 Objeto($"Cojin_{i}", PrimitiveType.Cube, p + new Vector3(i * 0.6f, 0, 0), new Vector3(0.5f, 0.18f, 0.45f), colores[(i + 4) % 6], "el cojín", 0.4f, null);
-            Objeto("Cubeta", PrimitiveType.Cylinder, T("spawn_cubeta").position, new Vector3(0.34f, 0.18f, 0.34f), "#5BC17F", "la cubeta", 0.8f, null);
 
             return NbpKinder.GuardarZona(Escena);
         }

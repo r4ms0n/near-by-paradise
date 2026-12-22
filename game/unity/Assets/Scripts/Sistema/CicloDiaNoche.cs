@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 namespace Nbp
 {
     /// <summary>
-    /// Día y noche: el reloj del juego avanza (1 día = 24 minutos reales por defecto), el sol cruza el cielo,
+    /// Día y noche: el reloj del juego avanza (1 día = 48 minutos reales por defecto), el sol cruza el cielo,
     /// cambian el cielo y la luz ambiente, de noche se prenden los faroles y el timbre suena según el horario.
     /// Dentro de los edificios las lámparas siempre están prendidas.
     /// </summary>
@@ -15,7 +15,7 @@ namespace Nbp
         public Light sol;
         public Camera camara;
         [Tooltip("Minutos reales que dura un día del juego")]
-        public float minutosRealesPorDia = 24f;
+        public float minutosRealesPorDia = 48f;
         [Tooltip("Hora con la que empieza el juego (7.83 = 7:50, poco antes de que suene el timbre de entrada)")]
         public float horaInicial = 7.83f;
         [Tooltip("Cielo de foto (Skybox/Cubemap): se oscurece de noche y se pone naranja al atardecer")]
@@ -59,6 +59,7 @@ namespace Nbp
             {
                 TimbresAutomaticos++;
                 Timbre.I.Sonar(automatico: true);
+                Hud.I?.Aviso(HorarioEscolar.AvisoDeTimbre(Reloj.Hora));
             }
             var p = Reloj.Periodo;
             if (p != ultimoPeriodo)

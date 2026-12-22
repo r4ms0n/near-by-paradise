@@ -97,6 +97,15 @@ namespace Nbp.Tests
             Assert.IsFalse(HorarioEscolar.TimbreEntre(14f, 18f));
         }
 
+        [TestCase(8f, "empiezan las clases")]
+        [TestCase(10.5f, "receso")]
+        [TestCase(11f, "se acabó el receso")]
+        [TestCase(13f, "salida")]
+        public void ElTimbreDiceParaQueSuena(float hora, string esperado)
+        {
+            StringAssert.Contains(esperado, HorarioEscolar.AvisoDeTimbre(hora));
+        }
+
         [Test]
         public void ElTimbreNoSuenaElFinDeSemana()
         {

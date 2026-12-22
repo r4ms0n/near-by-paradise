@@ -44,6 +44,8 @@ namespace Nbp
 
         public override string Accion => Abierto ? $"Cerrar {nombre}" : $"Abrir {nombre}";
 
+        public override Gesto Gesto => Gesto.Girar;
+
         public override void Usar(Manos manos)
         {
             if (descompuesto)

@@ -61,6 +61,8 @@ namespace Nbp
 
         public override string Accion => Abierto ? "Cerrar el grifo" : "Abrir el grifo";
 
+        public override Gesto Gesto => Gesto.Girar;
+
         public override void Usar(Manos manos)
         {
             if (Abierto) Cerrar();
@@ -86,7 +88,7 @@ namespace Nbp
 
         EventoTravesura Evento() => new EventoTravesura
         {
-            nombre = "agua en el baño", posicion = salidaAgua.position, ruido = 0.6f, visibilidad = 0.9f,
+            tipo = TipoTravesura.Agua, nombre = "agua en el baño", posicion = salidaAgua.position, ruido = 0.6f, visibilidad = 0.9f,
         };
 
         void Update()

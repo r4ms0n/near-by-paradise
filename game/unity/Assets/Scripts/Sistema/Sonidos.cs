@@ -6,7 +6,7 @@ namespace Nbp
 {
     /// <summary>
     /// Sonidos generados por código (sin archivos ni licencias): agua, ambientes por zona, timbre, puertas,
-    /// descarga del inodoro y pasos. Son provisionales: se pueden cambiar por grabaciones CC0 sin tocar el resto.
+    /// papel, teclas y pasos. La descarga del inodoro es una grabación (Audio/Muebles). Son provisionales: se pueden cambiar por grabaciones CC0 sin tocar el resto.
     /// Cada sonido se genera la primera vez que se pide y se guarda.
     /// </summary>
     public static class Sonidos
@@ -56,10 +56,10 @@ namespace Nbp
             _ => Clip("silencio", () => Aire(6f, 0.1f, 19), true),
         };
 
-        /// Timbre eléctrico de escuela: un martillito que golpea la campana muy rápido durante 2.5 s.
-        public static AudioClip Timbre() => Clip("timbre", () =>
+        /// Timbre eléctrico de escuela: un martillito que golpea la campana muy rápido.
+        public static AudioClip Timbre(float segundos = 2.5f) => Clip($"timbre_{segundos:F1}", () =>
         {
-            int n = (int)(F * 2.8f);
+            int n = (int)(F * (segundos + 0.3f));
             var d = new float[n];
             float[] parciales = { 880f, 2290f, 3870f };
             float[] fase = new float[3];
@@ -67,7 +67,7 @@ namespace Nbp
             for (int i = 0; i < n; i++)
             {
                 float t = i / (float)F;
-                if (t < 2.5f && i % (F / 24) == 0) energia = 1f;   // 24 golpes por segundo
+                if (t < segundos && i % (F / 24) == 0) energia = 1f;   // 24 golpes por segundo
                 energia *= 0.9993f;
                 float s = 0;
                 for (int k = 0; k < 3; k++)
@@ -80,25 +80,88 @@ namespace Nbp
             return d;
         }, false);
 
-        /// Descarga del inodoro: el agua sube, gorgotea y se va.
-        public static AudioClip Descarga() => Clip("descarga", () =>
+        /// La palanca del tanque: dos golpes secos de metal.
+        public static AudioClip Palanca() => Clip("palanca", () =>
         {
-            int n = (int)(F * 2.6f);
-            var d = new float[n];
-            var azar = new System.Random(23);
-            float lp = 0, lp2 = 0;
-            for (int i = 0; i < n; i++)
+            var d = new float[(int)(F * 0.35f)];
+            GolpePalanca(d, new System.Random(22));
+            return d;
+        }, false);
+
+        static void GolpePalanca(float[] d, System.Random azar)
+        {
+            foreach (var (t0, nivel) in new[] { (0.01f, 0.5f), (0.17f, 0.35f) })
+                for (int i = 0, o = (int)(t0 * F); i < F / 8 && o + i < d.Length; i++)
+                {
+                    float t = i / (float)F;
+                    d[o + i] += nivel * (Mathf.Sin(t * 2 * Mathf.PI * 1750f) * Mathf.Exp(-t * 70f) * 0.5f
+                        + Mathf.Sin(t * 2 * Mathf.PI * 310f) * Mathf.Exp(-t * 45f) * 0.6f + (float)(azar.NextDouble() * 2 - 1) * Mathf.Exp(-t * 190f));
+                }
+        }
+
+        /// Papel que se desenrolla: el rollo golpetea en su eje mientras el papel roza.
+        public static AudioClip Desenrollar() => Clip("desenrollar", () =>
+        {
+            var d = new float[(int)(F * 0.45f)];
+            var azar = new System.Random(41);
+            float lp = 0;
+            for (int i = 0; i < d.Length; i++)
             {
-                float t = i / (float)F;
-                float env = Mathf.Clamp01(t / 0.15f) * Mathf.Clamp01((2.6f - t) / 1.4f);
-                float r = (float)(azar.NextDouble() * 2 - 1);
-                lp += (r - lp) * 0.25f;
-                lp2 += (lp - lp2) * 0.3f;
-                float gorgoteo = 0.6f + 0.4f * Mathf.Sin(t * 2 * Mathf.PI * (7f + 3f * Mathf.Sin(t * 3f)));
-                d[i] = lp2 * env * gorgoteo;
+                float t = i / (float)F, r = (float)(azar.NextDouble() * 2 - 1);
+                lp += (r - lp) * 0.35f;
+                float golpe = Mathf.Repeat(t, 0.062f);
+                d[i] = ((r - lp) * 0.22f + Mathf.Sin(golpe * 2 * Mathf.PI * 240f) * Mathf.Exp(-golpe * 160f) * 0.5f) * Mathf.Clamp01(t / 0.03f) * Mathf.Clamp01((0.45f - t) / 0.12f);
             }
             return d;
         }, false);
+
+        /// Papel que se rasga por la línea.
+        public static AudioClip Rasgar() => Clip("rasgar", () =>
+        {
+            var d = new float[(int)(F * 0.24f)];
+            var azar = new System.Random(42);
+            float lp = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)F, r = (float)(azar.NextDouble() * 2 - 1);
+                lp += (r - lp) * 0.2f;
+                d[i] = (r - lp) * (azar.NextDouble() < 0.35 ? 1f : 0.35f) * Mathf.Clamp01(t / 0.01f) * Mathf.Clamp01((0.24f - t) / 0.08f) * (0.5f + t * 2.5f);
+            }
+            return d;
+        }, false);
+
+        /// Algo cae al agua de la taza.
+        public static AudioClip Chapuzon() => Clip("chapuzon", () =>
+        {
+            var d = new float[(int)(F * 0.4f)];
+            var azar = new System.Random(43);
+            float lp = 0, fase = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)F;
+                lp += ((float)(azar.NextDouble() * 2 - 1) - lp) * 0.3f;
+                fase += (260f + 900f * t) / F;
+                d[i] = lp * Mathf.Exp(-t * 22f) + Mathf.Sin(fase * 2 * Mathf.PI) * Mathf.Exp(-Mathf.Abs(t - 0.09f) * 26f) * 0.4f;
+            }
+            return d;
+        }, false);
+
+        /// Tecla del teclado de clave, y el tono de clave equivocada.
+        public static AudioClip Tecla() => Clip("tecla", () => Tono(0.09f, 1240f, 1240f), false);
+        public static AudioClip ClaveMal() => Clip("clave_mal", () => Tono(0.42f, 330f, 260f), false);
+
+        static float[] Tono(float seg, float f0, float f1)
+        {
+            var d = new float[(int)(F * seg)];
+            float fase = 0;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)F;
+                fase += Mathf.Lerp(f0, f1, Mathf.Floor(t / seg * 2f)) / F;
+                d[i] = Mathf.Sin(fase * 2 * Mathf.PI) * Mathf.Clamp01(t / 0.005f) * Mathf.Clamp01((seg - t) / 0.02f);
+            }
+            return d;
+        }
 
         /// Bisagra y pestillo de una puerta.
         public static AudioClip Puerta() => Clip("puerta", () =>

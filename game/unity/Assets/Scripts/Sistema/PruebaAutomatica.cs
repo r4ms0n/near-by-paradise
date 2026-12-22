@@ -13,6 +13,8 @@ namespace Nbp
     ///   recorrido  visita cada zona del kinder (carga por zonas, fps por parada) y avisa cuándo tomar la captura
     ///   muebles    puertas, cubículos, lavabo, inodoro, papel y basura, timbre, columpio, sube y baja, puerta con clave
     ///   dianoche   un día completo en 48 s: hora, periodo, sol, faroles, ambiente y timbres
+    ///   correcciones   puerta y taza del baño de la biblioteca, pelotazos a Ivette y que no vaya al baño sin sospechar
+    ///   papel, intendenta, asco   desenrollar, cortar, ensuciar y tirar; el turno de las 12; Ivette ante una cochinada
     ///   travesura, tv, objetos   los de la biblioteca (primero camina hasta ella para que cargue)
     /// Todo se reporta en el log con la etiqueta [NBP] prueba.
     /// </summary>
@@ -39,6 +41,11 @@ namespace Nbp
                 case "travesura": yield return IrABiblioteca(); yield return Travesura(); break;
                 case "tv": yield return IrABiblioteca(); yield return Tv(); break;
                 case "objetos": yield return IrABiblioteca(); yield return Objetos(); break;
+                case "papel": yield return Papel(); break;
+                case "embarrar": yield return Embarrar(); break;
+                case "intendenta": yield return VerIntendenta(); break;
+                case "asco": yield return IrABiblioteca(); yield return AscoDeIvette(); break;
+                case "correcciones": yield return IrABiblioteca(); yield return Correcciones(); break;
                 case "ivette": yield return IrABiblioteca(); yield return VerIvette(); break;
                 default: Log("escenario desconocido"); break;
             }
@@ -118,32 +125,13 @@ namespace Nbp
             yield return new WaitForSeconds(0.5f);
             Log($"inodoro descargando: {inodoro.Descargando} · descargas {inodoro.Descargas}");
 
-            var papel = Buscar<Dispensador>("papel_ninas_0");
-            yield return Usar(papel);
-            yield return new WaitForSeconds(1.2f);
-            var pedazo = FindObjectsByType<Agarrable>().FirstOrDefault(a => a.nombre == "el papel");
-            Log($"papel sacado: {papel.Sacados} · en el piso: {pedazo != null}");
-            if (pedazo != null)
-            {
-                yield return Apuntar(pedazo.transform, a => a == pedazo);
-                Manos.Accion();
-                yield return new WaitForSeconds(0.6f);
-                Log($"cargando: {(Manos.Cargando ? Manos.Cargando.nombre : "nada")}");
-                // se suelta justo encima del bote
-                var bote = FindObjectsByType<Basurero>().First(b => b.name.Contains("ninas"));
-                Manos.Soltar();
-                pedazo.Cuerpo.position = bote.transform.position + Vector3.up * 0.45f;
-                pedazo.Cuerpo.linearVelocity = Vector3.zero;
-                yield return new WaitForSeconds(1.5f);
-                Log($"papel en la basura: {pedazo == null} · tirados {Basurero.TotalTirado}");
-            }
-
-            yield return IrA("patio");
+            yield return IrA("direccion");
             var timbre = Timbre.I;
-            yield return Usar(timbre);
+            yield return Usar(Buscar<BotonTimbre>("boton_timbre"));
             yield return new WaitForSeconds(0.5f);
             Log($"timbre sonando: {timbre.Sonando} · sonadas {timbre.Sonadas} · fuera de horario {timbre.FueraDeHorario}");
 
+            yield return IrA("patio");
             var columpio = FindObjectsByType<Columpio>().First();
             yield return Usar(columpio);
             float maximo = 0;
@@ -211,20 +199,23 @@ namespace Nbp
             if (Manos.Objetivo == cosa) Manos.Accion();
         }
 
-        IEnumerator Apuntar(Transform objetivo, System.Func<Agarrable, bool> listo, bool desdeAfuera = false)
+        IEnumerator Apuntar(Transform objetivo, System.Func<Agarrable, bool> listo, bool desdeAfuera = false, bool conCarga = false)
         {
             var col = objetivo.GetComponentInChildren<Collider>();
             var centro = col != null ? col.bounds.center : objetivo.position;
             var orden = Enumerable.Range(0, 12).Select(k => k * 30f).ToList();
             if (desdeAfuera) orden.Reverse();
-            foreach (float d in new[] { 1.0f, 0.75f, 1.4f })
+            foreach (float d in new[] { 1.0f, 0.75f, 0.6f, 1.4f, 0.5f })
             foreach (float ang in orden)
             {
                 var dir = Quaternion.Euler(0, ang, 0) * Vector3.forward;
                 var pie = new Vector3(centro.x, 0.05f, centro.z) + dir * d;
                 if (Physics.CheckCapsule(pie + Vector3.up * 0.4f, pie + Vector3.up * 1.5f, 0.3f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 Maestra.Teleportar(pie, centro);
+                // lo que trae en la mano viaja con ella
+                if (conCarga && Manos.Cargando) Manos.Cargando.Cuerpo.position = Manos.PuntoCarga;
                 yield return null;
+                if (conCarga && Manos.Cargando) Manos.Cargando.Cuerpo.position = Manos.PuntoCarga;
                 yield return null;
                 if (listo(Manos.ObjetivoAgarrable)) yield break;
             }
@@ -262,6 +253,312 @@ namespace Nbp
             Log($"acción frente al charco: «{Manos.TextoAccion}»");
             for (int i = 0; i < 4 && grifo.Charco.Existe; i++) { Manos.Accion(); yield return new WaitForSeconds(0.4f); }
             Log($"charco limpio: {!grifo.Charco.Existe} · estrellas {Consecuencias.Estrellas} · consecuencia «{Consecuencias.Pendiente}»");
+        }
+
+        /// J1: puerta del baño, descarga y papel de la biblioteca, pelotazos con disculpa, e Ivette quieta mientras no sospeche.
+        IEnumerator Correcciones()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;                  // que el grifo o el azar no se metan en la prueba
+            var iv = Ivette.I;
+            var puerta = Buscar<Puerta>("puerta_bano");
+            yield return Usar(puerta);
+            yield return new WaitForSeconds(1f);
+            Log($"puerta del baño abierta: {puerta.Abierta} · ángulo {puerta.Angulo:F0}°");
+            var wc = Buscar<Inodoro>("inodoro_biblioteca_0");
+            yield return Usar(wc);
+            yield return new WaitForSeconds(0.3f);
+            Log($"inodoro de la biblioteca descargando: {wc.Descargando}");
+
+            var pelota = FindObjectsByType<Agarrable>().First(a => a.nombre == "la pelota" && a.gameObject.scene.name == "Biblioteca");
+            for (int k = 1; k <= 2; k++)
+            {
+                var pecho = iv.transform.position + Vector3.up * 1.4f;
+                var pie = iv.transform.position - iv.transform.forward * 2.3f;      // ella mira hacia su -z
+                Maestra.Teleportar(new Vector3(pie.x, 0.05f, pie.z), pecho);
+                yield return new WaitForSeconds(0.2f);
+                // la pelota se pone frente a la mira y se toma como lo haría el jugador
+                pelota.Cuerpo.linearVelocity = Vector3.zero;
+                pelota.Cuerpo.position = Camera.main.transform.position + Camera.main.transform.forward * 0.9f;
+                for (int c = 0; c < 10 && Manos.ObjetivoAgarrable != pelota; c++) yield return null;
+                Manos.Accion();
+                yield return new WaitForSeconds(0.3f);
+                Log($"cargando: {(Manos.Cargando ? Manos.Cargando.nombre : "nada")}");
+                Manos.Lanzar();
+                yield return new WaitForSeconds(0.25f);
+                if (k == 2) Log("captura pelotazo");
+                yield return new WaitForSeconds(2.5f);
+                Log($"pelotazo {k}: golpes {iv.Golpes} · consecuencia «{Consecuencias.Pendiente}»");
+            }
+            var disculpa = iv.GetComponent<DisculpaIvette>();
+            yield return Usar(disculpa);
+            Log($"disculpa pedida · consecuencia pendiente «{Consecuencias.Pendiente}»");
+
+            // dos minutos de juego sin travesuras (acelerados): antes daba una ronda cada 50 a 95 s
+            Vector3 lugar = iv.transform.position;
+            float lejos = 0, fin = Time.time + 120f;
+            Time.timeScale = 6f;
+            while (Time.time < fin) { lejos = Mathf.Max(lejos, Vector3.Distance(lugar, iv.transform.position)); yield return null; }
+            Time.timeScale = 1f;
+            Log($"sin sospecha durante 120 s: se movió {lejos:F1} m del mostrador");
+
+            GestorTravesuras.I.sensibilidad = 2f;
+            Timbre.I.Tocar(new Vector3(13.8f, 1.15f, -11.1f));   // el botón de dirección, sin salir de la biblioteca
+            yield return new WaitForSeconds(3f);
+            Log($"timbre desde dirección: Ivette va al baño {iv.Ocupada}");
+            var grifo = Grifo.I;
+            if (puerta.Abierta) puerta.Usar(Manos);                 // con la puerta cerrada no lo ve: tiene que oírlo
+            yield return new WaitForSeconds(1f);
+            grifo.Usar(Manos);
+            float limite = Time.time + 40f;
+            while (!iv.Ocupada && Time.time < limite) yield return null;
+            Log($"grifo abierto: Ivette va a revisar {iv.Ocupada}");
+            while (iv.Ocupada && Time.time < limite + 40f) yield return null;
+            Log($"revisión terminada · grifo abierto {grifo.Abierto}");
+        }
+
+        /// Jala el rollo tantas veces, corta y se queda con el pedazo en la mano.
+        IEnumerator SacarPapel(RolloPapel rollo, int jalones)
+        {
+            for (int k = 0; k < jalones; k++)
+            {
+                if (k == 0) yield return Usar(rollo); else if (Manos.Objetivo == rollo) Manos.Accion();
+                yield return new WaitForSeconds(0.7f);
+            }
+        }
+
+        IEnumerator Echar(Component a)
+        {
+            yield return Apuntar(a.transform, _ => Manos.Receptor as Component == a, conCarga: true);
+            Log($"con papel frente a {a.name}: «{Manos.TextoAccion}»");
+            Manos.Accion();
+            yield return new WaitForSeconds(0.8f);
+        }
+
+        IEnumerator Papel()
+        {
+            CicloDiaNoche.I.PonerHora(9f);
+            yield return IrA("banos_ninas");
+            var rollo = Buscar<RolloPapel>("papel_ninas_0");
+            yield return SacarPapel(rollo, 6);
+            Log($"desenrollado {rollo.Fuera:F1} m · quedan {rollo.Metros:F1} m · regado {rollo.ALaVista} · segunda opción «{Manos.TextoAccion2}»");
+            Log("captura papel_regado");
+            yield return new WaitForSeconds(3f);
+            Manos.Accion2();
+            yield return new WaitForSeconds(0.9f);
+            Log($"cortado · en la mano: {(Manos.Cargando ? Manos.Cargando.nombre : "nada")} · opciones «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»");
+            Log("captura papel_en_la_mano");
+            yield return new WaitForSeconds(3f);
+            Log($"colores: «{Manos.TextoAccion2}» y «{Manos.TextoAccion3}»");
+            Manos.Accion3();
+            yield return new WaitForSeconds(2f);
+            var sucio = MemoriaPapel.Papeles.Count > 0 ? MemoriaPapel.Papeles[^1] : null;
+            if (sucio == null) { Log("FALLA: no hay papel en la mano"); yield break; }
+            Log($"ensuciado: {sucio.estado}");
+            // embarrar: en la pared de atrás y en el borde de la taza
+            var taza = Buscar<Inodoro>("inodoro_ninas_0").transform.position;
+            foreach (var (que, mira) in new[] { ("pared", taza + new Vector3(-0.28f, 0.75f, 0.3f)), ("borde", taza + new Vector3(0.02f, 0.10f, -0.17f)) })
+            {
+                Maestra.Teleportar(new Vector3(taza.x, 0.05f, taza.z - 0.62f), mira);
+                if (Manos.Cargando) Manos.Cargando.Cuerpo.position = Manos.PuntoCarga;
+                yield return new WaitForSeconds(0.4f);
+                int antes = Mancha.Todas.Count;
+                Log($"embarrar en {que}: «{Manos.TextoAccion2}»");
+                Manos.Accion2();
+                yield return new WaitForSeconds(3.2f);
+                Log($"manchas nuevas en {que}: {Mancha.Todas.Count - antes}" + (Mancha.Todas.Count > antes ? $" · en {Mancha.Todas[^1].Lugar} · {Mancha.Todas[^1].Largo:F2} m" : ""));
+                Log($"captura mancha_{que}");
+                yield return new WaitForSeconds(3f);
+            }
+            // demasiado papel: la taza se tapa
+            var wc = Buscar<Inodoro>("inodoro_ninas_0");
+            yield return Echar(wc);
+            Log($"en la taza: {wc.Papeles} · mojado {sucio.mojado}");
+            yield return Usar(wc);
+            yield return new WaitForSeconds(1f);
+            Log($"con {sucio.largo:F1} m: tapado {wc.Tapado}");
+
+            // poco papel: se va con la descarga
+            var otro = Buscar<Inodoro>("inodoro_ninas_1");
+            yield return SacarPapel(Buscar<RolloPapel>("papel_ninas_1"), 2);
+            Manos.Accion2();
+            yield return new WaitForSeconds(0.6f);
+            yield return Echar(otro);
+            yield return Usar(otro);
+            yield return new WaitForSeconds(1f);
+            Log($"captura descarga · descargando {otro.Descargando}");
+            yield return new WaitForSeconds(3.5f);
+            Log($"tras la descarga: papel en la taza {otro.Papeles} · tapado {otro.Tapado}");
+
+            // al bote y al piso
+            yield return SacarPapel(Buscar<RolloPapel>("papel_ninas_1"), 1);
+            Manos.Accion2();
+            yield return new WaitForSeconds(0.6f);
+            yield return Echar(Buscar<Basurero>("basura_ninas"));
+            Log($"al bote: tirados {Basurero.TotalTirado}");
+            yield return SacarPapel(Buscar<RolloPapel>("papel_ninas_1"), 2);
+            Manos.Accion2();
+            yield return new WaitForSeconds(0.6f);
+            // sucio de amarillo y contra la pared: no rebota, se pega y se escurre
+            Manos.Accion2();
+            yield return new WaitForSeconds(2f);
+            Maestra.Teleportar(new Vector3(16.6f, 0.05f, -0.4f), new Vector3(15.1f, 1.5f, -0.4f));
+            if (Manos.Cargando) Manos.Cargando.Cuerpo.position = Manos.PuntoCarga;
+            yield return new WaitForSeconds(0.5f);
+            int manchas = Mancha.Todas.Count;
+            Manos.Lanzar();
+            yield return new WaitForSeconds(0.9f);
+            var volado = MemoriaPapel.Papeles[^1].pedazo;
+            Log($"contra la pared: a {volado.transform.position.x - 15.08f:F2} m de ella · alto {volado.transform.position.y:F1} m · manchas nuevas {Mancha.Todas.Count - manchas}");
+            Log("captura papel_pegado");
+            yield return new WaitForSeconds(4.5f);
+            Log($"aventado al piso: a la vista {MemoriaPapel.Papeles.Count(p => p.enPiso)} · zona «{MemoriaPapel.Papeles[^1].zona}»");
+            Log($"gestos de la mano: {string.Join(", ", ManoMaestra.I.Hechos.Select(h => $"{h.Key} {h.Value}"))}");
+        }
+
+        /// Lleva papel café a un salón y embarra pizarrón, pared, banca y la manija; luego el lavabo. Al final limpia una.
+        IEnumerator Embarrar()
+        {
+            CicloDiaNoche.I.PonerHora(9f);
+            yield return IrA("banos_ninas");
+            var materiales = FindObjectsByType<PapelEnZona>().First(p => p.zona == "banos").materiales;
+            IEnumerator En(string que, Vector3 pie, Vector3 mira)
+            {
+                Maestra.Teleportar(pie, mira);
+                yield return EsperarZonas();
+                yield return new WaitForSeconds(0.3f);
+                if (Manos.Cargando) Destroy(Manos.Cargando.gameObject);
+                yield return null;
+                var p = PedazoPapel.Crear(new RegistroPapel { origen = "banos", zona = "banos", largo = 1.2f, semilla = 21, estado = que == "lavabo" ? EstadoPapel.Pipi : EstadoPapel.Popo }, materiales, Manos.PuntoCarga);
+                Manos.Tomar(p.Agarrable);
+                yield return new WaitForSeconds(0.4f);
+                int antes = Mancha.Todas.Count;
+                string opcion = Manos.TextoAccion2;
+                Manos.Accion2();
+                yield return new WaitForSeconds(1.3f);
+                if (que == "pizarron") Log($"captura embarrar_{que}");
+                yield return new WaitForSeconds(2.0f);
+                var m = Mancha.Todas.Count > antes ? Mancha.Todas[^1] : null;
+                Log($"{que}: opción «{opcion}» · " + (m == null ? "NO manchó" : $"embarrada en {m.Lugar} · {m.Largo:F2} m · zona «{m.Zona}»"));
+                MemoriaPapel.Papeles.Remove(p.Registro);
+                Manos.Soltar();
+                Destroy(p.gameObject);
+                yield return new WaitForSeconds(0.3f);
+                Log($"captura rastro_{que}");
+                yield return new WaitForSeconds(2.5f);
+            }
+            yield return En("lavabo", new Vector3(17.75f, 0.05f, 0.75f), new Vector3(18.62f, 0.56f, 0.75f));
+            int conLavabo = Mancha.Todas.Count;
+            Log($"en el lavabo: «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»");
+            for (int i = 0; i < 3; i++) { Manos.Accion2(); yield return new WaitForSeconds(0.4f); }
+            Log($"limpiar el lavabo: de {conLavabo} a {Mancha.Todas.Count} manchas");
+            yield return En("pizarron", new Vector3(-25.6f, 0.05f, -9.3f), new Vector3(-26.88f, 1.3f, -9.3f));
+            var pizarron = Mancha.Todas[^1];
+            yield return En("banca", new Vector3(-24.55f, 0.05f, -9.3f), new Vector3(-24.55f, 0.53f, -8.35f));
+            yield return En("manija", new Vector3(-25.7f, 0.05f, -7.0f), new Vector3(-25.63f, 1.0f, -6.06f));
+            yield return En("pared", new Vector3(-22.6f, 0.05f, -13.0f), new Vector3(-21.1f, 1.4f, -13.2f));
+            Maestra.Teleportar(new Vector3(-25.6f, 0.05f, -9.3f), pizarron.Punto);
+            yield return new WaitForSeconds(0.4f);
+            int total = Mancha.Todas.Count;
+            for (int i = 0; i < 3; i++) { if (i == 0) Log($"frente a la mancha: «{Manos.TextoAccion}»"); Manos.Accion(); yield return new WaitForSeconds(0.4f); }
+            Log($"limpiar el pizarrón: de {total} a {Mancha.Todas.Count} manchas · {MedidorFps.Fps:F1} fps");
+        }
+
+        /// A las 11:58 no está; a las 12 sale, encuentra papel sucio, hace la cara y lo limpia. El papel de otra hora sigue ahí hasta entonces.
+        IEnumerator VerIntendenta()
+        {
+            CicloDiaNoche.I.PonerHora(11.9f);
+            yield return IrA("banos_ninas");
+            var materiales = FindObjectsByType<PapelEnZona>().First(p => p.zona == "banos").materiales;
+            PedazoPapel Tirar(float x, float z, EstadoPapel e) => PedazoPapel.Crear(new RegistroPapel { origen = "banos", zona = "banos", largo = 1.4f, semilla = 5, estado = e }, materiales, new Vector3(x, 0.2f, z));
+            Tirar(17.4f, 0.9f, EstadoPapel.Popo);
+            Tirar(17.9f, 0.1f, EstadoPapel.Limpio);
+            Mancha.Trazo(EstadoPapel.Popo, materiales, new Vector3(15.6f, 1.25f, -0.7f), new Vector3(15.6f, 1.1f, -0.1f), Vector3.left);
+            yield return new WaitForSeconds(2f);
+            var inte = Intendenta.I;
+            Log($"{CicloDiaNoche.I.Reloj.Texto} · en turno {inte.EnTurno} · papeles a la vista {MemoriaPapel.Papeles.Count(p => p.enPiso)}");
+            CicloDiaNoche.I.PonerHora(12f);
+            GestorTravesuras.I.sensibilidad = 0f;
+            bool foto = false, fotoLimpia = false;
+            float limite = Time.time + 150f;
+            Time.timeScale = 3f;
+            yield return null;
+            while (inte.EnTurno && Time.time < limite)
+            {
+                if (!foto && inte.Asco > 0.95f)
+                {
+                    foto = true;
+                    Time.timeScale = 0.05f;                 // casi congelada, para la foto
+                    var frente = inte.transform.position - inte.transform.forward * 1.25f;
+                    Maestra.Teleportar(new Vector3(frente.x, 0.05f, frente.z), inte.transform.position + Vector3.up * 1.3f);
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    Log("captura asco_intendenta");
+                    yield return new WaitForSecondsRealtime(3f);
+                    Time.timeScale = 3f;
+                }
+                else if (foto && !fotoLimpia && inte.Limpiadas > 0)
+                {
+                    fotoLimpia = true;
+                    Log($"limpió la primera · papeles a la vista {MemoriaPapel.Papeles.Count(p => p.enPiso)}");
+                    Maestra.Teleportar(vistas[4].position, mirar[4].position);
+                }
+                yield return null;
+            }
+            Time.timeScale = 1f;
+            Log($"fin del turno {CicloDiaNoche.I.Reloj.Texto}: limpió {inte.Limpiadas} · papeles a la vista {MemoriaPapel.Papeles.Count(p => p.enPiso)} · manchas {Mancha.Todas.Count} · en turno {inte.EnTurno}");
+            CicloDiaNoche.I.PonerHora(14f);
+            yield return new WaitForSeconds(1f);
+            Log($"14:00 · en turno {inte.EnTurno}");
+        }
+
+        /// Deja papel sucio en el baño de la biblioteca, tarda y sale: Ivette va a ver, hace la cara y manda a la maestra a recogerlo.
+        IEnumerator AscoDeIvette()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            var iv = Ivette.I;
+            var rollo = Buscar<RolloPapel>("papel_biblioteca_0");
+            yield return SacarPapel(rollo, 2);
+            Manos.Accion2();
+            yield return new WaitForSeconds(0.6f);
+            Manos.Accion2();                                // ensuciarlo
+            yield return new WaitForSeconds(2f);
+            var bano = iv.ruta[^1].position;
+            Maestra.Teleportar(new Vector3(bano.x + 0.3f, 0.05f, bano.z), bano + new Vector3(-0.6f, 0.4f, -0.4f));
+            yield return new WaitForSeconds(0.5f);
+            Manos.Soltar();
+            Time.timeScale = 3f;
+            yield return new WaitForSeconds(11f);
+            Time.timeScale = 1f;
+            var pedazo = MemoriaPapel.Papeles[^1].pedazo;
+            Log($"papel {pedazo.Registro.estado} en el piso: {pedazo.ALaVista}");
+            Maestra.Teleportar(new Vector3(bano.x + 4.5f, 0.05f, bano.z - 0.6f), bano + Vector3.up);
+            float limite = Time.time + 30f;
+            while (iv.Asco < 0.95f && Time.time < limite) yield return null;
+            Log($"Ivette con asco: {iv.Asco:F1}");
+            var frente = iv.transform.position - iv.transform.forward * 1.2f;
+            Maestra.Teleportar(new Vector3(frente.x, 0.05f, frente.z), iv.transform.position + Vector3.up * 1.42f);
+            yield return new WaitForSeconds(0.4f);
+            Log("captura asco_ivette");
+            while (iv.Ocupada && Time.time < limite + 20f) yield return null;
+            Log($"consecuencia «{Consecuencias.Pendiente}» · sigue tirado {pedazo.ALaVista}");
+            // la maestra lo recoge y lo tira al bote
+            yield return Apuntar(pedazo.transform, a => a == pedazo.Agarrable);
+            Manos.Accion();
+            yield return new WaitForSeconds(0.5f);
+            yield return Echar(Buscar<Basurero>("basura_biblioteca"));
+            Log($"al bote · consecuencia pendiente «{Consecuencias.Pendiente}»");
+
+            // ahora en la sala, entre los estantes: tiene que ir hasta allá, no hacer la cara en el mostrador
+            while (iv.Ocupada) yield return null;
+            var mostrador = iv.transform.position;
+            var lugar = new Vector3(-21.3f, 0.2f, 8.2f);
+            var tirado = PedazoPapel.Crear(new RegistroPapel { origen = "biblioteca", zona = "biblioteca", largo = 1.2f, semilla = 8, estado = EstadoPapel.Popo },
+                FindObjectsByType<PapelEnZona>().First(p => p.zona == "biblioteca").materiales, lugar);
+            iv.GetComponent<Testigo>().AlDetectar(Deteccion.Visto, new EventoTravesura { tipo = TipoTravesura.Papel, nombre = "papel sucio en el piso", posicion = lugar, sucio = true });
+            limite = Time.time + 25f;
+            while (iv.Asco < 0.95f && Time.time < limite) yield return null;
+            Log($"en la sala: asco a {Vector3.Distance(iv.transform.position, tirado.transform.position):F1} m del papel y a {Vector3.Distance(iv.transform.position, mostrador):F1} m del mostrador");
+            while (iv.Ocupada && Time.time < limite + 20f) yield return null;
+            Log($"de regreso a {Vector3.Distance(iv.transform.position, mostrador):F1} m del mostrador · consecuencia «{Consecuencias.Pendiente}»");
         }
 
         /// Capturas de Ivette: de frente en el mostrador y caminando en su ronda.

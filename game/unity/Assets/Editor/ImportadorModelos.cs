@@ -23,6 +23,7 @@ namespace Nbp.EditorTools
             // de un kinder con años de uso (texturas_kinder.py)
             ("tabique", "Tabique", Color.white, 1f / 0.96f, 1f, 1f),
             ("pintura_", "PinturaVieja", null, 0.5f, 1f, 0.8f),
+            ("vinil", "PisoVinil", Color.white, 1f / 1.2f, 1f, 0.4f),
             ("granito", "Granito", Color.white, 1f / 0.6f, 1f, 0.5f),
             ("azmuro", "AzulejoMuro", Color.white, 1f / 1.2f, 1f, 0.8f),
             ("azpiso", "AzulejoPiso", Color.white, 1f / 1.2f, 0.9f, 0.8f),
@@ -52,6 +53,11 @@ namespace Nbp.EditorTools
                 // esqueleto humanoide: listo para las animaciones de Mixamo
                 m.animationType = ModelImporterAnimationType.Human;
                 m.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                if (assetPath.Contains("/mano_"))     // solo antebrazo y mano: no es una persona completa
+                {
+                    m.animationType = ModelImporterAnimationType.Generic;
+                    m.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+                }
             }
             m.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             m.importNormals = ModelImporterNormals.Import;
@@ -93,7 +99,7 @@ namespace Nbp.EditorTools
         static void Persona(string nombre, Material m)
         {
             nombre = nombre.ToLowerInvariant();
-            bool recorte = nombre.Contains("pony") || nombre.Contains("hair") || nombre.Contains("eyebrow") || nombre.Contains("eyelash");
+            bool recorte = nombre.Contains("pony") || nombre.Contains("braid") || nombre.Contains("hair") || nombre.Contains("eyebrow") || nombre.Contains("eyelash");
             if (recorte)
             {
                 m.SetFloat("_Surface", 0);
@@ -227,7 +233,7 @@ namespace Nbp.EditorTools
             t.mipmapEnabled = true;
             t.anisoLevel = 4;
             t.wrapMode = assetPath.Contains("/Lomos/") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Follaje/") || assetPath.Contains("/PastoHoja/") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
-            t.alphaIsTransparency = assetPath.Contains("/Calcas/") || assetPath.Contains("/Follaje/");
+            t.alphaIsTransparency = assetPath.Contains("/rastro_") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Follaje/");
             if (assetPath.Contains("/Follaje/")) { t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = 0.5f; }
             if (assetPath.Contains("_normal.")) t.textureType = TextureImporterType.NormalMap;
             else if (assetPath.EndsWith("_mascara.png") || assetPath.EndsWith("_ao.jpg")) t.sRGBTexture = false;

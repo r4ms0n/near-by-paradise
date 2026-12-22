@@ -53,14 +53,21 @@ namespace Nbp.EditorTools
             Directory.CreateDirectory(Zonas);
             var patio = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Modelos/kinder_patio.fbx");
             if (patio == null) throw new System.Exception("Falta kinder_patio.fbx: corre primero python3 game/blender/build_all.py");
+            // «escena banos,salones» rehace solo esas zonas; las demás se quedan como estaban
+            var args = System.Environment.GetCommandLineArgs();
+            int k = System.Array.IndexOf(args, "-nbpZonas");
+            var solo = k >= 0 && k + 1 < args.Length ? args[k + 1].Split(',').Where(x => x.Length > 0 && x[0] != '-').ToArray() : new string[0];
+            string Zona(string id, string ruta, System.Func<string> crear) =>
+                solo.Length > 0 && !solo.Contains(id) && File.Exists(ruta) ? ruta : crear();
             var zonas = new Dictionary<string, string>
             {
-                ["biblioteca"] = NbpRebanada.CrearZona(),
-                ["banos"] = CrearBanos(),
-                ["salones"] = CrearSalones(),
-                ["alberca"] = CrearAlberca(),
-                ["administracion"] = CrearAdministracion(),
+                ["biblioteca"] = Zona("biblioteca", NbpRebanada.Escena, NbpRebanada.CrearZona),
+                ["banos"] = Zona("banos", $"{Zonas}/Banos.unity", CrearBanos),
+                ["salones"] = Zona("salones", $"{Zonas}/Salones.unity", CrearSalones),
+                ["alberca"] = Zona("alberca", $"{Zonas}/Alberca.unity", CrearAlberca),
+                ["administracion"] = Zona("administracion", $"{Zonas}/Administracion.unity", CrearAdministracion),
             };
+            foreach (var z in solo.Where(z => z != "patio" && !zonas.ContainsKey(z))) throw new System.Exception($"No conozco la zona «{z}»");
             CrearPrincipal(zonas);
 
             // la escena suelta de la rebanada ya vive como zona del kinder
@@ -99,6 +106,7 @@ namespace Nbp.EditorTools
             control.camara = camGo.transform;
             var manos = maestra.AddComponent<Manos>();
             manos.camara = cam;
+            CrearMano(camGo.transform);
             maestra.AddComponent<Huellas>().materialHuella = NbpRebanada.Lit("Huella", "#24476B", 0.55f, 0.8f);
             maestra.AddComponent<Pasos>();
 
@@ -149,11 +157,7 @@ namespace Nbp.EditorTools
             foreach (var t in Todos("puerta_").Where(t => !t.name.EndsWith("_dentro")))
                 PuertaHacia(t, "la puerta");
             Ambientar();
-            var timbre = T("timbre").gameObject;
-            timbre.AddComponent<Timbre>();
-            var zonaTimbre = timbre.AddComponent<BoxCollider>();   // toda la pieza (campana, caja y botón) se puede apuntar
-            var bt = timbre.GetComponent<MeshFilter>().sharedMesh.bounds;
-            zonaTimbre.isTrigger = true; zonaTimbre.center = bt.center; zonaTimbre.size = bt.size + Vector3.one * 0.12f;
+            T("timbre").gameObject.AddComponent<Timbre>();   // solo suena: el botón está en dirección
 
             foreach (var t in Todos("columpio_").Where(t => Regex.IsMatch(t.name, @"^columpio_\d+$")))
             {
@@ -202,8 +206,7 @@ namespace Nbp.EditorTools
         {
             Nueva("kinder_banos");
             var agua = NbpRebanada.Lit("Agua", "#7CC8F8", 0.72f, 0.95f);
-            var papel = NbpRebanada.Lit("Papel", "#FFFFFF", 1f, 0.1f);
-            foreach (var t in Todos("puerta_cubiculo_").Where(t => !t.name.EndsWith("_dentro"))) PuertaHacia(t, "la puerta del cubículo");
+            foreach (var t in Todos("puerta_cubiculo_").Where(t => !t.name.EndsWith("_dentro"))) PuertaHacia(t, "la puerta del cubículo", grados: 90f);
             foreach (var t in Todos("lavabo_"))
             {
                 var l = Marcar<Lavabo>(t, new Vector3(0, 0.05f, 0), new Vector3(0.46f, 0.36f, 0.54f));
@@ -212,9 +215,12 @@ namespace Nbp.EditorTools
                 l.materialAgua = agua;
                 l.largoChorro = 0.2f;
             }
-            foreach (var t in Todos("inodoro_")) Wc(t, agua);
-            foreach (var t in Todos("papel_")) Marcar<Dispensador>(t, Vector3.zero, new Vector3(0.16f, 0.2f, 0.24f)).materialPapel = papel;
-            foreach (var t in Todos("basura_")) Marcar<Basurero>(t, new Vector3(0, -0.15f, 0), new Vector3(0.34f, 0.3f, 0.34f));
+            PapelDeZona("banos", pasaLaIntendenta: true);
+            foreach (var t in Todos("inodoro_")) Wc(t, agua, "banos");
+            foreach (var t in Todos("papel_")) Papel(t, "banos", Vector3.left, Vector3.back, 3.4f);
+            foreach (var t in Todos("basura_"))
+                if (t.name.StartsWith("basura_wc_")) Bote(t, 0.09f, 0.26f); else Bote(t, 0.18f, 0.5f);
+            CrearIntendenta();
             Ambientar();
             return GuardarZona($"{Zonas}/Banos.unity");
         }
@@ -269,8 +275,14 @@ namespace Nbp.EditorTools
         {
             Nueva("kinder_administracion");
             PuertaHacia(T("puerta_sentencias"), "la puerta", conClave: true);
+            T("puerta_sentencias").GetComponent<PuertaConClave>().teclado = T("teclado_sentencias");
             Tele(T("tv_audiovisual"));
-            NbpRebanada.Objeto("Cubeta_intendencia", PrimitiveType.Cylinder, T("limpieza").position, new Vector3(0.34f, 0.18f, 0.34f), "#5BC17F", "la cubeta", 0.8f, null);
+            Marcar<BotonTimbre>(T("boton_timbre"), Vector3.zero, new Vector3(0.12f, 0.2f, 0.16f));
+            var cubeta = T("objeto_cubeta").gameObject;
+            var fisica = Cuerpo(cubeta, 0.8f);
+            fisica.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            cubeta.AddComponent<MeshCollider>().convex = true;
+            cubeta.AddComponent<Agarrable>().nombre = "la cubeta";
             Ambientar();
             return GuardarZona($"{Zonas}/Administracion.unity");
         }
@@ -287,6 +299,9 @@ namespace Nbp.EditorTools
             modelo.name = fbx;
             foreach (var r in modelo.GetComponentsInChildren<Renderer>())
                 if (SinSombra.IsMatch(r.name)) r.shadowCastingMode = ShadowCastingMode.Off;
+            // las manchas son calcas: no deben estorbar al caminar, a las puertas ni a la mira
+            foreach (var r in modelo.GetComponentsInChildren<Renderer>().Where(r => r.name == "static_calca" && r.GetComponent<Collider>()))
+                Object.DestroyImmediate(r.GetComponent<Collider>());
             foreach (var r in modelo.GetComponentsInChildren<Renderer>().Where(r => r.name == "static_solo_sombra"))
             {
                 r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
@@ -302,12 +317,114 @@ namespace Nbp.EditorTools
             return ruta;
         }
 
-        static void Wc(Transform t, Material agua)
+        /// Materiales del papel (texturas de texturas_kinder.py) y la regla de quién recoge en esta zona.
+        public static void PapelDeZona(string zona, bool pasaLaIntendenta)
+        {
+            var p = new GameObject("PapelEnZona").AddComponent<PapelEnZona>();
+            p.zona = zona;
+            p.pasaLaIntendenta = pasaLaIntendenta;
+            p.materiales = MaterialesDePapel();
+        }
+
+        public static MaterialesPapel MaterialesDePapel() => new()
+        {
+            limpio = MaterialPapel("limpio", 0.08f), mojado = MaterialPapel("mojado", 0.72f), pipi = MaterialPapel("pipi", 0.35f), popo = MaterialPapel("popo", 0.3f),
+            manchaPipi = MaterialMancha("pipi", 0.75f), manchaPopo = MaterialMancha("popo", 0.45f), trozo = NbpRebanada.Lit("Trozo", "#5A3617", 1f, 0.42f),
+        };
+
+        static Material MaterialMancha(string como, float brillo)
+        {
+            var m = NbpRebanada.Lit("Mancha " + como, "#FFFFFF", 0.99f, brillo);      // menos de 1: transparente
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Texturas/Papel/rastro_{como}.png"));
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static Material MaterialPapel(string como, float brillo)
+        {
+            var m = NbpRebanada.Lit("Papel " + como, "#FFFFFF", 1f, brillo);
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Texturas/Papel/papel_{como}.png"));
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// Rollo de papel. afuera = hacia dónde sale de la pared; direccion = hacia dónde se riega por el piso.
+        public static void Papel(Transform t, string zona, Vector3 afuera, Vector3 direccion, float alcance)
+        {
+            var r = Marcar<RolloPapel>(t, Vector3.zero, new Vector3(0.18f, 0.22f, 0.24f));
+            r.zona = zona;
+            r.rollo = T("rollo_" + t.name.Substring("papel_".Length));
+            r.afuera = afuera;
+            r.direccion = direccion.normalized;
+            r.alcance = alcance;
+            var c = r.rollo.GetComponent<Collider>();
+            if (c) Object.DestroyImmediate(c);
+        }
+
+        public static void Bote(Transform t, float radio, float alto) =>
+            Marcar<Basurero>(t, new Vector3(0, -alto / 2f + 0.02f, 0), new Vector3(radio * 2f, alto, radio * 2f)).radio = radio;
+
+        public static void Wc(Transform t, Material agua, string zona)
         {
             var w = Marcar<Inodoro>(t, new Vector3(0, 0.08f, 0.05f), new Vector3(0.46f, 0.75f, 0.7f));
             w.materialAgua = agua;
             w.radioAgua = 0.085f;
+            w.zona = zona;
             w.descompuesto = t.name.EndsWith("_roto");
+            w.palanca = T("jala_" + t.name.Substring("inodoro_".Length));
+            w.descarga = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/Muebles/descarga_inodoro.wav")
+                ?? throw new System.Exception("Falta Assets/Audio/Muebles/descarga_inodoro.wav");
+        }
+
+        static void CrearIntendenta()
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Modelos/Personajes/intendenta.fbx"));
+            go.name = "Intendenta";
+            var casa = T("intendenta_casa");
+            go.transform.position = new Vector3(casa.position.x, 0, casa.position.z);
+            var cap = go.AddComponent<CapsuleCollider>();
+            cap.center = new Vector3(0, 0.82f, 0); cap.height = 1.64f; cap.radius = 0.3f;
+            go.AddComponent<Testigo>();
+            var p = go.AddComponent<Intendenta>();
+            p.velocidadCaminar = 1.25f;
+            p.casa = casa;
+            p.salida = T("intendenta_salida");
+            p.vozAsco = Voz("iuggg-intendenta");
+            p.voces = Voces("intendenta");
+            p.banos = new[] { "maestras", "ninas", "ninos" }.Select(b => new Intendenta.Bano
+            {
+                nombre = b, afuera = T($"limpieza_{b}_afuera"), dentro = T($"limpieza_{b}_dentro"), centro = T($"limpieza_{b}_centro"),
+            }).ToArray();
+        }
+
+        /// Voz grabada por el personal, ya convertida con «nbp.sh voces». Si todavía no está, el juego usa solo el globo de texto.
+        static AudioClip Voz(string nombre)
+        {
+            var c = AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/Voces/{nombre}.wav");
+            if (c == null) Debug.Log($"[NBP] voz pendiente: {nombre} (por ahora solo texto)");
+            return c;
+        }
+
+        /// Las grabaciones de un personaje que ya existan (ver docs/juego-guion-voces.md).
+        public static AudioClip[] Voces(string quien)
+        {
+            var ids = Frases.Por.Where(f => f.Key.StartsWith(quien + "-")).SelectMany(f => f.Value.Select((_, i) => Frases.Id(f.Key, i))).ToArray();
+            var clips = ids.Select(id => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/Voces/{id}.wav")).Where(c => c != null).ToArray();
+            Debug.Log($"[NBP] voces de {quien}: {clips.Length} grabadas de {ids.Length}");
+            return clips;
+        }
+
+        /// La mano de la maestra va pegada a la cámara.
+        static void CrearMano(Transform camara)
+        {
+            var go = new GameObject("Mano");
+            go.transform.SetParent(camara, false);
+            var modeloMano = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Modelos/Personajes/mano_maestra.fbx"));
+            modeloMano.name = "modelo";
+            modeloMano.transform.SetParent(go.transform, false);
+            var m = go.AddComponent<ManoMaestra>();
+            m.modelo = modeloMano.transform;
+            m.materialManga = NbpRebanada.Lit("Manga", "#7FA3B8", 1f, 0.12f);
         }
 
         // ================================================================ ambientación: relojes, ventiladores, tubos que parpadean
@@ -423,7 +540,7 @@ namespace Nbp.EditorTools
         }
 
         /// Puerta que abre hacia su punto «_dentro» (Blender lo pone del lado hacia el que debe abrir).
-        public static void PuertaHacia(Transform t, string nombre, bool conClave = false)
+        public static void PuertaHacia(Transform t, string nombre, bool conClave = false, float grados = 100f)
         {
             var dentro = T(t.name + "_dentro").position - t.position;
             var hoja = t.GetComponent<Renderer>().bounds.center - t.position;
@@ -431,7 +548,7 @@ namespace Nbp.EditorTools
             float positivo = Vector3.Dot(Quaternion.Euler(0, 90f, 0) * hoja, dentro);
             float negativo = Vector3.Dot(Quaternion.Euler(0, -90f, 0) * hoja, dentro);
             var p = conClave ? t.gameObject.AddComponent<PuertaConClave>() : t.gameObject.AddComponent<Puerta>();
-            p.anguloAbierta = positivo >= negativo ? 100f : -100f;
+            p.anguloAbierta = positivo >= negativo ? grados : -grados;
             p.nombre = nombre;
         }
 

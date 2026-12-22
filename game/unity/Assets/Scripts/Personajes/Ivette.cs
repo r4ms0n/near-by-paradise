@@ -1,330 +1,242 @@
 using System.Collections;
+using System.Linq;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Nbp
 {
     /// <summary>
-    /// Ivette, la cuidadora de la biblioteca (nombre real, usado con su consentimiento). Atiende el mostrador, sigue a la maestra con la mirada, da rondas al azar
-    /// y, si oye o ve una travesura, va a revisar. Solo hay consecuencia si se da cuenta.
+    /// Ivette, la cuidadora de la biblioteca (nombre real, usado con su consentimiento). Atiende el mostrador, sigue a la maestra con la mirada
+    /// y solo va al baño si sospecha: si oye una travesura ahí, o si la maestra tardó mucho y dejó algo. Si encuentra una cochinada
+    /// lo dice con asco, pero no la limpia: le toca a la maestra. Solo hay consecuencia si se da cuenta.
     /// </summary>
-    [RequireComponent(typeof(Testigo))]
-    public class Ivette : MonoBehaviour
+    public class Ivette : Personaje
     {
+        const string Zona = "biblioteca";
         public static Ivette I { get; private set; }
 
         [Tooltip("Del mostrador al baño, en orden")]
         public Transform[] ruta;
-        public Transform jugador;
-        public float velocidadCaminar = 1.4f;
-        public float velocidadPrisa = 2.3f;
-        public Vector2 rondaCadaSegundos = new Vector2(50f, 95f);
 
-        // esqueleto «game_engine» de MPFB2 (mientras llegan las animaciones de Mixamo, se anima por código)
-        Transform cabeza, brazoIzq, brazoDer, antebrazoIzq, antebrazoDer, musloIzq, musloDer, pantorrillaIzq, pantorrillaDer;
-        readonly System.Collections.Generic.Dictionary<Transform, Quaternion> reposo = new();
-        Quaternion bajarBrazoIzq, bajarBrazoDer;
-        float giroCabeza;
-        Testigo testigo;
-        Coroutine rutina;
-        float proximaRonda, fase;
-        bool caminando;
-        Text globo;
-        Canvas globoCanvas;
-        float globoHasta;
+        int vecesQueLaVio;                      // cuántas veces vio que la maestra le aventó algo
+        bool saludo;
+        float adentro, irA = -1f;               // cuánto lleva la maestra en el baño y cuándo se levanta a ver
         readonly System.Random azar = new System.Random(System.Environment.TickCount + 7);
 
-        public bool Ocupada => rutina != null;
+        protected override string Nombre => "Ivette";
+        protected override float BrazoOcupado => 24f;
+        public int Golpes { get; private set; }
+        Vector3 Bano => ruta[ruta.Length - 1].position;
 
-        /// Empieza una ronda ya (pruebas automáticas).
+        protected override void Awake()
+        {
+            I = this;
+            base.Awake();
+            testigo.AlDetectar = AlDetectar;
+        }
+
+        /// Va a revisar el baño sin motivo (solo para las pruebas automáticas).
         public void IniciarRonda()
         {
             if (!Ocupada) rutina = StartCoroutine(Ronda());
         }
 
-        void Awake()
+        protected override void Update()
         {
-            I = this;
-            testigo = GetComponent<Testigo>();
-            cabeza = Buscar("head");
-            brazoIzq = Buscar("upperarm_l"); brazoDer = Buscar("upperarm_r");
-            antebrazoIzq = Buscar("lowerarm_l"); antebrazoDer = Buscar("lowerarm_r");
-            musloIzq = Buscar("thigh_l"); musloDer = Buscar("thigh_r");
-            pantorrillaIzq = Buscar("calf_l"); pantorrillaDer = Buscar("calf_r");
-            foreach (var h in new[] { cabeza, brazoIzq, brazoDer, antebrazoIzq, antebrazoDer, musloIzq, musloDer, pantorrillaIzq, pantorrillaDer })
-                reposo[h] = Quaternion.Inverse(transform.rotation) * h.rotation;   // relativo al cuerpo
-            // el modelo viene en pose «A»: se calcula el giro que baja cada brazo junto al cuerpo
-            bajarBrazoIzq = Bajar(brazoIzq, antebrazoIzq);
-            bajarBrazoDer = Bajar(brazoDer, antebrazoDer);
-            // ojos: un punto a la altura de los ojos que mira al frente del personaje (su -z local)
-            var ojos = new GameObject("Ojos").transform;
-            ojos.SetParent(cabeza, false);
-            ojos.SetPositionAndRotation(cabeza.position + transform.up * 0.09f, transform.rotation);
-            testigo.ojos = ojos;
-            testigo.AlDetectar = AlDetectar;
-            CrearGlobo();
+            base.Update();
+            if (!saludo && !Ocupada && jugador != null && Vector3.Distance(jugador.position, transform.position) < 7.5f) { saludo = true; Decir("ivette-saludo"); }
+            VigilarTardanza();
         }
 
-        void Start()
+        /// Si la maestra se tardó en el baño y dejó algo tirado, a los pocos segundos de salir va a ver.
+        void VigilarTardanza()
         {
-            // la biblioteca es una zona que se carga aparte: la maestra vive en la escena principal
-            if (jugador == null && ControladorPrimeraPersona.I != null) jugador = ControladorPrimeraPersona.I.transform;
-            proximaRonda = Time.time + Aleatorio(rondaCadaSegundos.x, rondaCadaSegundos.y);
-            Decir("¡Hola, maestra Ana! Bienvenida a la biblioteca.");
-        }
-
-        Quaternion Bajar(Transform brazo, Transform antebrazo)
-        {
-            var dir = transform.InverseTransformDirection(antebrazo.position - brazo.position).normalized;
-            var abajo = new Vector3(Mathf.Sign(dir.x) * 0.12f, -1f, 0.03f).normalized;
-            return Quaternion.FromToRotation(dir, abajo);
-        }
-
-        Transform Buscar(string n)
-        {
-            foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name == n) return t;
-            return null;
-        }
-
-        float Aleatorio(float a, float b) => a + (float)azar.NextDouble() * (b - a);
-
-        void Update()
-        {
-            if (!Ocupada && Time.time > proximaRonda) rutina = StartCoroutine(Ronda());
-            if (globoCanvas != null)
+            if (jugador == null) return;
+            var d = jugador.position - Bano;
+            if (new Vector2(d.x, d.z).magnitude < 1.7f) { adentro += Time.deltaTime; irA = -1f; return; }
+            if (adentro > 0)
             {
-                globoCanvas.enabled = Time.time < globoHasta;
-                if (Camera.main) globoCanvas.transform.rotation = Camera.main.transform.rotation;
+                if (Sospecha.PorTardanza(adentro, CochinadasEnElBano().Any())) irA = Time.time + 3f + (float)azar.NextDouble() * 5f;
+                adentro = 0;
             }
+            if (irA < 0 || Time.time < irA || Ocupada) return;
+            irA = -1f;
+            Decir("ivette-tardanza");
+            rutina = StartCoroutine(Investigar(yaLaVio: true));
         }
+
+        System.Collections.Generic.IEnumerable<IEvidencia> CochinadasEnElBano() =>
+            Evidencias.ALaVista(Zona).Where(e => Sospecha.AlOir(e.Punto, Bano, transform.position) == RespuestaRuido.IrAlBano);
 
         // ------------------------------------------------------------ comportamiento
 
         void AlDetectar(Deteccion d, EventoTravesura e)
         {
-            if (d == Deteccion.Visto) Atrapar($"¡Maestra Ana! Vi lo del {e.nombre}.");
-            else if (!Ocupada) rutina = StartCoroutine(Investigar(e));
+            var respuesta = Sospecha.AlOir(e.posicion, Bano, transform.position);
+            if (d == Deteccion.Visto)
+            {
+                if (e.tipo == TipoTravesura.Papel)
+                {
+                    if (!Ocupada && respuesta != RespuestaRuido.Ignorar) rutina = StartCoroutine(VerCochinada(e));
+                    return;
+                }
+                if (e.tipo != TipoTravesura.Agua) { Voltear(e.posicion); Decir("ivette-sala"); return; }
+                if (Consecuencias.Clave != Consecuencias.Charco) Atrapar("ivette-agua-vio");   // regaña una vez, no a cada rato
+                if (!Ocupada) rutina = StartCoroutine(Investigar(yaLaVio: true));
+            }
+            else if (!Ocupada)
+            {
+                switch (respuesta)
+                {
+                    case RespuestaRuido.IrAlBano: rutina = StartCoroutine(Investigar(yaLaVio: false)); break;
+                    case RespuestaRuido.Voltear: Voltear(e.posicion); Decir("ivette-sala"); break;
+                }
+            }
         }
+
+        /// Lo vio desde el mostrador: camina hasta donde está la cochinada, y es ahí donde hace la cara y lo dice.
+        IEnumerator VerCochinada(EventoTravesura e)
+        {
+            Decir("ivette-extrana");
+            yield return Encarar(e.posicion);
+            // rodea mesas y estantes, y se para a un paso
+            var camino = Rutas.Buscar(transform.position, e.posicion, Rutas.HayLugar);
+            while (camino.Count > 0 && Plano(camino[^1], e.posicion) < 0.7f)
+            {
+                var previo = camino.Count > 1 ? camino[^2] : transform.position;
+                if (Plano(previo, e.posicion) < 0.7f) { camino.RemoveAt(camino.Count - 1); continue; }
+                camino[^1] = e.posicion + (previo - e.posicion).normalized * 0.8f;
+                break;
+            }
+            yield return Caminar(camino, velocidadPrisa);
+            yield return PonerCaraDeAsco(e.posicion, e.nombre != null && e.nombre.StartsWith("embarrada") ? "ivette-embarrada" : e.nombre == "inodoro tapado" ? "ivette-tapada" : e.sucio ? "ivette-sucio" : "ivette-papel", 3f, e.sucio ? 1f : 0.45f);
+            if (Evidencias.Imponer(Zona)) Decir("ivette-recoja");
+            yield return new WaitForSeconds(1.5f);
+            yield return Caminar(Rutas.Buscar(transform.position, ruta[0].position, Rutas.HayLugar).Append(ruta[0].position).ToArray(), velocidadCaminar, cerrarAlFinal: true);
+            transform.rotation = Quaternion.LookRotation(Vector3.forward);
+            Terminar();
+        }
+
+        static float Plano(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
+
+        /// El papel le cayó encima: ahí mismo.
+        IEnumerator PapelEncima(bool sucio)
+        {
+            yield return PonerCaraDeAsco(jugador.position, sucio ? "ivette-encima-sucio" : "ivette-encima", 2.6f, sucio ? 1f : 0.45f);
+            transform.rotation = Quaternion.LookRotation(Vector3.forward);
+            Terminar();
+        }
+
+        // ------------------------------------------------------------ pelotazos
+
+        void OnCollisionEnter(Collision c)
+        {
+            var objeto = c.rigidbody != null ? c.rigidbody.GetComponent<Agarrable>() : null;
+            if (objeto == null || !objeto.RecienLanzado) return;
+            var papel = objeto.GetComponent<PedazoPapel>();
+            if (papel != null)                  // el papel no duele, pero da asco
+            {
+                objeto.LanzadoEn = -99f;
+                if (!Ocupada) rutina = StartCoroutine(PapelEncima(papel.Sucio || papel.Registro.mojado));
+                return;
+            }
+            if (!Pelotazo.Cuenta(c.relativeVelocity.magnitude, objeto.RecienLanzado)) return;
+            objeto.LanzadoEn = -99f;            // cada lanzamiento cuenta una vez, aunque rebote
+            Golpes++;
+            golpeHasta = Time.time + 0.7f;
+            bool vio = jugador != null && EnSuVista(jugador.position + Vector3.up * 1.4f);
+            if (vio) vecesQueLaVio++;
+            var reaccion = Pelotazo.Reaccion(vio, vecesQueLaVio);
+            Debug.Log($"[NBP] pelotazo {Golpes} con {objeto.nombre} a {c.relativeVelocity.magnitude:F1} m/s · la vio {(vio ? "sí" : "no")} · {reaccion}");
+            switch (reaccion)
+            {
+                case ReaccionGolpe.Pregunta:
+                    Decir("ivette-quien");
+                    if (jugador != null) Voltear(jugador.position);
+                    break;
+                case ReaccionGolpe.Advierte:
+                    Decir("ivette-cuidado");
+                    break;
+                case ReaccionGolpe.Castiga:
+                    Decir("ivette-disculpa");
+                    Consecuencias.Imponer("Pídele una disculpa a Ivette", Consecuencias.Disculpa);
+                    break;
+            }
+        }
+
+        public void Perdonar()
+        {
+            vecesQueLaVio = 0;
+            Decir("ivette-perdon");
+        }
+
+        // ------------------------------------------------------------ ir al baño
 
         IEnumerator Ronda()
         {
-            yield return Caminar(ida: true, velocidadCaminar);
+            yield return Ir();
             yield return MirarAlrededor(2.5f);
-            yield return Caminar(ida: false, velocidadCaminar);
+            yield return Volver();
             Terminar();
         }
 
-        IEnumerator Investigar(EventoTravesura e)
+        /// Va al baño, cierra la llave y revisa. yaLaVio = ya habló desde el mostrador: no pregunta por el ruido.
+        IEnumerator Investigar(bool yaLaVio)
         {
-            Decir("¿Y ese ruido? Voy a ver…");
-            yield return new WaitForSeconds(1.2f);
-            yield return Caminar(ida: true, velocidadPrisa);
+            if (!yaLaVio) Decir("ivette-ruido");
+            yield return new WaitForSeconds(yaLaVio ? 2.5f : 1.2f);
+            yield return Ir(velocidadPrisa);
             yield return MirarAlrededor(1.2f);
 
             var grifo = Grifo.I;
+            bool agua = grifo.Abierto || grifo.Charco.Existe;
+            var cochinadas = CochinadasEnElBano().OrderByDescending(e => e.Sucio).ToArray();
             bool maestraAhi = jugador != null && Vector3.Distance(jugador.position, transform.position) < 4.5f && testigo.Ve(jugador.position + Vector3.up * 1.2f);
-            if (maestraAhi && (grifo.Abierto || grifo.Charco.Existe))
+            if (agua && Consecuencias.Pendiente == null)
             {
-                Atrapar("¡Maestra Ana! ¿Usted dejó el agua así?");
+                if (maestraAhi) Atrapar("ivette-agua-ahi");
+                else if (grifo.Charco.Existe && Huellas.I != null && Huellas.I.Recientes && azar.NextDouble() < 0.5)
+                    Atrapar("ivette-agua-huellas");
+                else Decir("ivette-agua-nadie");
             }
-            else if (grifo.Charco.Existe && Huellas.I != null && Huellas.I.Recientes && azar.NextDouble() < 0.5)
-            {
-                Atrapar("Mmm… estas huellas mojadas llevan hasta usted, maestra.");
-            }
-            else if (grifo.Abierto || grifo.Charco.Existe)
-            {
-                Decir("¿Quién habrá dejado el agua así? Ni modo, lo arreglo yo…");
-            }
-            else Decir("Mmm, nada por aquí.");
-
             if (grifo.Abierto) { yield return new WaitForSeconds(1f); grifo.Cerrar(); }
+
+            if (cochinadas.Length > 0)
+            {
+                var peor = cochinadas[0];
+                yield return PonerCaraDeAsco(peor.Punto, Asqueroso(peor), 3.2f, peor.Sucio ? 1f : 0.45f);
+                // ella no lo recoge: la última que entró fue la maestra
+                if (Evidencias.Imponer(Zona)) Decir("ivette-recoja");
+            }
+            else if (!agua) Decir("ivette-nada");
             yield return new WaitForSeconds(2f);
-            yield return Caminar(ida: false, velocidadCaminar);
+            yield return Volver();
             Terminar();
         }
 
-        void Atrapar(string frase)
+        static string Asqueroso(IEvidencia e) => e is Inodoro ? "ivette-tapada" : e is Mancha ? "ivette-embarrada" : e.Sucio ? "ivette-sucio" : "ivette-papel";
+
+        void Atrapar(string situacion)
         {
-            Decir(frase + " Le toca limpiar el charco del baño.");
-            Consecuencias.Imponer("Limpia el charco del baño (Ivette te vio)");
+            Decir(situacion);
+            Consecuencias.Imponer("Limpia el charco del baño (Ivette te vio)", Consecuencias.Charco);
             if (Grifo.I != null && Grifo.I.Abierto && Vector3.Distance(transform.position, Grifo.I.transform.position) < 5f) Grifo.I.Cerrar();
         }
 
-        void Terminar()
+        protected override void AlCaminar()
         {
-            rutina = null;
-            proximaRonda = Time.time + Aleatorio(rondaCadaSegundos.x, rondaCadaSegundos.y);
+            // si ve una travesura en curso, la descubre
+            if (Consecuencias.Clave != Consecuencias.Charco && GestorTravesuras.I.Revisar(testigo, out _) == Deteccion.Visto)
+                Atrapar("ivette-agua-vio");
         }
 
-        IEnumerator Caminar(bool ida, float velocidad)
+        IEnumerator Ir(float velocidad = 0) => Caminar(ruta.Skip(1).Select(p => p.position).ToArray(), velocidad > 0 ? velocidad : velocidadCaminar);
+
+        IEnumerator Volver()
         {
-            caminando = true;
-            float revisar = 0;
-            int n = ruta.Length;
-            for (int k = 1; k < n; k++)
-            {
-                var destino = ruta[ida ? k : n - 1 - k].position;
-                destino.y = transform.position.y;
-                while (Vector3.Distance(transform.position, destino) > 0.05f)
-                {
-                    var dir = destino - transform.position;
-                    transform.position = Vector3.MoveTowards(transform.position, destino, velocidad * Time.deltaTime);
-                    // el modelo mira hacia su -z local
-                    var objetivo = Quaternion.LookRotation(-dir.normalized);
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation, objetivo, 360f * Time.deltaTime);
-
-                    // si hay una puerta cerrada enfrente, se detiene, la abre y espera a que gire
-                    var puerta = PuertaEnfrente(dir);
-                    if (puerta != null && !puerta.Abierta)
-                    {
-                        caminando = false;
-                        puerta.Abrir();
-                        Debug.Log($"[NBP] Ivette abre {puerta.name}");
-                        if (!abiertasPorElla.Contains(puerta)) abiertasPorElla.Add(puerta);
-                        float limite = Time.time + 2f;
-                        while (!puerta.TerminoDeAbrir && Time.time < limite) yield return null;
-                        caminando = true;
-                    }
-                    CerrarLasQueDejoAtras();
-
-                    // mientras camina, si ve una travesura en curso, la descubre
-                    revisar += Time.deltaTime;
-                    if (revisar > 1f)
-                    {
-                        revisar = 0;
-                        if (GestorTravesuras.I.Revisar(testigo, out var ev) == Deteccion.Visto)
-                            Atrapar($"¡Ajá! Vi lo del {ev.nombre}.");
-                    }
-                    yield return null;
-                }
-            }
-            caminando = false;
-            CerrarLasQueDejoAtras(forzar: !ida);
-            // de regreso en el mostrador, vuelve a mirar hacia la maestra
-            if (!ida) transform.rotation = Quaternion.LookRotation(Vector3.forward);
+            yield return Caminar(ruta.Reverse().Skip(1).Select(p => p.position).ToArray(), velocidadCaminar, cerrarAlFinal: true);
+            transform.rotation = Quaternion.LookRotation(Vector3.forward);     // de regreso en el mostrador, mira hacia la entrada
         }
 
-        readonly System.Collections.Generic.List<Puerta> abiertasPorElla = new();
-        readonly RaycastHit[] golpes = new RaycastHit[8];
-
-        Puerta PuertaEnfrente(Vector3 dir)
-        {
-            dir.y = 0;
-            if (dir.sqrMagnitude < 1e-4f) return null;
-            int n = Physics.RaycastNonAlloc(transform.position + Vector3.up * 1.1f, dir.normalized, golpes, 1.2f, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++)
-            {
-                var p = golpes[i].collider.GetComponentInParent<Puerta>();
-                if (p != null) return p;
-            }
-            return null;
-        }
-
-        /// Las puertas que ella abrió se cierran cuando ya quedaron atrás (como las encontró).
-        void CerrarLasQueDejoAtras(bool forzar = false)
-        {
-            for (int i = abiertasPorElla.Count - 1; i >= 0; i--)
-            {
-                var p = abiertasPorElla[i];
-                if (p == null) { abiertasPorElla.RemoveAt(i); continue; }
-                var plano = p.GetComponent<Renderer>() ? p.GetComponent<Renderer>().bounds.center : p.transform.position;
-                if (!forzar && Vector3.Distance(new Vector3(plano.x, 0, plano.z), new Vector3(transform.position.x, 0, transform.position.z)) < 2.0f) continue;
-                p.Cerrar();
-                Debug.Log($"[NBP] Ivette cierra {p.name}");
-                abiertasPorElla.RemoveAt(i);
-            }
-        }
-
-        IEnumerator MirarAlrededor(float segundos)
-        {
-            float t = 0;
-            while (t < segundos)
-            {
-                t += Time.deltaTime;
-                giroCabeza = Mathf.Sin(t * 2.2f) * 55f;
-                yield return null;
-            }
-        }
-
-        // ------------------------------------------------------------ animación procedural
-
-        // Después de todo lo demás del cuadro, para que nada pise la pose.
-        void LateUpdate()
-        {
-            float t = Time.time;
-            fase += Time.deltaTime * (caminando ? 6.5f : 0f);
-            float paso = caminando ? Mathf.Sin(fase) : 0f;
-            float k = 1f - Mathf.Exp(-Time.deltaTime * 10f);
-
-            // la cabeza sigue a la maestra si está cerca y no está ocupada
-            if (!caminando && !Ocupada && jugador != null)
-            {
-                var local = transform.InverseTransformPoint(jugador.position);
-                float yaw = Mathf.Atan2(-local.x, -local.z) * Mathf.Rad2Deg;
-                giroCabeza = Mathf.Lerp(giroCabeza, local.magnitude < 9f ? Mathf.Clamp(yaw, -70f, 70f) : 0f, k);
-            }
-            else if (!Ocupada) giroCabeza = Mathf.Lerp(giroCabeza, 0f, k);
-
-            Poner(cabeza, Quaternion.AngleAxis(giroCabeza, Vector3.up));
-            // brazos abajo; al caminar se balancean y en el mostrador la derecha «escribe»
-            float escribir = caminando ? 0f : -28f + Mathf.Sin(t * 8f) * 3f;
-            Poner(brazoIzq, Quaternion.AngleAxis(-paso * 22f, Vector3.right) * bajarBrazoIzq);
-            Poner(brazoDer, Quaternion.AngleAxis(paso * 22f + escribir, Vector3.right) * bajarBrazoDer);
-            Poner(antebrazoIzq, Quaternion.AngleAxis(caminando ? -10f : -6f, Vector3.right), padre: brazoIzq);
-            Poner(antebrazoDer, Quaternion.AngleAxis(caminando ? -10f : -35f, Vector3.right), padre: brazoDer);
-            // piernas: zancada y rodilla
-            Poner(musloIzq, Quaternion.AngleAxis(paso * 26f, Vector3.right));
-            Poner(musloDer, Quaternion.AngleAxis(-paso * 26f, Vector3.right));
-            Poner(pantorrillaIzq, Quaternion.AngleAxis(-Mathf.Max(0, -paso) * 35f, Vector3.right), padre: musloIzq);
-            Poner(pantorrillaDer, Quaternion.AngleAxis(-Mathf.Max(0, paso) * 35f, Vector3.right), padre: musloDer);
-        }
-
-        /// Gira un hueso desde su pose de reposo. El giro va en ejes del cuerpo (x = derecha, y = arriba).
-        /// Si se da el padre, el giro del padre se arrastra (los antebrazos siguen a los brazos).
-        void Poner(Transform hueso, Quaternion giro, Transform padre = null)
-        {
-            if (hueso == null) return;
-            var cuerpo = transform.rotation;
-            var arrastre = padre != null ? padre.rotation * Quaternion.Inverse(cuerpo * reposo[padre]) : Quaternion.identity;
-            // primero se arrastra con el padre y luego se dobla en ejes del cuerpo (el codo y la rodilla doblan hacia el frente)
-            hueso.rotation = cuerpo * giro * Quaternion.Inverse(cuerpo) * arrastre * cuerpo * reposo[hueso];
-        }
-
-        // ------------------------------------------------------------ globo de diálogo
-
-        public void Decir(string texto, float segundos = 0)
-        {
-            globo.text = texto;
-            globoHasta = Time.time + (segundos > 0 ? segundos : Mathf.Max(4f, texto.Length * 0.07f));
-            Debug.Log($"[NBP] Ivette: {texto}");
-        }
-
-        void CrearGlobo()
-        {
-            var go = new GameObject("Globo", typeof(Canvas), typeof(CanvasScaler));
-            go.transform.SetParent(transform, false);
-            go.transform.localPosition = new Vector3(0, 2.15f, 0);
-            globoCanvas = go.GetComponent<Canvas>();
-            globoCanvas.renderMode = RenderMode.WorldSpace;
-            var rt = (RectTransform)go.transform;
-            rt.sizeDelta = new Vector2(560, 200);
-            rt.localScale = Vector3.one * 0.0042f;
-
-            var fondo = new GameObject("Fondo", typeof(Image)).GetComponent<Image>();
-            fondo.transform.SetParent(go.transform, false);
-            fondo.sprite = Graficos.Redondeado();
-            fondo.type = Image.Type.Sliced;
-            fondo.color = new Color(1, 1, 1, 0.96f);
-            Graficos.Llenar(fondo.rectTransform);
-
-            globo = new GameObject("Texto", typeof(Text)).GetComponent<Text>();
-            globo.transform.SetParent(go.transform, false);
-            globo.font = Graficos.Fuente;
-            globo.fontSize = 34;
-            globo.color = Graficos.Tinta;
-            globo.alignment = TextAnchor.MiddleCenter;
-            Graficos.Llenar(globo.rectTransform, 24);
-            globoCanvas.enabled = false;
-        }
+        void Terminar() => rutina = null;
     }
 }

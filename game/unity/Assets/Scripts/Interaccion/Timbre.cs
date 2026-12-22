@@ -3,10 +3,10 @@ using UnityEngine;
 namespace Nbp
 {
     /// <summary>
-    /// Timbre del receso. Suena solo según el horario (entrada, receso y salida). Tocarlo fuera de horario
-    /// es travesura: se reporta y los testigos tiran su dado, como con el grifo.
+    /// La campana del pasillo. Suena sola según el horario (entrada, receso y salida), corto y con un aviso de qué toca.
+    /// Solo se puede tocar con el botón que está en dirección (<see cref="BotonTimbre"/>).
     /// </summary>
-    public class Timbre : Interactuable
+    public class Timbre : MonoBehaviour
     {
         public static Timbre I { get; private set; }
 
@@ -23,17 +23,13 @@ namespace Nbp
             I = this;
             inicial = transform.localRotation;
             sonido = gameObject.AddComponent<AudioSource>();
-            sonido.spatialBlend = 0.65f;          // se oye en todo el kinder, más fuerte cerca
             sonido.rolloffMode = AudioRolloffMode.Linear;
             sonido.minDistance = 4f;
-            sonido.maxDistance = 90f;
             sonido.playOnAwake = false;
         }
 
-        public override bool Disponible => !Sonando;
-        public override string Accion => "Tocar el timbre";
-
-        public override void Usar(Manos manos)
+        /// Lo tocaron con el botón de dirección. Fuera de horario es travesura y la ve quien esté cerca del botón.
+        public void Tocar(Vector3 boton)
         {
             var reloj = CicloDiaNoche.I != null ? CicloDiaNoche.I.Reloj : null;
             bool enHorario = reloj != null && HorarioEscolar.EsHoraDeTimbre(reloj.Hora, reloj.FinDeSemana);
@@ -43,15 +39,19 @@ namespace Nbp
             Hud.I?.Aviso("¡Riiing! Tocaste el timbre fuera de horario.");
             GestorTravesuras.I?.Reportar(new EventoTravesura
             {
-                nombre = "timbre fuera de horario", posicion = transform.position, ruido = 1f, visibilidad = 0.8f,
+                nombre = "timbre fuera de horario", posicion = boton, ruido = 1f, visibilidad = 0.8f,
             });
         }
 
         public void Sonar(bool automatico = false)
         {
             Sonadas++;
-            sonandoHasta = Time.time + 2.6f;
-            sonido.PlayOneShot(Sonidos.Timbre(), 0.9f);
+            float dura = automatico ? 1.2f : 2.5f;
+            sonandoHasta = Time.time + dura + 0.1f;
+            // el del horario es discreto; el de la travesura se oye en todo el kinder
+            sonido.spatialBlend = automatico ? 0.85f : 0.65f;
+            sonido.maxDistance = automatico ? 45f : 90f;
+            sonido.PlayOneShot(Sonidos.Timbre(dura), automatico ? 0.45f : 0.9f);
             Debug.Log($"[NBP] timbre: {(automatico ? "horario" : "tocado")} · {(CicloDiaNoche.I != null ? CicloDiaNoche.I.Reloj.Texto : "")}");
         }
 

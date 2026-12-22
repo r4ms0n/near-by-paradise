@@ -1,0 +1,132 @@
+using System.Collections;
+using System.Linq;
+using UnityEngine;
+
+namespace Nbp
+{
+    /// <summary>
+    /// La intendenta (personaje ficticio). Limpia los baños públicos solo a las 12:00 y a las 16:00: sale de su cuarto, entra a cada baño
+    /// y, si se topa con una cochinada, hace cara de asco… y la limpia, porque a ella sí le toca. El resto del día no se le ve.
+    /// </summary>
+    public class Intendenta : Personaje
+    {
+        const string Zona = "banos";
+        public static Intendenta I { get; private set; }
+
+        /// Último turno que ya cumplió (día × 100 + hora), para no repetirlo si la zona se vuelve a cargar.
+        static int ultimoTurno = -1;
+
+        public Transform casa, salida;
+        [System.Serializable]
+        public class Bano { public string nombre; public Transform afuera, dentro, centro; }
+        public Bano[] banos;
+
+        Renderer[] cuerpo;
+        Collider bulto;
+
+        protected override string Nombre => "Intendenta";
+        public bool EnTurno => rutina != null;
+        public int Limpiadas { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        public static void Olvidar() => ultimoTurno = -1;
+
+        protected override void Awake()
+        {
+            I = this;
+            base.Awake();
+            testigo.AlDetectar = AlDetectar;
+            cuerpo = GetComponentsInChildren<Renderer>(true);
+            bulto = GetComponent<Collider>();
+            Mostrar(false);
+        }
+
+        void Mostrar(bool si)
+        {
+            foreach (var r in cuerpo) r.enabled = si;
+            bulto.enabled = si;
+            testigo.enabled = si;
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (rutina != null || CicloDiaNoche.I == null) return;
+            var reloj = CicloDiaNoche.I.Reloj;
+            if (!HorarioLimpieza.EnTurno(reloj.Hora, reloj.FinDeSemana)) return;
+            int turno = reloj.Dia * 100 + (int)HorarioLimpieza.Horas.Last(h => h <= reloj.Hora);
+            if (turno == ultimoTurno) return;
+            ultimoTurno = turno;
+            rutina = StartCoroutine(Limpiar());
+        }
+
+        IEnumerator Limpiar()
+        {
+            Debug.Log($"[NBP] Intendenta: empieza su turno · {CicloDiaNoche.I.Reloj.Texto}");
+            transform.position = new Vector3(casa.position.x, 0, casa.position.z);
+            Mostrar(true);
+            yield return Caminar(new[] { salida.position }, velocidadCaminar);
+            foreach (var b in banos)
+            {
+                yield return Caminar(new[] { new Vector3(b.afuera.position.x, 0, salida.position.z), b.afuera.position, b.dentro.position }, velocidadCaminar);
+                yield return MirarAlrededor(1.6f);
+                // de una en una: mientras limpia, la maestra puede ensuciar más
+                for (int k = 0; k < 20; k++)
+                {
+                    var e = Evidencias.ALaVista(Zona).Where(x => Mathf.Abs(x.Punto.x - b.centro.position.x) < 2.4f && EsDeEsteBano(b, x.Punto))
+                        .OrderBy(x => Vector3.Distance(x.Punto, transform.position)).FirstOrDefault();
+                    if (e == null) break;
+                    yield return Atender(b, e);
+                }
+                foreach (var r in FindObjectsByType<RolloPapel>())
+                    if (r.zona == Zona && r.Metros < RegistroRollo.Lleno * 0.3f && r.Fuera < 0.01f && EsDeEsteBano(b, r.transform.position)) r.Reponer();
+                yield return Caminar(new[] { b.centro.position, b.dentro.position, b.afuera.position }, velocidadCaminar);
+            }
+            yield return Caminar(new[] { new Vector3(salida.position.x, 0, banos[^1].afuera.position.z), salida.position, casa.position }, velocidadCaminar, cerrarAlFinal: true);
+            Mostrar(false);
+            Debug.Log($"[NBP] Intendenta: termina su turno · limpió {Limpiadas} · {CicloDiaNoche.I.Reloj.Texto}");
+            rutina = null;
+        }
+
+        /// Cada baño mide 4 m de ancho; los tres están en fila.
+        static bool EsDeEsteBano(Bano b, Vector3 p) => p.x > b.dentro.position.x - 1.2f && p.x < b.dentro.position.x + 2.8f;
+
+        IEnumerator Atender(Bano b, IEvidencia e)
+        {
+            // por el pasillo del baño hasta quedar enfrente, y luego se acerca (si está en un cubículo, abre su puerta)
+            float x = Mathf.Clamp(e.Punto.x, b.dentro.position.x - 0.75f, b.dentro.position.x + 2.2f);      // lo de las paredes, desde adentro
+            var frente = new Vector3(x, 0, b.centro.position.z);
+            float lado = Mathf.Sign(e.Punto.z - frente.z);
+            var cerca = new Vector3(x, 0, e.Punto.z - lado * 0.75f);
+            yield return Caminar(new[] { frente }, velocidadCaminar);
+            bool adentro = lado > 0 && e.Punto.z - frente.z > 1.1f;          // detrás de la puerta de un cubículo
+            if (adentro) yield return Caminar(new[] { cerca }, velocidadCaminar);
+            if (!e.ALaVista) yield break;                                    // la maestra se le adelantó
+
+            yield return PonerCaraDeAsco(e.Punto, Frase(e), 2.8f, e.Sucio ? 1f : 0.55f);
+            asco = e.Sucio ? 0.45f : 0f;                                     // lo limpia con la cara todavía torcida
+            if (!adentro && Vector3.Distance(cerca, transform.position) > 0.3f) yield return Caminar(new[] { cerca }, velocidadCaminar);
+            yield return Encarar(e.Punto);
+            Decir(e.Sucio ? "intendenta-ni-modo" : "intendenta-rutina");
+            agachada = Mathf.InverseLerp(1.3f, 0.5f, e.Punto.y);             // en la pared talla de pie
+            yield return new WaitForSeconds(e.Sucio ? 3f : 2f);
+            e.Limpiar();
+            Limpiadas++;
+            Debug.Log($"[NBP] Intendenta limpió ({Limpiadas})");
+            agachada = asco = 0f;
+            yield return new WaitForSeconds(0.6f);
+            yield return Caminar(new[] { frente }, velocidadCaminar);
+        }
+
+        static string Frase(IEvidencia e) => e is Inodoro ? "intendenta-tapada" : e is Mancha ? "intendenta-embarrada" : e.Sucio ? "intendenta-sucio" : "intendenta-papel";
+
+        /// Si te ve tirándolo mientras limpia, te toca recogerlo a ti.
+        void AlDetectar(Deteccion d, EventoTravesura e)
+        {
+            if (d != Deteccion.Visto || !EnTurno || e.tipo != TipoTravesura.Papel) return;
+            Voltear(e.posicion);
+            Decir(e.sucio ? "intendenta-vio-sucio" : "intendenta-vio");
+            Evidencias.Imponer(Zona);
+        }
+    }
+}

@@ -1,0 +1,212 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Nbp
+{
+    /// <summary>
+    /// Todo lo que dicen los personajes, por situación. Cada frase tiene un nombre fijo («ivette-sucio-2») que es también el de su
+    /// grabación: si existe Audio/Voces/ivette-sucio-2.wav, suena la voz. El guion para grabarlas está en docs/juego-guion-voces.md.
+    /// </summary>
+    public static class Frases
+    {
+        public static readonly Dictionary<string, string[]> Por = new()
+        {
+            ["ivette-saludo"] = new[]
+            {
+                "¡Hola, maestra Ana! Bienvenida a la biblioteca.",
+                "Buenas, maestra. Pásele, está abierto.",
+                "¡Qué gusto verla, maestra! Bajito, por favor.",
+            },
+            ["ivette-ruido"] = new[]
+            {
+                "¿Y ese ruido? Voy a ver…",
+                "¿Qué se oyó en el baño?",
+                "Mmm… eso no me gustó. Voy a asomarme.",
+            },
+            ["ivette-sala"] = new[]
+            {
+                "¿Qué fue ese ruido?",
+                "¿Quién anda ahí?",
+            },
+            ["ivette-tardanza"] = new[]
+            {
+                "Se tardó mucho en el baño… voy a ver.",
+                "¿Tanto tiempo ahí adentro? Aquí hay gato encerrado.",
+            },
+            ["ivette-extrana"] = new[]
+            {
+                "¿Y eso? A ver…",
+                "¿Qué es eso que está allá?",
+                "No me diga que es lo que creo que es…",
+            },
+            ["ivette-papel"] = new[]
+            {
+                "¡Mira nada más! ¡Todo el papel regado!",
+                "¡Ay, qué cochinos! El papel va en el bote.",
+                "¿Y este papelero? ¡Ni que fuera serpentina!",
+                "¿Quién vació el rollo? ¡Con lo caro que está!",
+                "No, no, no… el piso no es basurero.",
+            },
+            ["ivette-sucio"] = new[]
+            {
+                "¡Guácala! ¡¿Quién dejó esto aquí?!",
+                "¡Iugh! ¡Qué cochinada! Me voy a vomitar…",
+                "¡No, no, no! ¡Esto es un asco!",
+                "¡Fuchi! ¡Huele hasta el mostrador!",
+                "¡Ay, mis ojos! ¡Y mi nariz!",
+                "¡Santo cielo! ¡¿Pero qué comieron?!",
+            },
+            ["ivette-embarrada"] = new[]
+            {
+                "¡Embarraron todo! ¡Qué puercada!",
+                "¡Iugh! ¡¿Con qué mancharon aquí?!",
+                "¡No puede ser! ¡Si apenas ayer estaba limpio!",
+                "Dígame que es chocolate… ¡No, no es chocolate!",
+                "¡Qué asco! ¡Esto no es un lienzo!",
+            },
+            ["ivette-tapada"] = new[]
+            {
+                "¡Ay, no! ¡Taparon el baño! ¡Qué peste!",
+                "¡Se está desbordando! ¡Háganse para atrás!",
+                "¡¿Pues cuánto papel le echaron?!",
+                "¡Uf! ¡Aquí ya no se puede ni respirar!",
+            },
+            ["ivette-recoja"] = new[]
+            {
+                "Eso no me toca a mí. ¡Maestra Ana, venga a recogerlo!",
+                "Yo cuido libros, no cochinadas. ¡Recójalo, por favor!",
+                "A mí no me mire, maestra. Usted lo ensució, usted lo limpia.",
+            },
+            ["ivette-gracias"] = new[]
+            {
+                "Gracias, maestra. Y lávese las manos, por favor.",
+                "Así sí. Ahora, jabón y agua, ¿eh?",
+            },
+            ["ivette-encima"] = new[]
+            {
+                "¡Oiga, maestra! ¡No me aviente papel!",
+                "¡¿Qué le pasa?! ¡No soy bote de basura!",
+            },
+            ["ivette-encima-sucio"] = new[]
+            {
+                "¡Iugh! ¡Me lo aventó! ¡Qué asco, maestra!",
+                "¡Quítenmelo, quítenmelo! ¡Aaay!",
+            },
+            ["ivette-agua-vio"] = new[]
+            {
+                "¡Maestra Ana! ¡Vi lo del agua! Le toca limpiar el charco del baño.",
+                "¡Ajá, la vi! Cierre esa llave y limpie el charco.",
+            },
+            ["ivette-agua-ahi"] = new[]
+            {
+                "¡Maestra Ana! ¿Usted dejó el agua así? Le toca limpiar el charco.",
+            },
+            ["ivette-agua-huellas"] = new[]
+            {
+                "Mmm… estas huellas mojadas llevan hasta usted, maestra. Le toca limpiar.",
+            },
+            ["ivette-agua-nadie"] = new[]
+            {
+                "¿Quién habrá dejado el agua así? Ni modo, lo arreglo yo…",
+            },
+            ["ivette-charco"] = new[]
+            {
+                "¡Gracias, maestra! Así sí da gusto.",
+            },
+            ["ivette-nada"] = new[]
+            {
+                "Mmm, nada por aquí.",
+                "Habrá sido el viento…",
+            },
+            ["ivette-quien"] = new[]
+            {
+                "¡Ay! ¿Quién aventó eso?",
+                "¡Auch! ¡¿Quién fue?!",
+            },
+            ["ivette-cuidado"] = new[]
+            {
+                "¡Ay! ¡Cuidado, maestra! Aquí adentro no se avienta nada.",
+                "¡Auch! ¡Maestra, que duele!",
+            },
+            ["ivette-disculpa"] = new[]
+            {
+                "¡Otra vez! Eso no se hace, maestra. Me debe una disculpa.",
+            },
+            ["ivette-perdon"] = new[]
+            {
+                "Está bien, maestra, disculpa aceptada. Las pelotas, en el patio.",
+            },
+            ["intendenta-papel"] = new[]
+            {
+                "¡Otra vez el papel en el piso!",
+                "¿Y todo este papel? ¡Qué desperdicio!",
+                "El bote está ahí, a un paso… ¡a un paso!",
+                "Yo barro y ellos riegan. Yo barro y ellos riegan.",
+            },
+            ["intendenta-sucio"] = new[]
+            {
+                "¡Guácala! ¡Qué asquerosidad!",
+                "¡Iugh! ¡No puede ser! ¿Quién hace esto?",
+                "¡Fuchi! ¡Esto huele horrible!",
+                "¡Aaagh! ¡Yo no gano para esto!",
+                "¡Virgen santa! ¡Tráiganme un cubrebocas!",
+            },
+            ["intendenta-embarrada"] = new[]
+            {
+                "¡¿Hasta en la pared?! ¡Pero cómo le hacen!",
+                "¡Iuggh! ¡Y todavía está fresco!",
+                "¡Qué bárbaros! ¡Esto sale solo con cloro!",
+                "No es pintura… ¡no es pintura!",
+            },
+            ["intendenta-tapada"] = new[]
+            {
+                "¡Puaj! ¡Lo taparon otra vez!",
+                "¡Ay, Dios! ¿Qué le echaron a esto?",
+                "¡Ya ni la bomba va a poder con esto!",
+            },
+            ["intendenta-ni-modo"] = new[]
+            {
+                "Ni modo… me toca.",
+                "Respira por la boca… respira por la boca…",
+                "Guantes, cloro y valor.",
+            },
+            ["intendenta-rutina"] = new[]
+            {
+                "Todos los días es lo mismo.",
+                "A ver, con permiso…",
+                "Un día de estos me hago maestra.",
+            },
+            ["intendenta-vio"] = new[]
+            {
+                "¡Maestra, la vi! Eso va en el bote.",
+                "¡Ajá! ¡Con que era usted!",
+            },
+            ["intendenta-vio-sucio"] = new[]
+            {
+                "¡Maestra! ¡No sea cochina, la estoy viendo!",
+                "¡¿Usted?! ¡Y yo culpando a los niños!",
+            },
+        };
+
+        static readonly Dictionary<string, Queue<int>> pendientes = new();
+        static readonly Dictionary<string, int> ultima = new();
+
+        public static string Id(string situacion, int i) => $"{situacion}-{i + 1}";
+
+        /// La siguiente frase de esa situación: salen todas en desorden antes de repetir, y nunca la misma dos veces seguidas.
+        public static (string id, string texto) Siguiente(string situacion, System.Random azar)
+        {
+            var frases = Por[situacion];
+            if (!pendientes.TryGetValue(situacion, out var cola) || cola.Count == 0)
+            {
+                int previa = ultima.TryGetValue(situacion, out var u) ? u : -1;
+                var orden = Enumerable.Range(0, frases.Length).OrderBy(_ => azar.Next()).ToList();
+                if (orden.Count > 1 && orden[0] == previa) { orden.RemoveAt(0); orden.Add(previa); }
+                pendientes[situacion] = cola = new Queue<int>(orden);
+            }
+            int i = cola.Dequeue();
+            ultima[situacion] = i;
+            return (Id(situacion, i), frases[i]);
+        }
+    }
+}
