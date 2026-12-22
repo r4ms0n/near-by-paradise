@@ -1,6 +1,6 @@
 # Guion de voces
 
-Frases de Ivette, la intendenta, la directora y Juana para grabarlas. Son **169** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
+Frases de Ivette, la intendenta, la directora y Juana para grabarlas. Son **214** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
 
 **Cómo entregarlas**
 1. Un archivo por frase, con el nombre exacto de la primera columna (por ejemplo `ivette-sucio-1`). Sirve cualquier formato del celular.
@@ -523,3 +523,131 @@ Tono: cálida y directa, de las que dan consejos sin que se los pidan.
 | `juana-vio-1` | ¡En mi cafetería no! Ahorita mismo le aviso a la directora. |
 | `juana-vio-2` | ¡Lo vi todo, maestra! ¡Qué cochinada! |
 | `juana-vio-3` | Yo aquí sirvo comida, ¿cómo se atreve? |
+
+## Ivette: higiene
+
+### Le huele a la maestra
+
+| Archivo | Frase |
+|---|---|
+| `ivette-olor-1` | Maestra, no es por nada, pero… huele. A usted. |
+| `ivette-olor-2` | ¿Abrimos la ventana? Abramos la ventana. |
+| `ivette-olor-3` | Con todo respeto: el baño está al fondo, y tiene papel. |
+
+### La encuentra en la taza con la puerta abierta
+
+| Archivo | Frase |
+|---|---|
+| `ivette-puerta-1` | ¡Maestra, cierre esa puerta! ¡Qué cochina! |
+| `ivette-puerta-2` | ¡Ay! ¡No vi nada! ¡Ciérrele! |
+| `ivette-puerta-3` | ¡Esto es una biblioteca, no una exhibición! |
+
+## Intendenta: higiene
+
+### Le huele a la maestra
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-olor-1` | Uy, maestra. Y no es la coladera, ¿eh? |
+| `intendenta-olor-2` | Yo limpio pisos. Usted, límpiese usted. |
+| `intendenta-olor-3` | Hay jabón, hay agua y hay papel. Se lo digo con cariño. |
+
+### La encuentra en la taza con la puerta abierta
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-puerta-1` | ¡Cochina! ¡Cierre la puerta, maestra! |
+| `intendenta-puerta-2` | ¡Ay, mis ojos! ¡Y esos no los puedo tallar! |
+| `intendenta-puerta-3` | ¡Yo instalé esa puerta para algo! |
+
+## Juana: higiene
+
+### Le huele a la maestra
+
+| Archivo | Frase |
+|---|---|
+| `juana-olor-1` | Eso no sale de mi cocina, maestra. |
+| `juana-olor-2` | Huele a que alguien no se limpió. Y no soy yo. |
+| `juana-olor-3` | Le vendo una torta, pero para llevar. |
+
+### La encuentra en la taza con la puerta abierta
+
+| Archivo | Frase |
+|---|---|
+| `juana-puerta-1` | ¡Maestra! ¡Se le va a salir el alma! ¡Cierre! |
+| `juana-puerta-2` | ¡Qué cochina! Y yo con las manos en la masa. |
+| `juana-puerta-3` | ¡Ya no me va a pasar el almuerzo! |
+
+## Directora: ronda, permisos e higiene
+
+### Pasa a su salón y ahí está
+
+| Archivo | Frase |
+|---|---|
+| `directora-ronda-1` | Muy bien, maestra. Así me gusta: con su grupo. |
+| `directora-ronda-2` | Nada más paso a ver. Siga, siga. |
+| `directora-ronda-3` | Todo en orden. Milagro. |
+
+### Pasa a su salón y no está
+
+| Archivo | Frase |
+|---|---|
+| `directora-falta-1` | ¿Y la maestra de este grupo? |
+| `directora-falta-2` | Aquí falta alguien… y ya sé quién. |
+| `directora-falta-3` | Lo voy a anotar. Con tinta. |
+
+### Se la topa en el patio en horas de clase
+
+| Archivo | Frase |
+|---|---|
+| `directora-fuera-1` | ¿Qué hace usted aquí, maestra? ¿Y su grupo? |
+| `directora-fuera-2` | A su salón, maestra. ¡Ahorita! |
+| `directora-fuera-3` | ¿Paseando en horas de clase? Qué bonito. |
+
+### Le da permiso
+
+| Archivo | Frase |
+|---|---|
+| `directora-permiso-1` | Ándele, vaya. Pero no se me tarde. |
+| `directora-permiso-2` | Media hora, maestra. Y contando. |
+| `directora-permiso-3` | Está bien. Yo le aviso a su grupo. |
+
+### No le da permiso
+
+| Archivo | Frase |
+|---|---|
+| `directora-permiso-no-1` | Otro permiso no, maestra. Ya le di uno hoy. |
+| `directora-permiso-no-2` | ¿Y su grupo? No, señora. Regrese al salón. |
+
+### Le sugiere ir a cambiarse la toalla
+
+| Archivo | Frase |
+|---|---|
+| `directora-toalla-1` | Maestra, venga. Entre nosotras: ya le toca cambiarse. Le doy permiso. |
+| `directora-toalla-2` | Nos pasa a todas. En mi gabinete hay toallas; tome una y vaya. |
+| `directora-toalla-3` | Vaya a cambiarse, maestra. Yo le echo un ojo a su grupo. |
+
+### Nota que no se limpió
+
+| Archivo | Frase |
+|---|---|
+| `directora-olor-1` | Maestra, acérquese… no, mejor aléjese. |
+| `directora-olor-2` | Alguien no se limpió. Le doy permiso: vaya y arréglelo. |
+| `directora-olor-3` | Para eso hay papel, maestra. Vaya, pero ya. |
+
+### Queja: hace del baño con la puerta abierta
+
+| Archivo | Frase |
+|---|---|
+| `directora-puerta-1` | Me dicen que hace del baño con la puerta abierta. ¡Maestra, por Dios! |
+| `directora-puerta-2` | Las puertas se cierran, maestra. Para eso traen pasador. |
+| `directora-puerta-3` | ¿Le compro una cortina, o ya entendió? |
+| `directora-puerta-4` | En veinte años nadie me había pedido una junta por esto. ¡Por una puerta! |
+| `directora-puerta-5` | Sus compañeras ya no quieren pasar por ahí, maestra. Imagínese. |
+
+### La maestra abre un gabinete sin permiso
+
+| Archivo | Frase |
+|---|---|
+| `directora-gabinete-1` | ¿Qué busca en mi gabinete, maestra? |
+| `directora-gabinete-2` | Eso se pide primero. ¡Ciérrele! |

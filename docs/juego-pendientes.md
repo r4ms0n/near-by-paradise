@@ -2,24 +2,26 @@
 
 Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido para el juego y todavía no existe, lo que existe pero no funciona bien, y el orden propuesto.
 
-**Orden propuesto** (cada bloque cabe en una sesión de trabajo, salvo J3, que son dos):
+**Orden** (cada bloque cabe en una sesión de trabajo, salvo J3, que son dos o tres):
 
-1. ~~**V1 · Vida de la maestra**~~: hecho el 22 de diciembre de 2026.
-2. ~~**V2 · Vigilancia y máquinas**~~ y los ajustes de V1.5: hechos el 22 de diciembre de 2026.
-3. **J3 · Personas y espacios:** las cuatro maestras (que también hacen maldades), niños y lugares nuevos.
-4. **N1 a N4 · Infiltración y noche.**
-5. **J4 · Travesuras completas.**
-6. **Backend y web de la Fase 1**, con el login real. La parte de cuentas se puede adelantar.
+1. ~~**V1 · Vida de la maestra**~~, ~~**V1.5 · Ajustes**~~ y ~~**V2 · Vigilancia y máquinas**~~: hechos el 22 de diciembre de 2026.
+2. ~~**M · Mejoras del 22 de diciembre**~~: higiene, ronda de la directora, muebles, máquinas, Juana y sonidos. Hecho.
+3. **J3 · Personas y espacios:** las cuatro maestras, los niños, el cuarto salón y la tienda de doña Teófila.
+4. **Cuentas y guardado en el servidor:** login y progreso en línea. Se adelanta porque los niveles, el dinero y los secretos ya no deben vivir en un solo teléfono.
+5. **N1 a N3 · Exterior, guardia y noche.**
+6. **N4 · Sala secreta** con elevador, subniveles y cantina. Se puede empezar por el elevador y el primer subnivel en cuanto termine J3, porque no depende del guardia.
+7. **S1 · Socia de la directora:** comprar mejoras y construir edificios.
+8. **J4 · Travesuras completas** y el resto de la plataforma.
 
 ## 1. Lo que hoy no funciona o está a medias
 
 | Qué | Qué pasa hoy |
 |---|---|
-| **No hay gente** | Solo existen Ivette, la directora y la intendenta. Los niños y las cuatro maestras se oyen, pero no se ven; quién «está» en cada salón sale de una tabla de horarios. |
+| **No hay gente** | Solo existen Ivette, Juana, la directora y la intendenta. Los niños y las cuatro maestras se oyen, pero no se ven; quién «está» en cada salón sale de una tabla de horarios. |
 | **La calle** | Hay una calle con pasto alrededor y nada enfrente. Se puede caminar sin límite. |
 | **De noche** | Se oscurece y se prenden los faroles, pero todo sigue abierto y nadie vigila. |
-| **Voces** | Las 132 frases salen como subtítulo: faltan las grabaciones ([guion](juego-guion-voces.md)). |
-| **Sonidos** | Los que no tienen grabación los genera el código. La lista para bajarlos está en [juego-sonidos.md](juego-sonidos.md). |
+| **Voces** | Las 214 frases salen como subtítulo: faltan las grabaciones ([guion](juego-guion-voces.md)). |
+| **Sonidos** | Casi todos los genera el código. Ya se puede cambiar cualquiera: la lista de los 61 que faltan está en [juego-sonidos.md](juego-sonidos.md). |
 | **Animaciones** | Las personas se mueven por código. Faltan las de Mixamo. |
 | **Videos** | Los DVD solo traen el video de prueba. Los reales llegan con la plataforma. |
 | **Computadora de la biblioteca** | Muestra la búsqueda, pero no se puede usar. |
@@ -31,8 +33,49 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 
 ## 2. Entregas
 
+### M · Mejoras del 22 de diciembre (hecho)
+**M1 · Higiene**
+- [x] **Periodo:** le llega cada cierto tiempo y dura cuatro días. La toalla se cambia cada 12 horas; si se pasa, huele, y se dan cuenta sus alumnos, sus compañeras y la directora.
+- [x] Sin toalla de repuesto puede improvisar con papel, pero aguanta mucho menos.
+- [x] **Limpiarse** después de usar la taza o de hacerlo donde sea. Si no, huele cada vez más y quien se acerque lo nota.
+- [x] **Puerta abierta o cerrada:** con la puerta abierta se arriesga a que una compañera la cache y le diga cochina. La segunda vez en el día hay queja. Con niños en el baño no se puede usar, como hasta ahora.
+- [x] **Gases:** si la comida le cae mal, se le salen pedos cada cierto rato.
+
+**M2 · La directora**
+- [x] Sale de vez en cuando a **supervisar que cada maestra esté con su grupo**. Una falta en el día: media paga. Dos: ese día no se paga.
+- [x] **Pedir permiso** para salir del salón. Si le hace falta una toalla, la directora se lo sugiere y le da permiso.
+- [x] Mientras anda de ronda, su oficina se queda sola.
+- [x] **Subir de nivel y ganar dinero cuesta más.**
+
+**M3 · Muebles y máquinas**
+- [x] **Casilleros de la cafetería** y **gabinetes de dirección** que se abren, guardan cosas y sirven para esconder.
+- [x] Tablero general e instrumentos de la caldera rediseñados: se leen, y los interruptores parecen de verdad.
+- [x] Filtro de la alberca rediseñado.
+- [x] **Juana** más bonita, con trenzas y mejores lentes.
+
+**M4 · Sonidos**
+- [x] Que cada sonido del juego se pueda cambiar por una grabación con solo poner el archivo.
+- [x] Lista completa de lo que falta, en [juego-sonidos.md](juego-sonidos.md): timbre, bomba, caldera, tacones, ambientes y lo demás. **Faltan los archivos: los consigue el usuario.**
+
+**Valores propuestos, por confirmar:** periodo cada 14 días del juego; sueldos de $80, $110 y $150; Mid a los 200 puntos y Senior a los 600; queja −$30.
+
+**Quedó para después:** comprar las toallas con doña Teófila y avisarle al grupo antes de salir van en J3, porque son un lugar y personas nuevas. Mientras tanto hay toallas en el casillero 1 y en el primer gabinete de dirección. Lo que se esconde se pierde al cerrar la app hasta que exista el guardado en el servidor.
+
 ### J3 · Personas y espacios
-- [ ] Niños con uniforme, y en natación con traje completo o licra con short. Medir primero 12 en el teléfono.
+- [ ] **Tienda de doña Teófila**, afuera, cruzando la calle: vende toallas sanitarias, papel, jabón y dulces. Doña Teófila es un personaje inventado.
+- [ ] **Avisar al grupo antes de salir.** Si no les dice nada a los niños, se inquietan, hacen ruido y la directora va a ver.
+- [x] **Medir cuántas personas aguanta el OPPO.** Con copias de la intendenta (33 mil triángulos cada una) caminando a la vista en la explanada, sin el tope de 30 fps:
+
+  | Personas | Fps | Milisegundos por cuadro |
+  |---|---|---|
+  | 0 | 60.5 (tope) | 16.5 |
+  | 6 | 46.4 | 21.5 |
+  | 12 | 38.5 | 26.0 |
+  | 18 | 33.5 | 29.9 |
+  | 24 | 29.4 | 34.0 |
+
+  Los 12 niños caben. Para dejar margen a los salones y al calor del teléfono: niños de 10 mil triángulos como máximo, una sola malla y un material, y no más de 16 personas a la vista.
+- [ ] Niños con uniforme, y en natación con traje completo o licra con short.
 - [ ] Selene, Miranda, Yunina y Diana, cada una en su salón y con su rutina:
 
   | Salón | Maestra | Por qué |
@@ -77,7 +120,7 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 - Al cerrar la app se guardan las barras, el dinero, el rango, las medallas, el día y la hora. Lo que se dejó tirado no: es parte de «daños que siguen ahí al día siguiente» (J4).
 - Entregar al grupo es estar en el jardín de la entrada entre 13:00 y 13:20. Con los niños de J3 habrá que llevarlos de verdad.
 
-**Valores propuestos, por confirmar:** empieza con $100; $120, $180 y $260 por día; entregar +$30; limpiar +$10 (máximo 3 al día); queja −$25. Mid a los 100 puntos y Senior a los 260.
+**Valores de V1**, cambiados en el bloque M: ver arriba.
 
 ### V1.5 · Ajustes pedidos el 22 de diciembre (hecho)
 - [x] **Evacuación catastrófica:** con las barras de pipí, popó y diarrea totalmente llenas, queda por todos lados: piso, paredes, puertas y muebles, pero solo lo que esté cerca de donde lo hizo. Siempre fuera de cuadro y nunca donde haya niños.
@@ -103,10 +146,12 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 
 **Quedó para después:** la caja fuerte se puede girar pero no abre (N4), y las cámaras todavía no distinguen a las otras maestras (J3). Juana es una persona real y dio su consentimiento (22 de diciembre de 2026).
 
-### Login
-- [ ] Pantalla de acceso con **cuatro cuentas, una por maestra**. Nadie más entra al juego.
-- [ ] La contraseña la revisa el servidor, así que **necesita el backend**: guardada dentro de la app, cualquiera la podría sacar. Se puede adelantar solo esa parte (cuentas y sesión) antes que el resto de la plataforma.
-- [ ] Dinero, rango, medallas y castigos se guardan por cuenta. Mientras no haya servidor, se guardan en el teléfono.
+### Cuentas y progreso en línea
+- [ ] Pantalla de acceso con **cinco cuentas: cuatro de maestras y una del directivo**. Nadie más entra al juego. Los niños ya no juegan (decidido el 22 de diciembre).
+- [ ] La contraseña la revisa el servidor, así que **necesita el backend**: guardada dentro de la app, cualquiera la podría sacar.
+- [ ] **Todo el progreso en la base de datos**, como juego en línea: dinero, rango, medallas, secretos, higiene, máquinas, grabaciones y lo que quedó tirado. El teléfono guarda una copia para jugar sin internet y la sube al volver.
+- [ ] El servidor hace las cuentas del dinero y de los puntos; la app solo le dice qué pasó. Así nadie se regala dinero.
+- [ ] Más adelante: ver en el mismo kinder a las otras maestras conectadas.
 
 ### N1 · Exterior y cómo entrar
 - [ ] Calle corta y cerrada, con fachadas de un pueblo mexicano: tortillería, pollería, tienda de abarrotes, papelería, casas. Son fachadas para poder abrirlas después; no hay mundo infinito.
@@ -128,9 +173,15 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 - [ ] A las 3:00: lamentos, la niña fantasma y la Llorona. Luces que parpadean, columpios que se mueven solos y huellas mojadas que no son tuyas.
 
 ### N4 · Sala secreta de la directora
-- [ ] Bajo tierra, con elevador, y pistas repartidas por el kinder.
-- [ ] Videos y álbumes guardados, explorables por categoría.
-- [ ] **Último nivel, solo para la sesión del directivo:** clave y puerta secreta, cantina, secretos, humor negro y terror. Sin desnudez.
+- [ ] Bajo tierra, con elevador y cinco subniveles. Cada uno se abre con cierto número de secretos encontrados; la lista está en [juego-secretos.md](juego-secretos.md).
+- [ ] Cantina, videos y álbumes guardados, explorables por categoría.
+- [ ] **Quinto subnivel:** entra la cuenta del directivo, y también la maestra que descubra **todos** los secretos. Humor negro y terror. Sin desnudez.
+
+### S1 · Socia de la directora
+- [ ] Rangos nuevos después de Senior: **Coordinadora**, **Subdirectora** y **Socia**, el más difícil.
+- [ ] Comprar mejoras para el kinder: pintura, juegos nuevos, aire acondicionado, bomba silenciosa, espejos que reflejan.
+- [ ] Mandar a construir edificios (huerto, ludoteca, salón de música, foro). Tardan varios días y se ve la obra avanzar.
+- [ ] Cada compra da **acciones**. Con el 49 % es socia: recibe parte de las colegiaturas y tiene llave de todo, menos del quinto subnivel.
 
 ### J4 · Travesuras completas
 - [ ] Travesuras de los niños (solo se ve la evidencia), queja, limpieza y sanción.
@@ -153,16 +204,33 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 11. **Vómito en cadena:** si alguien vomita del asco, el siguiente que lo ve también, y así hasta vaciar el pasillo.
 12. **El baño clausurado contesta:** a las 3:00, si jalas la palanca, alguien la jala del otro lado.
 
+**Más ideas** (22 de diciembre):
+
+13. **Perfume contra peste:** taparse el olor con perfume barato. Funciona un rato y luego huele peor.
+14. **El refrigerador de los horrores:** cada semana crece algo nuevo adentro. A los 30 días, saluda.
+15. **Lonche con sorpresa:** cambiar etiquetas en el refrigerador y ver quién se come lo de quién.
+16. **La planta carnívora de la directora:** come lo que le escondas… y a veces lo escupe en junta.
+17. **Concurso secreto de eructos** en la cantina, con Juana de jueza.
+18. **El hongo del vestidor:** si lo riegas, crece; si lo tallas, se muda.
+19. **Lodo misterioso:** nadie sabe si es chocolate. Se puede apostar.
+20. **La rata Godofredo:** roba tortas y las guarda en su nido. Si lo encuentras, cobras lo perdido.
+
+**Romance:** solo entre personajes inventados y adultos, y sin escenas subidas de tono, porque las maestras, Ivette, Juana y la directora son personas reales:
+- Cartas de un **admirador secreto** en el casillero 5. Seguir la letra lleva a descubrir quién es.
+- El **guardia** enamorado de **doña Teófila**: si les haces de Cupido, él se distrae en las noches.
+- Una telenovela que Juana ve en la cafetería. Cada día pasa un capítulo y esconde una clave.
+
 ## 4. Límites acordados
 
 - Nadie desnudo ni en ropa interior, y nadie haciendo del baño a cuadro: la cámara voltea y se entiende por el sonido.
+- Si cachan a la maestra en el baño, la regañan o hacen cara de asco; nadie comenta su cuerpo ni dice que le gustó. Los niños nunca lo presencian.
 - La ropa de los niños no se toma ni se ensucia. Ninguna de estas travesuras se hace con niños presentes.
 - Entradas, cerraduras, cámaras y rutas del guardia son inventadas: nada corresponde a la escuela real.
 - Reglas completas en [juego-fase2.md](juego-fase2.md) (sección 2) y [juego-fase3-noche.md](juego-fase3-noche.md) (sección 3).
 
 ## 5. Falta que decidas
 
-- **¿El directivo tendrá su propia cuenta?** Pediste cuatro, solo de maestras, pero el último nivel de la sala secreta es para él: con cuatro nadie podría entrar ahí.
-- **¿Los niños ya no juegan?** Con el login solo para maestras quedan fuera; antes el juego también era para ellos.
+*Decidido el 22 de diciembre:* los niños ya no juegan. El directivo tiene la quinta cuenta. Al último subnivel también entra la maestra que encuentre todos los secretos.
+
 - Precios, puntos para subir de rango y sueldo: los de V1 ya están en el juego, pero son propuesta. Se cambian en `Platillo.cs` y `Expediente.cs`.
 - Qué ideas de la sección 3 entran.
