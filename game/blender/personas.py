@@ -4,7 +4,7 @@ Requiere el complemento MPFB2 instalado en Blender y el paquete «makehuman_syst
 (ver game/unity/README.md, sección «Pase de realismo»). Cada persona se exporta a FBX con su esqueleto
 «game_engine» (compatible con Humanoid de Unity y con animaciones de Mixamo).
 
-Uso: Blender --background --python game/blender/personas.py -- [ivette] [intendenta] [mano_maestra]
+Uso: Blender --background --python game/blender/personas.py -- [ivette] [intendenta] [directora] [mano_maestra]
 """
 import json
 import os
@@ -49,6 +49,24 @@ PERSONAS = {
         "hair": "braid01/braid01.mhclo",
         "color_cabello": (0.36, 0.23, 0.15),
         "clothes": ["male_worksuit01/male_worksuit01.mhclo", "shoes01/shoes01.mhclo"],
+    },
+    "directora": {
+        # Persona real, con su consentimiento: 1.60 m, obesa, cabello lacio y corto, siempre en leggins, algo descuidada
+        # (blusa arrugada con una manchita de café, piel con brillo y rubor). Proporciones naturales y ropa de trabajo.
+        "phenotype": {"gender": 0.0, "age": 0.62, "muscle": 0.36, "weight": 1.0, "proportions": 0.35,
+                      "height": 0.50, "cupsize": 0.55, "firmness": 0.35,
+                      "race": {"asian": 0.30, "caucasian": 0.62, "african": 0.08}},
+        "skin_mhmat": "middleage_caucasian_female/middleage_caucasian_female.mhmat",
+        "tono_piel": (0.95, 0.86, 0.80),
+        "eyes": "low-poly/low-poly.mhclo",
+        "eyebrows": "eyebrow010/eyebrow010.mhclo",
+        "eyelashes": "eyelashes01/eyelashes01.mhclo",
+        "hair": "bob02/bob02.mhclo",
+        "color_cabello": (0.20, 0.14, 0.11),
+        "clothes": ["female_sportsuit01/female_sportsuit01.mhclo", "shoes04/shoes04.mhclo"],
+        "solo_leggins": "sportsuit",                        # del conjunto deportivo solo se usan los leggins
+        # blusa larga sobre los leggins; las alturas van en fracción de la estatura
+        "vestido": {"escote": (0.105, 0.110, 0.085), "manga": 0.55, "cintura": 0.60, "bajo": 0.46, "fraccion": True, "tela": "lisa", "color": (0.46, 0.34, 0.44)},
     },
     "mano_maestra": {
         # Solo el antebrazo y la mano derecha: es lo que se ve en primera persona.
@@ -219,7 +237,7 @@ def crear(nombre, datos):
     cuerpo = HumanService.deserialize_from_dict(info, ajustes)
 
     for o in bpy.data.objects:
-        if o.type == "MESH" and ("ponytail" in o.name.lower() or "braid" in o.name.lower()):
+        if o.type == "MESH" and any(k in o.name.lower() for k in ("ponytail", "braid", "bob0")):
             teñir_cabello(o, datos["color_cabello"])
     if "tono_piel" in datos:
         entonar_piel(cuerpo, datos["tono_piel"])
@@ -234,13 +252,52 @@ def crear(nombre, datos):
                 if sk.name != "final":
                     o.shape_key_remove(sk)
             o.shape_key_remove(o.data.shape_keys.key_blocks["final"])
+    if "solo_leggins" in datos:
+        quitar_blusa(cuerpo, datos["solo_leggins"])
     if "vestido" in datos:
+        v = datos["vestido"]
+        if v.get("fraccion"):                               # alturas según la estatura de esta persona
+            alto = max((cuerpo.matrix_world @ q.co).z for q in cuerpo.data.vertices if q.groups)
+            datos["vestido"] = {**v, "cintura": v["cintura"] * alto, "bajo": v["bajo"] * alto}
+            print(f"[nbp] {nombre}: {alto:.2f} m")
         coser_vestido(nombre, cuerpo, datos["vestido"])
     if "solo_mano" in datos:
         dejar_solo_mano(cuerpo, datos["solo_mano"])
     else:
         poner_asco(*cara)
     return cuerpo
+
+
+def quitar_blusa(cuerpo, prenda):
+    """Deja de un conjunto solo la parte de abajo."""
+    import bmesh
+    corte = (cuerpo.find_armature().matrix_world @ cuerpo.find_armature().data.bones["spine_02"].head_local).z
+    for o in [o for o in bpy.data.objects if o.type == "MESH" and prenda in o.name.lower()]:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if (o.matrix_world @ f.calc_center_median()).z > corte], context="FACES")
+        bm.to_mesh(o.data)
+        bm.free()
+
+
+def tela_lisa(ruta, color, n=512):
+    """Tela lisa de uso diario: arrugas suaves y un par de manchitas."""
+    r = np.random.default_rng(8)
+    y, x = np.mgrid[0:n, 0:n].astype(float)
+    arrugas = sum(np.sin((x * np.cos(a) + y * np.sin(a)) * 2 * np.pi * k / n + f) for a, k, f in ((.3, 3, 0), (1.9, 4, 2), (2.6, 7, 1), (.9, 5, 4))) / 4
+    img = np.ones((n, n, 3)) * np.array(color) * (0.93 + 0.08 * arrugas + r.normal(0, 0.012, (n, n)))[..., None]
+    for cx, cy, t in ((150, 330, 26), (182, 352, 11)):
+        d = np.hypot(x - cx, (y - cy) * 1.2)
+        m = np.clip((t - d) / 6, 0, 1)[..., None] * 0.35
+        img = img * (1 - m) + np.array([0.24, 0.15, 0.09]) * m
+    px = np.ones((n, n, 4), dtype=np.float32)
+    px[..., :3] = np.clip(img, 0, 1)
+    im = bpy.data.images.new(os.path.basename(ruta), n, n)
+    im.pixels.foreach_set(px.ravel())
+    im.filepath_raw, im.file_format = ruta, "PNG"
+    im.save()
+    im.filepath = ruta
+    return im
 
 
 def tela_estampada(ruta, n=512):
@@ -342,7 +399,8 @@ def coser_vestido(nombre, cuerpo, v):
     mat.use_nodes = True
     tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
     os.makedirs(os.path.join(SALIDA, f"{nombre}_texturas"), exist_ok=True)
-    tex.image = tela_estampada(os.path.join(SALIDA, f"{nombre}_texturas", "vestido_diffuse.png"))
+    ruta_tela = os.path.join(SALIDA, f"{nombre}_texturas", "vestido_diffuse.png")
+    tex.image = tela_lisa(ruta_tela, v["color"]) if v.get("tela") == "lisa" else tela_estampada(ruta_tela)
     mat.node_tree.links.new(tex.outputs[0], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
     ob.data.materials.clear()
     ob.data.materials.append(mat)

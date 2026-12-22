@@ -248,12 +248,12 @@ def hojas():
     print("[nbp] textura PastoHoja")
 
 
-def follaje():
+def follaje(nombre="Follaje", hoja=(0.24, 0.36, 0.11), seca=(0.10, 0.05, 0.0), fondo=(0.17, 0.25, 0.09), semilla=5):
     """Ramita con hojas y fondo transparente: con unas decenas de estas tarjetas se arma la copa de un árbol."""
     n = 512
-    col, alfa = plano(n, [0.17, 0.25, 0.09]), np.zeros((n, n))
+    col, alfa = plano(n, fondo), np.zeros((n, n))
     y, x = np.mgrid[0:n, 0:n].astype(float)
-    r = np.random.default_rng(5)
+    r = np.random.default_rng(semilla)
     for _ in range(230):
         a, rad = r.uniform(0, 2 * np.pi), 215 * np.sqrt(r.uniform(0, 1))
         cx, cy, t = n / 2 + rad * np.cos(a), n / 2 + rad * np.sin(a), a + r.normal(0, 0.7)
@@ -261,11 +261,16 @@ def follaje():
         u = (x - cx) * np.cos(t) + (y - cy) * np.sin(t)
         w = -(x - cx) * np.sin(t) + (y - cy) * np.cos(t)
         dentro = (np.abs(u) < la) & (np.abs(w) < an * (1 - (u / la) ** 2))
-        verde = np.array([0.24, 0.36, 0.11]) * r.uniform(0.55, 1.35) + np.array([0.10, 0.05, 0.0]) * r.uniform(0, 1)
+        verde = np.array(hoja) * r.uniform(0.55, 1.35) + np.array(seca) * r.uniform(0, 1)
         tono = verde[None, :] * (0.85 + 0.25 * (np.abs(w[dentro]) > 1.4))[:, None]
         col[dentro], alfa[dentro] = tono, 1
-    guardar("Follaje", "Follaje_color.png", col, alfa)
-    print("[nbp] textura Follaje")
+    guardar(nombre, f"{nombre}_color.png", col, alfa)
+    print(f"[nbp] textura {nombre}")
+
+
+def jacaranda():
+    """La misma ramita, en flor: racimos lilas con alguna hoja verde."""
+    follaje("FollajeLila", hoja=(0.50, 0.38, 0.68), seca=(-0.16, 0.02, -0.38), fondo=(0.36, 0.28, 0.50), semilla=6)
 
 
 def calcas():
@@ -370,6 +375,9 @@ def papel():
     for nombre, tono, base_a, extra in (("pipi", [0.88, 0.76, 0.22], 0.34, 0.25), ("popo", [0.34, 0.20, 0.09], 0.60, 0.40)):
         a_m = forma * np.clip(base_a + extra * rayas + (0.35 * grumos if nombre == "popo" else 0), 0, 1) * paso(rayas, 0.10, 0.34)
         guardar("Papel", f"rastro_{nombre}.png", plano(n, tono) * (0.72 + 0.5 * rayas)[..., None], a_m)
+    r = np.hypot(x - 0.5, y - 0.5) * 2
+    charco = paso((1 - r) + (ruido(n, 2.2, 2, 98) - 0.5) * 0.75, 0.16, 0.24)
+    guardar("Papel", "charquito.png", plano(n, [0.90, 0.78, 0.24]) * (0.9 + 0.15 * r)[..., None], charco * (0.50 + 0.22 * paso(r, 0.4, 0.9)))
     print("[nbp] texturas Papel")
 
 
@@ -393,4 +401,5 @@ hojas()
 follaje()
 calcas()
 vinil()
+jacaranda()
 papel()
