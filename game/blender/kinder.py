@@ -35,7 +35,8 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(AQUI, "lib"), AQUI]
 import bmesh  # noqa: E402
 import calles  # noqa: E402
-import detalle as DET  # noqa: E402
+import detalle as DET
+import salas as SALAS  # noqa: E402
 import rotulos  # noqa: E402
 import nbp  # noqa: E402
 from nbp import (box, cylinder, empty, girar, join, loft, marco, muro, nuevos, puerta, rect_marcadores, sphere,  # noqa: E402
@@ -606,23 +607,6 @@ def bandera(n, x, y, z, ancho, alto, eje="z", s=1):
         nbp._finish(f"{n}_{k}", bm, nbp.G(0, 0, 0), M(m), False)
 
 
-def bote_reciclaje(n, x, z, color, t, mira=0):
-    """Bote de patio con tapa a dos aguas, boca abatible y su letrero: uno por tipo de basura."""
-    def armar():
-        for sx in (-.20, .20):
-            for sz in (-.17, .17):
-                box(f"{n}_p{sx}{sz}", (.035, .98, .035), (x + sx, .46, z + sz), M("metal_negro"))
-        box(f"{n}_c", (.38, .70, .32), (x, .43, z), M(f"metal_{color}"), bevel=.014)
-        for k in range(3):
-            box(f"{n}_r{k}", (.385, .012, .325), (x, .22 + k * .17, z), M("metal_negro"))
-        for s in (-1, 1):
-            o = box(f"{n}_t{s}", (.48, .018, .27), (x, 1.00, z + s * .115), M(f"metal_{color}"))
-            o.rotation_euler.x = math.radians(-s * 24)
-        box(f"{n}_boca", (.27, .13, .012), (x, .87, z + .168), M("plas_negro"), bevel=.004)
-    empty(f"basura_patio_{n}", (x, .87, z + .17))
-    girar(nuevos(armar) + nuevos(letrero, f"{n}_l", t, x, .56, z + .172, "cartulina", "z", .045, "letra_negra", .32), (x, 0, z), ry=mira)
-
-
 def hojas(n, tarjetas, material):
     """Muchas tarjetas de follaje en una sola pieza. tarjetas = [(centro, normal, tamaño)]: cada una mira hacia afuera de la copa,
     con un giro al azar, para que la luz la redondee en vez de verse como papeles sueltos."""
@@ -963,33 +947,8 @@ def cubeta(n, x, y, z, color="plas_verde"):
 
 
 def libros(n, filas, semilla):
-    """Filas de lomos con el atlas Lomos. filas = [(x, y, z, largo, cara)]: esquina inicial, a lo largo de z (caras ±x) o de x (caras ±z)."""
-    random.seed(semilla)
-    bm = bmesh.new()
-    capa = bm.loops.layers.uv.new("UVMap")
-    for x, y, z, largo, cara in filas:
-        q = 0.0
-        while q < largo - 0.14:
-            l = min(random.uniform(.25, .8), largo - q)
-            libro = random.random() < .55
-            tira, alto, fondo = (4 + random.randrange(4), .26, .18) if libro else (random.randrange(4), .19, .135)
-            u0 = random.uniform(0, 1 - l)
-            v1 = 1 - tira / 8 - .002
-            v0 = v1 - 1 / 8 + .004
-            s = -1 if cara.startswith("-") else 1
-            if cara in ("x", "-x"):
-                p = lambda k, h, f: nbp.G(x - s * f * fondo, y + h * alto, z + q + (l * (1 - k) if s > 0 else l * k))
-            else:
-                p = lambda k, h, f: nbp.G(x + q + (l * k if s > 0 else l * (1 - k)), y + h * alto, z - s * f * fondo)
-            caras = [([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], [(u0, v0), (u0 + l, v0), (u0 + l, v1), (u0, v1)]),
-                     ([(0, 1, 0), (1, 1, 0), (1, 1, 1), (0, 1, 1)], None), ([(1, 0, 0), (1, 0, 1), (1, 1, 1), (1, 1, 0)], None),
-                     ([(0, 0, 1), (0, 0, 0), (0, 1, 0), (0, 1, 1)], None)]
-            for vs, uv in caras:
-                f = bm.faces.new([bm.verts.new(p(*v)) for v in vs])
-                for i, lp in enumerate(f.loops):
-                    lp[capa].uv = uv[i] if uv else (.002, .999)
-            q += l + random.choice((0, 0, .02, .08, .25))
-    nbp._finish(n, bm, nbp.G(0, 0, 0), M("lomos"), False)
+    """Llena las repisas de filas = [(x, y, z, largo, cara)], libro por libro (salas.py)."""
+    return SALAS.libros(n, filas, semilla, M)
 
 
 def librero(n, x, z, largo, alto, niveles, fondo, eje, caras, madera="madera_clara", respaldo=None):
@@ -1022,9 +981,10 @@ def librero(n, x, z, largo, alto, niveles, fondo, eje, caras, madera="madera_cla
 
 # ==================================================================== patio (siempre cargado)
 
-def cascaron(n, rect, alto, color, losa=True, tramos=None, azotea=None):
+def cascaron(n, rect, alto, color, losa=True, tramos=None, azotea=None, lisos=()):
     """Edificio por fuera: tabique aparente, castillos y dalas de concreto, guardapolvo pintado, ventanas con herrería y losa.
-    tramos = {lado: (inicio, fin)} o None, para el lado que se une con otro edificio; azotea = rectángulo de la losa si no es el de siempre."""
+    tramos = {lado: (inicio, fin)} o None, para el lado que se une con otro edificio; azotea = rectángulo de la losa si no es el de siempre;
+    lisos = lados sin castillos, dala ni guardapolvo a la vista, porque llevan su propio aplanado (la fachada de la tienda)."""
     tramos = tramos or {}
     x0, z0, x1, z1 = rect
     v = {"n": [], "s": [], "o": [], "e": []}
@@ -1037,19 +997,21 @@ def cascaron(n, rect, alto, color, losa=True, tramos=None, azotea=None):
                 continue
             i0, i1 = tramos[lado]
         muro(f"{n}_{lado}", i0, i1, fijo, alto, M("tabique"), eje, G, v[lado])
-        muro(f"{n}_{lado}_guarda", i0, i1, fijo + s * (G / 2 + .006), .95, M(f"pintura_{color}"), eje, .012, v[lado])
+        if lado not in lisos:
+            muro(f"{n}_{lado}_guarda", i0, i1, fijo + s * (G / 2 + .006), .95, M(f"pintura_{color}"), eje, .012, v[lado])
         cortes = [i0 + .1, i1 - .1]
         k = 1
         while i0 + 3 * k < i1 - 1.5:
             cortes.append(i0 + 3 * k)
             k += 1
         for j, c in enumerate(cortes):                          # castillos (donde no estorban a un vano)
-            if any(h[0] - .1 < c < h[1] + .1 for h in v[lado]):
+            if lado in lisos or any(h[0] - .1 < c < h[1] + .1 for h in v[lado]):
                 continue
             castillo(f"{n}_{lado}_cas{j}", *((c, fijo) if eje == "x" else (fijo, c)), alto, eje, s, color)
         L, cc = i1 - i0, (i0 + i1) / 2
-        box(f"{n}_{lado}_dala", (L + .04, .22, G) if eje == "x" else (G, .22, L),
-            (cc, alto - .11, fijo + s * .02) if eje == "x" else (fijo + s * .02, alto - .11, cc), M("concreto"))
+        if lado not in lisos:
+            box(f"{n}_{lado}_dala", (L + .04, .22, G) if eje == "x" else (G, .22, L),
+                (cc, alto - .11, fijo + s * .02) if eje == "x" else (fijo + s * .02, alto - .11, cc), M("concreto"))
         for j, (q0, q1, dt, an) in enumerate(v[lado]):
             c, w = (q0 + q1) / 2, q1 - q0
 
@@ -1543,8 +1505,8 @@ def patio():
     for k, (x, z) in enumerate(((25.2, 2.6), (25.7, 2.3), (25.4, 3.1))):
         DET.basura(K, f"bolsa_{k}", x, z, 1.0 + .12 * (k % 2), k)
     girar(silla("silla_rota", 26.6, -1.5, "naranja", alto=.45, sentar=False), (26.6, .1, -1.5), rx=82, ry=30)
-    for k, (c, t) in enumerate((("verde", "Orgánica"), ("azul", "Papel"), ("gris", "Inorgánica"))):
-        bote_reciclaje(f"reciclaje_{k}", -8.0 + k * .62, 2.05, c, t)
+    for k, c in enumerate(("verde", "azul", "gris")):
+        SALAS.bote(K, f"reciclaje_{k}", -8.0 + k * .62, 2.05, c, k)
     # poste de luz con cables hacia la calle
     cylinder("poste_luz", .13, 7.5, (12, 0, Z1 + 2.3), M("concreto"), verts=10, r_top=.09)
     box("poste_cruceta", (1.6, .09, .09), (12, 7.0, Z1 + 2.3), M("madera_osc"))
@@ -1878,14 +1840,10 @@ def biblioteca():
     box("libreta_t", (.31, .012, .23), (ox + 2.6, 1.072, mz - .05), M("plas_verde"), rot_y=.1)
     for k in range(6):
         box(f"devueltos_{k}", (.14, .022, .19), (ox + 1.9, 1.085 + k * .022, mz), M(f"plas_{JUGUETES[k]}"), rot_y=random.uniform(-.3, .3))
-    silla("silla_mos", ox + 4.0, mz - .75, "negro", 180, .46)      # viendo al público
+    silla("silla_mos", ox + 2.05, mz - .72, "negro", 180, .46)      # viendo al público
     # rincón de lectura
     rx, rz = ox - 4.1, oz + 1.4
-    cylinder("alf", 1.35, .012, (rx, .03, rz), M("alfombra_azul"), verts=36)
-    for k, (dx, dz, c) in enumerate(((.55, -.75, "rojo"), (.75, .55, "verde"), (-.35, .8, "naranja"))):
-        loft(f"puff_{k}", [(rx + dx, .035, rz + dz, .22, .22), (rx + dx, .10, rz + dz, .31, .31), (rx + dx, .24, rz + dz, .30, .30), (rx + dx, .36, rz + dz, .19, .19), (rx + dx, .40, rz + dz, .05, .05)],
-             M(f"tela_{c}"), 22)
-        asiento(f"puff_{k}", rx + dx, .36, rz + dz, 90)      # viendo a la TV
+    SALAS.rincon_de_lectura(K, rx, rz)
     box("tv_marco", (.07, .66, 1.12), (x0 + .10, 1.55, rz), M("plas_negro"), bevel=.012)
     box("tv_pantalla", (.01, .58, 1.03), (x0 + .14, 1.55, rz), M("tv_pantalla"), dynamic=True)
     # el DVD de la biblioteca, en su repisa
@@ -1931,9 +1889,11 @@ def biblioteca():
             g = q / 7 * math.tau + k * .3
             box(f"exh_l{k}{q}", (.16, .23, .02), (ex + math.cos(g) * .22, .56 + k * .42, ez + math.sin(g) * .22), M(f"plas_{JUGUETES[(q + k) % 6]}"), rot_y=math.pi / 2 - g)
     letrero("exh_t", "Novedades", ex, 1.72, ez, "pintura_amarilla", tam=.09, letra="letra_azul")
-    box("buzon", (.42, .95, .40), (x1 - .32, .50, oz + 5.0), M("metal_azul"), bevel=.02)
-    box("buzon_r", (.006, .06, .28), (x1 - .533, .78, oz + 5.0), M("plas_negro"))
-    letrero("buzon_t", "Devoluciones", x1 - .55, 1.10, oz + 5.0, "cartulina", "-x", .045, "letra_azul")
+    SALAS.sueltos(K, ox - .9, .575, oz + .9, rx - .62, rz - .55)
+    SALAS.control_de_paso(K, x0, x1, mz, mx0 - .05, mx1 + .05)
+    box("buzon", (.42, .95, .40), (x1 - .32, .50, oz + 6.5), M("metal_azul"), bevel=.02)
+    box("buzon_r", (.006, .06, .28), (x1 - .533, .78, oz + 6.5), M("plas_negro"))
+    letrero("buzon_t", "Devoluciones", x1 - .55, 1.10, oz + 6.5, "cartulina", "-x", .045, "letra_azul")
     for k in range(4):                                       # revistero de pared junto al rincón de lectura
         box(f"rev_{k}", (.09, .02, .9), (x0 + .07, .75 + k * .34, oz + 3.3), M("madera"))
         for q in range(3):
@@ -1941,7 +1901,7 @@ def biblioteca():
             o.rotation_euler.y = math.radians(-12)
     maceta("bib_pl1", x1 - .45, z0 + .5, 1.1, "blanco")
     maceta("bib_pl2", x0 + .45, z0 + .5, 1.1, "azul")
-    for k, (t, z, c) in enumerate((("Leer es viajar", oz - 2.35, "azul"), ("Cuida los libros", oz + 6.3, "verde"))):
+    for k, (t, z, c) in enumerate((("Leer es viajar", oz - 2.35, "azul"), ("Cuida los libros", oz + 5.75, "verde"))):
         letrero(f"cartel_{k}", t, x1 - .012, 1.95, z, f"pintura_{c}", "-x", .10)
     # mesas de consulta
     for k, x in enumerate((ox - .9, ox + 1.3)):
@@ -2001,9 +1961,8 @@ def biblioteca():
     join(gr, "grifo_bano")
     ix, iz = ox + 3.0, oz + 3.2
     for nombre, pos in {
-        "npc_bibliotecaria": (ix, 0, iz), "salida_agua": (gx + .165, .97, gz), "punto_charco": (gx + .75, .046, gz), "spawn_pelotas": (rx + 1.5, .3, rz - .9),
-        "spawn_libros": (ox - .9, .60, oz + .9), "spawn_cojines": (rx - .5, .2, rz - .3),
-        "ruta_rosi_0": (ix, 0, iz), "ruta_rosi_1": (ox + 1.0, 0, iz), "ruta_rosi_2": (ox + 1.0, 0, oz + 5.7), "ruta_rosi_3": (ox - 1.6, 0, oz + 5.7),
+        "npc_bibliotecaria": (ix, 0, iz), "salida_agua": (gx + .165, .97, gz), "punto_charco": (gx + .75, .046, gz), "spawn_pelotas": (rx + 1.75, .3, rz - 1.25),
+        "ruta_rosi_0": (ix, 0, iz), "ruta_rosi_1": (x1 - .50, 0, iz), "ruta_rosi_2": (x1 - .50, 0, oz + 5.05), "ruta_rosi_3": (ox + .4, 0, oz + 5.45),
         "ruta_rosi_4": (ox - 2.9, 0, oz + 5.7), "ruta_rosi_5": (ox - 4.4, 0, oz + 5.75)}.items():
         empty(nombre, pos)
 
@@ -2155,10 +2114,7 @@ def alberca():
     camara("alberca", 26.55, 3.45, -10.55, (18.5, 0, -20.5), (.30, 0))
     # botón de pánico (F2.4), reglamento, silla alta, salvavidas, toallero
     xe = b - F
-    box("panico", (.05, .2, .16), (xe - .025, 1.35, -16), M("metal_amarillo"), bevel=.01)
-    cylinder("panico_b", .04, .03, (xe - .085, 1.35, -16), M("boton_panico"), verts=16, axis="x")
-    letrero("panico_t", "EMERGENCIA", xe - .012, 1.6, -16, "cartulina", "-x", .07, "letra_roja")
-    empty("boton_panico", (xe - .08, 1.35, -16))
+    SALAS.caja_emergencia(K, xe, 1.22, -21.55)               # escondida atrás de la silla alta y con chapa: la llave se pide en dirección
     letrero("regla_1", "No correr", xe - .012, 1.95, -19.5, "cartulina", "-x", .16, "letra_roja")
     letrero("regla_2", "No empujar", xe - .012, 1.6, -19.5, "cartulina", "-x", .16, "letra_roja")
     mesa("silla_alta", 24.6, -20.8, .5, .5, 1.3, "metal_blanco", "metal_blanco")
@@ -2510,16 +2466,8 @@ def administracion():
 
     # intendencia
     x0, z0, x1, z1 = i0
-    librero("int_an", x1 - .22, 7.2, 1.8, 1.8, 4, .40, "z", ("-x",), "metal_gris")
-    for k in range(12):
-        z, y = 6.5 + (k % 4) * .4, .15 + (k // 4) * .43
-        loft(f"int_b{k}", [(x1 - .22, y, z, .055, .055), (x1 - .22, y + .19, z, .055, .055), (x1 - .22, y + .25, z, .02, .02)], M(f"plas_{(JUGUETES + ['blanco'])[k % 7]}"), 10)
-    for k, z in enumerate((8.15, 8.0, 7.85)):
-        o = nuevos(cylinder, f"int_esc_{k}", .011, 1.4, (23.4 + k * .3, .03, 8.1), M("madera_clara"), verts=6)
-        o += nuevos(loft, f"int_escm_{k}", [(23.4 + k * .3, .03, 8.1, .15, .05), (23.4 + k * .3, .20, 8.1, .06, .03)], M(f"plas_{['amarillo', 'verde', 'blanco'][k]}"), 10)
-        girar(o, (23.4 + k * .3, .03, 8.1), rx=7)
-    girar(silla("int_silla", 25.6, 7.0, "rojo", sentar=False), (25.6, .1, 7.0), rx=-92, ry=60)
-    cubeta("objeto_cubeta", 24.2, .035, 7.3)
+    SALAS.intendencia(K, x0, z0, x1, z1)
+    cubeta("objeto_cubeta", 24.95, .035, 7.55)
     apagador("intendencia", 22.98, 1.25, z0, "z")
     lampara("int_0", 23.5, H, 7.2, "x", "bien", .6)
     calca("int_h", "humedad", (22.4, 1.2, z1), 1.6, 1.8, "-z")

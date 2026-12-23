@@ -226,7 +226,7 @@ PERSONAS = {
               "skin_mhmat": "young_caucasian_male/young_caucasian_male.mhmat", "tono_piel": (0.74, 0.58, 0.47), "eyes": "low-poly/low-poly.mhclo", "eyebrows": "eyebrow010/eyebrow010.mhclo", "eyelashes": "eyelashes01/eyelashes01.mhclo",
               "hair": "short04/short04.mhclo", "color_cabello": (0.08, 0.06, 0.055), "clothes": ["male_casualsuit06/male_casualsuit06.mhclo", "shoes05/shoes05.mhclo"]},
     "mano_maestra": {
-        # Solo el antebrazo y la mano derecha: es lo que se ve en primera persona.
+        # Solo el brazo derecho: es lo que se ve en primera persona. Lleva codo y muñeca, y aparte la manga del saco (Miranda).
         "phenotype": {"gender": 0.0, "age": 0.5, "muscle": 0.5, "weight": 0.42, "proportions": 0.6,
                       "height": 0.5, "cupsize": 0.5, "firmness": 0.5,
                       "race": {"asian": 0.2, "caucasian": 0.7, "african": 0.10}},
@@ -584,7 +584,7 @@ def poner_asco(antes, mueve, previa):
 
 
 def dejar_solo_mano(cuerpo, lado):
-    """Quita todo menos el antebrazo y la mano: la vista en primera persona solo enseña eso."""
+    """Quita todo menos el brazo: la vista en primera persona solo enseña eso."""
     import bmesh
     for o in [o for o in bpy.data.objects if o.type == "MESH" and o is not cuerpo]:
         bpy.data.objects.remove(o)
@@ -593,15 +593,100 @@ def dejar_solo_mano(cuerpo, lado):
         if mod.type == "MASK":
             bpy.ops.object.modifier_apply(modifier=mod.name)
     dedos = ("hand", "thumb", "index", "middle", "ring", "pinky")
-    grupos = {g.index for g in cuerpo.vertex_groups if g.name.endswith(f"_{lado}") and (g.name.startswith("lowerarm") or g.name.startswith(dedos))}
+    grupos = {g.index for g in cuerpo.vertex_groups if g.name.endswith(f"_{lado}") and (g.name.startswith(("lowerarm", "upperarm")) or g.name.startswith(dedos))}
+    brazo = cuerpo.vertex_groups[f"upperarm_{lado}"].index
+    conserva = grupos | {cuerpo.vertex_groups[f"clavicle_{lado}"].index}      # el redondo del hombro: que al estirarse no se asome el corte
     bm = bmesh.new()
     bm.from_mesh(cuerpo.data)
     capa = bm.verts.layers.deform.verify()
-    fuera = [f for f in bm.faces if any(sum(p for g, p in v[capa].items() if g in grupos) < 0.6 for v in f.verts)]
+    fuera = [f for f in bm.faces if any(sum(p for g, p in v[capa].items() if g in conserva) < 0.55 for v in f.verts)]
     bmesh.ops.delete(bm, geom=fuera, context="FACES")
+    for v in bm.verts:                                       # nada queda amarrado al tronco, que aquí no se mueve: se estiraba la piel del hombro
+        pesos = {g: p for g, p in v[capa].items() if g in grupos}
+        total = sum(pesos.values()) or 1
+        v[capa].clear()
+        for g, p in (pesos or {brazo: 1.0}).items():
+            v[capa][g] = p / total
     bm.to_mesh(cuerpo.data)
     bm.free()
     print(f"[nbp] mano: quedan {len(cuerpo.data.polygons)} caras")
+    coser_manga(cuerpo, lado)
+
+
+def coser_manga(cuerpo, lado):
+    """Manga de saco y puño de camisa a la medida del brazo: tela despegada de la piel, con arrugas en el codo, dobladillo con grueso y tres botones.
+    Salen de la misma malla del brazo, así que doblan con sus huesos."""
+    import bmesh
+    from mathutils import Vector
+    arm = cuerpo.find_armature()
+    a_malla = cuerpo.matrix_world.inverted() @ arm.matrix_world
+    hombro, codo, muneca = [a_malla @ arm.data.bones[f"{n}_{lado}"].head_local for n in ("upperarm", "lowerarm", "hand")]
+    eje, largo = (muneca - codo).normalized(), (muneca - codo).length
+
+    def pieza(nombre, desde, hasta, grueso, arrugas, color):
+        """desde y hasta: a lo largo del antebrazo (0 = codo, 1 = muñeca; desde=None = todo el brazo)."""
+        ob = cuerpo.copy()
+        ob.data = cuerpo.data.copy()
+        ob.name = ob.data.name = f"mano_maestra.{nombre}"
+        bpy.context.scene.collection.objects.link(ob)
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        for t, s in ((hasta, 1), (desde, -1)):
+            if t is not None:
+                bmesh.ops.bisect_plane(bm, geom=list(bm.verts) + list(bm.edges) + list(bm.faces), plane_co=codo + eje * largo * t, plane_no=eje * s, clear_outer=True, dist=1e-5)
+        bm.normal_update()
+        for v in bm.verts:
+            t = (v.co - codo).dot(eje) / largo
+            radio = v.co - (codo + eje * largo * t)
+            onda = 0
+            if arrugas:                                      # pliegues que rodean el codo y se van apagando hacia el puño
+                giro = np.arctan2(radio.dot(eje.orthogonal().normalized()), radio.dot(eje.cross(eje.orthogonal()).normalized()))
+                onda = arrugas * np.sin(t * 34 + 1.6 * np.sin(giro)) * np.exp(-((t - .08) / .34) ** 2) + arrugas * .35 * np.sin(t * 21 + giro * 2)
+            v.co += v.normal * (grueso + onda)
+        # el dobladillo: la orilla se mete hacia la piel y regresa por dentro, para que se vea el grueso de la tela
+        orilla = [e for e in bm.edges if e.is_boundary and all(abs((v.co - codo).dot(eje) / largo - hasta) < .09 for v in e.verts)]
+        for mete, atras in ((.0028, 0.0), (.0, .030)):
+            nueva = bmesh.ops.extrude_edge_only(bm, edges=orilla)["geom"]
+            for v in [g for g in nueva if isinstance(g, bmesh.types.BMVert)]:
+                hacia = codo + eje * (v.co - codo).dot(eje) - v.co
+                v.co += hacia.normalized() * mete - eje * atras
+            orilla = [g for g in nueva if isinstance(g, bmesh.types.BMEdge) and g.is_boundary]
+        for f in bm.faces:
+            f.smooth = True
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(ob.data)
+        bm.free()
+        ob.data.materials.clear()
+        ob.data.materials.append(material_liso(f"mano_maestra.{nombre}", color))
+        for p in ob.data.polygons:
+            p.material_index = 0
+        print(f"[nbp] mano: {nombre} con {len(ob.data.polygons)} caras")
+        return ob
+    manga = pieza("manga", None, .86, .0085, .0016, (.16, .17, .21))
+    pieza("puno", .66, .925, .0045, 0, (.93, .92, .89))
+    # tres botones por el lado del meñique, cosidos a la manga
+    menique = a_malla @ arm.data.bones[f"pinky_01_{lado}"].head_local - a_malla @ arm.data.bones[f"index_01_{lado}"].head_local
+    fuera = (menique - eje * menique.dot(eje)).normalized()
+    me = manga.data
+    puntos = [v.co.copy() for v in me.vertices]
+    bm = bmesh.new()
+    for t in (.62, .69, .76):
+        base = codo + eje * largo * t
+        d = max((q - base).dot(fuera) for q in puntos if abs((q - base).dot(eje)) < .010)
+        giro = Vector((0, 0, 1)).rotation_difference(fuera).to_matrix().to_4x4()
+        giro.translation = base + fuera * (d + .0008)
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=12, radius1=.0052, radius2=.0044, depth=.0026, matrix=giro)
+    bo = bpy.data.meshes.new("mano_maestra.botones")
+    bm.to_mesh(bo)
+    bm.free()
+    bo.materials.append(material_liso("mano_maestra.botones", (.07, .06, .06)))
+    ob = bpy.data.objects.new("mano_maestra.botones", bo)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.matrix_world = cuerpo.matrix_world
+    ob.parent = arm
+    ob.matrix_parent_inverse = arm.matrix_world.inverted()
+    ob.vertex_groups.new(name=f"lowerarm_{lado}").add(range(len(bo.vertices)), 1.0, "REPLACE")
+    ob.modifiers.new("Armature", "ARMATURE").object = arm
 
 
 def crear(nombre, datos):

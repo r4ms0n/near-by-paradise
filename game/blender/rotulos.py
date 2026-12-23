@@ -2,7 +2,7 @@
 de bronce, los salones en letra de maestra, los negocios pintados a mano y los avisos de máquinas en letra de fábrica.
 
 Se escoge por el nombre de la pieza (gana la primera regla que coincida). Las letras son las de macOS y aquí solo se modelan como figuras:
-ningún archivo de fuente entra al juego. Las de los menús (Ranchers e Inter, licencia OFL) están en Assets/Resources/Interfaz.
+ningún archivo de fuente entra al juego. Las de los menús (Bahiana y Kalam, licencia OFL) están en Assets/Resources/Interfaz.
 """
 import re
 

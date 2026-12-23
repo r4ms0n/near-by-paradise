@@ -393,7 +393,7 @@ def merge_static(cuartos=None):
         if not separar_encimadas():
             break
     bpy.context.view_layer.update()
-    groups = {}
+    groups, sobran = {}, []
     for ob in list(bpy.data.collections[STATIC].objects):
         groups.setdefault((ob.data.materials[0].name, cuarto_de(ob, cuartos) if cuartos else ""), []).append(ob)
     for (mname, cuarto), obs in groups.items():
@@ -412,10 +412,10 @@ def merge_static(cuartos=None):
                 tmp.to_mesh(me)
                 tmp.free()
             bm.from_mesh(me)
-            bpy.data.meshes.remove(me)
-        for ob in obs:
-            bpy.data.objects.remove(ob)
+            sobran.append(me)
+        sobran += obs
         _finish(f"static_{mname}" + (f"__{cuarto}" if cuarto else ""), bm, Vector((0, 0, 0)), _MATS.get(mname) or bpy.data.materials[mname], False)
+    bpy.data.batch_remove(sobran)                            # todas de un golpe: de una en una Blender revisa la escena entera cada vez
 
 
 def muro(name, a, b, fijo, alto, material, eje="x", grosor=0.25, huecos=()):
@@ -581,12 +581,16 @@ def tarjeta(name, centro, ancho, alto, cara, material, uv=(0, 0, 1, 1), giro=0.0
 
 def girar(objetos, centro, rx=0.0, ry=0.0, rz=0.0):
     """Gira un grupo de piezas alrededor de un punto (grados, ejes del juego): sillas caídas, puertas vencidas."""
-    bpy.context.view_layer.update()
+    if any(o.parent for o in objetos):                       # recalcular toda la escena es lentísimo: solo si hace falta
+        bpy.context.view_layer.update()
     c = G(*centro)
     m = (Matrix.Translation(c) @ Matrix.Rotation(math.radians(ry), 4, "Z") @ Matrix.Rotation(math.radians(-rz), 4, "Y")
          @ Matrix.Rotation(math.radians(rx), 4, "X") @ Matrix.Translation(-c))
     for o in objetos:
-        o.matrix_world = m @ o.matrix_world
+        if o.parent:
+            o.matrix_world = m @ o.matrix_world
+        else:
+            o.matrix_basis = m @ o.matrix_basis
 
 
 def nuevos(funcion, *args, **kw):

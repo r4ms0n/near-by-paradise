@@ -1,11 +1,12 @@
 """Etiquetas, empaques, carteles y pantallas de Santa Cerdina de los Baños. Todas las marcas son inventadas.
 
-Se dibujan como un diseño gráfico (figuras, degradados y letras) y Blender las toma en foto desde arriba. Salen dos láminas de 2048:
+Se dibujan como un diseño gráfico (figuras, degradados y letras) y Blender las toma en foto desde arriba. Salen tres láminas de 2048:
   Etiquetas/Etiquetas_color.png   latas, botellas, bolsas y cajas
   Carteles/Carteles_color.png     carteles de cine, pantallas, teclados, placas y avisos
+  Rotulos/Rotulos_color.png       lo pintado a mano en la fachada de doña Teófila: letrero, anuncios de barda, pizarrón y precios
 y etiquetas.json, que dice en qué parte de la lámina quedó cada una (lo lee detalle.py).
 
-Uso: Blender --background --python game/blender/etiquetas.py
+Uso: Blender --background --python game/blender/etiquetas.py [-- Etiquetas Carteles Rotulos]   (sin nombres, las tres)
 """
 import json
 import math
@@ -18,7 +19,8 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 TEXTURAS = os.path.normpath(os.path.join(AQUI, "..", "unity", "Assets", "Texturas"))
 FUENTES = "/System/Library/Fonts/Supplemental/"
 F = {"impacto": "Impact.ttf", "gorda": "Arial Black.ttf", "redonda": "Arial Rounded Bold.ttf", "normal": "Arial Bold.ttf", "flaca": "Arial Narrow Bold.ttf", "pincel": "Brush Script.ttf",
-     "gis": "Chalkduster.ttf", "elegante": "Georgia Bold.ttf", "cursiva": "Georgia Bold Italic.ttf", "vieja": "Luminari.ttf", "fiesta": "PartyLET-plain.ttf", "maquina": "Courier New Bold.ttf", "comica": "Comic Sans MS Bold.ttf", "din": "DIN Condensed Bold.ttf"}
+     "gis": "Chalkduster.ttf", "elegante": "Georgia Bold.ttf", "cursiva": "Georgia Bold Italic.ttf", "vieja": "Luminari.ttf", "fiesta": "PartyLET-plain.ttf", "maquina": "Courier New Bold.ttf", "comica": "Comic Sans MS Bold.ttf", "din": "DIN Condensed Bold.ttf",
+     "brocha": "SignPainter.ttc", "pluma": "Bradley Hand Bold.ttf", "cortina": "Phosphate.ttc"}
 N = 2048
 
 
@@ -582,6 +584,10 @@ def carteles():
     for k, t in enumerate("123456789*0#"):
         x, y = 14 + (k % 3) * 35, 14 + (k // 3) * 42
         a.caja(x, y, 30, 32, "E8E4D8", "C4C0B2", 5); a.texto(t, x + 15, y + 16, 17, "20242C", "gorda")
+    a = L.celda("rot_mojado", 128, 192)
+    a.fondo("F6C81E"); a.caja(5, 5, 118, 182, "1A1A1E", r=8); a.caja(8, 8, 112, 176, "F6C81E", r=6); a.poli([(64, 16), (116, 104), (12, 104)], "1A1A1E"); a.poli([(64, 28), (106, 98), (22, 98)], "F6C81E")
+    a.ovalo(70, 48, 6, 6, "1A1A1E"); a.poli([(64, 54), (74, 56), (66, 74), (58, 70)], "1A1A1E"); a.poli([(60, 70), (67, 74), (86, 84), (84, 89), (62, 80)], "1A1A1E"); a.poli([(58, 70), (64, 74), (50, 92), (45, 90)], "1A1A1E"); a.poli([(66, 56), (68, 60), (48, 62), (48, 58)], "1A1A1E")
+    a.texto("PISO", 64, 124, 21, "1A1A1E", "impacto"); a.texto("MOJADO", 64, 149, 21, "1A1A1E", "impacto", ancho=100); a.texto("(ni pregunte de qué)", 64, 171, 7, "1A1A1E", "normal", ancho=104)
     a = L.celda("tubo_luz", 128, 192)                        # reserva: hoja de asistencia
     a.fondo("FFFFFF"); a.texto("ASISTENCIA", 64, 18, 12, "20242C", "normal")
     for k in range(11):
@@ -589,8 +595,162 @@ def carteles():
     return L.guardar()
 
 
+# ==================================================================== la fachada de doña Teófila
+
+def pintados():
+    """Todo va como lo haría un rotulista: fondo plano, letra de brocha con sombra corrida, filetes y su firma en la esquina."""
+    L = Lamina("Rotulos")
+    ROJO, CREMA, AMAR, AZUL, TINTA = "C2281F", "FFF3D6", "F6BE2C", "17486E", "2A1712"
+
+    def puerquita(a, x, y, e, mandil=ROJO):
+        """La Cerdita del pueblo, con su trenza y su mandil."""
+        P, S, O = "F2A7A0", "D97F7C", "7A3230"
+        a.ovalo(x, y + 62 * e, 62 * e, 58 * e, S); a.ovalo(x, y + 60 * e, 59 * e, 55 * e, P)
+        a.poli([(x - 34 * e, y + 30 * e), (x + 34 * e, y + 30 * e), (x + 50 * e, y + 112 * e), (x - 50 * e, y + 112 * e)], mandil)
+        for q in range(5):
+            a.ovalo(x + (q - 2) * 21 * e, y + 111 * e, 11 * e, 8 * e, "FFFFFF")
+        for q in (-1, 1):
+            a.poli([(x + q * 24 * e, y - 38 * e), (x + q * 58 * e, y - 62 * e), (x + q * 50 * e, y - 14 * e)], S)
+            a.poli([(x + q * 29 * e, y - 35 * e), (x + q * 52 * e, y - 52 * e), (x + q * 47 * e, y - 19 * e)], "F7C4BC")
+            for t in range(4):
+                a.ovalo(x + q * (52 + t * 3) * e, y + (6 + t * 15) * e, 10 * e, 10 * e, "3A1E14" if t % 2 else "4E2A1C")
+            a.ovalo(x + q * 61 * e, y + 64 * e, 9 * e, 6 * e, AMAR)
+        a.ovalo(x, y, 52 * e, 48 * e, S); a.ovalo(x, y - 1.5 * e, 49.5 * e, 45 * e, P)
+        a.poli([(x - 47 * e, y - 16 * e), (x - 30 * e, y - 42 * e), (x, y - 50 * e), (x + 30 * e, y - 42 * e), (x + 47 * e, y - 16 * e), (x + 20 * e, y - 30 * e), (x, y - 24 * e), (x - 20 * e, y - 30 * e)], "3A1E14")
+        for q in (-1, 1):
+            a.ovalo(x + q * 18 * e, y - 6 * e, 7.5 * e, 9.5 * e, "FFFFFF"); a.ovalo(x + q * 17 * e, y - 4 * e, 4.4 * e, 6.4 * e, TINTA); a.ovalo(x + q * 15.4 * e, y - 6.6 * e, 1.7 * e, 2 * e, "FFFFFF")
+            a.ovalo(x + q * 31 * e, y + 13 * e, 9 * e, 6 * e, "E8736E")
+        a.ovalo(x, y + 14 * e, 18.5 * e, 13.5 * e, O); a.ovalo(x, y + 13.4 * e, 17 * e, 12 * e, "EE938F")
+        for q in (-1, 1):
+            a.ovalo(x + q * 6.4 * e, y + 13.5 * e, 3 * e, 5 * e, O)
+        for q in range(9):
+            g = math.radians(35 + q * 13.75)
+            a.ovalo(x + 21 * e * math.cos(g), y + 13 * e + 20 * e * math.sin(g), 1.9 * e, 1.9 * e, O)
+
+    def botella(a, x, y, e, liquido="3A140C"):
+        """Refresco sudado, de pie; (x, y) = centro de la base."""
+        perfil = [(0, 34), (8, 38), (70, 39), (118, 33), (150, 33), (190, 39), (218, 35), (262, 16), (300, 14), (304, 17), (318, 17)]
+        for extra, c1, c2 in ((4, "FFFFFF", None), (0, liquido, "160604")):
+            a.poli([(x - (r + extra) * e, y - h * e) for h, r in perfil] + [(x + (r + extra) * e, y - h * e) for h, r in reversed(perfil)], c1, c2)
+        a.poli([(x - 28 * e, y - 12 * e), (x - 21 * e, y - 12 * e), (x - 20 * e, y - 110 * e), (x - 27 * e, y - 108 * e)], "8A4A32"); a.poli([(x - 10 * e, y - 262 * e), (x - 5 * e, y - 262 * e), (x - 16 * e, y - 214 * e), (x - 25 * e, y - 212 * e)], "8A4A32")
+        a.caja(x - 34 * e, y - 188 * e, 68 * e, 62 * e, ROJO); a.caja(x - 34 * e, y - 184 * e, 68 * e, 3 * e, CREMA); a.caja(x - 34 * e, y - 133 * e, 68 * e, 3 * e, CREMA)
+        a.texto("Cerdita", x, y - 157 * e, 17 * e, CREMA, "brocha", ancho=60 * e, giro=-6)
+        a.caja(x - 20 * e, y - 330 * e, 40 * e, 16 * e, AMAR, "C08A14", 4 * e)
+        for q in range(26):
+            g, h = (q * 37 % 60 - 30) * e, (q * 61 % 235 + 8) * e
+            r = (1.4 + q % 3) * e
+            a.ovalo(x + g, y - h, r, r * 1.35, "D8ECF2")
+
+    # ---- el letrero de arriba: cabe completo en 5.3 m
+    a = L.celda("rot_fachada", 2048, 400)
+    a.fondo(AMAR, "EFA51E"); a.rayos(300, 210, "F9D25C", 26, 2400)
+    a.caja(0, 0, 2048, 16, ROJO); a.caja(0, 384, 2048, 16, ROJO); a.caja(0, 21, 2048, 5, AZUL); a.caja(0, 374, 2048, 5, AZUL)
+    a.ovalo(226, 200, 168, 168, ROJO); a.ovalo(226, 200, 157, 157, CREMA); a.ovalo(226, 200, 150, 150, "2F8F98", "1E6A78"); puerquita(a, 226, 178, 1.28)
+    a.texto("ABARROTES", 1100, 82, 58, AZUL, "gorda", ancho=1150, sombra="F9E3A0")
+    a.texto("Doña Teófila", 1100, 226, 158, ROJO, "brocha", borde=CREMA, grueso=9, ancho=1320, sombra=TINTA)
+    a.poli([(520, 336), (1690, 336), (1662, 368), (548, 368)], AZUL); a.texto("DESDE 1961  ·  LO QUE NO HAY, NO HACE FALTA", 1104, 353, 21, CREMA, "normal", ancho=1060)
+    botella(a, 1905, 366, .98)
+    a.texto("Rótulos Chuy", 1772, 362, 13, TINTA, "pluma")
+
+    # ---- barda de atrás, medio despintada
+    a = L.celda("rot_trasero", 1152, 768)
+    a.fondo("F3E7C8", "E4D3AC"); a.poli([(0, 520), (1152, 392), (1152, 768), (0, 768)], ROJO, "9E1D18"); a.poli([(0, 498), (1152, 370), (1152, 388), (0, 516)], AMAR)
+    a.texto("Aquí atrás también es", 540, 84, 48, AZUL, "brocha", ancho=860); a.texto("TEÓFILA", 500, 232, 172, ROJO, "impacto", borde="FFFFFF", grueso=8, ancho=880, sombra="8A1A14")
+    a.texto("Refresco frío, pan de ayer", 500, 556, 58, CREMA, "brocha", ancho=850, giro=-6.4); a.texto("y chisme de hoy", 520, 646, 62, AMAR, "brocha", ancho=700, giro=-6.4)
+    botella(a, 1036, 742, 1.92)
+    for q in range(90):                                      # el sol ya le tumbó pedazos de pintura
+        x, y, r = q * 379 % 1152, q * 211 % 768, 3 + q * 7 % 15
+        a.poli([(x + r * (1 + .5 * math.sin(t * 2.3 + q)) * math.cos(t / 9 * math.tau), y + r * .7 * (1 + .5 * math.cos(t * 1.7 + q)) * math.sin(t / 9 * math.tau)) for t in range(9)], "CDBD98" if q % 3 else "A9826A")
+
+    # ---- anuncio de refresco pintado en el muro, junto a la banca
+    a = L.celda("rot_refresco", 512, 768)
+    a.fondo("1F7F8C", "0F4A5C"); a.rayos(256, 440, "2A919C", 20, 900); a.caja(14, 14, 484, 740, CREMA); a.caja(22, 22, 468, 724, "1F7F8C", "0F4A5C")
+    a.ovalo(256, 472, 184, 216, AMAR); a.ovalo(256, 472, 170, 202, "F9D25C", "F0A81C")
+    botella(a, 256, 690, 1.42)
+    a.texto("La Cerdita", 256, 92, 92, CREMA, "brocha", borde=ROJO, grueso=9, ancho=430, giro=-4, sombra=TINTA)
+    a.texto("¡Bien helada,", 136, 196, 38, "FFFFFF", "brocha", ancho=190, giro=-6); a.texto("bien cochina!", 388, 212, 38, "FFFFFF", "brocha", ancho=190, giro=-6)
+    a.poli([(40, 700), (472, 700), (472, 738), (40, 738)], ROJO); a.texto("EMBOTELLADORA DE SANTA CERDINA", 256, 720, 17, CREMA, "normal", ancho=410)
+
+    # ---- pizarrón del día, con gis
+    a = L.celda("rot_pizarra", 384, 768)
+    a.fondo("23302B", "1A2521")
+    for q in range(26):                                      # lo que quedó de lo que borró ayer
+        a.ovalo(q * 131 % 384, q * 197 % 768, 50 + q % 5 * 12, 9, "2A3832" if q % 2 else "263430")
+    a.texto("HOY HAY", 192, 62, 40, "F6D66A", "gis", ancho=310); a.caja(40, 98, 304, 3, "E8E4D8")
+    for q, (t, c) in enumerate((("Huevo kg", "$42"), ("Jitomate", "$24"), ("Aguacate", "¡uy!"), ("Tortilla", "$22"), ("Queso", "$38"), ("Pan dulce", "$9"), ("Chisme", "gratis"))):
+        y = 142 + q * 58
+        a.texto(t, 26, y, 28, "F2EEE2", "gis", alinea="LEFT"); a.texto(c, 360, y, 28 if len(c) < 5 else 19, "8FD3E0" if q % 2 else "F4A6A0", "gis", alinea="RIGHT")
+    a.caja(40, 552, 304, 3, "E8E4D8"); a.texto("FIADO:", 192, 592, 40, "F4A6A0", "gis"); a.texto("el 30 de febrero", 192, 642, 30, "F2EEE2", "gis", ancho=310)
+    puerquita(a, 192, 696, .38, "8FD3E0")
+
+    # ---- hojas pegadas
+    a = L.celda("rot_horario", 384, 512)
+    a.fondo("FBF6E6", "F0E6CC"); a.caja(10, 10, 364, 492, ROJO); a.caja(18, 18, 348, 476, "FBF6E6"); a.texto("ABIERTO", 192, 78, 58, ROJO, "impacto", ancho=310)
+    a.texto("de 7 a 8", 192, 168, 62, AZUL, "brocha", ancho=310); a.texto("(de la noche)", 192, 224, 22, TINTA, "pluma")
+    a.caja(50, 258, 284, 3, ROJO); a.texto("Domingo: voy a misa\ny a que me cuenten", 192, 312, 25, TINTA, "pluma", ancho=310)
+    a.texto("Si no contesto, chifle.\nSi no salgo, ya me morí\ny no debe nada.", 192, 420, 20, TINTA, "pluma", ancho=310)
+    a = L.celda("rot_deudores", 384, 512)
+    a.fondo("F6E94E", "EBD934"); a.texto("NO SE LES FÍA A:", 192, 52, 34, ROJO, "impacto", ancho=330); a.caja(30, 82, 324, 4, ROJO)
+    for q, (n, c) in enumerate((("El Güero", "$312"), ("Doña Chole", "$88"), ("La directora", "$1,450"), ("El padre Beto", "$60"), ("Ivette (ya pagó)", "$0"), ("El del gas", "1 tanque"))):
+        a.texto(n, 34, 124 + q * 48, 23, TINTA, "pluma", alinea="LEFT"); a.texto(c, 350, 124 + q * 48, 23, ROJO, "pluma", alinea="RIGHT")
+    a.caja(30, 124 + 4 * 48 - 2, 320, 4, TINTA); a.texto("ustedes saben\nlo que hicieron", 192, 450, 28, AZUL, "brocha", ancho=300, giro=-4)
+    a = L.celda("rot_pan", 384, 512)
+    a.fondo("F4A6B4", "E07A92"); a.rayos(192, 270, "F7BCC6", 18, 600); a.texto("¡PAN DULCE!", 192, 70, 50, "FFFFFF", "impacto", borde="8A1E3A", grueso=6, ancho=330)
+    a.ovalo(192, 270, 118, 92, "8A4A1C"); a.ovalo(192, 262, 114, 86, "D8944A", "A8602A")
+    for q in range(7):                                       # la concha con sus rayas de azúcar
+        g = math.radians(200 + q * 23.3)
+        c, s_ = math.cos(g), math.sin(g)
+        a.poli([(192 + 18 * c - 6 * s_, 318 + 14 * s_ + 6 * c), (192 + 18 * c + 6 * s_, 318 + 14 * s_ - 6 * c), (192 + 112 * c + 13 * s_, 318 + 126 * s_ - 13 * c), (192 + 112 * c - 13 * s_, 318 + 126 * s_ + 13 * c)], "FFF0DC", "F7D8B8")
+    a.texto("Llega a las 5.", 192, 404, 36, "8A1E3A", "brocha", ancho=320); a.texto("A las 5:10 ya no hay.", 192, 456, 26, "FFFFFF", "brocha", ancho=320)
+    a = L.celda("rot_recargas", 384, 512)
+    a.fondo("2A1E6A", "5A2A8C"); a.estrella(192, 234, 156, "F6BE2C", 14, .80); a.texto("RECARGAS", 192, 60, 50, "FFFFFF", "impacto", ancho=330); a.texto("SÍ HAY\nSISTEMA", 192, 224, 42, "2A1E6A", "gorda", ancho=230)
+    a.texto("(a veces)", 192, 308, 24, ROJO, "pluma"); a.caja(40, 402, 304, 74, "FFFFFF", r=12); a.texto("Marranocel y Oinkcom", 192, 440, 23, "2A1E6A", "redonda", ancho=280)
+    a = L.celda("rot_redondo", 512, 512)
+    a.fondo(ROJO); a.ovalo(256, 256, 250, 250, CREMA); a.ovalo(256, 256, 232, 232, ROJO, "9E1D18"); puerquita(a, 256, 150, 1.05, AMAR); a.poli([(16, 292), (496, 268), (496, 372), (16, 396)], CREMA); a.texto("La Cerdita", 256, 332, 74, ROJO, "brocha", ancho=400, giro=-3)
+    a.texto("REFRESCOS", 256, 430, 30, CREMA, "normal", ancho=230)
+
+    # ---- precios de la fruta: ocho cartulinas en una sola celda (4 × 2)
+    a = L.celda("rot_precios", 1024, 256)
+    for q, (t, c, papel_) in enumerate((("Mango", "$28", "F6E94E"), ("Jitomate", "$24", "F4F0E4"), ("Limón", "$19", "B8E86A"), ("Naranja", "$16", "F9B05A"), ("Aguacate", "$ay", "F6E94E"), ("Cebolla", "$21", "F2A7C0"), ("Plátano", "$18", "9ADCEB"), ("Pregunte", "¿?", "F4F0E4"))):
+        x, y = (q % 4) * 256, (q // 4) * 128
+        a.caja(x, y, 256, 128, papel_); a.texto(t, x + 128, y + 30, 25, TINTA, "pluma", ancho=226); a.texto(c, x + 128, y + 84, 52, ROJO, "impacto", ancho=220)
+    a = L.celda("rot_caja", 512, 256)                        # costado de la reja de refrescos
+    a.fondo("B0382F"); a.caja(120, 24, 272, 60, "4A120E", r=24); a.texto("La Cerdita", 256, 164, 80, CREMA, "brocha", ancho=430, sombra="6A1812")
+    a = L.celda("rot_chicles", 256, 256)
+    a.fondo("C2281F", "8E1A14"); a.estrella(128, 104, 104, AMAR, 12, .78); a.texto("CHICLES", 128, 92, 32, ROJO, "impacto", ancho=150); a.texto("$2", 128, 130, 26, TINTA, "gorda"); a.texto("NO SE LOS TRAGUE", 128, 226, 15, CREMA, "normal", ancho=226)
+
+    a = L.celda("rot_botes", 192, 192)                       # calcomanías de los botes del pasillo: una por renglón
+    for q, (t, m, c1, c2) in enumerate((("ORGÁNICA", "cáscaras y la torta de ayer", "2E8B4A", "1E6A36"), ("PAPEL", "hojas, tareas y reportes", "2A6AB0", "1C4E88"), ("INORGÁNICA", "envases e ilusiones", "6A6E78", "4A4E58"))):
+        y = q * 64
+        a.caja(0, y, 192, 64, "FFFFFF"); a.caja(3, y + 3, 186, 58, c1, c2, 5)
+        a.texto(t, 122, y + 24, 17, "FFFFFF", "impacto", ancho=122); a.texto(m, 122, y + 46, 7.5, "FFFFFF", "normal", ancho=122)
+        if q == 0:                                           # corazón de manzana
+            a.poli([(20, y + 14), (44, y + 14), (37, y + 32), (44, y + 50), (20, y + 50), (27, y + 32)], "FFFFFF"); a.ovalo(32, y + 32, 2, 4, c2); a.poli([(31, y + 14), (34, y + 6), (36, y + 7), (33, y + 14)], "FFFFFF")
+        elif q == 1:                                         # hoja con su doblez
+            a.poli([(18, y + 10), (38, y + 10), (47, y + 19), (47, y + 54), (18, y + 54)], "FFFFFF"); a.poli([(38, y + 10), (47, y + 19), (38, y + 19)], c2)
+            for r in range(4):
+                a.caja(23, y + 25 + r * 6, 19 - 4 * (r % 2), 2, c2)
+        else:                                                # botella
+            a.poli([(28, y + 8), (36, y + 8), (36, y + 16), (42, y + 24), (42, y + 55), (22, y + 55), (22, y + 24), (28, y + 16)], "FFFFFF"); a.caja(22, y + 30, 20, 12, c2)
+    # ---- faldón del toldo, de lado a lado
+    a = L.celda("rot_faldon", 2048, 100)
+    a.fondo(CREMA, "F2DFB4"); a.caja(0, 0, 2048, 6, ROJO)
+    for q, t in enumerate(("Fruta", "Dulces", "Refrescos", "Pan", "Cigarros no", "Chismes")):
+        a.texto(t, 172 + q * 341, 47, 40, ROJO if q % 2 == 0 else AZUL, "brocha", ancho=270)
+        if q:
+            a.estrella(2 + q * 341, 47, 17, AMAR, 5, .5)
+    return L.guardar()
+
+
 if __name__ == "__main__":
-    donde = {"Etiquetas": empaques(), "Carteles": carteles()}
-    with open(os.path.join(AQUI, "etiquetas.json"), "w", encoding="utf-8") as f:
+    ruta = os.path.join(AQUI, "etiquetas.json")
+    cuales = {"Etiquetas": empaques, "Carteles": carteles, "Rotulos": pintados}
+    pedidas = [q for q in (sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []) if q in cuales] or list(cuales)
+    donde = {}
+    if os.path.exists(ruta):
+        with open(ruta, encoding="utf-8") as f:
+            donde = json.load(f)
+    donde.update({q: cuales[q]() for q in pedidas})
+    with open(ruta, "w", encoding="utf-8") as f:
         json.dump(donde, f, ensure_ascii=False, indent=1)
     sys.exit(0)

@@ -14,12 +14,14 @@
                   c2 ─────────────┘
 
 Todas las casas, nombres y rutas son inventados. kinder.py le pasa su propio módulo (k) para usar las mismas piezas.
+La tienda por fuera está en fachada.py; aquí solo va su interior.
 """
 import math
 import random
 
 import nbp
 import detalle as DET
+import fachada
 from nbp import box, cylinder, empty, girar, join, loft, marco, muro, nuevos, puerta, sphere, text
 
 SUR = 40.6                     # paño de las fachadas de enfrente
@@ -136,6 +138,7 @@ def construir(k):
     piso("c1_piso", C1[0] - .03, C1_FIN, C1[1], 28.05, .03, "concreto")
     piso("c2_piso_a", C2[0], SUR + .1, C2[1], FONDO_C2[1], .03, "concreto")
     piso("c2_piso_b", -19, FONDO_C2[0], C2[0], FONDO_C2[1], .03, "concreto")
+    piso("c2_piso_t", k.TIENDA[0] - .14, k.TIENDA[3] - .10, k.TIENDA[2] + .14, FONDO_C2[0], .03, "concreto")        # la tienda queda remetida: sin esto se veía flotar
     # raya de en medio, paso de cebra frente a la reja y topes
     for t in range(26):
         if abs(-37 + t * 3) > 3:
@@ -229,11 +232,6 @@ def construir(k):
     text("c2_graf", "AQUÍ ESPANTAN", .42, (-12.0, 1.55, t1 - .012), M("letra_roja"), extrude=.002, rot_y=math.pi)
     text("c2_graf2", "Teófila cobra", .30, (1.0, 1.35, t1 - .012), M("letra_azul"), extrude=.002, rot_y=math.pi)
     text("c1_graf", "SALTE AQUÍ NO", .30, (C1[1] - .012, 1.5, 17.0), M("letra_negra"), extrude=.002, facing="-x")
-    for t, (x, c) in enumerate(((-1.6, "tela_rojo"), (-.9, "tela_blanca"), (-.1, "tela_azul"), (.7, "tela_crema"))):     # tendedero entre las azoteas
-        box(f"c2_ropa{t}", (.52, .66, .008), (x, 2.95, (t0 + t1) / 2), M(c))
-    box("c2_mecate", (4.0, .01, .01), (-.4, 3.28, (t0 + t1) / 2), M("plas_blanco"))
-    k.tubo("c2_mecate_a", [(-2.4, 3.28, (t0 + t1) / 2), (-2.4, 3.0, t0)], .008, "plas_blanco", 4)
-    k.tubo("c2_mecate_b", [(1.6, 3.28, (t0 + t1) / 2), (1.6, 3.0, t0)], .008, "plas_blanco", 4)
 
     # faroles, árboles y postes
     for t, (x, z) in enumerate(((-24, 38.5), (-10.5, 30.3), (8.6, 38.5), (26, 30.3), (38, 38.5), (-32.4, 16), (-32.4, -4), (-32.4, -22), (32.4, 12), (-15, 49.9))):
@@ -244,7 +242,7 @@ def construir(k):
         cylinder(f"poste_calle{x}", .13, 7.5, (x, 0, 30.3), M("concreto"), verts=10, r_top=.09)
         box(f"poste_calle_c{x}", (.09, .09, 1.6), (x, 7.0, 30.3), M("madera_osc"))
 
-    tienda_por_fuera(k)
+    fachada.tienda(k)
     # ------------------------------------------------------------ puntos de referencia
     nbp.rect_marcadores("mapa", *MAPA)
     for sid, r in {"calle_1": (-33, 28.3, ORIENTE, SUR), "calle_2": (PONIENTE, NORTE, X0, SUR), "callejon_1": (X1 + .05, C1_FIN, C1[1], 28.3), "callejon_2": (-19, FONDO_C2[0], C2[1], FONDO_C2[1]),
@@ -337,34 +335,6 @@ def obra(k):
 
 
 # ==================================================================== la tienda
-
-def tienda_por_fuera(k):
-    M = k.M
-    x0, z0, x1, z1 = k.TIENDA
-    k.cascaron("tienda", k.TIENDA, k.H, "amarilla", tramos={"o": None, "e": None}, azotea=(x0 - .1, z0 - .55, x1 + .1, z1 + .4))
-    zf = z0 - k.G / 2 - .02
-    k.letrero("let_tienda", "ABARROTES", 0.9, 2.62, zf, "pintura_guinda", "-z", .34, "letra_blanca", 4.4)
-    k.letrero("let_tienda2", "Doña Teófila", -2.8, 2.46, zf, "pintura_amarilla", "-z", .27, "letra_roja", 1.75)
-    puerta("puerta_tienda", "x", z0, -2.8, 1.0, k.PTA, M("metal_blanco"), (-2.8, 0, z0 + 1), jaladera=M("cromo"), grosor=.04)
-    marco("marco_tienda", "x", z0, -3.3, -2.3, k.PTA, (0, 0, z0 + 1), M("metal_gris"))
-    # toldo de rayas, huacales con fruta, la máquina de chicles y la banca de afuera
-    def toldo():
-        for t in range(12):
-            box(f"toldo_{t}", (.40, .02, 1.0), (-1.3 + t * .40, 2.02, zf - .48), M("plas_rojo" if t % 2 else "plas_blanco"))
-    girar(nuevos(toldo), (0, 2.12, zf), rx=16)
-    for t, (x, m) in enumerate(((-.7, "mango"), (.0, "plas_rojo"), (.7, "lechuga"))):
-        box(f"huacal_{t}", (.56, .26, .40), (x, .17, zf - .30), M("madera_clara"))
-        for q in range(9):
-            sphere(f"huacal_{t}_{q}", .062, (x - .19 + (q % 3) * .19, .335, zf - .42 + (q // 3) * .12), M(m), subdiv=1)
-    cylinder("chicles_p", .035, .75, (2.5, .04, zf - .28), M("metal_rojo"), verts=10)
-    sphere("chicles_b", .17, (2.5, .98, zf - .28), M("vidrio"), subdiv=2)
-    for t in range(22):
-        g, q = t * 2.4, .13 * math.sqrt(t / 22)
-        sphere(f"chicles_{t}", .024, (2.5 + q * math.cos(g), .89 + .02 * (t % 4), zf - .28 + q * math.sin(g)), M(f"plas_{k.JUGUETES[t % 6]}"), subdiv=1)
-    box("chicles_c", (.20, .16, .20), (2.5, .80, zf - .28), M("metal_rojo"), bevel=.01)
-    k.banca("banca_tienda", 3.6, z0 - .62, "x", 180)
-    empty("tienda_afuera", (-2.8, 0, z0 - 1.6))
-
 
 def _dulce(k, cual, x, y, z):
     """Las muestras del mostrador: Unity copia estas mismas al comprar."""
