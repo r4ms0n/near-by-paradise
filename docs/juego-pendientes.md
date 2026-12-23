@@ -273,6 +273,35 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 
 **Visto al probar:** junto al ciprés de la esquina de la cafetería baja a 22-25 fps; en todo lo demás son 30. Falta aligerar ese árbol.
 
+### Pulido de la alberca y el pozo (antes de la sala de maestras)
+Pedido del usuario el 23 de diciembre: dejar esta parte bien pulida, sin cosas pendientes, antes de seguir. La sala de maestras con las travesuras 21 a 41 ya está aprobada y va después.
+
+**Hecho pero sin verificar en el teléfono**
+- [ ] El espejo falso: que se vea a través con la alberca a oscuras y luz del lado del pozo, y que refleje bajo el agua.
+- [ ] Los chorros de las bocas mientras se llena la alberca.
+- [ ] Tomar la credencial jugando: que se alcance, se entienda qué es y se guarde.
+- [ ] Guardar y volver a abrir el juego con la alberca a medias y la P-2 abierta.
+- [ ] Que se vacíe con la maestra adentro del agua, y que salga por los escalones.
+- [ ] El canto y el nombre a medias del pozo, de noche y con la luz apagada.
+- [ ] Ir al fondo sin aire y subir.
+
+**Se ve o se siente a medias**
+- [ ] Las corcheras se quedan tensas en el aire cuando la alberca está vacía: deben colgar.
+- [ ] De lejos, el espejo bajo el agua se ve como una placa gris.
+- [ ] La entrada y el lado del pozo tienen mucho piso vacío: falta vida (equipo, toallas, avisos, cosas que tocar).
+- [ ] La caja roja de emergencia todavía se alcanza a ver desde un costado; se pidió escondida.
+- [ ] Al acabar la alarma los niños se quedan parados en la orilla hasta que termina natación.
+- [ ] Junto al ciprés de la cafetería baja a 22-25 fps.
+
+**Documentos que no coinciden con lo construido**
+- [ ] En [juego-secretos.md](juego-secretos.md), el secreto 13 dice «bucear con la caldera apagada» y «placa con un nombre»; hoy la placa se lee sin esa condición y trae otra frase. La credencial tampoco está en la lista de los 60.
+
+**Falta que decida el usuario**
+- Si la intendenta llena la alberca en las mañanas o solo se llena con el botón (hoy, solo el botón).
+- Si las frases con voz grabada también llevan subtítulo (hoy no).
+
+**Falta que entregue el usuario:** cinco sonidos (`casillero`, `bomba_arranca`, `oficina`, `maestras`, `emergencia_alberca`), `extractor` y `radio` más largos, y 288 frases con voz.
+
 ### N1 · Exterior y cómo entrar
 - [x] **Dos calles cerradas y dos callejones**, sin mundo infinito: todo el borde son fachadas y tapias. Hay tortillería, papelería, pollería, taller, capilla y casas; por ahora solo abre la tienda.
 - [x] Callejón al oriente del kinder. El tramo de barda roto se quitó: al usuario no le gustó.
