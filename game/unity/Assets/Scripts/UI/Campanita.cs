@@ -222,6 +222,8 @@ namespace Nbp
             Notas.Pendiente("limpiate", h.Sucia, "Límpiate", h.Olor(ahora) > 0.4f ? "Ya hueles mal. Con papel, con una toalla o en la regadera." : "Con papel, con una toalla o en la regadera.", "limpiar", urgente: h.Olor(ahora) > 0.4f, alCumplir: "Ya quedaste limpia");
             Notas.Pendiente("manos", ManosSucias.Hay, "Lávate las manos", "En cualquier lavabo con agua, antes de que alguien te las vea.", "agua", alCumplir: "Manos limpias");
             Notas.Pendiente("traje", Vestuario.ConTraje && Vestuario.Traje.Sucia, "Traes el traje de baño sucio", "Quítatelo en el vestidor de maestras.", "ropa", alCumplir: "Otra vez con tu ropa");
+            Notas.Pendiente("alberca", CuartoDeMaquinas.I != null && !CuartoDeMaquinas.I.Niveles.SePuedeNadar, CuartoDeMaquinas.I != null && CuartoDeMaquinas.I.Niveles.llenando ? "La alberca se está llenando" : "La alberca se quedó sin agua",
+                "Se llena con el botón verde del cuarto de máquinas.", "nadar", alCumplir: "Alberca llena");
             Notas.Pendiente("permiso", ex.ConPermiso(ahora), "Tienes permiso para salir", $"Hasta las {Hud.Hora(ex.permisoHasta)}.", "listo");
         }
     }

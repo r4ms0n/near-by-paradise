@@ -60,6 +60,9 @@ namespace Nbp
             return nivel;
         }
 
+        /// Luz de ese cuarto por su nombre; 1 si no está cargado.
+        public static float NivelDe(string sala) { foreach (var a in todos) if (a.sala == sala) return a.Nivel; return 1f; }
+
         void OnEnable() => todos.Add(this);
         void OnDisable() => todos.Remove(this);
 

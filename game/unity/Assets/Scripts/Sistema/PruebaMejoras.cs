@@ -396,7 +396,7 @@ namespace Nbp
             Log($"con niños: empezó {Disimulo.I.Activo} (debe ser False)");
             yield return Foto("gente_salon_2", 8.6f, "salon_2");
             yield return Foto("gente_salon_4", 8.6f, "salon_4");
-            yield return Foto("gente_alberca", 9.7f, "alberca", new Vector3(22.2f, 0.05f, 13.6f), new Vector3(21.6f, -0.2f, 18.5f));
+            yield return Foto("gente_alberca", 9.7f, "alberca", new Vector3(20.5f, 0.05f, 22.2f), new Vector3(19.6f, -0.2f, 29f));
             yield return Foto("gente_recreo", 10.6f, "juegos");
             yield return Foto("gente_explanada", 10.6f, "explanada");
             CicloDiaNoche.I.PonerHora(11.05f);

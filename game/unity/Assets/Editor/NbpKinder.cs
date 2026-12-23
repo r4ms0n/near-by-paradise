@@ -33,7 +33,9 @@ namespace Nbp.EditorTools
             ["jardin"] = ("Jardín de la entrada", ""),
             ["pasillo"] = ("Pasillo del timbre", ""),
             ["biblioteca"] = ("Biblioteca", "biblioteca"),
-            ["alberca"] = ("Alberca", "alberca"),
+            ["alberca"] = ("Alberca semiolímpica", "alberca"),
+            ["alberca_entrada"] = ("Alberca", "alberca"),
+            ["pozo"] = ("Pozo de buceo", "alberca"),
             ["direccion"] = ("Dirección", "administracion"),
             ["audiovisual"] = ("Sala audiovisual", "administracion"),
             ["sentencias"] = ("Cuarto de las sentencias", "sentencias"),
@@ -184,6 +186,7 @@ namespace Nbp.EditorTools
             sistema.AddComponent<Vigilancia>();
             sistema.AddComponent<Ajenas>();
             CrearMaquinas(sistema);
+            EsconderCredencial();
             sistema.AddComponent<SistemaCamaras>();
             sistema.AddComponent<VidaMaestra>();
             maestra.AddComponent<Nbp.Cuerpo>().materiales = MaterialesDePapel();
@@ -317,6 +320,41 @@ namespace Nbp.EditorTools
             return GuardarZona($"{Zonas}/Salones.unity");
         }
 
+        /// El otro lado de la barda: el cilindro, su escalera, la puerta con acceso y el espejo bajo el agua.
+        static void ArmarPozo()
+        {
+            var agua = T("agua_pozo").gameObject;
+            Object.DestroyImmediate(agua.GetComponent<Collider>());
+            agua.GetComponent<Renderer>().sharedMaterial = NbpRebanada.Lit("Agua pozo", "#1E5E70", 0.72f, 0.96f);
+            var pozo = agua.AddComponent<Pozo>();
+            pozo.gotas = NbpRebanada.Lit("Agua", "#7CC8F8", 0.72f, 0.95f);
+            pozo.lleno = agua.transform.position.y;
+            Marcar<GolpearBarandal>(T("golpe_barandal"), Vector3.zero, new Vector3(0.7f, 0.5f, 0.7f));
+            Marcar<PlacaPozo>(T("placa_pozo"), Vector3.zero, new Vector3(0.5f, 0.3f, 0.4f));
+            var esc = Marcar<EscaleraMarina>(T("escalera_pozo"), new Vector3(0f, -7.2f, 0f), new Vector3(0.22f, 17f, 0.62f));
+            esc.salida = T("escalera_pozo_salida");
+            esc.fondo = -pozo.hondo;
+            PuertaHacia(T("puerta_pozo"), "la puerta del pozo", grados: 95f);
+            T("puerta_pozo").GetComponent<PuertaPozo>().foco = T("lector_foco").GetComponent<Renderer>();
+            var luna = T("espejo_pozo");
+            Reflejar(luna, Vector3.right);
+            var reflejo = luna.GetComponent<Espejo>();
+            reflejo.alcance = 9f;
+            var falso = luna.gameObject.AddComponent<EspejoFalso>();
+            falso.espejo = reflejo;
+            falso.vidrio = NbpRebanada.Lit("Vidrio espia", "#6FA3AE", 0.16f, 0.95f);
+            foreach (var t in Todos("foco_pozo_"))                          // las lámparas del cilindro, horneadas
+            {
+                var l = t.gameObject.AddComponent<Light>();
+                l.type = LightType.Point;
+                l.lightmapBakeType = LightmapBakeType.Baked;
+                l.shadows = LightShadows.Soft;
+                l.intensity = 3.2f;
+                l.range = 7.5f;
+                l.color = new Color(0.86f, 1f, 0.94f);
+            }
+        }
+
         static string CrearAlberca()
         {
             Nueva("kinder_alberca");
@@ -328,7 +366,15 @@ namespace Nbp.EditorTools
             espejo.size = new Vector3(espejo.size.x, 0.06f, espejo.size.z);
             var alberca = agua.AddComponent<Alberca>();
             alberca.rect = RectZona.Desde(bordes.min, bordes.max);
-            alberca.nivel = bordes.max.y;
+            alberca.lleno = bordes.center.y;
+            alberca.desague = T("desague_alberca");
+            alberca.bocas = Todos("boca_alberca_").ToArray();
+            var vaciado = agua.AddComponent<Vaciado>();
+            vaciado.alberca = alberca;
+            vaciado.espuma = NbpRebanada.Lit("Espuma", "#D6F1F7", 0.62f, 0.85f);
+            Object.DestroyImmediate(T("corcheras").GetComponent<Collider>());         // se nada por debajo
+            Marcar<Escalerilla>(T("escalerillan"), Vector3.zero, new Vector3(0.7f, 1.5f, 0.7f)).salida = T("salida_albercan");
+            ArmarPozo();
             alberca.gotas = NbpRebanada.Lit("Agua", "#7CC8F8", 0.72f, 0.95f);
             var trampolin = Marcar<Trampolin>(T("trampolin"), new Vector3(0, -0.25f, 0), new Vector3(2.4f, 1.3f, 0.6f));
             trampolin.atras = T("trampolin_atras");
@@ -517,6 +563,20 @@ namespace Nbp.EditorTools
             Rincon("esconde_gabinete_2", "el gabinete de la directora", new Vector3(0.48f, 0.34f, 0.34f));
         }
 
+        /// Una tarjeta vieja que alguien dejó.
+        static void EsconderCredencial()
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = "credencial_buceo";
+            go.transform.SetPositionAndRotation(new Vector3(-10.42f, 0.036f, -41.22f), Quaternion.Euler(0, 24f, 0));
+            go.transform.localScale = new Vector3(0.086f, 0.003f, 0.054f);
+            go.GetComponent<Renderer>().sharedMaterial = NbpRebanada.Lit("Credencial", "#E9C33A", 1f, 0.6f);
+            var c = go.GetComponent<BoxCollider>();
+            c.isTrigger = true;
+            c.size = new Vector3(3.5f, 60f, 5f);                              // que se pueda apuntar a algo tan chico
+            go.AddComponent<Credencial>();
+        }
+
         /// Lo que siempre está: el sistema, de dónde suena la bomba y las bocinas del pasillo.
         static void CrearMaquinas(GameObject sistema)
         {
@@ -552,6 +612,8 @@ namespace Nbp.EditorTools
             Poner("bomba", TipoAparato.Bomba, new Vector3(0.50f, 0.62f, 1.05f));
             Poner("valvula_banos", TipoAparato.ValvulaBanos, new Vector3(0.20f, 0.30f, 0.30f), "valvula_banos");
             Poner("valvula_alberca", TipoAparato.ValvulaAlberca, new Vector3(0.20f, 0.30f, 0.30f), "valvula_alberca");
+            Poner("llenar", TipoAparato.LlenarAlberca, new Vector3(0.10f, 0.20f, 0.22f), "llenar");
+            Poner("valvula_p2", TipoAparato.ValvulaPozo, new Vector3(0.24f, 0.34f, 0.34f), "valvula_p2");
             Poner("filtro", TipoAparato.Filtro, new Vector3(0.74f, 0.56f, 0.74f), "filtro");
             Poner("caldera", TipoAparato.Caldera, new Vector3(0.96f, 0.44f, 0.14f), "caldera");
             Poner("purga", TipoAparato.Purga, new Vector3(0.22f, 0.24f, 0.32f), "purga");
@@ -563,9 +625,12 @@ namespace Nbp.EditorTools
             m.nivelBanos = T("nivel_banos"); m.nivelAlberca = T("nivel_alberca");
             m.bomba = T("gira_bomba"); m.extractor = T("gira_extractor");
             m.presionBomba = T("gira_presion_bomba"); m.termometro = T("gira_termometro"); m.presionCaldera = T("gira_presion_caldera"); m.presionFiltro = T("gira_presion_filtro");
+            m.nivelSemi = T("nivel_semiolimpica"); m.nivelP2 = T("gira_nivel_p2");
+            m.focoLlenado = T("foco_llenado").GetComponent<Renderer>();
+            m.focoApagado = apagado;
             m.mirilla = T("cal_mirilla").GetComponent<Renderer>();
             m.caldera = T("aparato_caldera"); m.transformador = T("aparato_trafo");
-            foreach (var x in new[] { m.nivelBanos, m.nivelAlberca, m.bomba, m.extractor, m.presionBomba, m.termometro, m.presionCaldera, m.presionFiltro, m.mirilla.transform }) Object.DestroyImmediate(x.GetComponent<Collider>());
+            foreach (var x in new[] { m.nivelBanos, m.nivelAlberca, m.bomba, m.extractor, m.presionBomba, m.termometro, m.presionCaldera, m.presionFiltro, m.nivelSemi, m.nivelP2, m.focoLlenado.transform, m.mirilla.transform }) Object.DestroyImmediate(x.GetComponent<Collider>());
             var llave = T("objeto_llave_inglesa").gameObject;
             Cuerpo(llave, 0.6f).collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             llave.AddComponent<MeshCollider>().convex = true;
@@ -1133,7 +1198,7 @@ namespace Nbp.EditorTools
         public static void PuertaHacia(Transform t, string nombre, bool conClave = false, float grados = 100f)
         {
             float giro = Giro(t, grados);
-            var p = conClave ? t.gameObject.AddComponent<PuertaConClave>() : t.name == "puerta_maquinas" ? t.gameObject.AddComponent<PuertaCaseta>() : t.name == "puerta_tienda" ? t.gameObject.AddComponent<PuertaTienda>() : t.name == "puerta_emergencia" ? t.gameObject.AddComponent<CajaEmergencia>() : t.name.StartsWith("puerta_reja_") ? t.gameObject.AddComponent<Reja>() : t.gameObject.AddComponent<Puerta>();
+            var p = conClave ? t.gameObject.AddComponent<PuertaConClave>() : t.name == "puerta_maquinas" ? t.gameObject.AddComponent<PuertaCaseta>() : t.name == "puerta_tienda" ? t.gameObject.AddComponent<PuertaTienda>() : t.name == "puerta_pozo" ? t.gameObject.AddComponent<PuertaPozo>() : t.name == "puerta_emergencia" ? t.gameObject.AddComponent<CajaEmergencia>() : t.name.StartsWith("puerta_reja_") ? t.gameObject.AddComponent<Reja>() : t.gameObject.AddComponent<Puerta>();
             p.anguloAbierta = giro;
             p.nombre = nombre;
             if (p is Reja) { p.nombre = "la reja"; p.empiezaAbierta = true; p.anguloAbierta = Mathf.Sign(giro) * 95f; var bb = t.GetComponent<MeshFilter>().sharedMesh.bounds; foreach (var c in t.GetComponents<Collider>()) Object.DestroyImmediate(c); var caja = t.gameObject.AddComponent<BoxCollider>(); caja.center = bb.center; caja.size = Vector3.Max(bb.size, Vector3.one * 0.05f); }

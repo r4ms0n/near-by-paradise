@@ -10,7 +10,7 @@ namespace Nbp
     public class CuartosTapados : MonoBehaviour
     {
         /// Cuartos que se comunican por una puerta: se ven uno al otro.
-        static readonly string[][] Comunicados = { new[] { "audiovisual", "comedor" }, new[] { "biblioteca", "bano_biblioteca" }, new[] { "alberca", "vestidor_maestras", "vestidor_ninas", "vestidor_ninos" } };
+        static readonly string[][] Comunicados = { new[] { "audiovisual", "comedor" }, new[] { "biblioteca", "bano_biblioteca" }, new[] { "alberca", "alberca_entrada", "pozo", "vestidor_maestras", "vestidor_ninas", "vestidor_ninos" } };
         public static bool Activo { get; set; } = true;
 
         readonly List<(Renderer r, string cuarto)> piezas = new();

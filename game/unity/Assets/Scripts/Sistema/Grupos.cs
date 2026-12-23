@@ -118,7 +118,8 @@ namespace Nbp
                 var a = Alberca.I;
                 if (a == null) return;
                 if (Time.time < fueraHasta) return;
-                for (int k = 0; k < 6 && libres.Count > 0; k++) libres.Dequeue().Nadar(clave, new Vector3(20.9f + k % 3 * 0.95f, 0, 17.3f + k / 3 * 1.7f), a.nivel);
+                // sin agua, todos a las gradas
+                for (int k = 0; k < 6 && libres.Count > 0 && CuartoDeMaquinas.I.Niveles.SePuedeNadar; k++) libres.Dequeue().Nadar(clave, new Vector3(a.rect.max.x - 5.2f + k % 3 * 1.1f, 0, a.rect.Centro.y - 0.9f + k / 3 * 1.8f), a.Nivel);
                 foreach (var s in Sillas("asiento_grada_0")) { if (libres.Count == 0) break; libres.Dequeue().Sentar(clave, s, alAgua: true); }
             }
             else if (sala == Agenda.Patio)

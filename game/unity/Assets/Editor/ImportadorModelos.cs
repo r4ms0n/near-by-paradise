@@ -28,6 +28,7 @@ namespace Nbp.EditorTools
             ("azmuro", "AzulejoMuro", Color.white, 1f / 1.2f, 1f, 0.8f),
             ("azpiso", "AzulejoPiso", Color.white, 1f / 1.2f, 0.9f, 0.8f),
             ("azalberca", "AzulejoAlberca", Color.white, 1f / 1.2f, 1f, 0.8f),
+            ("azpozo_", "AzulejoAlberca", null, 1f / 1.2f, 1f, 0.6f),
             ("concreto", "Concreto", Color.white, 0.5f, 1f, 1f),
             ("asfalto", "Concreto", new Color(0.36f, 0.36f, 0.38f), 0.35f, 0.8f, 0.8f),
             ("metal_", "MetalViejo", null, 0.8f, 1f, 0.7f),

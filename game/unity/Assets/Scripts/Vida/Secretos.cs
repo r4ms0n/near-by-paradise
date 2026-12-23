@@ -11,7 +11,7 @@ namespace Nbp
         /// Hasta qué subnivel llega (0 = todavía ninguno).
         public static int Subnivel(int encontrados) { int n = 0; foreach (int pide in PorSubnivel) if (encontrados >= pide) n++; return n; }
 
-        public const string Libreta = "libreta";
+        public const string Libreta = "libreta", Placa = "placa", Credencial = "credencial";
 
         public static void Encontrar(string id)
         {

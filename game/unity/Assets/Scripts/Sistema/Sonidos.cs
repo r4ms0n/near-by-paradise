@@ -820,6 +820,46 @@ namespace Nbp
             return d;
         }, true);
 
+        // ------------------------------------------------------------ el pozo
+
+        static readonly System.Random azarPozo = new(815);
+        /// Golpe metálico desde muy abajo.
+        public static AudioClip GolpeDelPozo() => Clip($"pozo_golpes_{azarPozo.Next(3)}", () =>
+        {
+            var d = new float[(int)(F * 2.6f)];
+            Golpe(d, 0.02f, 0.9f, new[] { (96f, 3.2f, 1f), (187f, 4.5f, 0.55f), (311f, 7f, 0.25f) }, 0.06f, new System.Random(816));
+            return Eco(d, 0.23f, 0.46f);
+        }, false);
+
+        public static AudioClip BurbujasDelPozo() => Clip("pozo_burbujas", () =>
+        {
+            var d = new float[(int)(F * 3.6f)];
+            Burbujas(d, new System.Random(817), 0.2f, 3.1f, 46, 70f, 260f, 0.5f);
+            return Eco(d, 0.17f, 0.40f);
+        }, false);
+
+        /// Algo que se arrastra por dentro de un tubo.
+        public static AudioClip RaspaElPozo() => Clip("pozo_raspa", () => Eco(Soplo(2.2f, 900f, 818, t => Mathf.Pow(Mathf.Abs(Mathf.Sin(t * 5.2f)), 3f) * Mathf.Clamp01(t / 0.2f) * Mathf.Clamp01((2.2f - t) / 0.5f)), 0.13f, 0.5f), false);
+
+        public static AudioClip TuberiaQueRespira() => Clip("pozo_tuberia", () => Eco(Soplo(6f, 320f, 819, t => 0.25f + 0.75f * Mathf.Pow(0.5f + 0.5f * Mathf.Sin(t * 2f * Mathf.PI / 3f), 2f)), 0.21f, 0.35f), true);
+
+        /// Un tarareo muy bajito, con eco de cisterna: cinco notas que no acaban de resolver.
+        public static AudioClip CantoDelPozo() => Clip("pozo_canto", () =>
+        {
+            float[] notas = { 293.7f, 349.2f, 329.6f, 261.6f, 277.2f };
+            const float Cada = 2.4f;
+            var d = new float[(int)(F * Cada * notas.Length)];
+            float fase = 0f, f = notas[0];
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)F, u = t % Cada / Cada;
+                f = Mathf.Lerp(f, notas[Mathf.Min(notas.Length - 1, (int)(t / Cada))], 6f / F);
+                fase += 2f * Mathf.PI * f * (1f + 0.009f * Mathf.Sin(t * 31f)) / F;
+                d[i] = (Mathf.Sin(fase) + 0.22f * Mathf.Sin(fase * 2f) + 0.07f * Mathf.Sin(fase * 3f)) * Mathf.Pow(Mathf.Sin(u * Mathf.PI), 0.7f);
+            }
+            return Eco(d, 0.31f, 0.52f);
+        }, true);
+
         public static AudioClip Candado() => Grabado("candado") ?? Clip("candado", () =>
         {
             var d = new float[(int)(F * 0.4f)];

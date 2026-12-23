@@ -22,7 +22,7 @@ namespace Nbp
             if (revisar > 0f || m == null) return;
             revisar = 0.5f;
             var p = m.transform.position;
-            if (Adentro(mapa, p)) { if (bien == default || m.GetComponent<CharacterController>().isGrounded) bien = p; return; }
+            if (Adentro(mapa, p) || Pozo.I != null && Pozo.I.Dentro(p) && p.y > -Pozo.I.hondo - 2f) { if (bien == default || m.GetComponent<CharacterController>().isGrounded) bien = p; return; }
             if (bien == default) return;
             Regresos++;
             Debug.Log($"[NBP] mapa: se salió en {p:F1} y regresó a {bien:F1}");

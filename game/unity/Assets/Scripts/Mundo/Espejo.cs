@@ -24,6 +24,11 @@ namespace Nbp
         Vector3 centro, derecha;
         /// El reflejo; de lejos se apaga y queda la luna gris de siempre, no un hueco negro.
         Renderer vidrio, marco;
+        /// Se ve a través (el espejo falso de la alberca): no refleja.
+        public bool Apagado { get; set; }
+        float congelado;
+        /// Se queda con la última imagen un instante.
+        public void Congelar(float segundos) => congelado = Time.time + segundos;
         public bool Activo => reflejo != null && reflejo.enabled;
 
         void Start()
@@ -76,8 +81,10 @@ namespace Nbp
             float d = Vector3.Dot(e - centro, frente);
             bool ve = d > 0.12f && d < alcance && Vector3.Distance(e, centro) < alcance && Vector3.Dot(ojos.transform.forward, centro - e) > 0f;
             ve &= marco.isVisible || vidrio.isVisible;                 // si no sale en pantalla, no se dibuja dos veces el cuarto
-            reflejo.enabled = vidrio.enabled = ve;
-            if (!ve) return;
+            ve &= !Apagado;
+            vidrio.enabled = ve;
+            reflejo.enabled = ve && Time.time >= congelado;
+            if (!reflejo.enabled) return;
             // los ojos, del otro lado del vidrio, viendo hacia el cuarto por el hueco del marco
             var otro = e - frente * (2f * d);
             reflejo.transform.SetPositionAndRotation(otro, Quaternion.LookRotation(frente));

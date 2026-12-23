@@ -232,8 +232,8 @@ namespace Nbp
             llavero.Usar2(Manos);
             yield return new WaitForSeconds(1.2f);
             Log($"trae la llave de emergencia {LlaveEmergencia.Trae} (debe ser True)");
-            yield return VerDeCerca("rev2_caja_lejos", 23.2f, -17.2f, 26.9f, 1.2f, -21.5f, fps);
-            Maestra.Teleportar(new Vector3(26.0f, 0.05f, 21.25f), new Vector3(26.9f, 1.22f, 21.55f));
+            yield return VerDeCerca("rev2_caja_lejos", 24.4f, -34.4f, 26.9f, 1.2f, -37.9f, fps);
+            Maestra.Teleportar(new Vector3(26.1f, 0.05f, 38.2f), new Vector3(26.9f, 1.22f, 37.95f));
             yield return new WaitForSeconds(1.5f);
             var caja = Buscar<CajaEmergencia>("puerta_emergencia");
             Log($"caja: «{caja.Accion}»");
@@ -243,12 +243,101 @@ namespace Nbp
             var boton = FindObjectsByType<BotonEmergencia>().First();
             Log($"botón: disponible {boton.Disponible} · nadando {Nino.Todos.Count(n => n.Estado == Nino.Modo.Nadando)}");
             boton.Usar(Manos);
-            Maestra.Teleportar(new Vector3(25.6f, 0.05f, 14.2f), new Vector3(23.0f, 0.4f, 18.2f));
+            Maestra.Teleportar(new Vector3(25.4f, 0.05f, 21.9f), new Vector3(16.0f, -1.0f, 29.5f));
             yield return new WaitForSeconds(4f);
             yield return Captura("rev2_salen_del_agua");
-            yield return new WaitForSeconds(7f);
+            yield return new WaitForSeconds(4f);
+            Log($"a media alarma: queda {Alberca.Cantidad * 100f:F0} % · vaciando {CuartoDeMaquinas.I.Vaciando}");
+            yield return Captura("rev2_remolino");
+            yield return new WaitForSeconds(10f);
             Log($"tras la alarma: nadando {Nino.Todos.Count(n => n.Estado == Nino.Modo.Nadando)} (debe ser 0) · parados {Nino.Todos.Count(n => n.Estado == Nino.Modo.DePie)} · quejas {Quejas.Total} · sonando {boton.Sonando}");
             Log($"revisión 2: {fps.Average():F1} fps de promedio · mínimo {fps.Min():F1}");
+        }
+
+        /// La alberca y el pozo: vaciar con la alarma, llenar con el botón, y entrar, bajar, bucear y oír el pozo.
+        IEnumerator ProbarPozo()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(15f);
+            var fps = new List<float>();
+            var m = CuartoDeMaquinas.I;
+            yield return VerDeCerca("pozo_nave", 25.4f, -21.6f, 2f, 0.4f, -32f, fps);
+            yield return VerDeCerca("pozo_barda", 4.2f, -22.2f, -3.4f, 1.0f, -28.5f, fps);
+            m.VaciarAlberca(0.5f, 6f);
+            yield return new WaitForSeconds(3.4f);
+            Log($"vaciándose: queda {Alberca.Cantidad * 100f:F0} % · nivel {Alberca.I.Nivel:F2} m");
+            yield return Captura("pozo_remolino");
+            yield return new WaitForSeconds(5f);
+            Log($"vacía: {Alberca.Cantidad * 100f:F0} % (debe ser 0) · se puede nadar {m.Niveles.SePuedeNadar} (debe ser False)");
+            yield return Captura("pozo_alberca_vacia");
+            Maestra.Teleportar(new Vector3(20.5f, 0.05f - 1.05f, 29.5f), new Vector3(2f, -1f, 29.5f));
+            yield return new WaitForSeconds(0.8f);
+            yield return Andar(new Vector3(4f, 0, 29.6f), 3f);
+            Log($"caminó por el fondo: x {Maestra.transform.position.x:F1} · altura {Maestra.transform.position.y:F2} (debe ser cerca de -2.5) · en el agua {Nado.I.EnAgua}");
+            // el botón, en su cuarto
+            Maestra.Teleportar(new Vector3(28.4f, 0.05f, 20.25f), new Vector3(27.4f, 1.36f, 20.42f));
+            yield return EsperarZonas();
+            yield return new WaitForSeconds(1f);
+            var boton = FindObjectsByType<Aparato>().First(a => a.tipo == TipoAparato.LlenarAlberca);
+            Log($"botón: «{boton.Accion}» · la mira apunta a «{Manos.TextoAccion}»");
+            boton.Usar(Manos);
+            yield return new WaitForSeconds(6f);
+            Log($"llenando {m.Niveles.llenando}: va en {Alberca.Cantidad * 100f:F0} %");
+            yield return Captura("pozo_tablero");
+            m.Niveles.alberca = 0.55f;
+            yield return VerDeCerca("pozo_llenandose", 8.0f, -22.2f, 5f, -1.0f, -29f, fps);
+            m.Niveles.alberca = 1f;
+
+            // la puerta pide acceso
+            Maestra.Teleportar(new Vector3(-0.5f, 0.05f, 22.0f), new Vector3(-1.5f, 1.1f, 22.0f));
+            yield return new WaitForSeconds(0.6f);
+            var puerta = Buscar<PuertaPozo>("puerta_pozo");
+            puerta.Usar(Manos);
+            yield return new WaitForSeconds(0.6f);
+            Log($"sin credencial: abierta {puerta.Abierta} (debe ser False)");
+            Expediente.credencial = true;
+            puerta.Usar(Manos);
+            yield return new WaitForSeconds(1.4f);
+            Log($"con credencial: abierta {puerta.Abierta} (debe ser True)");
+            yield return VerDeCerca("pozo_desde_arriba", -8.9f, -25.6f, -4.6f, -1.4f, -29.8f, fps);
+
+            // bucear con agua: la escalera lleva abajo aunque esté lleno
+            var esc = FindObjectsByType<EscaleraMarina>().First();
+            Maestra.Teleportar(esc.salida.position, esc.transform.position);
+            yield return new WaitForSeconds(0.5f);
+            esc.Usar(Manos);
+            Maestra.Simular = new Vector2(0, -1f);
+            yield return new WaitForSeconds(7f);
+            Log($"en la escalera: altura {Maestra.transform.position.y:F1} m · sumergida {Nado.I.Sumergida} · {Nado.I.Metros:F1} m de agua encima · aire {Nado.I.Aire.Queda * 100f:F0} %");
+            yield return Captura("pozo_bajo_el_agua");
+            Maestra.Simular = null;
+            EscaleraMarina.Soltar();
+            yield return new WaitForSeconds(9f);
+            Log($"se soltó y flotó: altura {Maestra.transform.position.y:F1} m · sumergida {Nado.I.Sumergida} (debe ser False)");
+            // vacío: se baja hasta la placa
+            m.Niveles.p2Abierta = true;
+            m.Niveles.pozo = 0f;
+            Maestra.Teleportar(esc.salida.position, esc.transform.position);
+            yield return new WaitForSeconds(0.5f);
+            esc.Usar(Manos);
+            Maestra.Simular = new Vector2(0, -1f);
+            float limite = Time.time + 18f;
+            while (EscaleraMarina.En != null && Time.time < limite) yield return null;
+            Maestra.Simular = null;
+            yield return new WaitForSeconds(1f);
+            Log($"en el fondo: altura {Maestra.transform.position.y:F1} m (debe ser -15) · «{GestorZonas.I.SalaActual?.nombre}» · {MedidorFps.Fps:F1} fps");
+            yield return Captura("pozo_fondo");
+            // de noche contesta
+            CicloDiaNoche.I.PonerHora(22f);
+            m.Niveles.p2Abierta = false;
+            m.Niveles.pozo = 1f;
+            Maestra.Teleportar(new Vector3(-9.4f, 0.05f, 26.2f), new Vector3(-4.7f, 0.3f, 29.5f));
+            yield return new WaitForSeconds(0.6f);
+            Pozo.I.Golpear(2);
+            yield return new WaitForSeconds(5.5f);
+            Log($"de noche: contestó {Pozo.I.Contesto} veces (debe ser 1)");
+            yield return Captura("pozo_noche");
+            Log($"pozo: {fps.Average():F1} fps de promedio · mínimo {fps.Min():F1}");
         }
 
         IEnumerator ProbarCalidad()

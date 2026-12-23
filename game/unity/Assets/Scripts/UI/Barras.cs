@@ -13,14 +13,14 @@ namespace Nbp
 
         const float Lado = 86f, Paso = 104f;
         static readonly Color Alarma = Graficos.Hex("#FF4D42");
-        readonly Aro[] aros = new Aro[4];
+        readonly Aro[] aros = new Aro[5];
 
         public static Barras Crear(RectTransform padre)
         {
             var todo = new GameObject("Barras", typeof(RectTransform)).AddComponent<Barras>();
             todo.transform.SetParent(padre, false);
             Hud.Centrar((RectTransform)todo.transform, new Vector2(0, 1), new Vector2(36, -166), Vector2.zero);
-            (string, string, string)[] cuales = { ("Comida", "comida", "#6FD694"), ("Pipí", "pipi", "#FFCB3D"), ("Popó", "popo", "#C68A54"), ("Panza", "tripas", "#FF9A4D") };
+            (string, string, string)[] cuales = { ("Comida", "comida", "#6FD694"), ("Pipí", "pipi", "#FFCB3D"), ("Popó", "popo", "#C68A54"), ("Panza", "tripas", "#FF9A4D"), ("Aire", "agua", "#7AD8FF") };
             for (int i = 0; i < cuales.Length; i++) todo.aros[i] = Uno((RectTransform)todo.transform, cuales[i].Item1, cuales[i].Item2, Graficos.Hex(cuales[i].Item3), Lado / 2f + i * Paso);
             return todo;
         }
@@ -58,7 +58,11 @@ namespace Nbp
             if (VidaMaestra.I == null) return;
             var d = VidaMaestra.I.Digestion;
             bool sabe = Manual.Sabe;
-            for (int i = 1; i < aros.Length; i++) if (aros[i].todo.activeSelf != sabe) aros[i].todo.SetActive(sabe);
+            var nado = Nado.I;
+            bool bucea = nado != null && nado.Aire.Queda < 0.995f;
+            if (aros[4].todo.activeSelf != bucea) aros[4].todo.SetActive(bucea);
+            if (bucea) Pintar(4, nado.Aire.Queda * 100f, nado.Aire.Queda < Aire.Poco);
+            for (int i = 1; i < 4; i++) if (aros[i].todo.activeSelf != sabe) aros[i].todo.SetActive(sabe);
             Pintar(0, d.comida, d.ConHambre);
             if (!sabe) return;
             Pintar(1, d.amarillo, false);

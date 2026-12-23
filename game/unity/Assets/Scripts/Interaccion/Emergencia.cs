@@ -43,10 +43,11 @@ namespace Nbp
         }
     }
 
-    /// <summary>El botón de adentro. Suena en toda la alberca y todos salen del agua. De broma es queja segura.</summary>
+    /// <summary>El botón de adentro. Suena en toda la alberca, todos salen y el agua se va por el fondo mientras dura la sirena. De broma es queja segura.</summary>
     public class BotonEmergencia : Interactuable
     {
-        public const float Dura = 9f;
+        /// Segundos de sirena: lo que tarda en irse toda el agua.
+        public const float Dura = 16f;
         public static int Toques { get; private set; }
 
         public CajaEmergencia caja;
@@ -77,8 +78,9 @@ namespace Nbp
                 sirena.maxDistance = 90f;
             }
             StartCoroutine(Sonar());
+            CuartoDeMaquinas.I.VaciarAlberca(2.5f, Dura - 3f);          // primero salen los niños
             bool habia = Grupos.I != null && Grupos.I.SacarDelAgua(Dura + 25f);
-            Hud.I?.Aviso(habia ? "¡EMERGENCIA! Todos fuera del agua." : "¡EMERGENCIA! …y no hay nadie nadando.", 4f);
+            Hud.I?.Aviso(habia ? "¡EMERGENCIA! Todos fuera: se está vaciando la alberca." : "¡EMERGENCIA! …y no hay nadie nadando.", 4f);
             GestorTravesuras.I?.Reportar(new EventoTravesura { nombre = "la alarma de la alberca", posicion = transform.position, ruido = 1f, visibilidad = 1f });
             Debug.Log($"[NBP] emergencia: sonó · había niños en el agua {habia}");
         }

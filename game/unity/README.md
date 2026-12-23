@@ -272,6 +272,7 @@ game/unity/nbp.sh prueba travesura --es nbpSens 2
 | `calles`, `borde` | Los fps en cada tramo de afuera; y 240 empujones contra el borde del mapa para comprobar que nadie se sale. |
 | `revision` | Lo reportado el 23 de diciembre: espejo, taza, gas, mochilas, reja a las 17:00, llave a las 19:30, faroles y dormir en su casa. |
 | `revision2` | La segunda tanda del 23 de diciembre: el brazo al abrir una puerta, la tienda por enfrente y por atrás, torniquetes, intendencia, botes y la emergencia con su llave. |
+| `pozo` | Vaciar la alberca, caminar por el fondo, llenarla con su botón, y el pozo: acceso, escalera, buceo, fondo y la noche. |
 | `calidad` | De cerca, una foto y los fps de cada falla de [juego-calidad.md](../../docs/juego-calidad.md), con los espejos y tres paradas de noche. |
 | `pantalla`, `pantalla0` | Campanita, medidores, pastillas, ventanas y correr; con todo descubierto, y como empieza la maestra. |
 | `descubrir` | De santa a cochina: ir al baño de un toque, la toalla sola, el accidente, los tres inodoros y el manual. |
@@ -337,12 +338,13 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 - No hay oclusión precalculada. La carga por zonas y la distancia de dibujo de 100 m bastan para 30 fps.
 - Los espejos de los baños no reflejan: solo el del vestidor de maestras.
 
-## Pruebas de Unity (253)
+## Pruebas de Unity (257)
 
 | Archivo | Qué prueba |
 |---|---|
 | [`TestigosTests.cs`](Assets/Tests/EditMode/TestigosTests.cs) | Con una pared nunca te ven. De cerca y de frente casi siempre te atrapan. De espaldas solo oyen. Lejos, nadie. Del mostrador al baño es raro pero posible. La sensibilidad ajusta la frecuencia. Misma semilla, mismo resultado. |
 | [`RevisionTests.cs`](Assets/Tests/EditMode/RevisionTests.cs) | La mano va a la manija del lado de la maestra, el torniquete da un tercio de vuelta, la llave de emergencia solo es de quien nada, y cada persona habla con su color. |
+| [`PozoTests.cs`](Assets/Tests/EditMode/PozoTests.cs) | La alarma vacía y solo el botón llena, el pozo tarda una noche en moverse, el aire se acaba y vuelve, y el espejo solo se atraviesa a oscuras. |
 | [`CalidadDispositivoTests.cs`](Assets/Tests/EditMode/CalidadDispositivoTests.cs) | El nivel de calidad elegido según el teléfono. |
 | [`RelojJuegoTests.cs`](Assets/Tests/EditMode/RelojJuegoTests.cs) | El reloj avanza según la duración del día, cruza la medianoche y cambia de día, y reconoce el fin de semana. El horario dice qué toca a cada hora y cuándo suena el timbre, incluso al cruzar la medianoche. El sol sale del este, culmina al mediodía, es simétrico y de noche está bajo el horizonte. |
 | [`ZonasTests.cs`](Assets/Tests/EditMode/ZonasTests.cs) | Distancia a una zona, esquinas invertidas, cargar al acercarse y descargar al alejarse, sin parpadeo en el borde (histéresis), y la sala más pequeña gana. |

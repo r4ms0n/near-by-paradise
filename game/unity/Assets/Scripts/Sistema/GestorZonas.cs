@@ -109,6 +109,7 @@ namespace Nbp
         /// Edificio donde cae un punto; vacío si es afuera.
         public string ZonaEn(Vector3 p)
         {
+            if (SalaEn(p) is { } s && string.IsNullOrEmpty(s.zona)) return "";       // la alberca está en escuadra: en el hueco hay patio
             foreach (var z in zonas) if (z.rect.Distancia(new Vector2(p.x, p.z)) <= 0.001f) return z.id;
             return "";
         }

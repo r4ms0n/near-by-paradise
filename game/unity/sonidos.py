@@ -22,14 +22,14 @@ TIPOS = {
     "puerta": (("door",), .2, 1.6, .5, 4), "puerta_abre": (("puerta_abriendo", "door-open"), .2, 1.6, .5, 4), "puerta_cierra": (("puerta_cerrando", "door-clos"), .2, 1.6, .5, 4), "casillero": (("locker",), .1, 1.4, .5, 4), "candado": (("padlock",), .1, 1.2, .5, 2), "toquidos": (("knock",), .3, 2.0, 1.2, 3), "interruptor": (("switch",), .02, .5, .25, 4),
     "timbre": (("school-bell", "chime"), .5, 6.0, 2.5, 1), "bomba_arranca": ((), .4, 3.0, 1.5, 1), "caldera_prende": (("ignition",), .08, 2.5, 1.0, 2), "caldera_silbato": (("whistle",), .5, 3.0, 1.0, 1),
     "vapor": (("steam",), .4, 2.6, .8, 2), "chispa": (("spark",), .1, 1.4, .4, 3), "golpe_metal": (("metal-hit",), .1, 1.4, .4, 3), "valvula": (("squeak",), .3, 1.8, .6, 3), "filtro": (("gurgl",), 1.0, 4.0, 1.5, 2),
-    "palanca": ((), .1, .8, .4, 3), "papel_jala": (("toilet-paper",), .1, .8, .3, 4), "papel_rasga": (("paper-tear", "rip"), .1, .7, .3, 4), "chapuzon": (("plop",), .1, .8, .3, 3),
+    "palanca": ((), .1, .8, .4, 3), "pozo_golpes": ((), .3, 4.0, 1.0, 3), "pozo_burbujas": ((), .5, 5.0, 1.0, 3), "pozo_raspa": ((), .4, 4.0, 1.0, 2), "papel_jala": (("toilet-paper",), .1, .8, .3, 4), "papel_rasga": (("paper-tear", "rip"), .1, .7, .3, 4), "chapuzon": (("plop",), .1, .8, .3, 3),
     "caja": (("cash-register",), .2, 1.6, .8, 2), "dvd": (("cd-player",), .3, 1.6, .8, 1), "tecla": (("beep",), .03, .3, .2, 1), "clave_mal": (("error",), .1, .9, .5, 1),
 }
 # los que suenan sin parar: se toma un tramo parejo y se cruza el final con el principio
 BUCLES = {
     "regadera": (("shower",), 12), "llave": (("faucet",), 8), "pajaros": (("birds",), 25), "grillos": (("cricket",), 20), "alberca": (("indoor-pool", "swimming-pool"), 25), "bano": (("dripping",), 20),
     "salon": ((), 20), "oficina": (("office",), 25), "biblioteca": (("library",), 25), "ninos": (("playground", "children", "niños"), 25), "clase": (("classroom",), 25), "maestras": ((), 25),
-    "ninos_bano": ((), 20), "alberca_ninos": ((), 25), "emergencia_alberca": (("siren", "alarm"), 3), "bomba": (("water-pump",), 10), "caldera": (("boiler", "furnace"), 12), "transformador": (("transformer", "electric-hum"), 8), "extractor": (("exhaust-fan",), 8), "radio": ((), 60),
+    "ninos_bano": ((), 20), "alberca_ninos": ((), 25), "emergencia_alberca": (("siren", "alarm"), 3), "bomba": (("water-pump",), 10), "caldera": (("boiler", "furnace"), 12), "transformador": (("transformer", "electric-hum"), 8), "extractor": (("exhaust-fan",), 8), "radio": ((), 60), "pozo_canto": ((), 12), "pozo_tuberia": ((), 6),
 }
 
 # pasos sobre algo que cruje: entre uno y otro nunca hay silencio, así que se cortan por el golpe

@@ -5,12 +5,17 @@ namespace Nbp
     /// <summary>Lo que se mueve y zumba dentro del cuarto de máquinas: niveles de los tinacos, agujas, aspas, y el fuego de la caldera.</summary>
     public class Medidores : MonoBehaviour
     {
-        public Transform nivelBanos, nivelAlberca, bomba, extractor, presionBomba, termometro, presionCaldera, presionFiltro;
+        public Transform nivelBanos, nivelAlberca, bomba, extractor, presionBomba, termometro, presionCaldera, presionFiltro, nivelSemi, nivelP2;
+        public Renderer focoLlenado;
+        public Material focoApagado;
         public Renderer mirilla;
         public Transform caldera, transformador;
 
         AudioSource fuego, zumbido, viento;
-        Vector3 escala;
+        Vector3 escala, escalaSemi;
+        Material focoPrendido;
+        AudioSource tuberia;
+        float raspa;
         float vueltas, aire;
         MaterialPropertyBlock bloque;
         public static bool Extractor { get; set; } = true;
@@ -18,6 +23,9 @@ namespace Nbp
         void Start()
         {
             escala = nivelBanos.localScale;
+            escalaSemi = nivelSemi.localScale;
+            focoPrendido = focoLlenado.sharedMaterial;
+            tuberia = Bucle(nivelP2, Sonidos.TuberiaQueRespira(), 6f);
             fuego = Bucle(caldera, Sonidos.Fuego(), 8f);
             zumbido = Bucle(transformador, Sonidos.Zumbido(), 3.5f);
             viento = Bucle(extractor, Sonidos.Aspas(), 7f);
@@ -50,6 +58,15 @@ namespace Nbp
             var c = m.Caldera;
             nivelBanos.localScale = Vector3.Scale(escala, new Vector3(1f, Mathf.Max(0.01f, t.banos / 100f), 1f));
             nivelAlberca.localScale = Vector3.Scale(escala, new Vector3(1f, Mathf.Max(0.01f, t.alberca / 100f), 1f));
+
+            // el tablero de la alberca y la P-2
+            nivelSemi.localScale = Vector3.Scale(escalaSemi, new Vector3(1f, Mathf.Max(0.004f, m.Niveles.alberca), 1f));
+            bool verde = m.Niveles.llenando && Energia.Hay("maquinas") && Mathf.Repeat(Time.time, 1f) < 0.7f;
+            focoLlenado.sharedMaterial = verde ? focoPrendido : focoApagado;
+            Aguja(nivelP2, Vector3.right, m.Niveles.pozo);
+            bool respira = Pozo.DeNoche && m.Niveles.p2Abierta && m.Niveles.pozo > 0f;
+            tuberia.volume = Hacia(tuberia.volume, respira ? 0.55f : m.Niveles.p2Abierta && m.Niveles.pozo > 0f ? 0.12f : 0f, 0.3f);
+            if (respira && Time.time > raspa) { if (raspa > 0f) tuberia.PlayOneShot(Sonidos.RaspaElPozo(), 0.6f); raspa = Time.time + Random.Range(9f, 24f); }
 
             bool bombea = Energia.Hay(Energia.Bomba);
             vueltas = Hacia(vueltas, bombea ? 1400f : 0f, bombea ? 700f : 500f);

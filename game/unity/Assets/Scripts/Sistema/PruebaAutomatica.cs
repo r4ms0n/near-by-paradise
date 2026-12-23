@@ -105,6 +105,7 @@ namespace Nbp
                 case "revision": yield return ProbarRevision(); break;
                 case "calidad": yield return ProbarCalidad(); break;
                 case "revision2": yield return ProbarRevision2(); break;
+                case "pozo": yield return ProbarPozo(); break;
                 case "borde": yield return ProbarBorde(); break;
                 case "banoslimpieza": yield return ProbarLimpiezaDeBanos(); break;
                 case "ivette": yield return IrABiblioteca(); yield return VerIvette(); break;
@@ -833,7 +834,7 @@ namespace Nbp
             yield return IrA("vestidores");
             var reg = Buscar<Lavabo>("regadera_1");
             yield return Usar(reg);
-            Maestra.Teleportar(new Vector3(11.6f, 0.05f, 18.5f), new Vector3(9.5f, 1.0f, 18.6f));
+            Maestra.Teleportar(new Vector3(11.4f, 0.05f, 18.25f), new Vector3(9.5f, 1.0f, 18.25f));
             yield return new WaitForSeconds(2.8f);
             Log($"captura regadera · abierta {reg.Abierto} · {MedidorFps.Fps:F1} fps");
             yield return new WaitForSeconds(3f);
@@ -984,7 +985,7 @@ namespace Nbp
             Log("captura closet");
             yield return new WaitForSeconds(3f);
             var a = Alberca.I;
-            Maestra.Teleportar(new Vector3(16f, 0.05f, 14.6f), new Vector3(16f, -0.1f, 16.6f));
+            Maestra.Teleportar(new Vector3(3.4f, 0.05f, 22.4f), new Vector3(3.4f, -0.1f, 24.4f));
             yield return new WaitForSeconds(0.4f);
             Log($"en la orilla sin traje: «{Manos.TextoAccion}» · {Manos.TextoAccion2 ?? "sin segunda opción"}");
             Manos.Accion();
@@ -1013,7 +1014,7 @@ namespace Nbp
             Log("captura espejo_traje");
             yield return new WaitForSeconds(3f);
 
-            Maestra.Teleportar(new Vector3(16f, 0.05f, 14.6f), new Vector3(16f, -0.1f, 16.6f));
+            Maestra.Teleportar(new Vector3(3.4f, 0.05f, 22.4f), new Vector3(3.4f, -0.1f, 24.4f));
             yield return new WaitForSeconds(0.4f);
             Log($"en la orilla con traje: «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»");
             Manos.Accion();
@@ -1021,7 +1022,7 @@ namespace Nbp
             while (Nado.I.Clavandose) { if (Nado.I.Sumergida) { Log("captura bajo_el_agua"); yield return new WaitForSeconds(0.4f); break; } yield return null; }
             while (Nado.I.Clavandose) yield return null;
             yield return new WaitForSeconds(2.5f);
-            Log($"tras el clavado: en el agua {Nado.I.EnAgua} · ojos a {Camera.main.transform.position.y - a.nivel:F2} m del agua · clavados {Nado.I.Clavados}");
+            Log($"tras el clavado: en el agua {Nado.I.EnAgua} · ojos a {Camera.main.transform.position.y - a.Nivel:F2} m del agua · clavados {Nado.I.Clavados}");
             Log("captura flotando");
             yield return new WaitForSeconds(3f);
             var esc = Buscar<Escalerilla>("escalerilla");
@@ -1034,7 +1035,7 @@ namespace Nbp
             while (Nado.I.Clavandose) yield return null;
             yield return new WaitForSeconds(1f);
             Log($"bombita del trampolín: clavados {Nado.I.Clavados} · en el agua {Nado.I.EnAgua} · y {Maestra.transform.position.y:F2}");
-            Maestra.Teleportar(new Vector3(23.2f, -0.35f, 18.2f), new Vector3(16f, 0f, 18.2f));
+            Maestra.Teleportar(new Vector3(23.3f, -0.35f, 29.6f), new Vector3(16f, 0f, 29.6f));
             yield return new WaitForSeconds(0.8f);
             Log($"en los escalones: en el agua {Nado.I.EnAgua} · altura {Maestra.transform.position.y:F2}");
 

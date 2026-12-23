@@ -100,6 +100,8 @@ namespace Nbp
         public int vistaHoy, penasHoy, rachaFresca;
         /// Secretos que ya encontró (docs/juego-secretos.md).
         public List<string> secretos = new();
+        /// Credencial de buceo: abre la puerta del pozo.
+        public bool credencial;
         /// Cuánto sabe de travesuras (ver Manual): 0 nada, 1 ya le dio risa, 2 tiene el manual.
         public int malicia;
         /// Reparte lo que cambia de una cuenta a otra, como en qué inodoro está el manual.

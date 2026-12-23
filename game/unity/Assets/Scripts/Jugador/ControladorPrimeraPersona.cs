@@ -70,9 +70,16 @@ namespace Nbp
             }
 
             var palanca = Simular ?? e.Mover;
+            if (EscaleraMarina.En != null)
+            {
+                velocidadVertical = 0f;
+                EscaleraMarina.En.Mover(Bloqueado ? 0f : palanca.y, cc);
+                PonerCamara(altoOjos);
+                return;
+            }
             var mov = Bloqueado ? Vector3.zero : transform.forward * palanca.y + transform.right * palanca.x;
             if (mov.sqrMagnitude > 1f) mov.Normalize();
-            velocidadVertical = enAgua ? nado.Vertical(velocidadVertical, pitch, Bloqueado ? 0f : e.Mover.y) : cc.isGrounded ? -1f : velocidadVertical - 9.8f * Time.deltaTime;
+            velocidadVertical = enAgua ? nado.Vertical(velocidadVertical, pitch, Bloqueado ? 0f : palanca.y) : cc.isGrounded ? -1f : velocidadVertical - 9.8f * Time.deltaTime;
             Correr(e, mov, enAgua);
             cc.Move((mov * (enAgua ? velocidadNado : rapidez) * Ritmo + Vector3.up * velocidadVertical) * Time.deltaTime);
 
@@ -115,6 +122,7 @@ namespace Nbp
         {
             Disimulo.I?.Terminar();
             Sentarse.I?.Soltar();
+            EscaleraMarina.Soltar();
             cc.enabled = false;
             transform.position = posicion;
             cc.enabled = true;

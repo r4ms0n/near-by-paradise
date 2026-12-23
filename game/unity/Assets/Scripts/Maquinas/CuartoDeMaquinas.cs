@@ -17,6 +17,27 @@ namespace Nbp
 
         public Tinacos Tinacos { get; private set; } = new();
         public Caldera Caldera { get; private set; } = new();
+        public Niveles Niveles { get; private set; } = new();
+        float vaciaDesde, vaciaPorSegundo;
+        public bool Vaciando => vaciaPorSegundo > 0f && Niveles.alberca > 0f;
+
+        /// La alarma: espera un poco y luego se va toda, en esos segundos.
+        public void VaciarAlberca(float espera, float segundos)
+        {
+            Niveles.llenando = false;
+            vaciaDesde = Time.time + espera;
+            vaciaPorSegundo = Mathf.Max(0.02f, Niveles.alberca) / segundos;
+            Debug.Log("[NBP] alberca: se vacía");
+        }
+
+        void Desaguar()
+        {
+            if (vaciaPorSegundo <= 0f || Time.time < vaciaDesde) return;
+            Niveles.Vaciar(vaciaPorSegundo * Time.deltaTime);
+            if (Niveles.alberca > 0f) return;
+            vaciaPorSegundo = 0f;
+            Debug.Log("[NBP] alberca: vacía");
+        }
         public int ApagadasSolas { get; private set; }
         /// La prueba de la apertura lo activa; a las demás no les conviene quedarse a oscuras ni que alguien mueva el tablero.
         public static bool CierraEnPruebas { get; set; }
@@ -50,7 +71,7 @@ namespace Nbp
 
         void Start() => antes = MemoriaPapel.Ahora;
 
-        public void Restaurar(Tinacos t, Caldera c) { if (t != null) Tinacos = t; if (c != null) Caldera = c; }
+        public void Restaurar(Tinacos t, Caldera c, Niveles n) { if (t != null) Tinacos = t; if (c != null) Caldera = c; if (n != null) Niveles = n; }
 
         void Update()
         {
@@ -59,10 +80,14 @@ namespace Nbp
             if (ahora > desde)
             {
                 Tinacos.Avanzar(ahora - desde, Turno.HorasEntre(desde, ahora), Energia.Hay(Energia.Bomba), Energia.Hay(Energia.Filtro));
+                bool llenaba = Niveles.llenando;
+                Niveles.Avanzar(ahora - desde, Energia.Hay("maquinas"), Tinacos);
+                if (llenaba && !Niveles.llenando) { Debug.Log("[NBP] alberca: llena"); Hud.I?.Aviso("La alberca ya está llena."); }
                 if (Caldera.Avanzar(ahora - desde, Energia.Hay(Energia.Caldera))) BrincaLaValvula();
                 Horario(desde, ahora);
             }
             if (Energia.Hay(Energia.Bomba) && Tinacos.Llenos) SeLlenaron();
+            Desaguar();
             Sonar();
             Avisar();
             Enturbiar();

@@ -145,6 +145,13 @@ namespace Nbp
 
         /// Velo azul mientras tiene los ojos bajo el agua.
         public void BajoElAgua(bool si) => agua.enabled = si;
+        /// Mientras más hondo, más oscuro; y sin aire se cierra en rojo, a latidos.
+        public void Hondura(float cuanto, float ahogo)
+        {
+            var c = Color.Lerp(new Color(0.05f, 0.36f, 0.46f, 0.50f), new Color(0.01f, 0.05f, 0.09f, 0.80f), cuanto);
+            if (ahogo > 0f) c = Color.Lerp(c, new Color(0.35f, 0.02f, 0.03f, 0.82f), ahogo * (0.35f + 0.35f * Mathf.Sin(Time.time * 8f)));
+            if (agua.color != c) agua.color = c;
+        }
 
         public void Aviso(string texto, float segundos = 3.5f)
         {

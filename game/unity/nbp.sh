@@ -21,7 +21,7 @@
 #              nbp.sh prueba recorrido   (guarda una captura por parada en Builds/recorrido/)
 #              nbp.sh prueba muebles | papel | cuerpo | embarrar | intendenta | asco | correcciones | dianoche | travesura | tv | objetos | alberca | apagadores | toalla | manos | taza
 #                              vida | diarrea | dinero | guardado (con --es nbpSigue 1) | sentarse
-#                              calidad | revision | revision2 | pantalla | pantalla0 | descubrir | catastrofe | juana | timbre | camaras | caseta | apertura | direccion
+#                              calidad | revision | revision2 | pozo | pantalla | pantalla0 | descubrir | catastrofe | juana | timbre | camaras | caseta | apertura | direccion
 #            se le pueden pasar extras: nbp.sh prueba travesura --es nbpSens 2
 set -euo pipefail
 
@@ -59,10 +59,12 @@ case "${1:-}" in
              echo "voz lista: $n"
            done ;;
   sonidos) python3 "$HERE/sonidos.py" "$HERE/Assets/Audio/Cuerpo" ;;
-  test)    "$UNITY" -batchmode -nographics -projectPath "$HERE" -runTests -testPlatform EditMode \
+  test)    rm -f "$LOGS/pruebas.xml"                         # si no compila, que no salga el resultado de la vez pasada
+           "$UNITY" -batchmode -nographics -projectPath "$HERE" -runTests -testPlatform EditMode \
              -testResults "$LOGS/pruebas.xml" -logFile "$LOGS/pruebas.log" || true
            python3 - "$LOGS/pruebas.xml" <<'EOF'
-import sys, xml.etree.ElementTree as ET
+import os, sys, xml.etree.ElementTree as ET
+if not os.path.exists(sys.argv[1]): sys.exit('No corrieron: revisa los errores de compilación en Logs/pruebas.log')
 r = ET.parse(sys.argv[1]).getroot()
 print(f"Pruebas: {r.get('passed')} pasaron, {r.get('failed')} fallaron (de {r.get('total')})")
 for t in r.iter('test-case'):
