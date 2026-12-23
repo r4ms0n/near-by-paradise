@@ -99,6 +99,7 @@ namespace Nbp
                 var g = GestorZonas.I;
                 var a = MezclaAmbiente.Elegir(g != null ? g.ZonaActual : null, noche);
                 var q = Ocupacion.Ahora(g != null ? g.SalaActual?.id : null);
+                if (!Sonidos.HayFondo(q)) q = Gente.Nadie;
                 if (a != Actual) { lugar.Cambiar(Sonidos.Ambiente(a), MezclaAmbiente.Volumen(a)); Debug.Log($"[NBP] ambiente: {a}"); }
                 if (q != GenteActual || a != Actual)
                 {

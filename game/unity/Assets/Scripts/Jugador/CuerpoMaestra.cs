@@ -12,7 +12,7 @@ namespace Nbp
         static CuerpoMaestra enTraje, enRopa;
 
         public bool traje;
-        [Tooltip("De cuál de las cuatro es (el de natación es el mismo para todas)")]
+        [Tooltip("De cuál de las cuatro es")]
         public string quien;
         static readonly System.Collections.Generic.List<CuerpoMaestra> todos = new();
         CharacterController cc;
@@ -28,7 +28,7 @@ namespace Nbp
             base.Awake();
             todos.RemoveAll(c => c == null);
             todos.Add(this);
-            if (traje) enTraje = this; else if (enRopa == null) enRopa = this;
+            if (traje) { if (enTraje == null) enTraje = this; } else if (enRopa == null) enRopa = this;
             testigo.enabled = false;
             cc = GetComponentInParent<CharacterController>();
             dibujos = GetComponentsInChildren<Renderer>(true);
@@ -47,8 +47,7 @@ namespace Nbp
         {
             foreach (var c in todos)
             {
-                if (c.traje) continue;
-                if (c.quien == quien) enRopa = c;
+                if (c.quien == quien) { if (c.traje) enTraje = c; else enRopa = c; }
                 c.gameObject.SetActive(c.quien == quien);
             }
         }

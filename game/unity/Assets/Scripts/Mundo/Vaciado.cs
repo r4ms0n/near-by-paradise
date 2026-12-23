@@ -58,7 +58,7 @@ namespace Nbp
             sonido.maxDistance = 45f;
             sonido.volume = 0f;
             chorros = new Chorro[alberca.bocas.Length];
-            for (int i = 0; i < chorros.Length; i++) chorros[i] = Chorro.Crear(transform, alberca.bocas[i].position, alberca.Profundidad(alberca.bocas[i].position) + alberca.bocas[i].position.y, 0.055f, false, espuma, espuma);
+            for (int i = 0; i < chorros.Length; i++) chorros[i] = Chorro.Crear(transform.parent, alberca.bocas[i].position, alberca.Profundidad(alberca.bocas[i].position) + alberca.bocas[i].position.y, 0.075f, false, espuma, espuma);      // no van pegados al agua: el agua sube y ellos se quedan
             antes = Alberca.Cantidad;
         }
 
@@ -90,7 +90,12 @@ namespace Nbp
             sonido.volume = Mathf.MoveTowards(sonido.volume, suena * 0.9f, dt * 1.2f);
             sonido.pitch = Mathf.Lerp(0.75f, 1.25f, 1f - q);           // mientras menos queda, más agudo
             if (sonido.volume > 0.01f != sonido.isPlaying) { if (sonido.isPlaying) sonido.Stop(); else sonido.Play(); }
-            for (int i = 0; i < chorros.Length; i++) chorros[i].Abrir(sube && alberca.Nivel < alberca.bocas[i].position.y - 0.05f);
+            for (int i = 0; i < chorros.Length; i++)
+            {
+                var boca = alberca.bocas[i].position;
+                chorros[i].Abrir(sube && alberca.Nivel < boca.y - 0.05f);
+                if (sube) chorros[i].Hasta(boca.y - Mathf.Max(alberca.Nivel, -alberca.Profundidad(boca)), Vector3.forward * (Mathf.Sign(alberca.rect.Centro.y - boca.z) * 1.5f));
+            }
 
             bool hay = corre > 0.02f;
             if (remolino.gameObject.activeSelf != hay) remolino.gameObject.SetActive(hay);

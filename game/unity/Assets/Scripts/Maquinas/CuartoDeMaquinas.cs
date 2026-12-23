@@ -81,7 +81,7 @@ namespace Nbp
             {
                 Tinacos.Avanzar(ahora - desde, Turno.HorasEntre(desde, ahora), Energia.Hay(Energia.Bomba), Energia.Hay(Energia.Filtro));
                 bool llenaba = Niveles.llenando;
-                Niveles.Avanzar(ahora - desde, Energia.Hay("maquinas"), Tinacos);
+                Niveles.Avanzar(ahora - desde, Energia.Hay("maquinas"));
                 if (llenaba && !Niveles.llenando) { Debug.Log("[NBP] alberca: llena"); Hud.I?.Aviso("La alberca ya está llena."); }
                 if (Caldera.Avanzar(ahora - desde, Energia.Hay(Energia.Caldera))) BrincaLaValvula();
                 Horario(desde, ahora);

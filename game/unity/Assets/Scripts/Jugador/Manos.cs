@@ -86,7 +86,7 @@ namespace Nbp
             {
                 // con las manos ocupadas solo se empujan puertas, se usa el vestidor y se sienta una
                 var paso = hit.collider.GetComponentInParent<Interactuable>();
-                if (paso is Puerta or Cambiador or Asiento or Escondite && paso.Disponible) Objetivo = paso;
+                if (paso is Puerta or Cambiador or Asiento or Escondite or GanchoSalvavidas && paso.Disponible) Objetivo = paso;
                 return;
             }
             var agarrable = hit.collider.GetComponentInParent<Agarrable>();
@@ -263,9 +263,11 @@ namespace Nbp
             ManoMaestra.I?.Hacer(Gesto.Lanzar, punto.position + camara.transform.forward * 0.2f);
             // el papel pesa poco: vuela menos que una pelota
             float fuerza = PapelEnMano != null ? fuerzaLanzar * 0.5f : fuerzaLanzar;
+            var aro = Cargando.GetComponent<Salvavidas>();
             Soltar();
             rb.linearVelocity = camara.transform.forward * fuerza + Vector3.up * 1.2f;
             rb.angularVelocity = Random.insideUnitSphere * 6f;
+            if (aro != null) aro.Volar(camara.transform.forward);
         }
     }
 }

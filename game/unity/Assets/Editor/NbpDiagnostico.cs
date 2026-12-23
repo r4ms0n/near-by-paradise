@@ -221,7 +221,7 @@ namespace Nbp.EditorTools
                 bool dentro = !new[] { "entrada", "patio", "juegos", "pasillo", "noche", "explanada", "jardin", "afuera", "sentencias", "clave", "Teclear", "AbrirPuerta", "cafeteria_afuera", "maquinas_afuera" }.Any(n.Contains);
                 ciclo.sol.transform.rotation = luz > 0.1f ? Quaternion.Euler(Sol.Elevacion(h), Sol.Azimut(h), 0) : Quaternion.Euler(55, 35, 0);
                 ciclo.sol.intensity = luz > 0.1f ? 1.25f : 0.22f;
-                CicloDiaNoche.Ambiente(luz, 0f, dentro);
+                CicloDiaNoche.Ambiente(luz, 0f, dentro ? 1f : 0f);
                 foreach (var q in Object.FindObjectsByType<Personaje>()) foreach (var d in q.GetComponentsInChildren<Renderer>()) d.enabled = !n.StartsWith("q_") || n == "q_caja_juana";
                 cam.transform.position = ojo;
                 cam.transform.LookAt(mira);
@@ -339,7 +339,7 @@ namespace Nbp.EditorTools
             cam.fieldOfView = 56f;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             ciclo.sol.transform.rotation = Quaternion.Euler(Sol.Elevacion(10f), Sol.Azimut(10f), 0);
-            CicloDiaNoche.Ambiente(Sol.Luz(10f), 0f, false);
+            CicloDiaNoche.Ambiente(Sol.Luz(10f), 0f, 0f);
             var rt = new RenderTexture(1200, 540, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2 };
             var quienes = Object.FindObjectsByType<Companera>().OrderBy(c => c.grupo).Select(c => (Personaje)c).ToList();
             quienes.Add(Object.FindAnyObjectByType<Directora>());
@@ -394,7 +394,7 @@ namespace Nbp.EditorTools
             cam.fieldOfView = 46f;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             ciclo.sol.transform.rotation = Quaternion.Euler(Sol.Elevacion(10f), Sol.Azimut(10f), 0);
-            CicloDiaNoche.Ambiente(Sol.Luz(10f), 0f, false);
+            CicloDiaNoche.Ambiente(Sol.Luz(10f), 0f, 0f);
             var rt = new RenderTexture(1500, 460, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2 };
             var personas = new System.Collections.Generic.List<(string n, Personaje p, float v)> { ("directora", Object.FindAnyObjectByType<Directora>(), 1.1f), ("intendenta", Object.FindAnyObjectByType<Intendenta>(), 1.25f), ("ivette", Object.FindAnyObjectByType<Ivette>(), 1.2f), ("teofila", Object.FindAnyObjectByType<Teofila>(), 0.6f) };
             personas.AddRange(Object.FindObjectsByType<Companera>().OrderBy(c => c.grupo).Select(c => (Cuenta.Ids[c.grupo - 1], (Personaje)c, 1.3f)));
@@ -462,6 +462,73 @@ namespace Nbp.EditorTools
                 Debug.Log($"[NBP] puerta {p.name}: {(choque == null ? "abre libre" : "CHOCA con " + choque)}");
             }
             Debug.Log($"[NBP] puertas: {puertas.Length - malas} de {puertas.Length} abren sin chocar");
+        }
+
+        /// Busca rendijas: desde varios puntos de cada cuarto lanza rayos a todos lados. Si el primero que tocan no es algo del propio edificio, una puerta,
+        /// su marco o un vidrio, por ahí se ve para afuera. game/unity/nbp.sh rendijas [cuarto,cuarto]
+        public static void Rendijas()
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            int k = System.Array.IndexOf(args, "-nbpCuartos");
+            var solo = k >= 0 && k + 1 < args.Length ? args[k + 1].Split(',').Where(x => x.Length > 0 && x[0] != '-').ToArray() : new string[0];
+            EditorSceneManager.OpenScene(NbpKinder.Principal, OpenSceneMode.Single);
+            foreach (var e in EditorBuildSettings.scenes.Skip(1)) EditorSceneManager.OpenScene(e.path, OpenSceneMode.Additive);
+            Physics.SyncTransforms();
+            const int Rayos = 7000;
+            var gestor = Object.FindAnyObjectByType<GestorZonas>();
+            var salas = gestor.salas.Where(x => !string.IsNullOrEmpty(x.zona) && (solo.Length == 0 || solo.Contains(x.id))).ToArray();
+            var permitidas = new System.Text.RegularExpressions.Regex("^static_(vidrio|metal|cromo)|^puerta|^marco|jaladera|^manija");
+            // ventanas («vano_…» de Blender): sus cantos son muro macizo
+            var vanos = Object.FindObjectsByType<Transform>().Where(t => t.name.StartsWith("vano_")).Select(t =>
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(t.name, @"_([nsoe])_(\d+)_(\d+)_\d+$");
+                float w = int.Parse(m.Groups[2].Value) / 100f + 0.06f, h = int.Parse(m.Groups[3].Value) / 100f + 0.06f;
+                return new Bounds(t.position, m.Groups[1].Value is "n" or "s" ? new Vector3(w, h, 0.34f) : new Vector3(0.34f, h, w));
+            }).ToArray();
+            int malas = 0;
+            foreach (var sala in salas)
+            {
+                var fugas = new System.Collections.Generic.Dictionary<string, (int n, Vector3 donde, string que)>();
+                var r = sala.rect;
+                var z = gestor.zonas.First(q => q.id == sala.zona).rect;            // el edificio completo: sus muros de afuera
+                float techo = sala.zona == "alberca" && !sala.id.StartsWith("vestidor") ? 3.7f : 2.5f;
+                foreach (float fx in new[] { 0.15f, 0.5f, 0.85f })
+                    foreach (float fz in new[] { 0.15f, 0.5f, 0.85f })
+                        foreach (float y in new[] { 0.5f, 1.55f, techo })
+                        {
+                            var o = new Vector3(Mathf.Lerp(r.min.x, r.max.x, fx), y, Mathf.Lerp(r.min.y, r.max.y, fz));
+                            if (Physics.CheckSphere(o, 0.08f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                            for (int i = 0; i < Rayos; i++)
+                            {
+                                float h = 1f - 2f * (i + 0.5f) / Rayos, ancho = Mathf.Sqrt(1f - h * h), g = i * 2.39996323f + fx * 7f + y;
+                                var d = new Vector3(Mathf.Cos(g) * ancho, h, Mathf.Sin(g) * ancho);
+                                string que = "nada";
+                                float lejos = 60f;
+                                if (Physics.Raycast(o, d, out var hit, 60f, ~0, QueryTriggerInteraction.Ignore))
+                                {
+                                    var go = hit.collider.gameObject;
+                                    if (go.scene.path != NbpKinder.Principal || permitidas.IsMatch(go.name) || hit.collider.GetComponentInParent<Puerta>() != null || hit.collider.GetComponentInParent<Personaje>() != null) continue;
+                                    que = go.name;
+                                    lejos = hit.distance;
+                                    if (vanos.Any(v => v.Contains(hit.point))) continue;
+                                    // el canto de una ventana o de una puerta es muro macizo, no una rendija: su cara no ve hacia el cuarto
+                                    float deX = Mathf.Min(Mathf.Abs(hit.point.x - z.min.x), Mathf.Abs(hit.point.x - z.max.x)), deZ = Mathf.Min(Mathf.Abs(hit.point.z - z.min.y), Mathf.Abs(hit.point.z - z.max.y));
+                                    if (go.name.StartsWith("static_tabique") && (Mathf.Abs(hit.normal.y) > 0.7f || Mathf.Abs(deX < deZ ? hit.normal.x : hit.normal.z) < 0.3f)) continue;
+                                    if (Mathf.Abs(hit.point.y - 2.10f) < 0.012f || hit.point.y < 0.045f && hit.normal.y > 0.7f) continue;      // el filo del dintel y el umbral
+                                }
+                                // por dónde sale del edificio: donde cruza la orilla del cuarto
+                                float sx = Mathf.Abs(d.x) < 1e-5f ? 99f : ((d.x > 0 ? r.max.x : r.min.x) - o.x) / d.x, sz = Mathf.Abs(d.z) < 1e-5f ? 99f : ((d.z > 0 ? r.max.y : r.min.y) - o.z) / d.z;
+                                var p = o + d * Mathf.Min(Mathf.Min(sx, sz), lejos);
+                                string clave = $"{Mathf.Round(p.x * 2f)}/{Mathf.Round(p.y)}/{Mathf.Round(p.z * 2f)}";
+                                fugas[clave] = fugas.TryGetValue(clave, out var f) ? (f.n + 1, f.donde, f.que) : (1, p, que);
+                            }
+                        }
+                if (fugas.Count > 0) malas++;
+                Debug.Log($"[NBP] rendijas {sala.id}: {(fugas.Count == 0 ? "ninguna" : $"{fugas.Values.Sum(f => f.n)} rayos por {fugas.Count} lugares")}");
+                // en coordenadas de kinder.py (z al revés)
+                foreach (var f in fugas.Values.OrderByDescending(f => f.n).Take(14)) Debug.Log($"[NBP]    {f.n} en x {f.donde.x:F2} · alto {f.donde.y:F2} · z {-f.donde.z:F2} → {f.que}");
+            }
+            Debug.Log($"[NBP] rendijas: {salas.Length - malas} de {salas.Length} cuartos cerrados del todo");
         }
     }
 }

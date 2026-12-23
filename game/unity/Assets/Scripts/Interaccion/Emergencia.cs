@@ -26,13 +26,23 @@ namespace Nbp
         public static void Devolver() => dia = 0;
     }
 
+    /// <summary>El registro de lámina gris que la tapa: por fuera dice «Filtro 2». Abre sin llave.</summary>
+    public class PuertaRegistro : Puerta
+    {
+        public override string Accion => Abierta ? "Cerrar el registro" : "Abrir el registro gris";
+        protected override Vector3? Manija => null;
+        protected override AudioClip RuidoAlMoverse => Sonidos.PuertaDeMueble();
+        protected override AudioClip RuidoAlCerrar => Sonidos.PuertaDeMueble();
+    }
+
     /// <summary>La puertita de la caja roja: solo abre con su llave. Cerrarla no necesita nada.</summary>
     public class CajaEmergencia : Puerta
     {
         public override string Accion => Abierta ? "Cerrar la caja" : LlaveEmergencia.Trae ? "Abrir con la llave" : "Abrir la caja roja";
         public override Gesto Gesto => Abierta ? Gesto.Empujar : Gesto.Girar;
         protected override Vector3? Manija => null;
-        protected override AudioClip Ruido => Sonidos.PuertaDeMueble();
+        protected override AudioClip RuidoAlMoverse => Sonidos.PuertaDeMueble();
+        protected override AudioClip RuidoAlCerrar => Sonidos.PuertaDeMueble();
 
         public override void Usar(Manos manos)
         {

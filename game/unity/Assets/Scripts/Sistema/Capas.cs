@@ -7,5 +7,7 @@ namespace Nbp
         public const int SoloEspejo = 30;
         /// Su mano en primera persona: el espejo no la ve (ahí ya sale el cuerpo entero).
         public const int SoloOjos = 29;
+        /// Lo fijo de los cuartos, con su luz horneada: la luna no le pega.
+        public const int Cuartos = 28;
     }
 }

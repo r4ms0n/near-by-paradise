@@ -93,6 +93,9 @@ namespace Nbp
         /// Ya terminó de abrir (para no cruzarla a medio giro).
         public bool TerminoDeAbrir => Abierta && Mathf.Abs(angulo) >= Mathf.Abs(anguloAbierta) * 0.85f;
 
+        bool porCerrar;
+
+        /// Al abrir suenan la palanca y la bisagra. Al cerrar, primero la bisagra bajita, y el golpe del pestillo hasta que la hoja llega al marco.
         void Sonar()
         {
             if (sonido == null)
@@ -104,10 +107,24 @@ namespace Nbp
                 sonido.playOnAwake = false;
             }
             sonido.pitch = Random.Range(0.9f, 1.1f);
-            sonido.PlayOneShot(Ruido, 0.5f);
+            porCerrar = !Abierta;
+            sonido.PlayOneShot(RuidoAlMoverse, Abierta ? 0.5f : 0.16f);
         }
 
-        protected virtual AudioClip Ruido => Sonidos.Puerta(Abierta);
+        void Golpe()
+        {
+            porCerrar = false;
+            if (sonido == null) return;
+            sonido.pitch = Random.Range(0.94f, 1.05f);
+            sonido.PlayOneShot(RuidoAlCerrar, 0.85f);
+            Cerradas++;
+        }
+
+        /// Cuántas han llegado a cerrar con su golpe (pruebas).
+        public static int Cerradas { get; private set; }
+
+        protected virtual AudioClip RuidoAlMoverse => Sonidos.Puerta(true);
+        protected virtual AudioClip RuidoAlCerrar => Sonidos.Puerta(false);
 
         protected virtual void Update()
         {
@@ -118,6 +135,7 @@ namespace Nbp
             // con la mano en la palanca empieza despacio y luego agarra vuelo
             angulo = Mathf.MoveTowards(angulo, meta, velocidad * Mathf.Lerp(0.22f, 1f, (Time.time - arranca) / Empuja) * Time.deltaTime);
             transform.localRotation = inicial * Quaternion.Euler(0, angulo, 0);
+            if (porCerrar && !Abierta && Mathf.Abs(angulo) < 0.5f) Golpe();
         }
     }
 }

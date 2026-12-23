@@ -614,7 +614,7 @@ namespace Nbp
             },
             ["directora-emergencia-da"] = new[]
             {
-                "Tome la llave. Y ojalá no la ocupe.",
+                "Tome la llave. La caja está en el registro gris, atrás de la silla alta. Y ojalá no la ocupe.",
                 "Es la única, maestra. Me la regresa en cuanto se sequen.",
             },
             ["directora-emergencia-no"] = new[]
@@ -637,6 +637,256 @@ namespace Nbp
                 "Me hizo regañar a una inocente. ¡Qué pena!",
                 "¿Y si la acusaran a usted sin deberla?",
                 "Vaya y discúlpese con su compañera.",
+            },
+            ["ivette-despide"] = new[]
+            {
+                "Ya son las cuatro, maestra. Ahí le encargo mis libros.",
+                "Me voy. Si oye pasos entre los estantes, no soy yo.",
+                "Hasta mañana. Y me regresa los que se llevó, ¿eh?",
+            },
+            ["ivette-corre"] = new[]
+            {
+                "Aquí no se corre, maestra. Se lee.",
+                "¡Sin correr! Que me tiran los estantes.",
+                "¿Quién la viene persiguiendo?",
+            },
+            ["ivette-mojada"] = new[]
+            {
+                "¡Me está escurriendo los libros!",
+                "Séquese antes de entrar, por favor. El papel se arruga.",
+                "¿Vino nadando?",
+            },
+            ["ivette-luz"] = new[]
+            {
+                "¿Se fue la luz… o fue usted?",
+                "Así no se puede leer, maestra.",
+                "Muy graciosa. Préndala, por favor.",
+            },
+            ["intendenta-corre"] = new[]
+            {
+                "¡Está recién trapeado! ¡Se va a matar!",
+                "Corra, corra… al fin que yo limpio.",
+                "Si se cae, avíseme de qué lado.",
+            },
+            ["intendenta-mojada"] = new[]
+            {
+                "¡Mi piso! ¡Acabo de pasar por ahí!",
+                "Deja un río, maestra. Un río.",
+                "Las toallas son para algo.",
+            },
+            ["intendenta-luz"] = new[]
+            {
+                "¡Oiga! ¡Que estoy trabajando!",
+                "A oscuras no veo la mugre… mejor.",
+                "Préndale, que piso algo y luego lloro.",
+            },
+            ["juana-corre"] = new[]
+            {
+                "¡Sin correr, que traigo caldo caliente!",
+                "Ni que se fueran a acabar los tacos.",
+                "Me tira una charola y la paga.",
+            },
+            ["juana-mojada"] = new[]
+            {
+                "¡Ay, maestra! ¡Me moja las servilletas!",
+                "¿Le sirvo algo calientito? Viene hecha una sopa.",
+                "Sopa ya tengo. No necesito otra.",
+            },
+            ["juana-luz"] = new[]
+            {
+                "¡A oscuras no respondo por lo que sirvo!",
+                "¿Romántica o malhora? Préndale.",
+                "Ya se me fue la mano con la sal, por su culpa.",
+            },
+            ["directora-corre"] = new[]
+            {
+                "¿Se le quema algo, maestra? Camine.",
+                "Los pasillos son para caminar. Está en el reglamento.",
+                "¿Corre porque llega tarde o porque hizo algo?",
+            },
+            ["directora-mojada"] = new[]
+            {
+                "Me está mojando la alfombra. Y no es barata.",
+                "¿Así atiende a los papás? ¿Escurriendo?",
+                "La alberca está allá, maestra. Aquí se viene seca.",
+            },
+            ["directora-luz"] = new[]
+            {
+                "Esa broma ya me la hicieron en 1998.",
+                "Prenda eso. Ahora.",
+                "¿Y ahorita qué quería que no viera?",
+            },
+            ["companera-corre"] = new[]
+            {
+                "¡Eh! ¡Que luego me copian los niños!",
+                "¿Qué hiciste? Nadie corre así por nada.",
+                "Despacio, que hay chiquitos.",
+            },
+            ["companera-mojada"] = new[]
+            {
+                "¡Vienes empapada! ¿Y tu toalla?",
+                "Pareces perro en regadera.",
+                "No te sientes ahí. Ni ahí. Mejor no te sientes.",
+            },
+            ["companera-luz"] = new[]
+            {
+                "¡La luz! ¡Que estoy dando clase!",
+                "Muy chistosa. A ver quién los calma ahora.",
+                "Niños, tranquilos: fue la maestra, no un fantasma.",
+            },
+            ["ninos-luz"] = new[]
+            {
+                "¡Uuuuuuh! ¡Fantasmas!",
+                "¡Yo no fui!",
+                "¡Otra vez, otra vez!",
+                "Maestra, me agarró alguien.",
+            },
+            ["companera-nado-preparar"] = new[]
+            {
+                "A ver, todos en la línea. Gorra puesta y nada de mocos.",
+                "Primero los brazos: ¡molinos, molinos, molinos!",
+                "¿Quién ya pasó a la regadera? ¿Y quién dice que sí, pero no?",
+                "Repasamos: no se corre, no se empuja y no se traga el agua.",
+                "El que tenga ganas de ir al baño, va ahorita. AHORITA.",
+                "Goggles en los ojos, no en la frente. No son diadema.",
+                "Estiren, estiren… hasta tocar el techo.",
+                "Hoy nadie se hunde. Es mi única regla.",
+            },
+            ["companera-nado-entrar"] = new[]
+            {
+                "¡Al agua! De uno por uno y por los escalones.",
+                "Agarrados del barandal, sin brincos.",
+                "Está fría dos minutos. Luego ya no se quieren salir.",
+                "Yo voy primero. Si grito, es de gusto.",
+                "Despacito, un pie y luego el otro.",
+            },
+            ["companera-nado-burbujas"] = new[]
+            {
+                "Boca al agua y… ¡burbujas!",
+                "Se sopla, no se toma. ¡Se sopla!",
+                "La nariz también, que no muerde.",
+                "Otra vez: aire por la boca, burbujas por la nariz.",
+                "Esas burbujas salieron de atrás, Beto. No cuentan.",
+            },
+            ["companera-nado-tabla"] = new[]
+            {
+                "Brazos estirados y ¡a patalear!",
+                "Las rodillas no se doblan tanto. ¡Piernas largas!",
+                "Pies de bailarina, no de pato.",
+                "Que haga espuma, ¡que haga espuma!",
+                "Hasta los banderines y de regreso.",
+                "La tabla no es para pegarle al de junto.",
+                "¡Eso, Sofi! ¡Pareces lancha!",
+            },
+            ["companera-nado-flotar"] = new[]
+            {
+                "Pancita arriba, como estrella de mar.",
+                "Yo te detengo, tú suéltate. Ahí estoy.",
+                "Las orejas adentro del agua. Se oye bonito.",
+                "Si aprietan, se hunden. Flojitos, flojitos.",
+                "Miren el techo y cuenten las lámparas.",
+            },
+            ["companera-nado-libre"] = new[]
+            {
+                "¡Nado libre! Cada quien como pueda.",
+                "Síganme los buenos. ¡Y los que flotan también!",
+                "De perrito también se vale.",
+                "Brazo largo, respiro de lado… ¡eso!",
+            },
+            ["companera-nado-salir"] = new[]
+            {
+                "¡Todos afuera! Por los escalones y sin correr.",
+                "Cuento seis… ¿dónde está el seis? Ah, ya.",
+                "A la toalla, que se me hacen pasita.",
+                "El que corra, mañana entrena en seco.",
+                "Muy bien hoy. Nadie lloró y nadie se ahogó.",
+            },
+            ["companera-nado-alarma"] = new[]
+            {
+                "¡Todos afuera! ¡Por los escalones, ya!",
+                "¡No es juego! ¡Afuera, afuera, afuera!",
+                "Tranquilos, conmigo. Uno, dos, tres… ¡todos!",
+            },
+            ["companera-nado-seco"] = new[]
+            {
+                "Pues hoy, clase de teoría. ¿Qué es el agua?",
+                "Sin agua no hay natación. Hay chisme.",
+                "¿Quién apretó eso? Lo voy a saber.",
+                "Sentaditos. Vamos a nadar con la imaginación.",
+            },
+            ["ninos-nado-cansado"] = new[]
+            {
+                "¡Maestraaa! ¡Ya me cansé!",
+                "¡No alcanzo a pisar!",
+                "¡Ayuda! ¡Se me acabaron las piernas!",
+                "¡El salvavidas, el salvavidas!",
+            },
+            ["ninos-nado-gracias"] = new[]
+            {
+                "¡Lo agarré! ¡Lo agarré!",
+                "¡Gracias, maestra! Ya no me suelto.",
+                "¡Otra vez! ¿Me lo avienta otra vez?",
+            },
+            ["companera-nado-bravo"] = new[]
+            {
+                "¡Eso! ¡Qué buen tiro, maestra!",
+                "¡Bien aventado! Me salvó el día.",
+                "Gracias. Yo ya iba, pero gracias.",
+            },
+            ["companera-pozo"] = new[]
+            {
+                "Del cristal para allá, nadie. Ahí está el pozo.",
+                "El pozo mide quince metros. Ustedes, uno. Hagan la cuenta.",
+                "Si se les va la pelota al pozo, se le dice adiós a la pelota.",
+                "Esa puerta no se abre. No me pregunten por qué.",
+                "Yo tampoco me acerco, y eso que sé nadar.",
+                "Se puede ver por el cristal. Tocar, no. Y contestar, menos.",
+            },
+            ["ninos-nado-frio"] = new[]
+            {
+                "¡Está helada!",
+                "¡Brrr! ¡Me congelo, maestra!",
+                "¿Ya nos metemos? ¿Ya? ¿Ya?",
+                "Se me metió la gorra en los ojos.",
+            },
+            ["ninos-nado-si"] = new[]
+            {
+                "¡Síííí, maestra!",
+                "¡Yo primero!",
+                "¡Ya voy, ya voy!",
+                "¡Eeeeeh!",
+            },
+            ["ninos-nado"] = new[]
+            {
+                "¡Mira, maestra! ¡Mira! ¡Mírame!",
+                "¡Le gané, le gané!",
+                "Tragué agua… sabe a piscina.",
+                "¡No me salpiques!",
+                "¡Ya toqué la orilla!",
+                "Me entró agua en la nariz.",
+                "¡Soy un tiburón!",
+            },
+            ["ninos-nado-flota"] = new[]
+            {
+                "¡Estoy flotando! ¡Suéltame! ¡No, no me sueltes!",
+                "Se oye como adentro de un caracol.",
+                "Soy una estrella.",
+                "Si me duermo, ¿me hundo?",
+            },
+            ["ninos-nado-alarma"] = new[]
+            {
+                "¡Se está yendo el agua!",
+                "¿Fue un tiburón?",
+                "¡Mi tabla! ¡Se va mi tabla!",
+                "¿Y si nos hubiera chupado?",
+            },
+            ["ninos-pozo"] = new[]
+            {
+                "Mi hermano dice que ahí vive una maestra.",
+                "¿Y qué hay hasta abajo?",
+                "Yo vi que alguien saludó.",
+                "A mí no me da miedo… poquito.",
+                "¿Por qué hace burbujas si no hay nadie?",
             },
         };
 

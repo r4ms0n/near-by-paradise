@@ -250,7 +250,7 @@ namespace Nbp
             Log($"a media alarma: queda {Alberca.Cantidad * 100f:F0} % · vaciando {CuartoDeMaquinas.I.Vaciando}");
             yield return Captura("rev2_remolino");
             yield return new WaitForSeconds(10f);
-            Log($"tras la alarma: nadando {Nino.Todos.Count(n => n.Estado == Nino.Modo.Nadando)} (debe ser 0) · parados {Nino.Todos.Count(n => n.Estado == Nino.Modo.DePie)} · quejas {Quejas.Total} · sonando {boton.Sonando}");
+            Log($"tras la alarma: en el agua {Nino.Todos.Count(n => n.Mojado)} (debe ser 0) · parados {Nino.Todos.Count(n => n.Estado == Nino.Modo.DePie)} · quejas {Quejas.Total} · sonando {boton.Sonando}");
             Log($"revisión 2: {fps.Average():F1} fps de promedio · mínimo {fps.Min():F1}");
         }
 

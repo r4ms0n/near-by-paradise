@@ -25,6 +25,7 @@ namespace Nbp
             Debug.Log($"[NBP] mueble: {name} {(Abierta ? "abierta" : "cerrada")}");
         }
 
-        protected override AudioClip Ruido => Sonidos.PuertaDeMueble();
+        protected override AudioClip RuidoAlMoverse => Sonidos.PuertaDeMueble();
+        protected override AudioClip RuidoAlCerrar => Sonidos.PuertaDeMueble();
     }
 }

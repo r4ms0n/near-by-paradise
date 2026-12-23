@@ -82,7 +82,7 @@ namespace Nbp.EditorTools
             m.secondaryUVPackMargin = 6;
             // sin compresión en los escenarios: comprimir redondea las coordenadas de textura en metros y la madera «tiembla»
             m.meshCompression = escenario ? ModelImporterMeshCompression.Off : ModelImporterMeshCompression.Medium;
-            m.isReadable = false;
+            m.isReadable = archivo == "kinder_alberca.fbx";                  // las corcheras se deforman al bajar el agua
         }
 
         /// Las hojas son tarjetas sueltas: con su normal de cara, unas salen negras y otras blancas. Se inclinan hacia arriba
@@ -106,8 +106,10 @@ namespace Nbp.EditorTools
         {
             if (!assetPath.StartsWith("Assets/Modelos/")) return;
             if (assetPath.StartsWith("Assets/Modelos/Personajes/")) { Persona(descripcion.materialName, material); TexturasPersona(descripcion.materialName, material); return; }
+            Kinder(material);
             var nombre = descripcion.materialName;
-            if (nombre == "vidrio") { Transparente(material, 0.32f); material.SetFloat("_Smoothness", 0.92f); return; }
+            if (nombre == "vidrio") { Transparente(material, assetPath.EndsWith("kinder_alberca.fbx") ? 0.12f : 0.32f);      // el cristal del pozo va muy limpio: con más, de lejos parece una placa gris
+                material.SetFloat("_Smoothness", 0.92f); return; }
             if (nombre == "garrafon") { Transparente(material, 0.62f); material.SetFloat("_Smoothness", 0.85f); return; }
             if (nombre == "ceramica") { material.SetFloat("_Smoothness", 0.72f); return; }
             if (nombre == "cromo") { material.SetFloat("_Smoothness", 0.6f); material.SetFloat("_Metallic", 0.75f); return; }
@@ -120,6 +122,18 @@ namespace Nbp.EditorTools
                 Especial(descripcion.materialName, material);
                 return;
             }
+        }
+
+        public const string RutaShader = "Assets/Shaders/Kinder.shader";
+
+        /// El shader de los edificios: dos mapas de luz por cuarto, y luz de afuera para lo de afuera.
+        void Kinder(Material m)
+        {
+            context.DependsOnSourceAsset(RutaShader);
+            var s = AssetDatabase.LoadAssetAtPath<Shader>(RutaShader);
+            if (s == null) { Debug.LogError("[NBP] falta " + RutaShader); return; }
+            m.shader = s;
+            if (System.IO.Path.GetFileName(assetPath) == "kinder_patio.fbx") m.EnableKeyword("_AFUERA");
         }
 
         /// Personas de MPFB2: cabello, cejas y pestañas recortan su silueta con la transparencia de la textura

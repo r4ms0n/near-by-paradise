@@ -4,7 +4,8 @@ using UnityEngine;
 namespace Nbp
 {
     /// <summary>
-    /// Cuánta agua tienen la alberca semiolímpica y el pozo (sin escena, para probarlo). La alberca se vacía con la alarma y se llena con su botón
+    /// Cuánta agua tienen la alberca semiolímpica y el pozo (sin escena, para probarlo). Son dos aguas separadas: nada de lo que se le haga a una mueve
+    /// la otra, y ninguna gasta del tinaco. La alberca se vacía con la alarma y se llena con su botón
     /// en el cuarto de máquinas. El pozo lo mueve la válvula P-2: abierta baja, cerrada se vuelve a llenar, y cada cosa le toma toda una noche.
     /// </summary>
     [Serializable]
@@ -12,8 +13,6 @@ namespace Nbp
     {
         /// Horas del juego que tarda cada cosa.
         public const float LlenarAlberca = 0.5f, MoverPozo = 10f;
-        /// Lo que saca del tinaco de la alberca llenar todo el pozo, en por ciento.
-        public const float GastaPozo = 80f;
         /// Con menos que esto no se nada ni se echan clavados.
         public const float ParaNadar = 0.95f;
 
@@ -38,7 +37,7 @@ namespace Nbp
             return true;
         }
 
-        public void Avanzar(float horas, bool corriente, Tinacos t)
+        public void Avanzar(float horas, bool corriente)
         {
             if (horas <= 0f) return;
             if (llenando && corriente)
@@ -47,12 +46,7 @@ namespace Nbp
                 if (alberca >= 1f) llenando = false;
             }
             if (p2Abierta) pozo = Mathf.Max(0f, pozo - horas / MoverPozo);
-            else if (pozo < 1f && t.Hay(Tinacos.Alberca))
-            {
-                float sube = Mathf.Min(1f - pozo, horas / MoverPozo);
-                pozo += sube;
-                t.Gastar(Tinacos.Alberca, sube * GastaPozo);
-            }
+            else if (pozo < 1f) pozo = Mathf.Min(1f, pozo + horas / MoverPozo);        // nadie sabe de dónde le llega
         }
     }
 }

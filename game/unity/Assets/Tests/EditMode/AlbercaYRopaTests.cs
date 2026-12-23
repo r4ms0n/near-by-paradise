@@ -30,7 +30,7 @@ namespace Nbp.Tests
         public void DeDiaQuedaLaClaridadDeLaVentanaYDeNocheCasiNada()
         {
             Assert.Greater(Apagador.Penumbra(1f), Apagador.Penumbra(0f) * 3f);
-            Assert.Less(Apagador.Penumbra(1f), 0.6f);
+            Assert.Less(Apagador.Penumbra(1f), 0.75f);
             Assert.Greater(Apagador.Penumbra(0f), 0f);
         }
     }

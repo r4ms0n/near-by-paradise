@@ -102,6 +102,7 @@ namespace Nbp.EditorTools
         static void CrearPrincipal(Dictionary<string, string> zonas)
         {
             Nueva("kinder_patio");
+            MovilesDelPatio();
 
             var luz = new GameObject("Sol").AddComponent<Light>();
             luz.type = LightType.Directional;
@@ -139,7 +140,7 @@ namespace Nbp.EditorTools
             maestra.AddComponent<Olor>();
             maestra.AddComponent<ManosSucias>().materiales = new[] { "pipi", "popo", "rojo" }.Select(MaterialMugre).ToArray();
             foreach (var q in Cuenta.Ids) CuerpoEntero(maestra.transform, q, traje: false).quien = q;       // en el espejo se ve la que juega
-            CuerpoEntero(maestra.transform, "maestra_traje", traje: true);
+            foreach (var q in Cuenta.Ids) CuerpoEntero(maestra.transform, q + "_traje", traje: true).quien = q;
             cam.cullingMask = ~(1 << Capas.SoloEspejo);
 
             // ---------------------------------------------------------- sistemas
@@ -184,6 +185,7 @@ namespace Nbp.EditorTools
             banco.grupos = Grabaciones();
             sistema.AddComponent<AmbienteSonoro>();
             sistema.AddComponent<Vigilancia>();
+            sistema.AddComponent<Comentarios>();
             sistema.AddComponent<Ajenas>();
             CrearMaquinas(sistema);
             EsconderCredencial();
@@ -193,6 +195,7 @@ namespace Nbp.EditorTools
             CrearIntendenta();
             CrearDirectora();
             CrearCompaneras();
+            CrearNadadora();
             CrearNinos(sistema);
             var prueba = sistema.AddComponent<PruebaAutomatica>();
             var vistas = Todos("vista_").OrderBy(t => t.name).ToArray();
@@ -251,7 +254,7 @@ namespace Nbp.EditorTools
 
             // ---------------------------------------------------------- precalentar todos los materiales del juego
             var mats = Directory.GetFiles("Assets/Modelos", "*.fbx").SelectMany(f => AssetDatabase.LoadAllAssetsAtPath(f).OfType<Material>())
-                .Concat(Directory.GetFiles(Mats, "*.mat").Select(AssetDatabase.LoadAssetAtPath<Material>))
+                .Concat(Directory.GetFiles(Mats, "*.mat", SearchOption.AllDirectories).Select(AssetDatabase.LoadAssetAtPath<Material>))
                 .Where(m => m != null).Distinct().ToArray();
             sistema.AddComponent<Precalentador>().materiales = mats;
 
@@ -336,13 +339,14 @@ namespace Nbp.EditorTools
             esc.fondo = -pozo.hondo;
             PuertaHacia(T("puerta_pozo"), "la puerta del pozo", grados: 95f);
             T("puerta_pozo").GetComponent<PuertaPozo>().foco = T("lector_foco").GetComponent<Renderer>();
-            var luna = T("espejo_pozo");
-            Reflejar(luna, Vector3.right);
-            var reflejo = luna.GetComponent<Espejo>();
-            reflejo.alcance = 9f;
-            var falso = luna.gameObject.AddComponent<EspejoFalso>();
-            falso.espejo = reflejo;
-            falso.vidrio = NbpRebanada.Lit("Vidrio espia", "#6FA3AE", 0.16f, 0.95f);
+            var tel = Marcar<TelefonoPozo>(T("telefono_pozo"), Vector3.zero, new Vector3(0.26f, 0.36f, 0.20f));
+            Leer("bitacora_pozo", "Leer la bitácora", new Vector3(0.5f, 0.12f, 0.4f),
+                new[] { "«12 de marzo. Bajaron 6. Subieron 6. Todo bien.»", "«13 de marzo. Bajaron 6. Subieron 7. Contamos otra vez.»", "«14 de marzo. Bajaron 7. Subieron 5. Ya no se cuenta en voz alta.»", "La última hoja está arrancada. Debajo quedó marcada una palabra: «vuelve»." },
+                new[] { "La tinta está fresca: «Hoy vino una maestra a leer esto.»" });
+            Leer("compresor_pozo", "Revisar el compresor", new Vector3(0.7f, 0.9f, 1.0f), new[] { "Aire para bucear. La última recarga dice 1987. El manómetro todavía marca presión.", "Está tibio. Alguien lo usó hace poco… o es el sol." });
+            var mal = Marcar<Malacate>(T("malacate_pozo"), new Vector3(0f, -0.05f, 0f), new Vector3(0.55f, 0.5f, 0.45f));
+            mal.manivela = T("gira_malacate"); mal.cuerda = T("cuerda_sonda"); mal.plomo = T("plomo_sonda");
+            foreach (var t in new[] { mal.manivela, mal.cuerda, mal.plomo }) Object.DestroyImmediate(t.GetComponent<Collider>());
             foreach (var t in Todos("foco_pozo_"))                          // las lámparas del cilindro, horneadas
             {
                 var l = t.gameObject.AddComponent<Light>();
@@ -353,6 +357,15 @@ namespace Nbp.EditorTools
                 l.range = 7.5f;
                 l.color = new Color(0.86f, 1f, 0.94f);
             }
+        }
+
+        /// Algo que se lee o se revisa, en un punto de Blender.
+        static void Leer(string punto, string accion, Vector3 tam, string[] textos, string[] deNoche = null)
+        {
+            var l = Marcar<Leible>(T(punto), Vector3.zero, tam);
+            l.accion = accion;
+            l.textos = textos;
+            l.deNoche = deNoche ?? new string[0];
         }
 
         static string CrearAlberca()
@@ -373,6 +386,30 @@ namespace Nbp.EditorTools
             vaciado.alberca = alberca;
             vaciado.espuma = NbpRebanada.Lit("Espuma", "#D6F1F7", 0.62f, 0.85f);
             Object.DestroyImmediate(T("corcheras").GetComponent<Collider>());         // se nada por debajo
+            T("corcheras").gameObject.AddComponent<Corcheras>();
+            var clase = agua.AddComponent<ClaseNatacion>();
+            clase.tabla = T("forma_tabla");
+            clase.puertaPozo = T("puerta_pozo");
+            string rutaEspuma = $"{Mats}/Espuma nado.mat";
+            clase.espuma = AssetDatabase.LoadAssetAtPath<Material>(rutaEspuma);
+            if (clase.espuma == null) { clase.espuma = new Material(Shader.Find("Nbp/Resplandor")); AssetDatabase.CreateAsset(clase.espuma, rutaEspuma); }
+            clase.espuma.SetColor("_Color", new Color(0.86f, 0.95f, 1f));
+            clase.espuma.SetFloat("_Fuerza", 0.55f);
+            Marcar<PizarronClase>(T("pizarron_clase"), Vector3.zero, new Vector3(0.14f, 1.10f, 1.72f));
+            Leer("perdido_alberca", "Revisar lo perdido", new Vector3(0.62f, 0.42f, 0.42f), new[] { "Unos goggles rayados, una toalla que ya camina y un pato.", "El pato tiene escrito «Propiedad de la directora».", "Hay una chancla sola. En la zapatera falta su par.", "Al fondo, un diente en una bolsita: «Beto, 3 de junio»." });
+            Leer("botiquin_alberca", "Abrir el botiquín", new Vector3(0.24f, 0.44f, 0.38f), new[] { "Curitas de dinosaurio, alcohol y una paleta «por si lloran».", "Queda media paleta. Alguien lloró a medias." });
+            foreach (var (nombre, masa, etiqueta) in new[] { ("tabla_0", 0.25f, "la tabla"), ("tabla_1", 0.25f, "la tabla"), ("aro_salvavidas", 1.6f, "el salvavidas") })
+            {
+                var suelto = T(nombre).gameObject;
+                var rs = Cuerpo(suelto, masa);
+                rs.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+                suelto.AddComponent<MeshCollider>().convex = true;
+                suelto.AddComponent<Agarrable>().nombre = etiqueta;
+                if (nombre != "aro_salvavidas") continue;
+                rs.isKinematic = true;                                       // colgado en su gancho hasta que alguien lo tome
+                suelto.AddComponent<Salvavidas>();
+            }
+            Marcar<GanchoSalvavidas>(T("gancho_salvavidas"), Vector3.zero, new Vector3(0.20f, 0.72f, 0.72f));
             Marcar<Escalerilla>(T("escalerillan"), Vector3.zero, new Vector3(0.7f, 1.5f, 0.7f)).salida = T("salida_albercan");
             ArmarPozo();
             alberca.gotas = NbpRebanada.Lit("Agua", "#7CC8F8", 0.72f, 0.95f);
@@ -395,6 +432,7 @@ namespace Nbp.EditorTools
             }
             foreach (var t in Todos("puerta_vestidor_").Where(t => !t.name.EndsWith("_dentro"))) PuertaHacia(t, "la puerta del vestidor", grados: 90f);
             PuertaHacia(T("puerta_emergencia"), "la caja", grados: 115f);
+            PuertaHacia(T("puerta_gabinete_filtro"), "el registro", grados: 125f);
             T("gira_emergencia").gameObject.AddComponent<BotonEmergencia>().caja = T("puerta_emergencia").GetComponent<CajaEmergencia>();
             var p = T("flotadores").position;
             foreach (var t in Todos("flotador_"))
@@ -566,14 +604,12 @@ namespace Nbp.EditorTools
         /// Una tarjeta vieja que alguien dejó.
         static void EsconderCredencial()
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = "credencial_buceo";
-            go.transform.SetPositionAndRotation(new Vector3(-10.42f, 0.036f, -41.22f), Quaternion.Euler(0, 24f, 0));
-            go.transform.localScale = new Vector3(0.086f, 0.003f, 0.054f);
-            go.GetComponent<Renderer>().sharedMaterial = NbpRebanada.Lit("Credencial", "#E9C33A", 1f, 0.6f);
-            var c = go.GetComponent<BoxCollider>();
+            var go = T("credencial_buceo").gameObject;
+            foreach (var malla in go.GetComponents<Collider>()) Object.DestroyImmediate(malla);
+            var c = go.AddComponent<BoxCollider>();
             c.isTrigger = true;
-            c.size = new Vector3(3.5f, 60f, 5f);                              // que se pueda apuntar a algo tan chico
+            c.center = new Vector3(0.04f, 0.08f, 0f);
+            c.size = new Vector3(0.34f, 0.18f, 0.28f);                       // que se pueda apuntar a algo tan chico
             go.AddComponent<Credencial>();
         }
 
@@ -841,6 +877,20 @@ namespace Nbp.EditorTools
             }
         }
 
+        /// La del grupo 1 con su traje deportivo: sale del vestidor a dar la clase de natación.
+        static void CrearNadadora()
+        {
+            string id = Cuenta.Ids[0];
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Modelos/Personajes/{id}_traje.fbx"));
+            go.name = Cuenta.Nombre(id) + " natación";
+            float alto = Alto(go);
+            var cap = go.AddComponent<CapsuleCollider>();
+            cap.center = new Vector3(0, alto / 2f, 0); cap.height = alto; cap.radius = 0.24f; cap.isTrigger = true;
+            go.AddComponent<Testigo>();
+            go.AddComponent<MaestraNadadora>().voces = Voces("companera", id);
+            go.transform.position = new Vector3(10.9f, 0.03f, 15.17f);
+        }
+
         static readonly Dictionary<string, Transform[]> rutas = new();
 
         /// Los puntos «va_<lugar>_N» en orden; el último queda viendo hacia «va_<lugar>_mira».
@@ -1101,6 +1151,8 @@ namespace Nbp.EditorTools
                 foreach (var r in suyas) b.Encapsulate(r.bounds);
                 a.rect = RectZona.Desde(b.min, b.max);
                 a.tuboApagado = NbpRebanada.Lit("Tubo apagado", "#A9A89F", 1f, 0.4f);
+                a.tuboApagado.shader = AssetDatabase.LoadAssetAtPath<Shader>(ImportadorModelos.RutaShader);      // apagado también lleva la luz a oscuras: si no, se ve blanco
+                EditorUtility.SetDirty(a.tuboApagado);
                 a.teclaLuz = T("tecla_luz_" + a.sala);
                 a.teclaVentilador = Todos("tecla_vent_" + a.sala).FirstOrDefault(x => x.name == "tecla_vent_" + a.sala);
                 foreach (var k in new[] { a.teclaLuz, a.teclaVentilador }) if (k) Object.DestroyImmediate(k.GetComponent<Collider>());
@@ -1124,6 +1176,7 @@ namespace Nbp.EditorTools
         {
             foreach (var r in modelo.GetComponentsInChildren<Renderer>())
             {
+                if (r.name.StartsWith("static_")) r.gameObject.layer = Capas.Cuartos;
                 if (!r.name.StartsWith("static_") || Regex.IsMatch(r.name, "calca|vidrio|follaje|garrafon|letra|etiquetas|carteles|rotulos|palomita|gato|tela_guinda")) continue;
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.ContributeGI);
                 ((MeshRenderer)r).receiveGI = ReceiveGI.Lightmaps;
@@ -1131,6 +1184,7 @@ namespace Nbp.EditorTools
             // con más lámparas por cuarto, cada una alumbra menos
             float fuerza = modelo.name switch { "kinder_alberca" => 32f, "kinder_biblioteca" => 8f, "kinder_banos" => 10f, _ => 12.5f };
             bool alberca = modelo.name == "kinder_alberca";
+            var lamparas = Todos("foco_pozo_").Select(t => (area: (Light)null, halo: t.GetComponent<Light>(), t.position)).ToList();
             foreach (var t in Todos("luz_").Where(t => t.parent == modelo.transform))
             {
                 var l = t.gameObject.AddComponent<Light>();
@@ -1151,6 +1205,7 @@ namespace Nbp.EditorTools
                 halo.intensity = l.intensity * 0.11f;
                 halo.range = l.range;
                 halo.color = l.color;
+                lamparas.Add((l, halo, t.position));
             }
             // casi sin luz de cielo: si no, se filtra por fuera del forro y pinta una línea blanca en las esquinas;
             // el día entra por las ventanas con el sol en tiempo real
@@ -1166,10 +1221,158 @@ namespace Nbp.EditorTools
             };
             Guardar(ruta);
             float t0 = (float)EditorApplication.timeSinceStartup;
+            HornearAOscuras(ruta, lamparas);
             bool ok = Lightmapping.Bake();
             Guardar(ruta);
             Debug.Log($"[NBP] luz horneada: {modelo.name} {(ok ? "bien" : "FALLÓ")} · {LightmapSettings.lightmaps.Length} mapas · {EditorApplication.timeSinceStartup - t0:F0} s");
             return ruta;
+        }
+
+        /// De qué cuarto se le cuela luz a cada uno: por el cristal de la barda, o por arriba de los muros bajos de los vestidores.
+        static string VecinoDe(string sala) => sala == "pozo" || sala.StartsWith("vestidor_") ? "alberca" : sala == "alberca" ? "pozo" : "";
+
+        /// Los mapas de cada cuarto con su lámpara apagada: uno con lo que entra por sus ventanas («vano_…» de Blender) y otro con lo que llega
+        /// del cuarto de junto. Se guardan aparte del mapa principal y Apagador hace el cambio.
+        static void HornearAOscuras(string ruta, List<(Light area, Light halo, Vector3 donde)> lamparas)
+        {
+            var cuartos = modelo.GetComponentsInChildren<Apagador>();
+            if (cuartos.Length == 0) return;
+            string carpeta = Path.Combine(Path.GetDirectoryName(ruta), Path.GetFileNameWithoutExtension(ruta), "Oscuras").Replace('\\', '/');
+            AssetDatabase.DeleteAsset(carpeta);
+            Directory.CreateDirectory(carpeta);
+            AssetDatabase.Refresh();
+            var piezas = modelo.GetComponentsInChildren<MeshRenderer>().Where(r => r.receiveGI == ReceiveGI.Lightmaps && GameObjectUtility.GetStaticEditorFlags(r.gameObject).HasFlag(StaticEditorFlags.ContributeGI)).ToArray();
+            foreach (var a in cuartos)
+            {
+                a.vecino = VecinoDe(a.sala);
+                a.horneadas = a.piezas.Concat(a.lamparas).Where(piezas.Contains).Select(r => new Apagador.Pieza { dibujo = r }).ToArray();
+            }
+            string SalaDe(Vector3 p) => cuartos.Where(a => a.rect.Contiene(new Vector2(p.x, p.z))).OrderBy(a => a.rect.Area).FirstOrDefault()?.sala ?? "";
+            var plenas = lamparas.Select(l => (l.area, l.halo, l.halo.intensity, sala: SalaDe(l.donde))).ToList();
+            void Prender(System.Func<string, bool> cuales, float resto)
+            {
+                foreach (var (area, halo, intensidad, sala) in plenas)
+                {
+                    bool si = cuales(sala);
+                    if (area != null) area.enabled = si;
+                    halo.enabled = si || resto > 0f;
+                    halo.intensity = intensidad * (si ? 1f : resto);
+                }
+            }
+
+            // las ventanas: un rectángulo de cielo en cada hueco. Un resto de luz pareja evita rincones sin nada en los cuartos cerrados
+            var cielos = new List<Light>();
+            foreach (var t in Todos("vano_"))
+            {
+                var m = Regex.Match(t.name, @"_([nsoe])_(\d+)_(\d+)_\d+$");
+                if (!m.Success) throw new System.Exception($"La ventana «{t.name}» no dice su tamaño");
+                var l = new GameObject("cielo_" + t.name).AddComponent<Light>();
+                var hacia = m.Groups[1].Value switch { "n" => Vector3.back, "s" => Vector3.forward, "o" => Vector3.right, _ => Vector3.left };
+                l.transform.SetPositionAndRotation(t.position + hacia * 0.10f, Quaternion.LookRotation(hacia + Vector3.down * 0.45f));      // el cielo está arriba: alumbra hacia el piso
+                l.type = LightType.Rectangle;
+                l.lightmapBakeType = LightmapBakeType.Baked;
+                l.areaSize = new Vector2(int.Parse(m.Groups[2].Value) / 100f, int.Parse(m.Groups[3].Value) / 100f);
+                l.intensity = 5.5f;
+                l.range = 16f;
+                l.color = UnityEngine.Color.white;
+                cielos.Add(l);
+            }
+            // a oscuras hay poca luz y muy suave: con la cuarta parte de las muestras se ve igual y tarda mucho menos
+            var fino = Lightmapping.lightingSettings;
+            var (directas, indirectas, delCielo) = (fino.directSampleCount, fino.indirectSampleCount, fino.environmentSampleCount);
+            (fino.directSampleCount, fino.indirectSampleCount, fino.environmentSampleCount) = (16, 72, 32);
+            Prender(_ => false, 0.05f);
+            Tomar("ventana", _ => true, (p, tex, st) => { p.ventana = tex; p.ventanaST = st; }, (a, c) => a.claroVentana = c);
+            foreach (var l in cielos) Object.DestroyImmediate(l.gameObject);
+            foreach (var fuente in cuartos.Select(a => a.vecino).Where(v => v != "").Distinct().ToArray())
+            {
+                Prender(s => s == fuente, 0f);
+                Tomar("de_" + fuente, a => a.vecino == fuente, (p, tex, st) => { p.vecino = tex; p.vecinoST = st; }, (a, c) => a.claroVecino = c);
+            }
+            (fino.directSampleCount, fino.indirectSampleCount, fino.environmentSampleCount) = (directas, indirectas, delCielo);
+            Prender(_ => true, 1f);
+            foreach (var a in cuartos)
+            {
+                EditorUtility.SetDirty(a);
+                Debug.Log($"[NBP] a oscuras {a.sala}: ventana {a.claroVentana:F2} · de junto {a.claroVecino:F2} ({a.vecino}) · {a.horneadas.Length} piezas");
+            }
+
+            void Tomar(string nombre, System.Func<Apagador, bool> para, System.Action<Apagador.Pieza, Texture2D, Vector4> poner, System.Action<Apagador, float> claro)
+            {
+                if (!Lightmapping.Bake()) throw new System.Exception("No se pudo hornear a oscuras: " + nombre);
+                var mapas = LightmapSettings.lightmaps.Select((m, i) => Guardada(AssetDatabase.GetAssetPath(m.lightmapColor), $"{carpeta}/{nombre}_{i}.png")).ToArray();
+                foreach (var a in cuartos.Where(para))
+                {
+                    float suma = 0f; int n = 0;
+                    foreach (var p in a.horneadas)
+                    {
+                        int i = p.dibujo.lightmapIndex;
+                        if (i < 0 || i >= mapas.Length) continue;
+                        var st = p.dibujo.lightmapScaleOffset;
+                        poner(p, mapas[i].tex, st);
+                        var (_, luz, w, h) = mapas[i];
+                        for (int y = Mathf.Max(0, (int)(st.w * h)); y < Mathf.Min(h, (int)((st.w + st.y) * h)); y += 2)
+                            for (int x = Mathf.Max(0, (int)(st.z * w)); x < Mathf.Min(w, (int)((st.z + st.x) * w)); x += 2)
+                                if (luz[y * w + x] > 0.0005f) { suma += Mathf.Min(luz[y * w + x], 2f); n++; }
+                    }
+                    claro(a, n > 0 ? suma / n : 0f);
+                }
+            }
+        }
+
+        /// Pasa un mapa de luz a una imagen de un solo canal: la raíz de su brillo entre 2 (así la lee LuzDelKinder.hlsl).
+        static (Texture2D tex, float[] luz, int w, int h) Guardada(string exr, string destino)
+        {
+            string copia = destino.Replace(".png", "_lineal.exr");
+            AssetDatabase.CopyAsset(exr, copia);
+            var im = (TextureImporter)AssetImporter.GetAtPath(copia);
+            im.textureType = TextureImporterType.Default;
+            im.sRGBTexture = false;
+            im.isReadable = true;
+            im.mipmapEnabled = false;
+            im.npotScale = TextureImporterNPOTScale.None;
+            im.textureCompression = TextureImporterCompression.Uncompressed;
+            foreach (var plataforma in new[] { "Android", "Standalone" }) im.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = plataforma, overridden = true, maxTextureSize = 4096, format = TextureImporterFormat.RGBAFloat });
+            im.SaveAndReimport();
+            var t = AssetDatabase.LoadAssetAtPath<Texture2D>(copia);
+            int w = t.width, h = t.height;
+            var luz = t.GetPixels().Select(c => c.r * 0.299f + c.g * 0.587f + c.b * 0.114f).ToArray();
+            var salida = new Texture2D(w, h, TextureFormat.RGB24, false, true);
+            salida.SetPixels(luz.Select(v => { float q = Mathf.Sqrt(Mathf.Clamp01(v / 2f)); return new UnityEngine.Color(q, q, q); }).ToArray());
+            File.WriteAllBytes(destino, salida.EncodeToPNG());
+            Object.DestroyImmediate(salida);
+            AssetDatabase.DeleteAsset(copia);
+            AssetDatabase.ImportAsset(destino);
+            var ip = (TextureImporter)AssetImporter.GetAtPath(destino);
+            ip.textureType = TextureImporterType.Default;
+            ip.sRGBTexture = false;
+            ip.mipmapEnabled = false;
+            ip.wrapMode = TextureWrapMode.Clamp;
+            ip.npotScale = TextureImporterNPOTScale.None;
+            ip.textureCompression = TextureImporterCompression.Uncompressed;
+            foreach (var plataforma in new[] { "Android", "Standalone" }) ip.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = plataforma, overridden = true, maxTextureSize = 1024, format = TextureImporterFormat.R8 });
+            ip.SaveAndReimport();
+            return (AssetDatabase.LoadAssetAtPath<Texture2D>(destino), luz, w, h);
+        }
+
+        /// Las puertas y lo que se mueve del patio también se ven desde adentro: toman la luz del lugar donde está la maestra, no siempre la de afuera.
+        static void MovilesDelPatio()
+        {
+            const string carpeta = Mats + "/Patio";
+            Directory.CreateDirectory(carpeta);
+            foreach (var r in modelo.GetComponentsInChildren<MeshRenderer>(true).Where(r => !r.name.StartsWith("static_")))
+                r.sharedMaterials = r.sharedMaterials.Select(m =>
+                {
+                    if (m == null || !m.IsKeywordEnabled("_AFUERA")) return m;
+                    string ruta = $"{carpeta}/{m.name}.mat";
+                    var otro = AssetDatabase.LoadAssetAtPath<Material>(ruta);
+                    if (otro == null) AssetDatabase.CreateAsset(otro = new Material(m), ruta);
+                    otro.shader = m.shader;
+                    otro.CopyPropertiesFromMaterial(m);
+                    otro.DisableKeyword("_AFUERA");
+                    EditorUtility.SetDirty(otro);
+                    return otro;
+                }).ToArray();
         }
 
         static Transform T(string nombre)
@@ -1198,7 +1401,7 @@ namespace Nbp.EditorTools
         public static void PuertaHacia(Transform t, string nombre, bool conClave = false, float grados = 100f)
         {
             float giro = Giro(t, grados);
-            var p = conClave ? t.gameObject.AddComponent<PuertaConClave>() : t.name == "puerta_maquinas" ? t.gameObject.AddComponent<PuertaCaseta>() : t.name == "puerta_tienda" ? t.gameObject.AddComponent<PuertaTienda>() : t.name == "puerta_pozo" ? t.gameObject.AddComponent<PuertaPozo>() : t.name == "puerta_emergencia" ? t.gameObject.AddComponent<CajaEmergencia>() : t.name.StartsWith("puerta_reja_") ? t.gameObject.AddComponent<Reja>() : t.gameObject.AddComponent<Puerta>();
+            var p = conClave ? t.gameObject.AddComponent<PuertaConClave>() : t.name == "puerta_maquinas" ? t.gameObject.AddComponent<PuertaCaseta>() : t.name == "puerta_tienda" ? t.gameObject.AddComponent<PuertaTienda>() : t.name == "puerta_pozo" ? t.gameObject.AddComponent<PuertaPozo>() : t.name == "puerta_emergencia" ? t.gameObject.AddComponent<CajaEmergencia>() : t.name == "puerta_gabinete_filtro" ? t.gameObject.AddComponent<PuertaRegistro>() : t.name.StartsWith("puerta_reja_") ? t.gameObject.AddComponent<Reja>() : t.gameObject.AddComponent<Puerta>();
             p.anguloAbierta = giro;
             p.nombre = nombre;
             if (p is Reja) { p.nombre = "la reja"; p.empiezaAbierta = true; p.anguloAbierta = Mathf.Sign(giro) * 95f; var bb = t.GetComponent<MeshFilter>().sharedMesh.bounds; foreach (var c in t.GetComponents<Collider>()) Object.DestroyImmediate(c); var caja = t.gameObject.AddComponent<BoxCollider>(); caja.center = bb.center; caja.size = Vector3.Max(bb.size, Vector3.one * 0.05f); }
@@ -1233,6 +1436,8 @@ namespace Nbp.EditorTools
         static Material Hojas(string nombre, string hex)
         {
             var m = NbpRebanada.Lit(nombre, hex, 1f, 0.15f);
+            m.shader = AssetDatabase.LoadAssetAtPath<Shader>(ImportadorModelos.RutaShader);
+            m.EnableKeyword("_AFUERA");
             m.SetFloat("_Cull", (float)CullMode.Off);
             m.doubleSidedGI = true;
             m.enableInstancing = true;

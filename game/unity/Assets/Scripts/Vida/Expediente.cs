@@ -29,7 +29,7 @@ namespace Nbp
 
     public static class Medallas
     {
-        public const string Mes = "mes", Semana = "semana", Manos = "manos", Salvavidas = "salvavidas", Fantasma = "fantasma", Perfecto = "perfecto", Desastre = "desastre", Fresca = "fresca", Puntual = "puntual";
+        public const string Mes = "mes", Semana = "semana", Manos = "manos", Salvavidas = "salvavidas", Fantasma = "fantasma", Perfecto = "perfecto", Desastre = "desastre", Fresca = "fresca", Puntual = "puntual", Rescate = "rescate";
 
         public static readonly Medalla[] Todas =
         {
@@ -39,6 +39,7 @@ namespace Nbp
             new(Salvavidas, "Salvavidas del baño", "Prende la bomba cuando el tinaco esté por acabarse"),
             new(Fresca, "Fresca como lechuga", "5 días trabajados seguidos sin que nadie note un olor"),
             new(Puntual, "Nunca falta", "10 rondas de la directora con tu grupo"),
+            new(Rescate, "Guardavidas", "Aviéntale el salvavidas a un niño que se cansó de nadar"),
             new(Fantasma, "La fantasma", "3 maldades que nadie descubrió", secreta: true),
             new(Perfecto, "Crimen perfecto", "10 maldades que nadie descubrió", secreta: true),
             new(Desastre, "Desastre anónimo", "Un accidente enorme del que nadie supo", secreta: true),
@@ -235,6 +236,16 @@ namespace Nbp
 
         /// Prendió la bomba cuando ya casi no quedaba agua.
         public void SalvoElAgua() => Ganar(Medallas.Salvavidas);
+
+        public const int PagoRescate = 40, PuntosRescate = 15;
+        /// Le aventó el salvavidas a un niño cansado. Devuelve lo que le dieron.
+        public int Rescatar()
+        {
+            dinero += PagoRescate;
+            puntos += PuntosRescate;
+            Ganar(Medallas.Rescate);
+            return PagoRescate;
+        }
 
         /// Una hoja menos en el archivero.
         public void ArrancarQueja()

@@ -36,6 +36,7 @@ namespace Nbp
             if (!HorarioEscolar.HayNinos(p)) return null;
             if (p == Periodo.Entrada || p == Periodo.Salida && hora >= SeFueron) return "salon_" + g;
             if (g == 4 && hora >= 11f && hora < 11.5f) return "comedor";
+            if (g == 1 && PlanNatacion.HoraDeMaestra(hora, finDeSemana)) return "alberca";
             return Ninos(g, hora, finDeSemana);
         }
 

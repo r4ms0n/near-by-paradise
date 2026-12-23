@@ -10,7 +10,7 @@ namespace Nbp
     /// Los modelos vienen de MPFB2, miran hacia su -z local y traen la expresión «asco».
     /// </summary>
     [RequireComponent(typeof(Testigo))]
-    public abstract class Personaje : MonoBehaviour
+    public abstract partial class Personaje : MonoBehaviour
     {
         public Transform jugador;
         public float velocidadCaminar = 1.4f;
@@ -32,8 +32,6 @@ namespace Nbp
         static readonly Andares Comun = new();
         /// Su manera de caminar.
         protected virtual Andares Paso => Comun;
-        /// Patalea sin avanzar (nadando): ciclos por segundo, o 0 para que mande lo que se mueve.
-        protected virtual float Pataleo => 0f;
         readonly Dictionary<Transform, Quaternion> reposo = new();
         readonly List<(SkinnedMeshRenderer malla, int indice)> caras = new();
         Quaternion bajarBrazoIzq, bajarBrazoDer, rectoIzq, rectoDer, juntaIzq, juntaDer, puntaIzq, puntaDer;
@@ -290,7 +288,9 @@ namespace Nbp
             if (Vector3.Distance(yo.transform.position, punto) > lejos) return false;
             string zona = g.ZonaEn(punto);
             if (zona != "" && !g.Cargada(zona)) return false;
-            return !g.EnInterior || zona == "" || g.SalaEn(punto) == g.SalaActual;
+            if (!g.EnInterior || zona == "") return true;
+            var sala = g.SalaEn(punto);
+            return sala == g.SalaActual || sala != null && g.SalaActual != null && CuartosTapados.SeVe(sala.id, g.SalaActual.id);        // la entrada, la nave y el pozo son un solo espacio
         }
 
         void LateUpdate()
@@ -298,6 +298,8 @@ namespace Nbp
             if (SinPose) return;
             float t = Time.time, k = 1f - Mathf.Exp(-Time.deltaTime * 10f);
             Medir();
+            if (Nada != Estilo.Ninguno) { PintarNado(Nada, Time.deltaTime); DespuesDePosar(); return; }
+            antesNada = Estilo.Ninguno;
 
             // la cabeza sigue a la maestra si está cerca y no está ocupada; si oyó algo, voltea hacia allá
             bool oyoAlgo = t < mirarHasta;
@@ -410,7 +412,6 @@ namespace Nbp
             girando = Mathf.Lerp(girando, caminando || w > 900f ? 0f : w, suave);
             bool pasitos = !caminando && girando > 35f;                       // al dar la vuelta parada mueve los pies
             andando = Mathf.MoveTowards(andando, caminando ? 1f : pasitos ? 0.55f : 0f, dt * 4.5f);
-            if (Pataleo > 0f) { corre = 0f; apertura = 20f; fase += dt * Pataleo * Mathf.PI * 2f; return; }
             if (pasitos) { corre = 0f; apertura = 9f; fase += dt * 7.5f; return; }
             apertura = Marcha.Apertura(rapidez, pierna, Paso.zancada, out corre);
             fase += dt * Mathf.PI * 2f * rapidez / Marcha.Ciclo(apertura, pierna, corre);
@@ -484,7 +485,7 @@ namespace Nbp
 
             Pierna(musloIzq, pantorrillaIzq, pieIzq, juntaIzq, puntaIzq, fase, w, g, Mathf.Max(0f, -carga), e.levanta);
             Pierna(musloDer, pantorrillaDer, pieDer, juntaDer, puntaDer, fase + Mathf.PI, w, g, Mathf.Max(0f, carga), e.levanta);
-            if (g > 0.99f || Pataleo > 0f) return;
+            if (g > 0.99f) return;
             // la cadera sigue su propia curva; lo que falte para tocar el piso (cada modelo es distinto) se corrige despacio, sin saltos
             float curva = (Marcha.Cadera(fase, apertura * w, corre) - 1f) * pierna * w;
             cadera.position += Vector3.up * curva;
@@ -615,7 +616,13 @@ namespace Nbp
         static readonly System.Random azarFrases = new();
         AudioSource voz;
 
-        public bool SeOye => jugador == null || Vector3.Distance(jugador.position, transform.position) <= AlcanceVoz;
+        /// Hasta dónde se le oye. En la nave de la alberca hay que hablar más fuerte.
+        public virtual float Alcance => AlcanceVoz;
+        public bool SeOye => jugador == null || Vector3.Distance(jugador.position, transform.position) <= Alcance;
+
+        /// ¿Tiene algo que decir de eso?
+        public bool Tiene(string que) => Frases.Por.ContainsKey($"{Raiz}-{que}");
+        public void Comentar(string que, Vector3 donde) { Voltear(donde, 3f); Decir($"{Raiz}-{que}"); }
 
         /// Dice la siguiente frase de esa situación. Devuelve cuánto dura la grabación (0 si todavía no hay).
         public float Decir(string situacion, AudioClip siNoHay = null)
@@ -640,7 +647,7 @@ namespace Nbp
                 voz.spatialBlend = 1f;
                 voz.rolloffMode = AudioRolloffMode.Linear;      // a 10 m ya no se oye nada
                 voz.minDistance = 1.5f;
-                voz.maxDistance = AlcanceVoz;
+                voz.maxDistance = Alcance;
                 voz.playOnAwake = false;
             }
             voz.Stop();                                         // una frase a la vez

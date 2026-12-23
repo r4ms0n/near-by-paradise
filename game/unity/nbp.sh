@@ -8,6 +8,7 @@
 #   pasos    una hoja por persona con su caminata y sus ademanes (Builds/previa/paso_*.jpg)
 #   desfile  video de todos caminando, cada quien a su paso (Builds/previa/desfile.mp4)
 #   puertas  abre todas las puertas en la Mac y avisa si alguna choca con un mueble o un muro
+#   rendijas busca huecos por donde se vea para afuera de cada cuarto (acepta nombres: rendijas alberca,salon_1)
 #   voces    convierte las grabaciones de Assets/Audio/Voces/fuente (cualquier formato del celular) para el juego
 #   sonidos  corta las grabaciones de Assets/Audio/Cuerpo/fuente (tacones, pedos, clavados) en sonidos sueltos
 #   test     corre las pruebas de Unity (EditMode)
@@ -21,7 +22,7 @@
 #              nbp.sh prueba recorrido   (guarda una captura por parada en Builds/recorrido/)
 #              nbp.sh prueba muebles | papel | cuerpo | embarrar | intendenta | asco | correcciones | dianoche | travesura | tv | objetos | alberca | apagadores | toalla | manos | taza
 #                              vida | diarrea | dinero | guardado (con --es nbpSigue 1) | sentarse
-#                              calidad | revision | revision2 | pozo | pantalla | pantalla0 | descubrir | catastrofe | juana | timbre | camaras | caseta | apertura | direccion
+#                              calidad | revision | revision2 | pozo | oscuridad | noche | natacion | alarma | cristal | hondo | credencial | rescate | pantalla | pantalla0 | descubrir | catastrofe | juana | timbre | camaras | caseta | apertura | direccion
 #            se le pueden pasar extras: nbp.sh prueba travesura --es nbpSens 2
 set -euo pipefail
 
@@ -50,6 +51,7 @@ case "${1:-}" in
   desfile) GRAFICOS=1 unity desfile -executeMethod Nbp.EditorTools.NbpDiagnostico.Desfile -quit
            ffmpeg -v error -y -framerate 30 -i "$HERE/Builds/previa/desfile/%03d.jpg" -c:v libx264 -pix_fmt yuv420p -crf 21 "$HERE/Builds/previa/desfile.mp4"; echo "$HERE/Builds/previa/desfile.mp4" ;;
   puertas) unity puertas -executeMethod Nbp.EditorTools.NbpDiagnostico.Puertas -quit ;;
+  rendijas) shift; unity rendijas -executeMethod Nbp.EditorTools.NbpDiagnostico.Rendijas -nbpCuartos "${1:-}" -quit ;;
   voces)   v="$HERE/Assets/Audio/Voces"; shopt -s nullglob
            for f in "$v"/fuente/*; do
              [[ "$f" == *.meta ]] && continue
@@ -94,9 +96,10 @@ EOF
              echo "${l#*Unity   : }"
              case "$l" in
                *"prueba: captura "*) n="${l##*captura }"; n="${n//[^A-Za-z0-9_]/}"; "$ADB" exec-out screencap -p > "$caps/$n.png" ;;
-               *"prueba: termina"*) pkill -PIPE -P $$ -x tail; break ;;
+               # se cierra al acabar: si no, quien abra el juego sigue en la partida de prueba, con lo que esta haya movido
+               *"prueba: termina"*) "$ADB" shell am force-stop "$APP"; pkill -PIPE -P $$ -x tail; break ;;
              esac
            done
            [[ "$esc" == recorrido ]] && echo "Capturas en $caps" || true ;;
-  *)       sed -n '2,25p' "$0"; exit 1 ;;
+  *)       sed -n '2,26p' "$0"; exit 1 ;;
 esac

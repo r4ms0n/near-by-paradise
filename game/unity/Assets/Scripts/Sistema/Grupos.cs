@@ -104,6 +104,10 @@ namespace Nbp
             int k = n.Lugar != null && n.Lugar.StartsWith("salon_") ? n.Lugar["salon_".Length] - '1' : -1;
             bool cambioLaHora = k >= 0 && Donde(int.Parse(n.Lugar[^1..])) != n.Lugar.Split('/')[0];
             if (cambioLaHora && Vector3.Distance(n.transform.position, Yo) < 12f) n.Irse(new[] { dentro[k].position, afuera[k].position, afuera[k].position + Vector3.forward * 2f }, Random.Range(0f, 3.5f));
+            // de la alberca salen en fila por la puerta, no se esfuman
+            else if (n.Lugar != null && n.Lugar.StartsWith("alberca") && Vector3.Distance(n.transform.position, Yo) < 24f && GestorZonas.I.ZonaActual == "alberca" && !n.Mojado)
+                n.Irse(n.transform.position.z > 30f ? new Vector3[] { new(n.transform.position.x, 0f, 37.05f), new(24.22f, 0f, 37.05f), new(24.22f, 0f, 22.3f), new(17.5f, 0f, 20.6f), new(17.6f, 0f, 11.4f), new(17.8f, 0f, 8.4f) }
+                    : new Vector3[] { new(17.5f, 0f, 20.6f), new(17.6f, 0f, 11.4f), new(17.8f, 0f, 8.4f) }, Random.Range(0f, 5f));
             else n.Guardar();
         }
 
@@ -114,13 +118,14 @@ namespace Nbp
             int antes = libres.Count;
             if (sala == "alberca")
             {
-                // la mitad nada en lo bajo; los demás esperan su turno en las gradas
+                // la mitad está en la clase; los demás esperan su turno en las gradas
                 var a = Alberca.I;
                 if (a == null) return;
                 if (Time.time < fueraHasta) return;
+                if (ClaseNatacion.I == null) return;
                 // sin agua, todos a las gradas
-                for (int k = 0; k < 6 && libres.Count > 0 && CuartoDeMaquinas.I.Niveles.SePuedeNadar; k++) libres.Dequeue().Nadar(clave, new Vector3(a.rect.max.x - 5.2f + k % 3 * 1.1f, 0, a.rect.Centro.y - 0.9f + k / 3 * 1.8f), a.Nivel);
-                foreach (var s in Sillas("asiento_grada_0")) { if (libres.Count == 0) break; libres.Dequeue().Sentar(clave, s, alAgua: true); }
+                for (int k = 0; k < ClaseNatacion.Nadadores && libres.Count > 0 && ClaseNatacion.HayAgua; k++) if (!Nino.Todos.Any(n => n.Puesto == k)) libres.Dequeue().Nadar(clave, k);
+                foreach (var s in Gradas()) { if (libres.Count == 0) break; libres.Dequeue().Sentar(clave, s, alAgua: true); }
             }
             else if (sala == Agenda.Patio)
             {
@@ -154,14 +159,18 @@ namespace Nbp
 
         float fueraHasta;
 
-        /// Sonó la emergencia: los que nadan salen por los escalones y se quedan parados en la orilla. true = había alguien en el agua.
+        /// Lugares libres en la grada de abajo.
+        static IEnumerable<Asiento> Gradas() => Sillas("asiento_grada_0").Where(s => !Nino.Todos.Any(n => n.Estado == Nino.Modo.Sentado && Vector3.Distance(n.transform.position, s.transform.position) < 0.6f));
+
+        /// Sonó la emergencia: los que nadan salen por los escalones, ven cómo se va el agua y se sientan en las gradas. true = había alguien en el agua.
         public bool SacarDelAgua(float segundos)
         {
             var a = Alberca.I;
             var mojados = Con(Nino.Modo.Nadando).ToList();
             if (a == null || mojados.Count == 0) return false;
             fueraHasta = Time.time + segundos;
-            for (int k = 0; k < mojados.Count; k++) mojados[k].SalirDelAgua(a.rect.max.x, 0.25f * k);
+            var lugares = Gradas().Reverse().Take(mojados.Count).ToList();
+            for (int k = 0; k < mojados.Count; k++) mojados[k].ALasGradas(k < lugares.Count ? lugares[k] : null, 0.25f * k);
             return true;
         }
 

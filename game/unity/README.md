@@ -137,11 +137,13 @@ La lógica es pura y está en [`Scripts/Vida`](Assets/Scripts/Vida); [`VidaMaest
 
 Todo se guarda en `maestra.json`: tinacos, caldera, botones, grabaciones y la llave.
 
-**Luz por cuarto.** Cada cuarto tiene su apagador (luz y, si hay, ventilador). La luz va horneada, así que Blender exporta aparte las piezas de cada cuarto (`static_<material>__<cuarto>`, ver `CUARTOS` en `kinder.py`) y [`Apagador.cs`](Assets/Scripts/Interaccion/Apagador.cs) las oscurece: de día queda la claridad de la ventana.
+**Luz por cuarto.** Cada cuarto tiene su apagador (luz y, si hay, ventilador). Blender exporta aparte las piezas de cada cuarto (`static_<material>__<cuarto>`, ver `CUARTOS` en `kinder.py`) y la luz se hornea **dos veces**: con las lámparas prendidas, y a oscuras. La de a oscuras son dos mapas de un canal: lo que entra por las ventanas (`vano_*`, con sus sombras) y lo que llega del cuarto de junto (del pozo a la alberca por el cristal, de la nave a los vestidores por arriba del muro). [`Apagador.cs`](Assets/Scripts/Interaccion/Apagador.cs) pasa de una a otra con el shader [`Nbp/Kinder`](Assets/Shaders/Kinder.shader), que es el Lit de URP con ese cambio. Así un cuarto apagado conserva sus sombras y nunca queda negro parejo.
+
+**Luz de afuera y de adentro.** La luz ambiente ya no es una sola: lo de afuera usa siempre la de afuera (palabra clave `_AFUERA` en los materiales de `kinder_patio.fbx`), y lo que se mueve, la del lugar donde está la maestra. Al cruzar una puerta, [`CicloDiaNoche.cs`](Assets/Scripts/Sistema/CicloDiaNoche.cs) pasa de una a otra en medio segundo.
 
 **DVD.** Cada TV tiene su reproductor ([`ReproductorDvd.cs`](Assets/Scripts/Interaccion/ReproductorDvd.cs)). Los discos son los MP4 de `StreamingAssets/videos`.
 
-**Espejo.** [`Espejo.cs`](Assets/Scripts/Mundo/Espejo.cs) dibuja el cuarto con una segunda cámara, solo cuando la maestra está enfrente. Su cuerpo completo (`maestra.fbx` y `maestra_traje.fbx`) está en una capa que solo ve el espejo.
+**Espejo.** [`Espejo.cs`](Assets/Scripts/Mundo/Espejo.cs) dibuja el cuarto con una segunda cámara, solo cuando la maestra está enfrente. Su cuerpo completo (el de cada maestra, y `<maestra>_traje.fbx` con el traje de baño) está en una capa que solo ve el espejo.
 
 **Taza.** [`AguaTaza.cs`](Assets/Scripts/Interaccion/AguaTaza.cs): el agua escurre del borde, hace remolino, el sifón se la traga y vuelve a llenarse en 7 s.
 
@@ -273,6 +275,14 @@ game/unity/nbp.sh prueba travesura --es nbpSens 2
 | `revision` | Lo reportado el 23 de diciembre: espejo, taza, gas, mochilas, reja a las 17:00, llave a las 19:30, faroles y dormir en su casa. |
 | `revision2` | La segunda tanda del 23 de diciembre: el brazo al abrir una puerta, la tienda por enfrente y por atrás, torniquetes, intendencia, botes y la emergencia con su llave. |
 | `pozo` | Vaciar la alberca, caminar por el fondo, llenarla con su botón, y el pozo: acceso, escalera, buceo, fondo y la noche. |
+| `oscuridad` | Cuartos con la luz apagada, de noche y de día: el pozo con la alberca prendida y al revés, un salón, un baño y la biblioteca. |
+| `noche` | El cierre de las 19:30: nadie del personal, los edificios apagados vistos desde afuera, y salir de la nave a la noche. |
+| `natacion` | La clase completa: calentar, entrar, burbujas, tabla, flotar, nado libre y salir, con la maestra en el agua. |
+| `alarma` | La emergencia con niños y con la maestra adentro: corcheras colgando, los niños en las gradas y los chorros al llenar. |
+| `cristal` | El cristal bajo el agua, la caja escondida, la entrada, el equipo del lado del pozo y la sonda. |
+| `rescate` | Un niño se cansa: tomar el salvavidas, aventárselo, que llegue a lo bajo y volver a colgarlo. |
+| `credencial` | Los fps junto al ciprés de la cafetería, tomar la credencial con la mira, y guardar con la alberca a medias y la P-2 abierta. Después, `prueba guardado --es nbpSigue 1` dice si se conservó. |
+| `hondo` | Quedarse sin aire en el pozo y subir; de noche, el canto y el teléfono. |
 | `calidad` | De cerca, una foto y los fps de cada falla de [juego-calidad.md](../../docs/juego-calidad.md), con los espejos y tres paradas de noche. |
 | `pantalla`, `pantalla0` | Campanita, medidores, pastillas, ventanas y correr; con todo descubierto, y como empieza la maestra. |
 | `descubrir` | De santa a cochina: ir al baño de un toque, la toalla sola, el accidente, los tres inodoros y el manual. |
@@ -338,13 +348,13 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 - No hay oclusión precalculada. La carga por zonas y la distancia de dibujo de 100 m bastan para 30 fps.
 - Los espejos de los baños no reflejan: solo el del vestidor de maestras.
 
-## Pruebas de Unity (257)
+## Pruebas de Unity (268)
 
 | Archivo | Qué prueba |
 |---|---|
 | [`TestigosTests.cs`](Assets/Tests/EditMode/TestigosTests.cs) | Con una pared nunca te ven. De cerca y de frente casi siempre te atrapan. De espaldas solo oyen. Lejos, nadie. Del mostrador al baño es raro pero posible. La sensibilidad ajusta la frecuencia. Misma semilla, mismo resultado. |
 | [`RevisionTests.cs`](Assets/Tests/EditMode/RevisionTests.cs) | La mano va a la manija del lado de la maestra, el torniquete da un tercio de vuelta, la llave de emergencia solo es de quien nada, y cada persona habla con su color. |
-| [`PozoTests.cs`](Assets/Tests/EditMode/PozoTests.cs) | La alarma vacía y solo el botón llena, el pozo tarda una noche en moverse, el aire se acaba y vuelve, y el espejo solo se atraviesa a oscuras. |
+| [`PozoTests.cs`](Assets/Tests/EditMode/PozoTests.cs) | La alarma vacía y solo el botón llena, el pozo tarda una noche en moverse, el aire se acaba y vuelve, la alberca y el pozo no se afectan, las corcheras cuelgan sin agua, la clase de natación va en orden, nadie dobla las rodillas al revés al nadar e Ivette solo está en su horario. |
 | [`CalidadDispositivoTests.cs`](Assets/Tests/EditMode/CalidadDispositivoTests.cs) | El nivel de calidad elegido según el teléfono. |
 | [`RelojJuegoTests.cs`](Assets/Tests/EditMode/RelojJuegoTests.cs) | El reloj avanza según la duración del día, cruza la medianoche y cambia de día, y reconoce el fin de semana. El horario dice qué toca a cada hora y cuándo suena el timbre, incluso al cruzar la medianoche. El sol sale del este, culmina al mediodía, es simétrico y de noche está bajo el horizonte. |
 | [`ZonasTests.cs`](Assets/Tests/EditMode/ZonasTests.cs) | Distancia a una zona, esquinas invertidas, cargar al acercarse y descargar al alejarse, sin parpadeo en el borde (histéresis), y la sala más pequeña gana. |

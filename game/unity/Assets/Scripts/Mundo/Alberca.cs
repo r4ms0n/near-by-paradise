@@ -66,7 +66,7 @@ namespace Nbp
             for (int i = 0; i < n; i++)
             {
                 var rb = flotando[i].attachedRigidbody;
-                if (rb == null || rb.isKinematic || !rb.useGravity) continue;
+                if (rb == null || rb.isKinematic || !rb.useGravity || rb.TryGetComponent<Salvavidas>(out _)) continue;      // el aro flota a su modo
                 float hundido = Mathf.Clamp01((Nivel - flotando[i].bounds.min.y) / 0.16f);
                 if (hundido <= 0f) continue;
                 rb.AddForce(Vector3.up * (9.81f * 1.7f * hundido) - rb.linearVelocity * (2.2f * hundido), ForceMode.Acceleration);

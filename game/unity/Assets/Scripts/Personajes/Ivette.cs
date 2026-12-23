@@ -22,6 +22,14 @@ namespace Nbp
         float adentro, irA = -1f;               // cuánto lleva la maestra en el baño y cuándo se levanta a ver
         readonly System.Random azar = new System.Random(System.Environment.TickCount + 7);
 
+        public const float Entra = 7.5f, Sale = 16f;
+        public static bool LeToca(float hora, bool finDeSemana) => !finDeSemana && hora >= Entra && hora < Sale;
+        Renderer[] cuerpo;
+        Collider bulto;
+        Vector3 lugar;
+        bool presente = true;
+        public bool Presente => presente;
+
         protected override string Nombre => "Ivette";
         /// Es biblioteca: camina quedito, con pasos cortos.
         static readonly Andares Modo = new() { zancada = 0.90f, braceo = 0.60f, codo = 6f, inclina = 2f, hombros = 3.5f, levanta = 0.95f, mira = 16f };
@@ -37,6 +45,34 @@ namespace Nbp
             I = this;
             base.Awake();
             testigo.AlDetectar = AlDetectar;
+            cuerpo = GetComponentsInChildren<Renderer>(true);
+            bulto = GetComponent<Collider>();
+            lugar = transform.position;
+            if (CicloDiaNoche.I != null && CicloDiaNoche.I.Reloj is { } r && !LeToca(r.Hora, r.FinDeSemana)) Estar(false);      // de noche la biblioteca se carga sola
+        }
+
+        void Estar(bool si)
+        {
+            presente = si;
+            foreach (var r in cuerpo) r.enabled = si;
+            bulto.enabled = testigo.enabled = si;
+            if (!si) return;
+            transform.SetPositionAndRotation(lugar, Quaternion.LookRotation(Vector3.forward));
+            saludo = false;
+        }
+
+        /// A las 16:00 apaga su lámpara, se despide y sale por la puerta. Si nadie la ve, nada más ya no está.
+        IEnumerator IrseASuCasa()
+        {
+            if (jugador != null && Vector3.Distance(jugador.position, transform.position) < 16f && SePuedeVer(transform.position, 16f))
+            {
+                Decir("ivette-despide");
+                yield return Encarar(jugador.position);
+                yield return new WaitForSeconds(2.2f);
+                yield return Caminar(Rutas.Buscar(transform.position, new Vector3(-20f, 0f, 3.6f), Rutas.HayLugar).Append(new Vector3(-20f, 0f, 3.2f)).Append(new Vector3(-20f, 0f, 0.2f)).ToArray(), 1.3f, cerrarAlFinal: true);
+            }
+            Estar(false);
+            Terminar();
         }
 
         /// Va a revisar el baño sin motivo (solo para las pruebas automáticas).
@@ -48,6 +84,11 @@ namespace Nbp
         protected override void Update()
         {
             base.Update();
+            var reloj = CicloDiaNoche.I.Reloj;
+            bool toca = LeToca(reloj.Hora, reloj.FinDeSemana);
+            if (toca && !presente) Estar(true);
+            else if (!toca && presente && !Ocupada) { rutina = StartCoroutine(IrseASuCasa()); return; }
+            if (!presente) return;
             if (!saludo && !Ocupada && jugador != null && Vector3.Distance(jugador.position, transform.position) < 7.5f) { saludo = true; Decir("ivette-saludo"); }
             VigilarTardanza();
         }

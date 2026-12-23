@@ -71,7 +71,7 @@ namespace Nbp
             var m = ControladorPrimeraPersona.I;
             if (m == null) return;
             bool cerca = Vector3.Distance(m.transform.position, new Vector3(centro.x, m.transform.position.y, centro.z)) < 16f;
-            bool noche = DeNoche && cerca, sinLuz = Apagador.NivelDe(Sala) < 0.5f;
+            bool noche = DeNoche && cerca, sinLuz = Apagador.LamparaDe(Sala) < 0.5f;
             // el canto: tarda en empezar y se calla de golpe al prender la luz
             oscuro = noche && sinLuz ? oscuro + Time.deltaTime : 0f;
             if (oscuro > 7f && !canto.isPlaying) { canto.clip = Sonidos.CantoDelPozo(); canto.Play(); Debug.Log("[NBP] pozo: canta"); }

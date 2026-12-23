@@ -107,6 +107,14 @@ namespace Nbp
                 case "revision2": yield return ProbarRevision2(); break;
                 case "pozo": yield return ProbarPozo(); break;
                 case "borde": yield return ProbarBorde(); break;
+                case "oscuridad": yield return ProbarOscuridad(); break;
+                case "noche": yield return ProbarNoche(); break;
+                case "natacion": yield return ProbarNatacion(); break;
+                case "alarma": yield return ProbarAlarma(); break;
+                case "cristal": yield return ProbarCristal(); break;
+                case "rescate": yield return ProbarRescate(); break;
+                case "credencial": yield return ProbarCredencial(); break;
+                case "hondo": yield return ProbarHondo(); break;
                 case "banoslimpieza": yield return ProbarLimpiezaDeBanos(); break;
                 case "ivette": yield return IrABiblioteca(); yield return VerIvette(); break;
                 default: Log("escenario desconocido"); break;
@@ -1631,7 +1639,7 @@ namespace Nbp
             yield return new WaitForSeconds(3f);
         }
 
-        void VerGuardado() => Log($"guardado: ${Expediente.dinero} · {Expediente.puntos} puntos · {Expediente.Rango} · medallas [{string.Join(", ", Expediente.medallas)}] · {Barras} · {CicloDiaNoche.I.Reloj.NombreDia} {CicloDiaNoche.I.Reloj.Texto} (día {CicloDiaNoche.I.Reloj.Dia})");
+        void VerGuardado() => Log($"guardado: ${Expediente.dinero} · {Expediente.puntos} puntos · {Expediente.Rango} · medallas [{string.Join(", ", Expediente.medallas)}] · {Barras} · {CicloDiaNoche.I.Reloj.NombreDia} {CicloDiaNoche.I.Reloj.Texto} (día {CicloDiaNoche.I.Reloj.Dia}) · alberca {CuartoDeMaquinas.I.Niveles.alberca * 100f:F0} % · pozo {CuartoDeMaquinas.I.Niveles.pozo * 100f:F0} % · P-2 abierta {CuartoDeMaquinas.I.Niveles.p2Abierta} · credencial {Expediente.credencial}");
 
         /// Se sienta en todos: tiene que poder apuntarles, ver sin quedar dentro de nada y pararse en un lugar libre.
         IEnumerator ProbarAsientos()

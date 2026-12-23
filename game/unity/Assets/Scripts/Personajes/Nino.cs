@@ -8,7 +8,7 @@ namespace Nbp
     /// Un niño del kinder (inventado), siempre con el uniforme o con el traje de natación completo. Los reparte Grupos: se sienta en su silla,
     /// nada en lo bajo, corre en el recreo o sigue a su maestra en fila. Mientras haya uno cerca no se puede hacer ninguna travesura del cuerpo.
     /// </summary>
-    public class Nino : Personaje
+    public partial class Nino : Personaje
     {
         public enum Modo { Guardado, Sentado, DePie, Jugando, Nadando, Fila, SeVa }
 
@@ -26,9 +26,9 @@ namespace Nbp
 
         Renderer cuerpo;
         Collider bulto;
-        float asiento = 0.41f, nivel, desfase, nuevo, mirar;
+        float asiento = 0.41f, desfase, nuevo, mirar;
         RectZona campo;
-        Vector3 meta, base_;
+        Vector3 meta;
 
         protected override string Nombre => Nombres[numero % Nombres.Length];
         /// Cada niño a su modo: unos brincan más, otros mueven más los brazos o se distraen. Ninguno se está quieto.
@@ -38,7 +38,6 @@ namespace Nbp
             zancada = 0.92f + 0.05f * (numero * 7 % 5), braceo = 1.05f + 0.12f * (numero * 3 % 5), codo = 5f + numero * 5 % 6, hombros = 6f + numero * 11 % 5, inclina = 2f + numero % 4,
             levanta = 1f + 0.06f * (numero * 13 % 5), mira = 12f + 5f * (numero * 17 % 5), peso = 0.012f, inquieta = 1.8f + 0.3f * (numero % 4), ademanes = new Ademan[0],
         };
-        protected override float Pataleo => Estado == Modo.Nadando ? 1.05f : 0f;
         protected override string Raiz => "ninos";
         protected override string SituacionPedo => "ninos-pedo";
         protected override string SituacionManos => "ninos-manos";
@@ -69,6 +68,22 @@ namespace Nbp
             return false;
         }
 
+        /// Contesta alguno de los que estén cerca, un momento después de que les hablaron.
+        public static void Coro(string situacion, Vector3 donde, float radio, float espera = 0f)
+        {
+            Nino cual = null;
+            float mejor = radio;
+            foreach (var n in Todos)
+            {
+                if (n == null || n.Estado == Modo.Guardado || !n.cuerpo.enabled || n.jugador == null) continue;
+                float d = Vector3.Distance(n.transform.position, n.jugador.position) + Random.value * 2f;
+                if (d < mejor && Vector3.Distance(n.transform.position, donde) < radio) { mejor = d; cual = n; }
+            }
+            if (cual != null) cual.StartCoroutine(cual.Contestar(situacion, espera));
+        }
+
+        IEnumerator Contestar(string situacion, float espera) { yield return new WaitForSeconds(espera); callados = Time.time + 5f; Decir(situacion); }
+
         /// Solo habla uno a la vez: con veinte en el patio, si no, no se entendería nada.
         void Hablar(string situacion, float pausa = 6f)
         {
@@ -92,6 +107,7 @@ namespace Nbp
             StopAllCoroutines();
             rutina = null;
             caminando = false;
+            Secar();
             transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y, 0);
         }
 
@@ -115,14 +131,6 @@ namespace Nbp
         }
 
         public void Pararse(string lugar, Vector3 donde, float mira) => Aparecer(lugar, Modo.DePie, donde, mira);
-
-        public void Nadar(string lugar, Vector3 donde, float superficie)
-        {
-            Aparecer(lugar, Modo.Nadando, donde, Random.Range(0f, 360f), alAgua: true);
-            nivel = superficie;
-            base_ = donde;
-            meta = donde;
-        }
 
         public void Jugar(string lugar, Vector3 donde, RectZona donde_)
         {
@@ -150,33 +158,6 @@ namespace Nbp
             Estado = Modo.SeVa;
             transform.position = new Vector3(transform.position.x, 0.03f, transform.position.z);
             rutina = StartCoroutine(Salir(por, espera));
-        }
-
-        /// Sale del agua por los escalones del lado bajo (orilla = x donde acaban) y se queda parado afuera, viendo a la alberca.
-        public void SalirDelAgua(float orilla, float espera)
-        {
-            Parar();
-            Estado = Modo.DePie;
-            rutina = StartCoroutine(PorLosEscalones(orilla, espera));
-        }
-
-        IEnumerator PorLosEscalones(float orilla, float espera)
-        {
-            yield return new WaitForSeconds(espera);
-            float hundido = transform.position.y;
-            caminando = true;
-            while (transform.position.x < orilla + 0.75f)
-            {
-                var p = transform.position;
-                p.x += 1.15f * Time.deltaTime;
-                p.y = Mathf.Lerp(hundido, 0.03f, Mathf.InverseLerp(orilla - 1.35f, orilla + 0.05f, p.x));
-                transform.position = p;
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(Vector3.left), 300f * Time.deltaTime);      // el modelo ve hacia su -z
-                yield return null;
-            }
-            caminando = false;
-            float t = 0f;
-            while ((t += Time.deltaTime) < 0.7f) { transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(Vector3.right), 300f * Time.deltaTime); yield return null; }
         }
 
         IEnumerator Salir(IEnumerable<Vector3> por, float espera)
@@ -213,19 +194,7 @@ namespace Nbp
             float t = Time.time + desfase;
             if (Estado == Modo.Guardado) return;
             if (Time.time > mirar) { mirar = Time.time + 0.25f; bool ver = SePuedeVer(transform.position, 40f); if (ver != cuerpo.enabled) cuerpo.enabled = bulto.enabled = testigo.enabled = ver; }
-            if (Estado == Modo.Nadando)
-            {
-                // patalea en lo bajo, con la cabeza siempre afuera
-                if (Vector3.Distance(new Vector3(meta.x, 0, meta.z), new Vector3(transform.position.x, 0, transform.position.z)) < 0.1f)
-                    meta = base_ + new Vector3(Random.Range(-0.8f, 0.8f), 0, Random.Range(-0.8f, 0.8f));
-                var d = meta - transform.position; d.y = 0;
-                caminando = true;
-                var giro = d.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(-d.normalized) : transform.rotation;
-                transform.rotation = Quaternion.RotateTowards(Quaternion.Euler(0, transform.eulerAngles.y, 0), Quaternion.Euler(0, giro.eulerAngles.y, 0), 120f * Time.deltaTime) * Quaternion.Euler(-16f, 0, 0);
-                var p = Vector3.MoveTowards(transform.position, new Vector3(meta.x, transform.position.y, meta.z), 0.28f * Time.deltaTime);
-                p.y = nivel - 0.80f * transform.localScale.y + Mathf.Sin(t * 2.1f) * 0.025f;
-                transform.position = p;
-            }
+            if (Estado == Modo.Nadando) EnLaClase();
             else if (Estado == Modo.Fila)
             {
                 var d = meta - transform.position; d.y = 0;

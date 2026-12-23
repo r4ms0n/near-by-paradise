@@ -6,7 +6,7 @@ namespace Nbp
     /// <summary>
     /// Día y noche: el reloj del juego avanza (1 día = 48 minutos reales por defecto), el sol cruza el cielo,
     /// cambian el cielo y la luz ambiente, de noche se prenden los faroles y el timbre suena según el horario.
-    /// Dentro de los edificios las lámparas siempre están prendidas.
+    /// Afuera y adentro llevan cada quien su luz ambiente: desde un cuarto prendido, el patio de noche se ve de noche.
     /// </summary>
     public class CicloDiaNoche : MonoBehaviour
     {
@@ -55,14 +55,23 @@ namespace Nbp
             // todas las ventanas de afuera son una sola pieza por trozo: comparten este vidrio
             foreach (var r in FindObjectsByType<MeshRenderer>())
                 if (r.name.StartsWith("static_vidrio") && !r.name.Contains("negro")) { if (vidrio == null) vidrio = new Material(r.sharedMaterial); r.sharedMaterial = vidrio; }
-            if (vidrio != null) claro = vidrio.GetColor("_BaseColor");
+            if (vidrio != null) { claro = vidrio.GetColor("_BaseColor"); claro.a = 0.18f; }       // con más, de día se ve lechoso
             Aplicar();
         }
 
         Color claro;
+        /// Qué tan adentro de un edificio está, de 0 a 1: al cruzar la puerta la vista se acostumbra poco a poco, no de golpe.
+        float dentro;
+        bool primera = true;
+        public float Dentro => dentro;
+        /// Con qué claridad va la luz ambiente ahora: la del cuarto donde está la maestra; 1 al aire libre.
+        public static float NivelAmbiente { get; private set; } = 1f;
 
         void Update()
         {
+            bool interior = GestorZonas.I != null && GestorZonas.I.EnInterior;
+            dentro = primera ? (interior ? 1f : 0f) : Mathf.MoveTowards(dentro, interior ? 1f : 0f, Time.deltaTime / 0.55f);
+            primera = false;
             Reloj.MinutosRealesPorDia = minutosRealesPorDia;
             float antes = Reloj.Hora;
             Reloj.Avanzar(Time.deltaTime);
@@ -116,7 +125,6 @@ namespace Nbp
             var cielo = Color.Lerp(Color.Lerp(CieloNoche, CieloDia, luz), CieloOcaso, ocaso * 0.65f);
             if (camara != null) camara.backgroundColor = cielo;
             RenderSettings.fogColor = cielo;
-            RenderSettings.reflectionIntensity = Mathf.Lerp(0.12f, 1f, luz);
             if (this.cielo != null)
             {
                 this.cielo.SetFloat("_Exposure", Mathf.Lerp(0.03f, 1.05f, luz));
@@ -125,16 +133,20 @@ namespace Nbp
                 RenderSettings.fogColor = Color.Lerp(cielo, new Color(0.72f, 0.8f, 0.88f) * Mathf.Max(0.08f, luz), 0.6f);
             }
 
-            bool interior = GestorZonas.I != null && GestorZonas.I.EnInterior;
-            Ambiente(luz, ocaso, interior);
+            // la luna no lleva sombras, así que atravesaría los muros: a los cuartos no les pega (su luz de noche ya viene horneada)
+            sol.cullingMask = elev > 0f ? ~0 : ~(1 << Capas.Cuartos);
+            var ojos = camara != null ? camara.transform.position : Vector3.zero;
+            float adentro = Mathf.SmoothStep(0f, 1f, dentro), nivel = dentro > 0f && camara != null ? Apagador.NivelEn(ojos) : 1f;
+            NivelAmbiente = Mathf.Lerp(1f, nivel, adentro);
+            Ambiente(luz, ocaso, adentro, nivel);
             // de noche, con la luz del cuarto prendida, por la ventana casi no se ve para afuera
-            if (vidrio != null) vidrio.SetColor("_BaseColor", interior ? Color.Lerp(new Color(0.03f, 0.035f, 0.06f, 0.88f), claro, Mathf.Clamp01(luz * 1.6f)) : claro);
-            if (interior && camara != null)
+            // por fuera, de noche el vidrio es oscuro: clarito parecía luz prendida
+            var porFuera = Color.Lerp(new Color(0.03f, 0.04f, 0.07f, 0.30f), claro, Mathf.Clamp01((luz - 0.30f) * 2f));
+            if (vidrio != null) vidrio.SetColor("_BaseColor", Color.Lerp(porFuera, Color.Lerp(new Color(0.03f, 0.035f, 0.06f, Mathf.Lerp(0.45f, 0.88f, nivel)), claro, Mathf.Clamp01(luz * 1.6f)), adentro));
+            if (dentro > 0f && camara != null)
             {
-                float nivel = Apagador.NivelEn(camara.transform.position);
-                Atenuar(nivel);
-                if (elev <= 0f) sol.intensity *= nivel;        // la luna no lleva sombras: sin esto alumbraría un cuarto a oscuras
-                else if (sol.shadows != LightShadows.None && Apagador.SinVentanas(camara.transform.position))
+                if (elev <= 0f) sol.intensity *= Mathf.Lerp(1f, nivel, adentro);        // sin esto alumbraría a quien esté en un cuarto a oscuras
+                else if (sol.shadows != LightShadows.None && Apagador.SinVentanas(ojos))
                 {
                     // el teléfono recorre la sombra más que el grueso del muro y dejaba una franja de sol en la esquina: aquí todo queda a la sombra, parejo
                     sol.intensity *= (1f - sol.shadowStrength) * nivel;
@@ -154,33 +166,24 @@ namespace Nbp
             }
         }
 
-        /// Con la luz del cuarto apagada, lo que se mueve también se oscurece.
-        static void Atenuar(float nivel)
-        {
-            if (nivel > 0.996f) return;
-            RenderSettings.ambientSkyColor *= nivel;
-            RenderSettings.ambientEquatorColor *= nivel;
-            RenderSettings.ambientGroundColor *= nivel;
-            RenderSettings.reflectionIntensity *= nivel;
-        }
+        static readonly int Cielo = Shader.PropertyToID("_AfueraCielo"), Medio = Shader.PropertyToID("_AfueraMedio"), Piso = Shader.PropertyToID("_AfueraPiso");
 
-        /// Luz ambiente de lo que no va horneado. También la usa la vista previa del editor.
-        public static void Ambiente(float luz, float ocaso, bool interior)
+        /// Luz ambiente de lo que no va horneado. Lo de afuera (shader Nbp/Kinder) usa siempre la de afuera; lo que se mueve, la del lugar donde
+        /// está la maestra. dentro = de 0 a 1; nivel = claridad del cuarto. También la usa la vista previa del editor.
+        public static void Ambiente(float luz, float ocaso, float dentro, float nivel = 1f)
         {
-            if (interior)
-            {
-                // los cuartos traen su luz horneada; esto ilumina lo que se mueve (personas, pelotas, puertas)
-                RenderSettings.reflectionIntensity = 0.12f;
-                RenderSettings.ambientSkyColor = new Color(0.80f, 0.77f, 0.70f) * 0.75f;
-                RenderSettings.ambientEquatorColor = new Color(0.72f, 0.68f, 0.60f) * 0.62f;
-                RenderSettings.ambientGroundColor = new Color(0.52f, 0.48f, 0.42f) * 0.45f;
-            }
-            else
-            {
-                RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.16f, 0.2f, 0.36f), new Color(0.78f, 0.86f, 0.98f) * 0.92f, luz);
-                RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.12f, 0.14f, 0.25f), Color.Lerp(new Color(0.95f, 0.9f, 0.8f) * 0.8f, CieloOcaso * 0.7f, ocaso * 0.5f), luz);
-                RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.07f, 0.08f, 0.12f), new Color(0.55f, 0.6f, 0.42f) * 0.6f, luz);
-            }
+            // de noche no es negro parejo: el cielo es azul y del piso sube el reflejo tibio de los faroles
+            var cielo = Color.Lerp(new Color(0.20f, 0.25f, 0.43f), new Color(0.78f, 0.86f, 0.98f) * 0.92f, luz);
+            var medio = Color.Lerp(new Color(0.15f, 0.17f, 0.29f), Color.Lerp(new Color(0.95f, 0.9f, 0.8f) * 0.8f, CieloOcaso * 0.7f, ocaso * 0.5f), luz);
+            var piso = Color.Lerp(new Color(0.10f, 0.10f, 0.14f), new Color(0.55f, 0.6f, 0.42f) * 0.6f, luz);
+            Shader.SetGlobalColor(Cielo, cielo);
+            Shader.SetGlobalColor(Medio, medio);
+            Shader.SetGlobalColor(Piso, piso);
+            // los cuartos traen su luz horneada; esto ilumina lo que se mueve (personas, pelotas, puertas)
+            RenderSettings.ambientSkyColor = Color.Lerp(cielo, new Color(0.80f, 0.77f, 0.70f) * (0.75f * nivel), dentro);
+            RenderSettings.ambientEquatorColor = Color.Lerp(medio, new Color(0.72f, 0.68f, 0.60f) * (0.62f * nivel), dentro);
+            RenderSettings.ambientGroundColor = Color.Lerp(piso, new Color(0.52f, 0.48f, 0.42f) * (0.45f * nivel), dentro);
+            RenderSettings.reflectionIntensity = Mathf.Lerp(Mathf.Lerp(0.12f, 1f, luz), 0.12f * nivel, dentro);
         }
     }
 }

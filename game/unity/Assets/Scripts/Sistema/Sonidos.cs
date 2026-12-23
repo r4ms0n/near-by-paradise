@@ -82,8 +82,8 @@ namespace Nbp
 
         public static void PrepararGente()
         {
-            foreach (var (g, l) in new[] { (Nbp.Gente.MaestrosYNinos, Nbp.Ambiente.Salon), (Nbp.Gente.SoloNinos, Nbp.Ambiente.Patio), (Nbp.Gente.SoloMaestros, Nbp.Ambiente.Oficina),
-                (Nbp.Gente.SoloNinos, Nbp.Ambiente.Bano), (Nbp.Gente.SoloMaestros, Nbp.Ambiente.Bano), (Nbp.Gente.MaestrosYNinos, Nbp.Ambiente.Alberca) })
+            foreach (var (g, l) in new[] { (Nbp.Gente.MaestrosYNinos, Nbp.Ambiente.Salon), (Nbp.Gente.SoloNinos, Nbp.Ambiente.Patio), 
+                (Nbp.Gente.SoloNinos, Nbp.Ambiente.Bano), (Nbp.Gente.MaestrosYNinos, Nbp.Ambiente.Alberca) })
                 Pedir(g, l);
         }
 
@@ -93,6 +93,10 @@ namespace Nbp
             if (!enCamino.TryGetValue(clave, out var t)) enCamino[clave] = t = System.Threading.Tasks.Task.Run(() => GenerarGente(g, lugar));
             return t;
         }
+
+        /// Los adultos no llevan murmullo inventado: hecho por código sonaba a robot en la cafetería y en dirección. Hasta que haya grabación
+        /// («maestras»), ahí se oyen el lugar y lo que de veras dice cada quien.
+        public static bool HayFondo(Gente g) => g != Nbp.Gente.SoloMaestros || Grabado("maestras") != null;
 
         /// null mientras se genera.
         public static AudioClip Gente(Gente g, Ambiente lugar)
@@ -769,6 +773,23 @@ namespace Nbp
 
         /// Se quedó sin aire después de correr.
         public static AudioClip Jadeo() => Grabado("jadeo") ?? Clip("jadeo", () => Soplo(2.4f, 1500f, 141, t => Mathf.Pow(Mathf.Abs(Mathf.Sin(t * Mathf.PI * 2.5f)), 2f) * Mathf.Exp(-t * 0.7f) * 0.8f), false);
+
+        /// Silbato de maestra: agudo, con la bolita que lo hace temblar. Dos pitidos cortos.
+        public static AudioClip SilbatoDeMaestra() => Clip("silbato_maestra", () =>
+        {
+            var d = new float[(int)(F * 0.75f)];
+            var azar = new System.Random(151);
+            float fase = 0f;
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)F, u = t < 0.20f ? t / 0.20f : t > 0.30f && t < 0.72f ? (t - 0.30f) / 0.42f : -1f;
+                fase += (2950f + 130f * Mathf.Sin(t * 2f * Mathf.PI * 38f)) / F;
+                if (u < 0f) continue;
+                float forma = Mathf.Clamp01(u * 14f) * Mathf.Clamp01((1f - u) * 9f) * (0.62f + 0.38f * Mathf.Sin(t * 2f * Mathf.PI * 38f));
+                d[i] = (Mathf.Sin(fase * 2f * Mathf.PI) + 0.28f * Mathf.Sin(fase * 4f * Mathf.PI) + 0.16f * (float)(azar.NextDouble() * 2 - 1)) * forma;
+            }
+            return Eco(d, 0.11f, 0.28f);
+        }, false);
 
         public static AudioClip ClaveMal() => Clip("clave_mal", () => Tono(0.42f, 330f, 260f), false);
 

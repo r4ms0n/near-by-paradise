@@ -28,6 +28,11 @@ namespace Nbp
         public string En { get; private set; }
         public bool Presente => En != null;
         public bool Desayunando => sentada;
+        /// Ya llegó a donde le toca (no va caminando).
+        public bool EnSuLugar => rutina == null || quieta;
+        bool quieta;
+        /// Se está cambiando: la que da natación es MaestraNadadora, con su traje.
+        bool Cambiada => MaestraNadadora.I != null && grupo == 1 && MaestraNadadora.I.Dando;
 
         protected override string Nombre => Cuenta.NombreDe(grupo);
         protected override string Raiz => "companera";
@@ -71,7 +76,7 @@ namespace Nbp
         {
             base.Update();
             Mostrar();
-            if (rutina != null || jugador == null || !Cuenta.Elegida) return;
+            if (rutina != null || jugador == null || !Cuenta.Elegida || Cambiada) return;
             string toca = Soy ? null : Agenda.Maestra(grupo, Reloj.Hora, Reloj.FinDeSemana);
             if (toca != En) rutina = StartCoroutine(Mudarse(toca));
             else if (En != null) rutina = StartCoroutine(Estar());
@@ -80,7 +85,7 @@ namespace Nbp
         /// Adentro de un edificio que no está cargado, o muy lejos, no hay nada que dibujar.
         void Mostrar()
         {
-            bool ver = En != null && !Soy && SePuedeVer(transform.position, 40f);
+            bool ver = En != null && !Soy && !Cambiada && SePuedeVer(transform.position, 40f);
             if (ver == seVe) return;
             seVe = ver;
             foreach (var r in cuerpo) r.enabled = ver;
@@ -89,11 +94,19 @@ namespace Nbp
 
         IEnumerator Mudarse(string sala)
         {
+            quieta = false;
             sentada = senala = false;
             var antes = Puntos(En);
             var hacia = Puntos(sala);
             string de = En;
-            if (hacia != null && antes != null && (Cerca(transform.position) || Cerca(hacia[^1].position)))
+            if (hacia != null && antes != null && sala == "alberca" && !Cerca(transform.position) && Cerca(hacia[0].position))
+            {
+                // nadie la vio salir de su salón: se le ve entrar por la puerta
+                En = sala;
+                transform.position = hacia[0].position + Vector3.forward * -1.5f;
+                yield return Caminar(hacia.Select(t => t.position).ToArray(), 1.5f, cerrarAlFinal: true);
+            }
+            else if (hacia != null && antes != null && (Cerca(transform.position) || Cerca(hacia[^1].position)))
             {
                 yield return Caminar(antes.Reverse().Skip(1).Select(t => t.position).ToArray(), 1.3f, cerrarAlFinal: true);
                 En = sala;
@@ -112,6 +125,7 @@ namespace Nbp
         /// Un ratito de lo que hace en ese lugar.
         IEnumerator Estar()
         {
+            quieta = true;
             var p = Puntos(En);
             if (!seVe || p == null) { yield return new WaitForSeconds(1f); rutina = null; yield break; }
             var lugar = p[^1];

@@ -35,6 +35,8 @@ namespace Nbp.Tests
         {
             Assert.AreEqual("alberca", Agenda.Ninos(1, 10f, false));
             for (int g = 2; g <= 4; g++) Assert.AreEqual("salon_" + g, Agenda.Ninos(g, 10f, false));
+            Assert.AreEqual("alberca", Agenda.Maestra(1, 9.45f, false), "su maestra se adelanta a cambiarse");
+            Assert.AreEqual("salon_1", Agenda.Ninos(1, 9.45f, false));
         }
 
         [Test]

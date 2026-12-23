@@ -20,6 +20,16 @@ namespace Nbp
         float abierto, cerrado = -99f;
         Transform charco;
         bool corre;
+        /// Con qué fuerza sale hacia adelante (una boca en la pared): cae en arco.
+        Vector3 empuje;
+
+        /// Hasta dónde cae: el agua que ya hay abajo sube o baja.
+        public void Hasta(float cuanto, Vector3 haciaAdelante)
+        {
+            caida = Mathf.Max(0.05f, cuanto);
+            empuje = transform.InverseTransformDirection(haciaAdelante);
+            malla.bounds = new Bounds(Vector3.down * (caida / 2f) + empuje * 0.3f, new Vector3(2.4f, caida + 0.4f, 2.4f));
+        }
 
         public static Chorro Crear(Transform padre, Vector3 salida, float caida, float radio, bool regadera, Material agua, Material mojado)
         {
@@ -119,7 +129,7 @@ namespace Nbp
                 for (int i = 0; i < Anillos; i++)
                 {
                     float y = Mathf.Lerp(cola, Mathf.Max(cola, cabeza), i / (Anillos - 1f)), r = Grosor(radio, v0, y);
-                    var c = new Vector3(Mathf.Sin(t * 13f + y * 22f), 0, Mathf.Cos(t * 11f + y * 19f)) * (0.0012f * y / caida);
+                    var c = new Vector3(Mathf.Sin(t * 13f + y * 22f), 0, Mathf.Cos(t * 11f + y * 19f)) * (0.0012f * y / caida) + empuje * Tarda(v0, y);
                     for (int j = 0; j < Gajos; j++)
                     {
                         float a = j * Mathf.PI * 2f / Gajos;
@@ -148,11 +158,11 @@ namespace Nbp
                 {
                     // brincan donde pega el agua
                     const float vida = 0.30f;
-                    float edad = Mathf.Repeat(t / vida + fase[i], 1f) * vida, sube = regadera ? 0.6f + 0.7f * fase[i] : 0.35f + 0.4f * fase[i];
-                    float fuera = regadera ? lejos[i] * (radio + 0.30f * tarda) : 0f;
+                    float edad = Mathf.Repeat(t / vida + fase[i], 1f) * vida, grande = radio > 0.05f ? 3.4f : 1f, sube = regadera ? 0.6f + 0.7f * fase[i] : (0.35f + 0.4f * fase[i]) * Mathf.Sqrt(grande);
+                    float fuera = regadera ? lejos[i] * (radio + 0.30f * tarda) : grande > 1f ? lejos[i] * radio : 0f;
                     va = d * (regadera ? 0.35f : 0.22f) + Vector3.up * (sube - G * edad);
-                    p = d * (fuera + (regadera ? 0.35f : 0.22f) * edad) + Vector3.up * (sube * edad - 0.5f * G * edad * edad - caida);
-                    ancho = regadera ? 0.0050f : 0.0030f;
+                    p = d * (fuera + (regadera ? 0.35f : 0.22f * grande) * edad) + Vector3.up * (sube * edad - 0.5f * G * edad * edad - caida) + empuje * tarda;
+                    ancho = regadera ? 0.0050f : 0.0030f * grande;
                     viva = van > tarda && faltan > 0f && p.y > -caida - 0.004f;
                 }
                 var lado = Vector3.Cross(va, ojo - p).normalized * ancho;

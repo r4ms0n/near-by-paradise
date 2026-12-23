@@ -1,0 +1,20 @@
+{
+ "miranda_traje.eyelashes02": {
+  "color": "eyelashes02.png"
+ },
+ "miranda_traje.low-poly": {
+  "color": "iris.png"
+ },
+ "miranda_traje.traje": {
+  "color": "traje_diffuse.png"
+ },
+ "miranda_traje.eyebrow010": {
+  "color": "eyebrow010.png"
+ },
+ "miranda_traje.ponytail01": {
+  "color": "ponytail01_diffuse.png"
+ },
+ "miranda_traje.body": {
+  "color": "young_lightskinned_female_diffuse.png"
+ }
+}

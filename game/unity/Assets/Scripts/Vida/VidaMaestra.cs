@@ -170,6 +170,14 @@ namespace Nbp
             if (pago > 0) Cobrar($"Por limpiar: +${pago}.");
         }
 
+        /// Sacó a un niño cansado con el salvavidas.
+        public void Rescato(string quien)
+        {
+            int pago = Expediente.Rescatar();
+            Cobrar($"¡Sacaste a {quien} con el salvavidas! +${pago}.");
+            Debug.Log($"[NBP] vida: rescató a {quien} · tiene ${Expediente.dinero}");
+        }
+
         /// La intendenta recogió algo que nadie descubrió.
         public void Impune(bool enorme) => Expediente.Impune(enorme);
 
