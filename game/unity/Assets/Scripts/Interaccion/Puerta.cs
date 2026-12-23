@@ -31,8 +31,18 @@ namespace Nbp
 
         public override Gesto Gesto => Gesto.AbrirPuerta;
 
+        /// De noche las principales tienen llave por fuera; adentro del edificio siempre abren.
+        bool ConLlave => !Abierta && Cierre.LlaveAhora && Cierre.Principal(name) && GestorZonas.I != null && !GestorZonas.I.EnInterior;
+        bool echaron;
+
         public override void Usar(Manos manos)
         {
+            if (ConLlave)
+            {
+                AudioSource.PlayClipAtPoint(Sonidos.Palanca(), transform.position, 0.5f);
+                Hud.I?.Aviso("Tiene llave. La vigilanta cerró todo a las 7:30.", 3f);
+                return;
+            }
             Abierta = !Abierta;
             Sonar();
         }
@@ -71,8 +81,10 @@ namespace Nbp
 
         protected virtual AudioClip Ruido => Sonidos.Puerta();
 
-        void Update()
+        protected virtual void Update()
         {
+            bool noche = Cierre.LlaveAhora;
+            if (noche != echaron) { echaron = noche; if (noche && Cierre.Principal(name)) Cerrar(); }
             float meta = Abierta ? anguloAbierta : 0f;
             if (Mathf.Approximately(angulo, meta)) return;   // quieta: no se mueve su colisionador
             angulo = Mathf.MoveTowards(angulo, meta, velocidad * Time.deltaTime);

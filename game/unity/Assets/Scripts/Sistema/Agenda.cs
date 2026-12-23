@@ -7,6 +7,8 @@ namespace Nbp
     public static class Agenda
     {
         public const int Grupos = 4;
+        /// Como en cualquier escuela: grado y grupo.
+        public static string Salon(int g) => $"{UnityEngine.Mathf.Min(g, 3)}{(char)('A' + g - 1)}";
         /// A qué hora ya se fueron todos los niños.
         public const float SeFueron = 13.5f;
         public const string Patio = "patio", Reja = "jardin";

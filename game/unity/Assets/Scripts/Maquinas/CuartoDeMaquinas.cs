@@ -121,7 +121,7 @@ namespace Nbp
                 {
                     Energia.CerrarEdificios();
                     Debug.Log("[NBP] máquinas: cierre, edificios sin luz");
-                    if (GestorZonas.I.EnInterior) Hud.I?.Aviso("Ya cerró el kinder: apagaron las luces de los edificios.", 4f);
+                    if (GestorZonas.I.EnInterior) Hud.I?.Aviso("Son las 7:30: la vigilanta apagó todo y echó llave. Por dentro sí puedes abrir.", 4f);
                 }
                 // si nadie la vio llegar (el tiempo brincó), de todos modos quedó hecho
                 if ((dia - 1) % 7 < 5 && Paso(AperturaHasta) && (Energia.PorPrender.Count > 0 || !Tinacos.Llenos) && !Intendenta.I.Abriendo)

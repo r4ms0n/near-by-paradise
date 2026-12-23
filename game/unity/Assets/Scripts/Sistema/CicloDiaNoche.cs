@@ -48,7 +48,18 @@ namespace Nbp
             RenderSettings.fogEndDistance = 100f;
         }
 
-        void Start() => Aplicar();
+        Material vidrio;
+
+        void Start()
+        {
+            // todas las ventanas de afuera son una sola pieza por trozo: comparten este vidrio
+            foreach (var r in FindObjectsByType<MeshRenderer>())
+                if (r.name.StartsWith("static_vidrio") && !r.name.Contains("negro")) { if (vidrio == null) vidrio = new Material(r.sharedMaterial); r.sharedMaterial = vidrio; }
+            if (vidrio != null) claro = vidrio.GetColor("_BaseColor");
+            Aplicar();
+        }
+
+        Color claro;
 
         void Update()
         {
@@ -116,6 +127,8 @@ namespace Nbp
 
             bool interior = GestorZonas.I != null && GestorZonas.I.EnInterior;
             Ambiente(luz, ocaso, interior);
+            // de noche, con la luz del cuarto prendida, por la ventana casi no se ve para afuera
+            if (vidrio != null) vidrio.SetColor("_BaseColor", interior ? Color.Lerp(new Color(0.03f, 0.035f, 0.06f, 0.88f), claro, Mathf.Clamp01(luz * 1.6f)) : claro);
             if (interior && camara != null)
             {
                 float nivel = Apagador.NivelEn(camara.transform.position);
@@ -129,7 +142,9 @@ namespace Nbp
                 }
             }
 
-            bool encender = luz < 0.35f && Energia.Hay(Energia.Faroles);
+            // apagado se ve igual desde adentro que desde afuera: antes tomaba la luz del cuarto y parecía prenderse al entrar
+            if (farolApagado != null) farolApagado.SetColor("_BaseColor", Color.Lerp(new Color(0.10f, 0.11f, 0.15f), new Color(0.86f, 0.84f, 0.76f), luz));
+            bool encender = luz < 0.55f && Energia.Hay(Energia.Faroles);
             if (encender != FarolesEncendidos || !farolesIniciados)
             {
                 farolesIniciados = true;

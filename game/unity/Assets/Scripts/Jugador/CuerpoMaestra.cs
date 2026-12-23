@@ -53,6 +53,23 @@ namespace Nbp
             }
         }
 
+        float alcanza;
+
+        /// Lo que se ve en primera persona también se ve en el espejo: la mano derecha va a donde va su mano, y para tallar usa las dos.
+        protected override void DespuesDePosar()
+        {
+            var m = ManoMaestra.I;
+            if (m == null || Camera.main == null) return;
+            bool usa = m.SeVe;
+            alcanza = Mathf.MoveTowards(alcanza, usa ? 1f : 0f, Time.deltaTime * 6f);
+            if (alcanza <= 0f) return;
+            float k = Mathf.SmoothStep(0f, 1f, alcanza);
+            Alcanzar(true, m.Palma, k);
+            if (m.Actual != Gesto.Frotar) return;
+            var ojos = Camera.main.transform;
+            Alcanzar(false, m.Palma - ojos.right * (0.05f + 0.035f * Mathf.Sin(Time.time * 14f)) + Vector3.down * 0.02f, k);
+        }
+
         void Mostrar(bool si) { foreach (var r in dibujos) r.enabled = si; }
 
         /// Cambia lo que trae puesto. tela = color del traje.

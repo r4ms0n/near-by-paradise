@@ -320,6 +320,27 @@ namespace Nbp
             float meta = Sentada && !caminando ? 1f : 0f;
             sentadaVista = sentadaVista < 0f ? meta : Mathf.MoveTowards(sentadaVista, meta, Time.deltaTime * 1.8f);      // se levanta y se sienta sin brincar
             if (sentadaVista > 0f) Sentar(Mathf.SmoothStep(0f, 1f, sentadaVista));
+            DespuesDePosar();
+        }
+
+        /// Para quien tiene que acomodar algo más, ya con la pose del cuadro puesta.
+        protected virtual void DespuesDePosar() { }
+
+        /// Lleva la mano a ese punto doblando el codo hacia afuera y abajo. cuanto = de 0 (la pose que ya traía) a 1.
+        protected void Alcanzar(bool derecha, Vector3 punto, float cuanto)
+        {
+            Transform brazo = derecha ? brazoDer : brazoIzq, ante = derecha ? antebrazoDer : antebrazoIzq, mano = derecha ? manoDer : Buscar("hand_l");
+            float a = Vector3.Distance(brazo.position, ante.position), b = Vector3.Distance(ante.position, mano.position);
+            var hacia = punto - brazo.position;
+            float d = Mathf.Clamp(hacia.magnitude, Mathf.Abs(a - b) + 0.02f, (a + b) * 0.995f);
+            hacia.Normalize();
+            float lado = Mathf.Sign(transform.InverseTransformPoint(brazo.position).x);
+            var codo = Vector3.ProjectOnPlane(-transform.up + transform.right * (lado * 0.55f), hacia).normalized;
+            float x = (a * a - b * b + d * d) / (2f * d), y = Mathf.Sqrt(Mathf.Max(0f, a * a - x * x));
+            var pCodo = brazo.position + hacia * x + codo * y;
+            brazo.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(ante.position - brazo.position, pCodo - brazo.position), cuanto) * brazo.rotation;
+            var fin = Vector3.Lerp(mano.position, punto, cuanto);
+            ante.rotation = Quaternion.FromToRotation(mano.position - ante.position, fin - ante.position) * ante.rotation;
         }
 
         /// Baja la cadera al asiento y dobla cadera y rodillas.

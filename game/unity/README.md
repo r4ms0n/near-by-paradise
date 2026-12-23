@@ -270,6 +270,7 @@ game/unity/nbp.sh prueba travesura --es nbpSens 2
 | `tienda` | Cruzar, entrar, comprar de todo, quedarse sin dinero, poner el rollo nuevo, lavarse con jabón y encontrarla cerrada de noche. |
 | `movimiento` | Cada maestra camina frente a la cámara: cuánto patina el pie que pisa, y los fps del recreo. |
 | `calles`, `borde` | Los fps en cada tramo de afuera; y 240 empujones contra el borde del mapa para comprobar que nadie se sale. |
+| `revision` | Lo reportado el 23 de diciembre: espejo, taza, gas, mochilas, reja a las 17:00, llave a las 19:30, faroles y dormir en su casa. |
 | `calidad` | De cerca, una foto y los fps de cada falla de [juego-calidad.md](../../docs/juego-calidad.md), con los espejos y tres paradas de noche. |
 | `pantalla`, `pantalla0` | Campanita, medidores, pastillas, ventanas y correr; con todo descubierto, y como empieza la maestra. |
 | `descubrir` | De santa a cochina: ir al baño de un toque, la toalla sola, el accidente, los tres inodoros y el manual. |

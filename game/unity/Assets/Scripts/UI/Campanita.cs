@@ -43,7 +43,7 @@ namespace Nbp
 
         void Construir(float x, float y)
         {
-            campana = Ficha.Crear("Campana", transform, new Vector2(1, 1), new Vector2(x, y), 82f, Graficos.Noche, "campana", null, Alternar);
+            campana = Ficha.Crear("Campana", transform, new Vector2(1, 1), new Vector2(x, y), 92f, Graficos.Hex("#E9A21C"), "campana", null, Alternar);
             globo = Hud.Imagen("Globo", campana.transform, Graficos.Circulo(), Graficos.Fresa);
             Hud.Centrar(globo.rectTransform, new Vector2(1, 1), new Vector2(-8, -8), new Vector2(38, 38));
             cuantas = Hud.Texto(globo.transform, 25, Color.white, titulo: true);
@@ -58,9 +58,8 @@ namespace Nbp
             asoma.anchoredPosition = new Vector2(x - 58f, y);              // a la izquierda de la campana: abajo está el botón de travesuras
             asomaVelo = asoma.GetComponent<CanvasGroup>();
             asomaVelo.blocksRaycasts = false;
-            var fondo = Hud.Imagen("Fondo", asoma, Graficos.Capsula(), Graficos.Noche);
-            Graficos.Llenar(fondo.rectTransform);
-            Graficos.Encapsular(fondo, 66f);
+            var fondo = Hud.Capsula("Fondo", asoma, Vector2.zero, Vector2.zero, new Vector2(100, 66), Graficos.Piloncillo);
+            Graficos.Llenar(fondo);
             asomaFicha = Hud.Imagen("Ficha", asoma, Graficos.Circulo(), Graficos.Sol);
             Hud.Centrar(asomaFicha.rectTransform, new Vector2(1, 0.5f), new Vector2(-33, 0), new Vector2(52, 52));
             asomaIcono = Hud.Imagen("Icono", asomaFicha.transform, null, Graficos.Tinta);
@@ -79,7 +78,7 @@ namespace Nbp
             t.text = "Pendientes";
             t.alignment = TextAnchor.MiddleLeft;
             Hud.Centrar(t.rectTransform, new Vector2(0, 1), new Vector2(200, -50), new Vector2(330, 70));
-            Ficha.Crear("Cerrar", hoja, new Vector2(1, 1), new Vector2(-54, -50), 58f, new Color(1, 1, 1, 0.12f), "cerrar", null, Alternar);
+            Ficha.Crear("Cerrar", hoja, new Vector2(1, 1), new Vector2(-54, -50), 62f, Graficos.Carmin, "cerrar", null, Alternar);
             hoja.gameObject.SetActive(false);
 
             sonido = gameObject.AddComponent<AudioSource>();
@@ -137,7 +136,7 @@ namespace Nbp
                 float alto = dos ? 84f : 66f;
                 asoma.sizeDelta = new Vector2(ancho + 116f, alto);
                 Hud.Centrar(asomaTexto.rectTransform, new Vector2(1, 0.5f), new Vector2(-72f - ancho / 2f, 0), new Vector2(ancho, alto));
-                Graficos.Encapsular(asoma.GetChild(0).GetComponent<Image>(), alto);
+                Hud.Tallar((RectTransform)asoma.GetChild(0), alto);
                 asomaIcono.sprite = Graficos.Icono(icono);
                 asomaFicha.color = color;
                 asomaHasta = Time.time + (porAsomar.Count > 2 ? 1.8f : 3.4f);
@@ -189,8 +188,8 @@ namespace Nbp
                 t.alignment = TextAnchor.MiddleLeft;
                 t.resizeTextForBestFit = true;
                 t.verticalOverflow = VerticalWrapMode.Truncate;        // sin esto no se encoge
-                t.resizeTextMinSize = 17;
-                t.resizeTextMaxSize = tam;
+                t.resizeTextMinSize = 20;
+                t.resizeTextMaxSize = tam + 4;
                 Hud.Centrar(t.rectTransform, new Vector2(0, 0.5f), new Vector2(104 + ancho / 2f, y), new Vector2(ancho, alto));
             }
             if (string.IsNullOrEmpty(detalle)) { Renglon(titulo, 27, Color.white, 0, 84, true); return; }

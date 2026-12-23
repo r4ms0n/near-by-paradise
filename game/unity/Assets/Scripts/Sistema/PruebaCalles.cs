@@ -138,6 +138,56 @@ namespace Nbp
             yield return Captura("calidad_" + n);
         }
 
+        /// Lo que reportó el usuario el 23 de diciembre: el espejo, la taza, el gas, la esquina, las mochilas, los faroles y los horarios.
+        IEnumerator ProbarRevision()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(15f);
+            var fps = new List<float>();
+            yield return IrA("banos_ninas");
+            ManosSucias.Ensuciar(EstadoPapel.Popo, 0.4f);
+            var lav = Buscar<Lavabo>("lavabo_ninas_0");
+            yield return Usar(lav);
+            yield return new WaitForSeconds(0.6f);
+            var luna = EspejoCerca().GetComponent<Renderer>().bounds.center;
+            Maestra.Orientar(Maestra.Yaw, 4f);
+            lav.Usar2(Manos);
+            ManoMaestra.I.Hacer(Gesto.Frotar, lav.transform.position + Vector3.up * 0.15f);
+            yield return new WaitForSeconds(0.35f);
+            yield return Captura("rev_espejo");
+            var roto = FindObjectsByType<Inodoro>().First(w => w.name == "inodoro_ninas_2_roto").transform.position;
+            yield return VerDeCerca("rev_taza", roto.x, -roto.z + 0.95f, roto.x, 0.4f, -roto.z, fps);
+            yield return VerDeCerca("rev_gas", 25.4f, 18.7f, 26.0f, 0.95f, 17.3f, fps);
+            yield return VerDeCerca("rev_esquina", 28.6f, 18.8f, 27.1f, 1.0f, 17.1f, fps);
+            CicloDiaNoche.I.PonerHora(9.1f);
+            yield return VerDeCerca("rev_mochilas", -23.6f, 11.6f, -21.1f, 1.0f, 12.2f, fps);
+            CicloDiaNoche.I.PonerHora(15f);
+            yield return VerDeCerca("rev_sin_mochilas", -23.6f, 11.6f, -21.1f, 1.0f, 12.2f, fps);
+            CicloDiaNoche.I.PonerHora(16.95f);
+            yield return VerDeCerca("rev_reja_abierta", 0f, 22f, 0f, 1.4f, 28f, fps);
+            CicloDiaNoche.I.PonerHora(17.05f);
+            yield return VerDeCerca("rev_reja_cerrada", 0f, 22f, 0f, 1.4f, 28f, fps);
+            Maestra.Teleportar(new Vector3(0.6f, 0.05f, -29.6f), new Vector3(0.7f, 1.2f, -28f));
+            yield return new WaitForSeconds(1.5f);
+            Log($"afuera a las 17:05: «{Manos.TextoAccion}»");
+            CicloDiaNoche.I.PonerHora(19.45f);
+            yield return VerDeCerca("rev_farol_afuera", -10f, 3.4f, -4f, 1.6f, 4.4f, fps);
+            CuartoDeMaquinas.CierraEnPruebas = true;
+            CicloDiaNoche.I.PonerHora(19.6f);
+            yield return new WaitForSeconds(1f);
+            var salon = Buscar<Puerta>("puerta_salon_2");
+            yield return Usar(salon, desdeAfuera: true);
+            Log($"salón 2B a las 19:36 por fuera: abierta {salon.Abierta} (debe ser False) · luz en salones {Energia.Hay("salones")} · timbre {Energia.Hay(Energia.Timbre)}");
+            yield return VerDeCerca("rev_farol_adentro", -5.4f, 8.6f, -5.6f, 1.6f, 4f, fps);
+            CicloDiaNoche.I.PonerHora(20.3f);
+            yield return VerDeCerca("rev_tienda_cerrada", -0.5f, 35.5f, -0.5f, 1.7f, 40.6f, fps);
+            int dia = CicloDiaNoche.I.Reloj.Dia;
+            VidaMaestra.I.Dormir();
+            yield return new WaitForSeconds(1f);
+            Log($"durmió: del día {dia} al {CicloDiaNoche.I.Reloj.Dia} · {CicloDiaNoche.I.Reloj.Texto} · reja abierta {Buscar<Reja>("puerta_reja_L").Abierta}");
+            Log($"revisión: {fps.Average():F1} fps de promedio · mínimo {fps.Min():F1}");
+        }
+
         IEnumerator ProbarCalidad()
         {
             GestorTravesuras.I.sensibilidad = 0f;

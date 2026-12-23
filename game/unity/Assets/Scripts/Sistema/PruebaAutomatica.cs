@@ -102,6 +102,7 @@ namespace Nbp
                 case "calles": yield return ProbarCalles(); break;
                 case "descubrir": yield return ProbarDescubrir(); break;
                 case "pantalla": case "pantalla0": yield return ProbarPantalla(); break;
+                case "revision": yield return ProbarRevision(); break;
                 case "calidad": yield return ProbarCalidad(); break;
                 case "borde": yield return ProbarBorde(); break;
                 case "banoslimpieza": yield return ProbarLimpiezaDeBanos(); break;
@@ -1169,16 +1170,18 @@ namespace Nbp
             while (Disimulo.I.Activo) yield return null;
             Log($"tamaño con 35 de café: {chico:F2} · con 100: {Necesidad.Todas[^1].transform.localScale.x:F2} · {Barras}");
 
-            // la del casillero: gratis y una por día
-            var torta = FindAnyObjectByType<TortaOlvidada>();
-            yield return Usar(torta);
+            // las toallitas del casillero 4: una vez al día, y limpian las manos sin lavabo
+            var bote = FindAnyObjectByType<Toallitas>();
+            yield return Usar(bote);
             yield return new WaitForSeconds(0.5f);
-            Log($"del casillero: {Manos.Cargando?.nombre} · queda otra {torta.Disponible}");
-            Log("captura torta_olvidada");
-            yield return new WaitForSeconds(3f);
+            ManosSucias.Ensuciar(EstadoPapel.Popo, 0.4f);
+            Maestra.Teleportar(new Vector3(23f, 0.05f, -11f), new Vector3(23f, 2.6f, -14f));
+            yield return new WaitForSeconds(0.6f);
+            Log($"toallitas: trae {VidaMaestra.I.Mandado.toallitas} · «{Manos.TextoAccion2}»");
+            yield return Captura("toallitas");
             Manos.Accion2();
-            yield return new WaitForSeconds(3.2f);
-            Log($"se la comió · {Barras}");
+            yield return new WaitForSeconds(2.5f);
+            Log($"manos sucias {ManosSucias.Hay} (debe ser False) · quedan {VidaMaestra.I.Mandado.toallitas}");
         }
 
         IEnumerator ProbarDiarrea()

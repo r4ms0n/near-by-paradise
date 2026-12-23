@@ -17,7 +17,7 @@ namespace Nbp
         RectTransform raiz, baseJoystick, puntaJoystick, joystickGuia;
         Pastilla accion, extra, extra2, lanzar;
         Ficha correr, travesura;
-        Image aire, puntaImagen;
+        Image puntaImagen;
         readonly System.Collections.Generic.List<Ficha> menuCuerpo = new();
         float menuHasta;
         Text textoAviso, textoExpediente, textoRango, textoHora, textoPeriodo, textoLugar, textoCamara, textoPausa;
@@ -64,7 +64,7 @@ namespace Nbp
             bool sin = Tapada || disimula;
             accion.Poner(sin ? null : manos.TextoAccion);
             var segunda = sin ? null : manos.TextoAccion2;
-            extra.Poner(segunda, segunda == Manos.Amarillo ? Amarillo : Graficos.Cielo);
+            extra.Poner(segunda, segunda == Manos.Amarillo ? Amarillo : Graficos.Anil);
             extra2.Poner(sin ? null : manos.TextoAccion3);
             lanzar.Poner(!sin && manos.Cargando != null && !manos.Embarrando ? "Lanzar" : null);
             float y = 246f;
@@ -81,10 +81,9 @@ namespace Nbp
             if (puedeCorrer)
             {
                 var al = controlador.Aliento;
-                aire.fillAmount = al.Queda;
-                aire.color = al.Agotada ? Graficos.Fresa : controlador.Corriendo ? Graficos.Sol : new Color(1, 1, 1, al.Queda < 0.999f ? 0.8f : 0f);
-                correr.Cuerpo.color = controlador.QuiereCorrer || controlador.Corriendo ? Graficos.Sol : Graficos.Noche;
-                correr.Icono.color = controlador.QuiereCorrer || controlador.Corriendo ? Graficos.Tinta : new Color(1, 1, 1, al.Agotada ? 0.45f : 1f);
+                correr.Lleno.fillAmount = al.Queda;
+                correr.Lleno.color = al.Agotada ? Graficos.Fresa : controlador.Corriendo ? Graficos.Sol : Graficos.Bandera;
+                correr.Icono.color = al.Agotada ? new Color(1, 1, 1, 0.45f) : controlador.Corriendo ? Graficos.Tinta : Color.white;
             }
 
             // las travesuras no se ven hasta que las descubre; el menú se cierra solo
@@ -153,7 +152,7 @@ namespace Nbp
             float ancho = Mathf.Min(textoAviso.preferredWidth + 4f, 900f);
             float alto = textoAviso.preferredWidth > 900f ? 104f : 72f;
             panelAviso.sizeDelta = new Vector2(ancho + 76f, alto);
-            Graficos.Encapsular(panelAviso.GetComponent<Image>(), alto);
+            Tallar(panelAviso, alto);
             avisoHasta = Time.time + segundos;
             Debug.Log($"[NBP] aviso: {texto}");
         }
@@ -227,7 +226,7 @@ namespace Nbp
             for (int g = 1; g <= Agenda.Grupos; g++)
             {
                 string id = Cuenta.Ids[g - 1];
-                filas.Add(new PanelLista.Renglon { titulo = Cuenta.Nombre(id), detalle = $"Salón {g}{(g == 1 ? " · su grupo tiene natación a las 9:30" : g == 4 ? " · desayuna a las 11" : "")}", boton = "Entrar",
+                filas.Add(new PanelLista.Renglon { titulo = Cuenta.Nombre(id), detalle = $"Salón {Agenda.Salon(g)}{(g == 1 ? " · su grupo tiene natación a las 9:30" : g == 4 ? " · desayuna a las 11" : "")}", boton = "Entrar",
                     alTocar = () => { Cuenta.Entrar(id); lista.Cerrar(); controlador.Bloqueado = false; VidaMaestra.I.Entrar(); } });
             }
             lista.Mostrar("¿Quién eres?", filas, conCerrar: false);
@@ -316,24 +315,19 @@ namespace Nbp
             puntaJoystick = puntaImagen.rectTransform;
             puntaJoystick.sizeDelta = new Vector2(104, 104);
 
-            accion = Pastilla.Crear("Accion", raiz, 118f, Graficos.Sol, Graficos.Tinta, () => manos.Accion());
-            extra = Pastilla.Crear("Extra", raiz, 92f, Graficos.Cielo, Color.white, () => manos.Accion2());
-            extra2 = Pastilla.Crear("Extra2", raiz, 92f, Cafe, Color.white, () => manos.Accion3());
-            lanzar = Pastilla.Crear("Lanzar", raiz, 92f, Graficos.Fresa, Color.white, () => manos.Lanzar());
+            accion = Pastilla.Crear("Accion", raiz, 118f, Graficos.Carmin, Graficos.Hex("#E9A21C"), () => manos.Accion());
+            extra = Pastilla.Crear("Extra", raiz, 94f, Graficos.Anil, Graficos.Rosa, () => manos.Accion2());
+            extra2 = Pastilla.Crear("Extra2", raiz, 94f, Graficos.Piloncillo, Graficos.Anil, () => manos.Accion3());
+            lanzar = Pastilla.Crear("Lanzar", raiz, 94f, Graficos.Bandera, Graficos.Carmin, () => manos.Lanzar());
             foreach (var b in new[] { accion, extra, extra2, lanzar }) b.gameObject.SetActive(false);
 
-            correr = Ficha.Crear("Correr", raiz, new Vector2(1, 0), new Vector2(-116, 122), 112f, Graficos.Noche, "correr", null, () => controlador.QuiereCorrer = !controlador.QuiereCorrer);
-            aire = Imagen("Aire", correr.transform, Graficos.Aro(), Color.white);
-            Graficos.Llenar(aire.rectTransform, -15f);
-            aire.type = Image.Type.Filled;
-            aire.fillMethod = Image.FillMethod.Radial360;
-            aire.fillOrigin = (int)Image.Origin360.Top;
+            correr = Ficha.Crear("Correr", raiz, new Vector2(1, 0), new Vector2(-116, 122), 132f, Graficos.Hex("#3A2A22"), "correr", null, () => controlador.QuiereCorrer = !controlador.QuiereCorrer).QueSeVacia(Graficos.Bandera);
 
             // travesuras: una ficha que abre las suyas hacia la izquierda, cuando ya las conoce
-            travesura = Ficha.Crear("Travesura", raiz, new Vector2(1, 1), new Vector2(-88, -204), 98f, Graficos.Lila, "travesura", "Travesura", () => menuHasta = Time.time < menuHasta ? 0f : Time.time + 6f);
+            travesura = Ficha.Crear("Travesura", raiz, new Vector2(1, 1), new Vector2(-88, -204), 108f, Graficos.Rosa, "travesura", "Travesura", () => menuHasta = Time.time < menuHasta ? 0f : Time.time + 6f);
             void Opcion(string texto, string icono, Color color, float x, System.Action hacer)
             {
-                var b = Ficha.Crear("Cuerpo_" + texto, raiz, new Vector2(1, 1), new Vector2(x, -204), 98f, color, icono, texto, () => { menuHasta = 0f; hacer(); });
+                var b = Ficha.Crear("Cuerpo_" + texto, raiz, new Vector2(1, 1), new Vector2(x, -204), 108f, color, icono, texto, () => { menuHasta = 0f; hacer(); });
                 b.gameObject.SetActive(false);
                 menuCuerpo.Add(b);
             }
@@ -356,7 +350,7 @@ namespace Nbp
             veloLugar.blocksRaycasts = false;
 
             // lo que pasa al tocar algo («aquí no se puede») se dice en el momento; lo que queda pendiente va a la campanita
-            panelAviso = Capsula("Aviso", raiz, new Vector2(0.5f, 1), new Vector2(0, -76), new Vector2(600, 72), Graficos.Noche);
+            panelAviso = Capsula("Aviso", raiz, new Vector2(0.5f, 1), new Vector2(0, -76), new Vector2(600, 72), Graficos.Piloncillo);
             textoAviso = Texto(panelAviso, 29, Color.white);
             Graficos.Llenar(textoAviso.rectTransform, 0);
             textoAviso.rectTransform.offsetMin = new Vector2(36, 0);
@@ -365,18 +359,19 @@ namespace Nbp
             veloAviso.alpha = 0f;
             veloAviso.blocksRaycasts = false;
 
-            var pr = Capsula("Reloj", raiz, new Vector2(0, 1), new Vector2(36 + 185, -70), new Vector2(370, 78), Graficos.Noche);
+            var pr = Capsula("Reloj", raiz, new Vector2(0, 1), new Vector2(36 + 185, -70), new Vector2(384, 84), Graficos.Anil);
             iconoHora = Imagen("Icono", pr, null, Color.white);
             Centrar(iconoHora.rectTransform, new Vector2(0, 0.5f), new Vector2(44, 0), new Vector2(46, 46));
-            textoHora = Texto(pr, 38, Color.white, titulo: true);
+            textoHora = Texto(pr, 38, Graficos.Hueso, titulo: true);
+            Relieve(textoHora, 2.6f);
             textoHora.alignment = TextAnchor.MiddleLeft;
             textoHora.horizontalOverflow = HorizontalWrapMode.Overflow;
             Centrar(textoHora.rectTransform, new Vector2(0, 0.5f), new Vector2(158, 0), new Vector2(170, 60));
-            textoPeriodo = Texto(pr, 23, new Color(1, 1, 1, 0.72f));
+            textoPeriodo = Texto(pr, 23, Graficos.Hueso);
             textoPeriodo.alignment = TextAnchor.MiddleRight;
             Centrar(textoPeriodo.rectTransform, new Vector2(1, 0.5f), new Vector2(-88, 0), new Vector2(130, 60));
 
-            panelCamara = Capsula("Camara", raiz, new Vector2(0, 1), new Vector2(36 + 230, -290), new Vector2(460, 54), new Color(0.55f, 0.08f, 0.10f, 0.82f));
+            panelCamara = Capsula("Camara", raiz, new Vector2(0, 1), new Vector2(36 + 230, -290), new Vector2(480, 62), Graficos.Carmin);
             var ojo = Imagen("Icono", panelCamara, Graficos.Icono("camara"), Color.white);
             Centrar(ojo.rectTransform, new Vector2(0, 0.5f), new Vector2(34, 0), new Vector2(34, 34));
             textoCamara = Texto(panelCamara, 23, Color.white);
@@ -384,14 +379,15 @@ namespace Nbp
             Centrar(textoCamara.rectTransform, new Vector2(0, 0.5f), new Vector2(250, 0), new Vector2(380, 50));
             panelCamara.gameObject.SetActive(false);
 
-            var pd = Capsula("Expediente", raiz, new Vector2(1, 1), new Vector2(-36 - 150, -70), new Vector2(300, 78), Graficos.Noche);
+            var pd = Capsula("Expediente", raiz, new Vector2(1, 1), new Vector2(-36 - 150, -70), new Vector2(312, 84), Graficos.Bandera);
             pd.GetComponent<Image>().raycastTarget = true;
             var mon = Imagen("Icono", pd, Graficos.Icono("moneda"), Graficos.Sol);
             Centrar(mon.rectTransform, new Vector2(0, 0.5f), new Vector2(44, 0), new Vector2(48, 48));
-            textoExpediente = Texto(pd, 38, Color.white, titulo: true);
+            textoExpediente = Texto(pd, 38, Graficos.Hueso, titulo: true);
+            Relieve(textoExpediente, 2.6f);
             textoExpediente.alignment = TextAnchor.MiddleLeft;
             Centrar(textoExpediente.rectTransform, new Vector2(0, 0.5f), new Vector2(134, 0), new Vector2(120, 60));
-            textoRango = Texto(pd, 23, new Color(1, 1, 1, 0.72f));
+            textoRango = Texto(pd, 23, Graficos.Hueso);
             textoRango.alignment = TextAnchor.MiddleRight;
             Centrar(textoRango.rectTransform, new Vector2(1, 0.5f), new Vector2(-72, 0), new Vector2(96, 60));
             botonExpediente = pd.gameObject.AddComponent<Button>();
@@ -450,9 +446,9 @@ namespace Nbp
         /// titulo = con la letra de cartel; si no, con la de leer.
         internal static Text Texto(Transform padre, int tam, Color color, bool titulo = false)
         {
-            var t = Nuevo("Texto", padre).gameObject.AddComponent<Text>();
+            var t = Nuevo("Texto", padre).gameObject.AddComponent<Letra>();
             t.font = titulo ? Graficos.Titulo : Graficos.Fuente;
-            t.fontSize = tam;
+            t.fontSize = titulo ? tam : tam + 3;                // es más angosta que una letra común: lo chico va un poco más grande
             t.color = color;
             t.alignment = TextAnchor.MiddleCenter;
             t.raycastTarget = false;
@@ -470,16 +466,31 @@ namespace Nbp
             c.effectDistance = new Vector2(grueso, -grueso);
         }
 
-        /// Caja de vidrio con las puntas redondas y su filo de luz.
-        static RectTransform Capsula(string nombre, Transform padre, Vector2 ancla, Vector2 pos, Vector2 tam, Color fondo)
+        /// Letra pintada con su sombra sólida, como en los rótulos.
+        internal static void Relieve(Text t, float cuanto)
         {
-            var img = Imagen(nombre, padre, Graficos.Capsula(), fondo);
-            Graficos.Encapsular(img, tam.y);
+            var s = t.gameObject.AddComponent<Shadow>();
+            s.effectColor = new Color(0.10f, 0.03f, 0.04f, 0.92f);
+            s.effectDistance = new Vector2(cuanto, -cuanto);
+        }
+
+        /// Letrero pintado: placa de color con las esquinas mordidas, su sombra y su filete crema.
+        internal static RectTransform Capsula(string nombre, Transform padre, Vector2 ancla, Vector2 pos, Vector2 tam, Color fondo)
+        {
+            var img = Imagen(nombre, padre, Graficos.Placa(), fondo);
             Centrar(img.rectTransform, ancla, pos, tam);
-            var b = Imagen("Brillo", img.transform, Graficos.BrilloCapsula(), new Color(1, 1, 1, 0.45f));
-            Graficos.Llenar(b.rectTransform);
-            Graficos.Encapsular(b, tam.y);
+            var s = img.gameObject.AddComponent<Shadow>();
+            s.effectColor = new Color(0.05f, 0.03f, 0.04f, 0.55f);
+            s.effectDistance = new Vector2(3f, -5f);
+            Graficos.Llenar(Imagen("Filete", img.transform, Graficos.Filete(), Graficos.Hueso).rectTransform);
+            Tallar(img.rectTransform, tam.y);
             return img.rectTransform;
+        }
+
+        /// Ajusta las esquinas de la placa a su alto.
+        internal static void Tallar(RectTransform placa, float alto)
+        {
+            foreach (var i in new[] { placa.GetComponent<Image>(), placa.Find("Filete").GetComponent<Image>() }) { i.type = Image.Type.Sliced; i.pixelsPerUnitMultiplier = 128f / alto; }
         }
 
         /// Botón de las ventanas: cápsula de color.

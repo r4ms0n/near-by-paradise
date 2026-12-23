@@ -37,13 +37,14 @@ namespace Nbp
                 return i;
             }
             Capa("Sombra", Graficos.Sombra(), new Color(0, 0, 0, 0.38f), -13f);
-            Capa("Fondo", Graficos.Circulo(), Graficos.Noche, 0f);
-            Capa("Riel", Graficos.Aro(), new Color(1, 1, 1, 0.16f), 4f);
-            var lleno = Capa("Lleno", Graficos.Aro(), color, 4f);
+            Capa("Fondo", Graficos.Corcholata(), Graficos.Hex("#4B2A1B"), -5f);
+            Capa("Dobleces", Graficos.Dobleces(), new Color(1f, 0.94f, 0.81f, 0.8f), -5f);
+            Capa("Riel", Graficos.Aro(), new Color(0, 0, 0, 0.42f), 9f);
+            var lleno = Capa("Lleno", Graficos.Aro(), color, 9f);
             lleno.type = Image.Type.Filled;
             lleno.fillMethod = Image.FillMethod.Radial360;
             lleno.fillOrigin = (int)Image.Origin360.Top;
-            var ic = Capa("Icono", Graficos.Icono(icono), color, 23f);
+            var ic = Capa("Icono", Graficos.Icono(icono), color, 26f);
             var t = Hud.Texto(go.transform, 22, Color.white, titulo: true);
             t.text = nombre;
             t.horizontalOverflow = HorizontalWrapMode.Overflow;

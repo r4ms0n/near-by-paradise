@@ -108,8 +108,8 @@ namespace Nbp
         public bool contesto;
         public int diasTrabajados, racha, diasMes, quejasMes, quejasTotal;
         public int lavadas, impunes;
-        /// Último día que tomó la torta del casillero: solo hay una por día.
-        public int diaOlvidada;
+        /// Último día que tomó toallitas del casillero 4.
+        public int diaToallitas;
         public List<string> medallas = new();
 
         public Rango Rango => Rangos.De(puntos);

@@ -8,6 +8,8 @@ namespace Nbp
         public int rollos;
         /// Lavadas que le quedan al jabón.
         public int jabon;
+        /// Toallitas húmedas del casillero 4.
+        public int toallitas;
     }
 
     /// <summary>Un artículo de la tienda que no se come: se va directo a la bolsa.</summary>

@@ -102,6 +102,20 @@ namespace Nbp.Tests
         }
 
         [Test]
+        public void LaRejaCierraALasCincoYTodoALasSieteYMedia()
+        {
+            Assert.IsFalse(Cierre.RejaCerrada(16.9f));
+            Assert.IsTrue(Cierre.RejaCerrada(17f));
+            Assert.IsFalse(Cierre.ConLlave(17f));
+            Assert.IsTrue(Cierre.ConLlave(19.5f));
+            Assert.IsTrue(Cierre.ConLlave(3f));
+            Assert.IsFalse(Cierre.ConLlave(7.6f));
+            Assert.IsTrue(Cierre.Principal("puerta_salon_2"));
+            Assert.IsFalse(Cierre.Principal("puerta_cubiculo_ninas_0"));
+            Assert.AreEqual("1A 2B 3C 3D", $"{Agenda.Salon(1)} {Agenda.Salon(2)} {Agenda.Salon(3)} {Agenda.Salon(4)}");
+        }
+
+        [Test]
         public void CobrarNoEsUnaAlerta()
         {
             Assert.AreEqual("moneda", Notificaciones.IconoDe("Día trabajado: +$80 y sin quejas."));

@@ -42,7 +42,7 @@ namespace Nbp
         public void Tono(Color c) => Piel.material.SetColor("_BaseColor", c);
         public void Agregar(Renderer r) { r.enabled = dibujos[0].enabled; System.Array.Resize(ref dibujos, dibujos.Length + 1); dibujos[^1] = r; }
         Renderer manga;
-        Material piel;
+        Material piel, tela;
 
         Gesto gesto;
         float inicio, dura;
@@ -53,6 +53,8 @@ namespace Nbp
         int teclas;
 
         public Gesto Actual => gesto;
+        /// La mano está a cuadro (haciendo algo o cargando algo).
+        public bool SeVe => dibujos != null && dibujos.Length > 0 && dibujos[0].enabled;
         /// Dónde va la palma, para que lo que trae la siga.
         public Vector3 Palma => pivote.position;
         /// Cuántos gestos ha hecho de cada tipo (pruebas).
@@ -123,9 +125,13 @@ namespace Nbp
         public void ConManga(bool si)
         {
             if (manga == null) return;
-            if (piel == null) { piel = new Material(materialManga); piel.SetColor("_BaseColor", new Color(0.80f, 0.60f, 0.49f)); piel.SetFloat("_Smoothness", 0.35f); }
-            manga.sharedMaterial = si ? materialManga : piel;
-            manga.transform.localScale = si ? new Vector3(0.105f, 0.26f, 0.095f) : new Vector3(0.078f, 0.26f, 0.070f);
+            si &= Cuenta.MangaLarga;                          // si su vestido es de manga corta, aquí se ve el brazo, igual que en el espejo
+            if (piel == null) { piel = new Material(materialManga); piel.SetFloat("_Smoothness", 0.35f); }
+            piel.SetColor("_BaseColor", new Color(0.80f, 0.60f, 0.49f) * Cuenta.Piel);
+            if (tela == null) { tela = new Material(materialManga); }
+            tela.SetColor("_BaseColor", Cuenta.Manga);
+            manga.sharedMaterial = si ? tela : piel;
+            manga.transform.localScale = si ? new Vector3(0.105f, 0.26f, 0.095f) : new Vector3(0.069f, 0.26f, 0.061f);
         }
 
         public void Hacer(Gesto g, Vector3 donde)

@@ -62,8 +62,8 @@ namespace Nbp
                 b.text = r.detalle;
                 b.verticalOverflow = VerticalWrapMode.Truncate;
                 b.resizeTextForBestFit = true;                    // si no cabe, letra más chica en vez de cortarlo
-                b.resizeTextMinSize = 17;
-                b.resizeTextMaxSize = 25;
+                b.resizeTextMinSize = 20;
+                b.resizeTextMaxSize = 29;
                 foreach (var (texto, y) in new[] { (a, 21f), (b, -22f) })
                 {
                     texto.alignment = TextAnchor.MiddleLeft;

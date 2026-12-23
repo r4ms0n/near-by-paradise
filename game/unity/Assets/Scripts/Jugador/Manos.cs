@@ -154,6 +154,7 @@ namespace Nbp
             PrendaEnMano != null ? PrendaEnMano.Opcion2 ?? (haySuperficie ? "Embarrar" : null) :
             PuedeLimpiarse ? "Limpiarte" :
             Cargando != null ? (haySuperficie && PapelEnMano != null ? "Embarrar" : PuedeEnsuciar ? Amarillo : null) :
+            Objetivo == null && ObjetivoAgarrable == null && Toallitas.Sirven ? Toallitas.Texto :
             Objetivo != null ? Objetivo.Accion2 ?? (manchaMira != null && Objetivo != manchaMira ? manchaMira.Accion : null) : null;
 
         /// Tercera: ensuciarlo de café.
@@ -205,6 +206,7 @@ namespace Nbp
                 Embarrar();
                 return;
             }
+            if (Objetivo == null) { Toallitas.Limpiarse(); return; }
             if (Objetivo.Accion2 == null)
             {
                 ManoMaestra.I?.Hacer(manchaMira.Gesto, manchaMira.Punto);

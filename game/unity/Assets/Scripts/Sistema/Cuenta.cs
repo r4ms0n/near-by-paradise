@@ -34,6 +34,10 @@ namespace Nbp
         /// La próxima vez que se abra el juego vuelve a preguntar.
         public static void Salir() { PlayerPrefs.DeleteKey(Clave); PlayerPrefs.Save(); }
 
+        /// Miranda trae traje sastre; las demás, vestido de manga corta (personas.py).
+        public static bool MangaLarga => Quien == "miranda";
+        public static Color Manga => new(0.16f, 0.17f, 0.21f);
+
         /// Tono de la mano en primera persona, sobre la piel del modelo.
         public static Color Piel => Quien switch
         {

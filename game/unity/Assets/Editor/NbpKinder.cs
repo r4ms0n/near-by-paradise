@@ -47,10 +47,10 @@ namespace Nbp.EditorTools
             ["banos_ninos"] = ("Baño de niños", "banos"),
             ["banos_ninas"] = ("Baño de niñas", "banos"),
             ["banos_maestras"] = ("Baño de maestras", "banos"),
-            ["salon_1"] = ("Salón 1", "salones"),
-            ["salon_2"] = ("Salón 2", "salones"),
-            ["salon_3"] = ("Salón 3", "salones"),
-            ["salon_4"] = ("Salón 4", "salones"),
+            ["salon_1"] = ("Salón 1A", "salones"),
+            ["salon_2"] = ("Salón 2B", "salones"),
+            ["salon_3"] = ("Salón 3C", "salones"),
+            ["salon_4"] = ("Salón 3D", "salones"),
             ["tienda"] = ("Abarrotes Doña Teófila", "tienda"),
             ["calle_1"] = ("Calle de la escuela", ""),
             ["calle_2"] = ("Calle de la capilla", ""),
@@ -152,7 +152,11 @@ namespace Nbp.EditorTools
             ciclo.sol = luz;
             ciclo.camara = cam;
             ciclo.faroles = modelo.GetComponentsInChildren<Renderer>().Where(r => r.name.StartsWith("static_farol_luz")).ToArray();
-            ciclo.farolApagado = NbpRebanada.Lit("Farol apagado", "#E9E3CF", 1f, 0.3f);
+            ciclo.farolApagado = ColorPlano("Farol sin luz", "#E9E3CF");
+            string rutaBrillo = $"{Mats}/Resplandor.mat";
+            var brillo = AssetDatabase.LoadAssetAtPath<Material>(rutaBrillo);
+            if (brillo == null) { brillo = new Material(Shader.Find("Nbp/Resplandor")); AssetDatabase.CreateAsset(brillo, rutaBrillo); }
+            foreach (var t in Todos("luz_farol_")) t.gameObject.AddComponent<LuzFarol>().material = brillo;
             ciclo.farolEncendido = ColorPlano("Farol encendido", "#FFE9A8");
 
             // cielo de foto (HDRI) para el fondo y los reflejos, y ajuste de color de cámara
@@ -290,6 +294,7 @@ namespace Nbp.EditorTools
         static string CrearSalones()
         {
             Nueva("kinder_salones");
+            foreach (var t in Todos("mochilas_salon_")) { Object.DestroyImmediate(t.GetComponent<Collider>()); t.gameObject.AddComponent<Mochilas>().grupo = t.name[^1] - '0'; }
             foreach (var t in Todos("tv_salon_")) Tele(t);
             foreach (var t in Todos("aviso_salon_")) Marcar<AvisarGrupo>(t, new Vector3(0.05f, 0, 0), new Vector3(0.10f, 1.10f, 2.80f)).grupo = int.Parse(t.name.Substring("aviso_salon_".Length));
             Dvds();
@@ -441,8 +446,7 @@ namespace Nbp.EditorTools
             caja.muestras = muestras;
             caja.texto = "Comprar en la caja";
             CrearJuana(muestras);
-            var olvidada = T("comida_" + Menu.Olvidada);
-            Marcar<TortaOlvidada>(olvidada, new Vector3(0, 0.07f, 0), new Vector3(0.26f, 0.20f, 0.28f));
+            Marcar<Toallitas>(T("toallitas"), new Vector3(0, 0.09f, 0), new Vector3(0.24f, 0.24f, 0.24f));
             // casilleros: el 1 es el de la maestra, el 4 se quedó abierto y el 5 tiene candado
             for (int k = 1; k <= 5; k++)
             {
@@ -1128,9 +1132,10 @@ namespace Nbp.EditorTools
         public static void PuertaHacia(Transform t, string nombre, bool conClave = false, float grados = 100f)
         {
             float giro = Giro(t, grados);
-            var p = conClave ? t.gameObject.AddComponent<PuertaConClave>() : t.name == "puerta_maquinas" ? t.gameObject.AddComponent<PuertaCaseta>() : t.name == "puerta_tienda" ? t.gameObject.AddComponent<PuertaTienda>() : t.gameObject.AddComponent<Puerta>();
+            var p = conClave ? t.gameObject.AddComponent<PuertaConClave>() : t.name == "puerta_maquinas" ? t.gameObject.AddComponent<PuertaCaseta>() : t.name == "puerta_tienda" ? t.gameObject.AddComponent<PuertaTienda>() : t.name.StartsWith("puerta_reja_") ? t.gameObject.AddComponent<Reja>() : t.gameObject.AddComponent<Puerta>();
             p.anguloAbierta = giro;
             p.nombre = nombre;
+            if (p is Reja) { p.nombre = "la reja"; p.empiezaAbierta = true; p.anguloAbierta = Mathf.Sign(giro) * 95f; var bb = t.GetComponent<MeshFilter>().sharedMesh.bounds; foreach (var c in t.GetComponents<Collider>()) Object.DestroyImmediate(c); var caja = t.gameObject.AddComponent<BoxCollider>(); caja.center = bb.center; caja.size = Vector3.Max(bb.size, Vector3.one * 0.05f); }
         }
 
         /// Con qué signo gira para abrir hacia su punto «_dentro».

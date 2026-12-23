@@ -24,7 +24,14 @@ namespace Nbp
         public static bool Arriba(string circuito) => !cortados.Contains(circuito);
 
         /// Corriente en el edificio donde cae ese punto; al aire libre siempre hay.
-        public static bool HayEn(Vector3 p) => GestorZonas.I == null || Hay(GestorZonas.I.ZonaEn(p));
+        public static bool HayEn(Vector3 p)
+        {
+            if (GestorZonas.I == null) return true;
+            string z = GestorZonas.I.ZonaEn(p);
+            if (z == "tienda") return Teofila.AbiertoAhora;                         // la luz de la tienda es de doña Teófila
+            if (z is "maquinas" or "sentencias" && Cierre.LlaveAhora) return false;      // la vigilanta también apaga ahí
+            return Hay(z);
+        }
 
         public static void Poner(string circuito, bool si) { if (si) cortados.Remove(circuito); else cortados.Add(circuito); }
 
@@ -44,6 +51,6 @@ namespace Nbp
         }
 
         /// Al cerrar el kinder se apagan los edificios; los faroles y las cámaras se quedan.
-        public static void CerrarEdificios() { foreach (var e in Edificios) cortados.Add(e); }
+        public static void CerrarEdificios() { foreach (var e in Edificios) cortados.Add(e); foreach (var c in new[] { Timbre, Bomba, Filtro, Caldera }) cortados.Add(c); }
     }
 }

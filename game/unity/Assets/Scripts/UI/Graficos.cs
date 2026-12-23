@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace Nbp
 {
     /// <summary>
-    /// Recursos de la interfaz: colores, letras (Ranchers para lo que se lee de golpe e Inter para lo que se lee con calma), iconos
+    /// Recursos de la interfaz: colores, la letra de cartel (Ranchers), iconos
     /// (game/unity/interfaz.py) y formas hechas por código: cápsula, escuadra de orillas suaves, aro, brillo y sombra.
     /// </summary>
     public static class Graficos
@@ -18,18 +18,21 @@ namespace Nbp
         public static readonly Color Cielo = Hex("#3DA5F5");
         public static readonly Color Lila = Hex("#A06BC0");
         public static readonly Color Verde = Hex("#5BC17F");
+        // colores de rótulo: carmín, añil, café, verde bandera y crema
+        public static readonly Color Carmin = Hex("#C4242F"), Anil = Hex("#1F4C9E"), Piloncillo = Hex("#7C4522"), Bandera = Hex("#1B7A4B"), Rosa = Hex("#D62F7F"), Hueso = Hex("#FFF0CF");
         /// El fondo de todo lo que flota: vidrio oscuro.
         public static readonly Color Noche = new(0.075f, 0.082f, 0.135f, 0.80f);
 
-        static Font fuente, titulo;
-        static Sprite circulo, redondeado, capsula, escuadra, aro, brilloCapsula, brilloEscuadra, sombra;
+        static Font titulo;
+        static Sprite circulo, redondeado, capsula, escuadra, aro, corcholata, dobleces, placa, filete, brilloCapsula, brilloEscuadra, sombra;
         static readonly Dictionary<string, Sprite> iconos = new();
 
-        public static Font Fuente => fuente ? fuente : fuente = Resources.Load<Font>("Interfaz/Inter-SemiBold");
+        /// Nada con letra estándar: lo chico también va con letra de cartel.
+        public static Font Fuente => Titulo;
         public static Font Titulo => titulo ? titulo : titulo = Resources.Load<Font>("Interfaz/Ranchers-Regular");
 
         /// Ranchers trae los espacios muy angostos: con dos se separan bien las palabras.
-        public static string Suelto(string s) => s.Replace(" ", "  ");
+        public static string Suelto(string s) => s;                 // ya lo hace Letra al escribir
 
         public static Color Hex(string h) => ColorUtility.TryParseHtmlString(h, out var c) ? c : Color.magenta;
 
@@ -72,6 +75,24 @@ namespace Nbp
         public static Sprite Escuadra() => escuadra ? escuadra : escuadra = Forma(N, (x, y) => Dentro(Escuadrado(x, y)));
         public static Sprite BrilloEscuadra() => brilloEscuadra ? brilloEscuadra : brilloEscuadra = Forma(N, (x, y) => Luz(Escuadrado(x, y), y));
         public static Sprite Sombra() => sombra ? sombra : sombra = Forma(N, (x, y) => { float d = Mathf.Clamp01((new Vector2(x, y).magnitude - 0.55f) / 0.45f); return (1f - d) * (1f - d); }, N / 2 - 1);
+        /// Corcholata: veintiún dientes en la orilla, como las de refresco.
+        static float Diente(float x, float y) => new Vector2(x, y).magnitude - (0.945f + 0.045f * Mathf.Cos(Mathf.Atan2(y, x) * 21f));
+        public static Sprite Corcholata() => corcholata ? corcholata : corcholata = Forma(256, (x, y) => Dentro(Diente(x, y), 0.012f));
+        /// El doblez de los dientes: rayitas de luz y sombra que solo se ven en la orilla, y el filo del centro.
+        public static Sprite Dobleces() => dobleces ? dobleces : dobleces = Forma(256, (x, y) =>
+        {
+            float r = new Vector2(x, y).magnitude, a = Mathf.Atan2(y, x);
+            float orilla = Dentro(Diente(x, y), 0.012f) * Mathf.SmoothStep(0f, 1f, (r - 0.80f) / 0.06f);
+            float filo = Mathf.Clamp01(1f - Mathf.Abs(r - 0.79f) / 0.022f) * Mathf.Lerp(0.25f, 0.95f, (y + 1f) * 0.5f);
+            return orilla * (0.16f + 0.42f * Mathf.Pow(Mathf.Max(0f, Mathf.Cos(a * 21f)), 3f)) * Mathf.Lerp(0.45f, 1f, (y + 1f) * 0.5f) + filo;
+        });
+
+        /// Placa de rótulo: esquinas mordidas hacia adentro, como letrero de cantina.
+        static float Mordida(float x, float y) { const float r = 0.36f; return Mathf.Max(Mathf.Max(Mathf.Abs(x), Mathf.Abs(y)) - R, r - new Vector2(1f - Mathf.Abs(x), 1f - Mathf.Abs(y)).magnitude); }
+        public static Sprite Placa() => placa ? placa : placa = Forma(N, (x, y) => Dentro(Mordida(x, y)), 44);
+        /// El filete pintado por dentro de la placa.
+        public static Sprite Filete() => filete ? filete : filete = Forma(N, (x, y) => Mathf.Clamp01(1.5f - Mathf.Abs(Mordida(x, y) + 0.125f) / (Pixel * 1.4f)), 44);
+
         /// Aro de un medidor (Image de tipo Filled).
         public static Sprite Aro() => aro ? aro : aro = Forma(N, (x, y) => { float r = new Vector2(x, y).magnitude; return Dentro(r - R) * Dentro(0.80f - r); });
         /// Caja con esquinas redondas.

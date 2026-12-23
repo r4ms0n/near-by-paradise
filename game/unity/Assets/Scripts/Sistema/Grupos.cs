@@ -46,6 +46,9 @@ namespace Nbp
             return Agenda.Ninos(g, h, Reloj.FinDeSemana);
         }
 
+        /// Ya llegaron y todavía no se van (al formar la fila se llevan la mochila).
+        public static bool EnLaEscuela(int g) => CicloDiaNoche.I != null && Donde(g) != null && !(g == Cuenta.Grupo && I != null && I.EnFila);
+
         /// ¿El grupo de la que juega está ahora en su propio salón?
         public static bool MiGrupoEnSuSalon => Donde(Cuenta.Grupo) == Cuenta.Salon;
 

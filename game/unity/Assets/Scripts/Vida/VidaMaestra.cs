@@ -52,6 +52,7 @@ namespace Nbp
             if (!PruebaAutomatica.EnPrueba && File.Exists(viejo) && !File.Exists(Archivo)) File.Move(viejo, Archivo);
             CuerpoMaestra.Elegir(Cuenta.Quien);
             ManoMaestra.I?.Tono(Cuenta.Piel);
+            ManoMaestra.I?.ConManga(!Vestuario.ConTraje);
             Debug.Log($"[NBP] cuenta: {Cuenta.Quien} · grupo {Cuenta.Grupo}");
             if (PruebaAutomatica.EnPrueba && !PruebaAutomatica.Sigue)
             {
@@ -196,7 +197,7 @@ namespace Nbp
         {
             Digestion.Comer(p);
             Debug.Log($"[NBP] vida: comió {p.id} · comida {Digestion.comida:F0} · riesgo {Digestion.riesgo:F0}");
-            Hud.I?.Aviso(p.id == Menu.Olvidada ? "Sabía… raro. Ojalá no te caiga mal." : p.bebida ? "¡Qué fresco! En una hora se nota." : "¡Provecho! Eso baja en unas tres horas.");
+            Hud.I?.Aviso(p.bebida ? "¡Qué fresco! En una hora se nota." : "¡Provecho! Eso baja en unas tres horas.");
             Guardar();
         }
 
@@ -245,6 +246,23 @@ namespace Nbp
             else if (Higiene.puesta < 0f) Higiene.puesta = reloj.Dia * 24f + g.hora;      // de una versión anterior: recién cambiada
             Debug.Log($"[NBP] vida: sigue el {reloj.NombreDia} {reloj.Texto} (día {reloj.Dia}) · ${Expediente.dinero} · {Expediente.Rango} · amarillo {Digestion.amarillo:F0} · café {Digestion.cafe:F0} · riesgo {Digestion.riesgo:F0}");
             return true;
+        }
+
+        /// Se va a su casa: cena, duerme y llega temprano al otro día.
+        public void Dormir()
+        {
+            var r = CicloDiaNoche.I.Reloj;
+            if (r.Hora > 12f) r.Dia++;
+            CicloDiaNoche.I.PonerHora(7.6f);
+            antes = MemoriaPapel.Ahora;
+            Higiene.EnSuCasa(antes);
+            Digestion.comida = Mathf.Max(Digestion.comida, 60f);
+            Digestion.amarillo = Digestion.cafe = 20f;
+            ManosSucias.I?.Lavar();
+            foreach (var c in Energia.PorPrender) Energia.Poner(c, true);
+            Guardar();
+            Debug.Log($"[NBP] vida: durmió en su casa · {r.NombreDia} {r.Texto}");
+            Hud.I?.Aviso($"Dormiste en tu casa. Es {r.NombreDia.ToLower()} y la reja ya está abierta.", 4f);
         }
 
         void OnApplicationPause(bool pausa) { if (pausa) Guardar(); }
