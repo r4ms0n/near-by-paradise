@@ -158,7 +158,7 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 - [x] **La intendenta abre a las 7:50:** camina hasta el tablero, sube los botones que falten, abre las llaves, deja tibia la caldera y llena los tinacos. A las 19:30 se apagan los edificios.
 - [x] Sin luz no hay TV, cámaras ni timbre: es la travesura grande de este bloque.
 
-**Quedó para después:** la caja fuerte se puede girar pero no abre (N4), y las cámaras todavía no distinguen a las otras maestras (J3). Juana es una persona real y dio su consentimiento (22 de diciembre de 2026).
+**Quedó para después:** la caja fuerte se puede girar pero no abre (N4), y las cámaras todavía no distinguen a las otras maestras (J3). Juana es un personaje inventado, como todo el personal.
 
 ### Cuentas y progreso en línea
 - [ ] Pantalla de acceso con **cinco cuentas: cuatro de maestras y una del directivo**. Nadie más entra al juego. Los niños ya no juegan (decidido el 22 de diciembre).
@@ -229,7 +229,11 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 19. **Lodo misterioso:** nadie sabe si es chocolate. Se puede apostar.
 20. **La rata Godofredo:** roba tortas y las guarda en su nido. Si lo encuentras, cobras lo perdido.
 
-**Romance:** solo entre personajes inventados y adultos, y sin escenas subidas de tono, porque las maestras, Ivette, Juana y la directora son personas reales:
+**Pedido el 22 de diciembre, por hacer:**
+
+21. **La bolsa de la maestra:** cada una deja su bolsa en su salón. Solo con el salón vacío, se puede hacer pipí o popó adentro (la cámara voltea y solo se oye; gasta la barra que toque), echarle papel sucio o esconderle algo. Si alguien viene entrando, se interrumpe. La dueña lo descubre al meter la mano por el celular, ya sin niños en el salón: grito, asco, pista y acusación. Popó da más puntos, huele más y se descubre antes.
+
+**Humor negro y romance: aprobados el 22 de diciembre.** El romance es entre adultos y ya puede incluir a las maestras, Juana, Ivette y la directora, porque todo el personal es inventado: coqueteo, cartas, citas, celos y besos. Nada sexual, y nunca frente a los niños:
 - Cartas de un **admirador secreto** en el casillero 5. Seguir la letra lleva a descubrir quién es.
 - El **guardia** enamorado de **doña Teófila**: si les haces de Cupido, él se distrae en las noches.
 - Una telenovela que Juana ve en la cafetería. Cada día pasa un capítulo y esconde una clave.
@@ -244,7 +248,7 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 
 ## 5. Falta que decidas
 
-*Decidido el 22 de diciembre:* los niños ya no juegan. El directivo tiene la quinta cuenta. Al último subnivel también entra la maestra que encuentre todos los secretos.
+*Decidido el 22 de diciembre:* el juego es de uso personal y no se instalará en el kinder, pero sigue enfocado en el kinder con el mismo plan, incluidas las cuentas y el juego en línea en el servidor. Los personajes son inventados y sus voces, generadas. Sin coches ni misiones de ciudad. Los niños ya no juegan. El directivo tiene la quinta cuenta. Al último subnivel también entra la maestra que encuentre todos los secretos.
 
 - Precios, puntos para subir de rango y sueldo: los de V1 ya están en el juego, pero son propuesta. Se cambian en `Platillo.cs` y `Expediente.cs`.
 - Qué ideas de la sección 3 entran.

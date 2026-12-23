@@ -41,7 +41,7 @@ El juego lo usan maestras y también niños. Además, la app se distribuye. Por 
   - La evidencia es estilizada (caricatura), nunca realista.
 - **Saber quién fue** se resuelve con **evidencia y testigos**, no mostrando el acto (ver sección 4). Como mecánica es mejor: la maestra aprende a observar.
 - **Trajes de baño** de los niños: modestos y propios de clases infantiles (licra o traje completo).
-- **Personas reales:** si los personajes llevan nombre real (Ivette, la directora…), se necesita su **consentimiento**. Lo mismo si su voz o imagen sirve de referencia.
+- **Personajes inventados:** todo el personal del juego es inventado y sus voces son generadas (precisado el 22 de diciembre de 2026). Si algún día alguien real prestara su nombre, voz o imagen, se necesita su **consentimiento**.
 - **Sin estereotipos:** las conductas se presentan como comunes en preescolar y se atienden con supervisión. No se atribuyen en el juego a la comunidad ni a su origen.
 - Clasificación objetivo: apto para todo público (equivalente a PEGI 3 / ESRB E).
 
@@ -141,7 +141,7 @@ Después de probar el pase de realismo se decidió cerrar primero el juego, en c
 **Reglas que salieron de esta ronda:**
 - **Timbre:** se toca únicamente con el botón de **dirección**; la campana del pasillo solo suena. Para hacer esa travesura, un niño tiene que entrar ahí, y puede hacerlo cuando la directora deja la puerta abierta.
 - **Directora:** es descuidada. Deja la puerta abierta de vez en cuando y se le quedan pistas de la sala secreta. Las demás maestras reaccionan al tenerla cerca.
-- **Personal:** se modela con el consentimiento de cada persona, con proporciones naturales y ropa de trabajo.
+- **Personal:** personajes inventados, con proporciones naturales y ropa de trabajo.
 - **Niños:** con uniforme. En natación, traje de baño completo o licra con short (sección 2).
 - **La maestra** también puede ensuciar donde no debe, con riesgo de que la descubran: fuera de cámara, solo se ve la evidencia, sin niños cerca y solo en sesión de maestro.
 - **Lo amarillo y lo café:** la maestra lo deja donde decida, nunca donde haya niños en ese momento. El riesgo es que alguien llegue antes que la intendenta: entonces hay queja y la directora la regaña con una frase distinta según lo que hizo.
