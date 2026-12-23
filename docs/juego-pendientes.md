@@ -8,10 +8,11 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 2. ~~**M · Mejoras del 22 de diciembre**~~: higiene, ronda de la directora, muebles, máquinas, Juana y sonidos. Hecho.
 3. **J3 · Personas y espacios:** las cuatro maestras, los niños, el cuarto salón y la tienda de doña Teófila.
 4. **Cuentas y guardado en el servidor:** login y progreso en línea. Se adelanta porque los niveles, el dinero y los secretos ya no deben vivir en un solo teléfono.
-5. **N1 a N3 · Exterior, guardia y noche.**
-6. **N4 · Sala secreta** con elevador, subniveles y cantina. Se puede empezar por el elevador y el primer subnivel en cuanto termine J3, porque no depende del guardia.
+5. **N1 a N3 · Exterior, vigilanta y noche.**
+6. **N4 · Sala secreta** con elevador, subniveles y cantina. Se puede empezar por el elevador y el primer subnivel en cuanto termine J3, porque no depende de la vigilanta.
 7. **S1 · Socia de la directora:** comprar mejoras y construir edificios.
 8. **J4 · Travesuras completas** y el resto de la plataforma.
+9. **P1 en adelante · El pueblo:** un barrio, un local, una historia y un tramo de drenaje cada mes, con el complejo de videos como premio mayor. Roadmap completo en [juego-pueblo.md](juego-pueblo.md).
 
 ## 1. Lo que hoy no funciona o está a medias
 
@@ -19,14 +20,13 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 |---|---|
 | **Poca gente a la vez** | Hay veinte niños para cuatro grupos: siempre están donde andas tú. De un cuarto a otro no se ve que falten. |
 | **Traje de baño** | En el espejo, el cuerpo con traje de baño es el mismo para las cuatro. |
-| **La calle** | Hay una calle con pasto alrededor y nada enfrente. Se puede caminar sin límite. |
+| **La calle** | Es de día y no pasa nadie: faltan vecinos y ruido de calle. |
 | **De noche** | Se oscurece y se prenden los faroles, pero todo sigue abierto y nadie vigila. |
-| **Voces** | Las 269 frases salen como subtítulo: faltan las grabaciones ([guion](juego-guion-voces.md)). |
+| **Voces** | Las 306 frases salen como subtítulo: faltan las grabaciones ([guion](juego-guion-voces.md)). |
 | **Sonidos** | Casi todos los genera el código. Ya se puede cambiar cualquiera: la lista de los 61 que faltan está en [juego-sonidos.md](juego-sonidos.md). |
-| **Animaciones** | Las personas se mueven por código. Faltan las de Mixamo. |
+| **Animaciones** | Todos caminan y gesticulan por código, cada quien a su modo. Para bailar, trapear o sentarse mejor hacen falta las de Mixamo: [lista](juego-animaciones.md). |
 | **Videos** | Los DVD solo traen el video de prueba. Los reales llegan con la plataforma. |
 | **Computadora de la biblioteca** | Muestra la búsqueda, pero no se puede usar. |
-| **Espejos** | Solo refleja el del vestidor de maestras; los de los baños son una superficie clara. |
 | **Mugre en el espejo** | Las manos sucias se ven en primera persona, pero todavía no en el cuerpo del espejo. |
 | **Zapatos de la maestra** | Se oyen tacones, pero en el espejo trae zapato bajo: el paquete gratuito no incluye tacones. |
 | **Llaves de agua** | Si te alejas mucho, el edificio se descarga y la llave aparece cerrada al volver. |
@@ -63,8 +63,11 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 
 **Quedó para después:** comprar las toallas con doña Teófila y avisarle al grupo antes de salir van en J3, porque son un lugar y personas nuevas. Mientras tanto hay toallas en el casillero 1 y en el primer gabinete de dirección. Lo que se esconde se pierde al cerrar la app hasta que exista el guardado en el servidor.
 
-### J3 · Personas y espacios (primera parte y baños hechos)
-- [ ] **Tienda de doña Teófila** (*es lo que sigue*), afuera, cruzando la calle: vende toallas sanitarias, papel, jabón y dulces. Doña Teófila es un personaje inventado.
+### J3 · Personas y espacios (gente, baños y tienda hechos)
+- [x] **Tienda de doña Teófila**, cruzando la calle, frente a la reja. Abre de 7:00 a 20:00, de lunes a sábado. Doña Teófila es una señora grande, inventada, que solo atiende la tienda.
+  - **A la bolsa:** paquete de 4 toallas ($28), rollo de papel ($9) para reponer uno que se acabó, y jabón de rosas ($14, cinco lavadas; tapa el olor un rato).
+  - **En la mano:** mazapán, paleta, palanqueta, chicharrón preparado y jugo.
+  - No fía, no vende con las manos sucias, y si vas en horas de clase pregunta por tus niños. 37 frases en el guion.
 - [x] **Avisar al grupo antes de salir**, desde el pizarrón. Avisados aguantan casi una hora del juego; si no, un cuarto, y luego hacen un escándalo y la directora va a ver.
 - [x] **Entregar al grupo de verdad:** desde las 12:45 se forma la fila en el pizarrón y te siguen hasta la reja.
 - [x] **Medir cuántas personas aguanta el OPPO.** Con copias de la intendenta (33 mil triángulos cada una) caminando a la vista en la explanada, sin el tope de 30 fps:
@@ -167,15 +170,52 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 - [ ] El servidor hace las cuentas del dinero y de los puntos; la app solo le dice qué pasó. Así nadie se regala dinero.
 - [ ] Más adelante: ver en el mismo kinder a las otras maestras conectadas.
 
+### Movimiento de los personajes (después de la tienda y las calles)
+- [x] **Que nadie parezca robot:** los pasos van con lo que avanza el cuerpo, el pie se posa sin azotar, la cadera sube y baja en una curva suave, arrancan y frenan poco a poco, respiran, cambian el peso de pierna y mueven un poco las manos al hablar. **Los brazos van sueltos y derechos:** el codo solo se dobla para hacer algo (tocar un botón, cobrar, agarrar, ver la hora), al correr o al sentarse. Los niños corren de verdad.
+- [x] **Una caminada propia por maestra**, natural y con personalidad: Miranda derechita; Diana tranquila, y de 11:24 a 13:00 arrastra los pies por el desayuno; Selene a paso rápido; Yunina firme y mirando todo. También la directora, la intendenta, Ivette, Juana y doña Teófila. *Falta:* que se vean y suenen los tacones de Miranda.
+- [ ] **La vigilanta** (antes, el guardia nocturno) nace ya con estos movimientos.
+
+### Menú de inicio (pedido el 22 de diciembre)
+- [ ] Pantalla antes de entrar al juego, con el kinder de fondo:
+  - **Jugar:** abre el login. Mientras no exista el servidor, abre «¿Quién eres?».
+  - **Acerca de:** cuenta la historia del juego.
+  - **Opciones:** sonido, sensibilidad de la cámara y calidad.
+  - **Créditos:** quién lo hizo y los recursos gratuitos que se usan.
+  - **Salir.**
+- [ ] El reloj del juego no corre mientras se está en el menú ni al escoger maestra (hoy sí corre).
+- [ ] **Historia** (base aprobada el 22 de diciembre): *llegas como maestra nueva a un kinder donde todas esconden algo, la directora más que nadie. Entre travesura y travesura vas juntando los 24 secretos que llevan a lo que hay debajo de la escuela.* Falta desarrollarla completa, junto con los versos y las paredes secretas; va en «Acerca de» sin contar los secretos.
+
+### Registro de lo pedido el 22 de diciembre
+Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar en este documento.
+
+- [x] Baños de cinco cubículos y uno accesible, sin rendijas en las puertas.
+- [x] El papel baja junto al cuerpo al ensuciarlo, en vez de irse al techo.
+- [x] Tienda de doña Teófila: una señora grande que solo atiende la tienda, **sin romance** (J3).
+- [x] Afuera limitado a dos calles como máximo, con callejones y casas abandonadas para infiltrarse después (N1).
+- [x] **Regla de calidad y 20 fallas reportadas** jugando en el teléfono ([lista](juego-calidad.md)). Van antes que las travesuras.
+- [ ] Travesuras 21 a 41 (sección 3), todas aprobadas.
+- [ ] Humor negro y romance entre adultos (sección 3).
+- [x] Movimientos naturales y una caminada propia por maestra (arriba).
+- [ ] Animaciones de Mixamo que baje el usuario ([lista](juego-animaciones.md)).
+- [ ] La vigilante nocturna es mujer (N2).
+- [ ] Menú de inicio e historia (arriba).
+- [ ] **Santa Cerdina de los Baños:** pueblo mexicano explorable, con locales que sirven de algo, coladeras que se abren, mejoras cada mes y el complejo subterráneo con más de 10,000 videos desde el NAS ([roadmap](juego-pueblo.md)). Reemplaza el límite de dos calles, no el de «sin mundo infinito».
+- [ ] **Panel web del admin** y su servidor: subir videos, crear categorías, cuentas de jugadores, saldos y avance. El juego los muestra en estantes, por título o miniatura ([flujo](juego-pueblo.md#cómo-se-conecta-todo-panel-web-servidor-y-juego)).
+- [ ] Los videos son familiares y privados: Claude nunca los ve. Para probar se usan videos de muestra.
+- [ ] Dos paredes secretas que se deslizan, código de 16 dígitos y ocho versos: cuatro con travesura y cuatro sin ella ([diseño](juego-secretos.md)). Las ubicaciones no se escriben.
+- [ ] Voces generadas para las frases del guion.
+- [ ] Cuentas y juego en línea en el servidor: cada quien con su avance por separado, sin lobby ni varios jugadores a la vez.
+
 ### N1 · Exterior y cómo entrar
-- [ ] Calle corta y cerrada, con fachadas de un pueblo mexicano: tortillería, pollería, tienda de abarrotes, papelería, casas. Son fachadas para poder abrirlas después; no hay mundo infinito.
-- [ ] Callejón a un costado del kinder con un tramo de barda dañado.
+- [x] **Dos calles cerradas y dos callejones**, sin mundo infinito: todo el borde son fachadas y tapias. Hay tortillería, papelería, pollería, taller, capilla y casas; por ahora solo abre la tienda.
+- [x] Callejón al oriente del kinder con un tramo de barda dañado, tapado con una lámina. *Falta poder abrirlo.*
+- [x] **Casas abandonadas:** una casona en ruinas a la que ya se entra por el callejón de atrás de la tienda, y tres casas tapiadas para infiltrarse después.
 - [ ] Casa vecina donde se consigue un marro para terminar de abrir el hueco. Hace ruido.
-- [ ] Obra en construcción al otro costado, con su propia entrada.
+- [ ] Obra suspendida junto al callejón: ya se ve por encima del tapial. Falta su entrada.
 - [ ] De noche todo con llave; llavero en dirección.
 - [ ] Traje ninja negro completo, con capucha y guantes: pasos silenciosos y más difícil de ver.
 
-### N2 · Guardia
+### N2 · Vigilanta
 - [ ] Desde las 19:00 vigila la entrada y da un rondín por los salones cada 10 minutos.
 - [ ] Lámpara: lo que alumbra, lo ve. Si oye algo, va a revisar; si encuentra una puerta abierta, sospecha.
 - [ ] Escondites: clóset, debajo del escritorio, detrás de los setos, cubículos, casilleros. Apagar la luz ayuda.
@@ -207,14 +247,14 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 
 1. **El drenaje se venga:** si tapas tres tazas el mismo día, se desborda la coladera y el pasillo queda inundado.
 2. **Moscas:** lo que dejas tirado junta moscas; mientras más tiempo, más zumbido, y delatan dónde está.
-3. **Rastro en los zapatos:** si pisas lo café, dejas huellas cafés y el guardia las sigue.
+3. **Rastro en los zapatos:** si pisas lo café, dejas huellas cafés y la vigilanta las sigue.
 4. **La sopa del comedor:** cambiar la sal por azúcar o echarle un calcetín al caldo antes de las 11.
 5. **Venganza de la intendenta:** a la quinta cochinada cierra con llave el baño de maestras y te deja una cubeta con tu nombre.
 6. **El lonche olvidado:** una torta de hace dos semanas en un casillero. Se puede esconder en el escritorio de alguien más.
 7. **Concurso de pedos en junta:** con ritmo; si te sale desafinado, todas voltean a verte.
 8. **La cisterna:** dentro del tinaco hay algo que tapa la tubería. Averiguar qué es toma varios días.
 9. **Chicle bajo la banca:** cada banca del ex salón tiene uno, y uno de ellos no es chicle.
-10. **El guardia también tiene secretos:** come lo que encuentra en el refrigerador y luego corre al baño. Es tu momento para pasar.
+10. **La vigilanta también tiene secretos:** come lo que encuentra en el refrigerador y luego corre al baño. Es tu momento para pasar.
 11. **Vómito en cadena:** si alguien vomita del asco, el siguiente que lo ve también, y así hasta vaciar el pasillo.
 12. **El baño clausurado contesta:** a las 3:00, si jalas la palanca, alguien la jala del otro lado.
 
@@ -254,7 +294,7 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 35. **El perfume de Miranda:** se le cambia el contenido y se lo echa antes de una junta.
 36. **La foto grupal del personal:** alguien trae algo pegado en la espalda y la foto queda colgada en dirección todo el ciclo.
 
-**Últimas sugeridas** (falta el visto bueno):
+**Las últimas** (aprobadas):
 
 37. **El checador:** se embarra el botón donde todas marcan su entrada; se ensucian una tras otra.
 38. **El trapeador de la intendenta:** trapea con él y lo reparte por todo el pasillo.
@@ -264,7 +304,6 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 
 **Humor negro y romance: aprobados el 22 de diciembre.** El romance es entre adultos y ya puede incluir a las maestras, Juana, Ivette y la directora, porque todo el personal es inventado: coqueteo, cartas, citas, celos y besos. Nada sexual, y nunca frente a los niños:
 - Cartas de un **admirador secreto** en el casillero 5. Seguir la letra lleva a descubrir quién es.
-- El **guardia** enamorado de **doña Teófila**: si les haces de Cupido, él se distrae en las noches.
 - Una telenovela que Juana ve en la cafetería. Cada día pasa un capítulo y esconde una clave.
 
 ## 4. Límites acordados
@@ -272,7 +311,7 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 - Nadie desnudo ni en ropa interior, y nadie haciendo del baño a cuadro: la cámara voltea y se entiende por el sonido.
 - Si cachan a la maestra en el baño, la regañan o hacen cara de asco; nadie comenta su cuerpo ni dice que le gustó. Los niños nunca lo presencian.
 - La ropa de los niños no se toma ni se ensucia. Ninguna de estas travesuras se hace con niños presentes.
-- Entradas, cerraduras, cámaras y rutas del guardia son inventadas: nada corresponde a la escuela real.
+- Entradas, cerraduras, cámaras y rutas de la vigilanta son inventadas: nada corresponde a la escuela real.
 - Reglas completas en [juego-fase2.md](juego-fase2.md) (sección 2) y [juego-fase3-noche.md](juego-fase3-noche.md) (sección 3).
 
 ## 5. Falta que decidas

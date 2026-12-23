@@ -16,6 +16,16 @@
 | **−4 · El kinder viejo** | 19 | Un salón de hace 60 años, intacto. Se oyen clases |
 | **−5 · El directivo** | 24 | Humor negro, terror y el final |
 
+## Las dos paredes y los ocho versos (pedido el 22 de diciembre)
+
+- Hay **dos entradas secretas** a lo que está debajo. Cada una es una pared que se desliza. **Dónde están no se escribe en ningún documento:** el usuario quiere descubrirlo jugando. Las define Claude al programar N4 y en el código van con nombres que no las delaten.
+- La pared pide un **código de 16 dígitos**.
+- Se arma con **ocho versos**. Cada uno esconde **dos dígitos** que solo se entienden mirando algo del kinder a cierta hora.
+- **Cuatro versos se ganan con travesuras y cuatro sin ellas:** hay desafíos de los dos tipos, y nadie se queda fuera por jugar limpio.
+- Juntos, los versos dicen también **en qué orden** van los dígitos y **hacia dónde buscar** la pared.
+- **Difícil, no imposible:** cada verso tiene una segunda pista para quien se atore. Los dígitos se sortean por cuenta, para que no sirva copiar el código de alguien más.
+- Los versos y los secretos no se le enseñan al usuario: solo sabrá qué secretos hay, no cómo se resuelven los que falten por diseñar.
+
 ## Los 24 secretos
 
 | # | Secreto | Dónde y cómo | Qué da |
@@ -39,7 +49,7 @@
 | 17 | El retrato que cambia | Dirección: ver la foto del grupo tres días distintos | Alguien nuevo aparece |
 | 18 | Teléfono de abajo | Marcar el número escrito en la libreta | Contesta la cantina |
 | 19 | El hongo sabio | Regarlo siete días | Dice una verdad y una mentira |
-| 20 | Cupido | Juntar al guardia con doña Teófila | El guardia te cubre una noche |
+| 20 | Café de medianoche | Dejarle a la vigilanta un café de olla en su ronda | La vigilanta te cubre una noche |
 | 21 | La receta del caldo | Tres ingredientes, tres lugares | Entrada al laboratorio |
 | 22 | Pase de lista | Contestar «presente» en el kinder viejo | Te dan tu gafete de 1966 |
 | 23 | La noche sin luz | Apagar el general a las 3:00 y esperar | Se ve lo que solo se ve a oscuras |

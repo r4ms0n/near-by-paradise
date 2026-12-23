@@ -1,6 +1,6 @@
 # Guion de voces
 
-Frases de Ivette, la intendenta, la directora y Juana para grabarlas. Son **269** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
+Frases de todos los personajes, con voces generadas. Son **306** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
 
 **Cómo entregarlas**
 1. Un archivo por frase, con el nombre exacto de la primera columna (por ejemplo `ivette-sucio-1`). Sirve cualquier formato del celular.
@@ -729,6 +729,107 @@ Las cuatro dicen las mismas frases, cada una con su voz. Al grabar, cambia `comp
 | `companera-puerta-1` | ¡Ay, cochina! ¡Cierre la puerta! |
 | `companera-puerta-2` | ¡Maestra! ¡Para eso hay puerta! |
 | `companera-puerta-3` | ¡Guácala! ¡Yo solo venía a lavarme las manos! |
+
+## Doña Teófila (tienda de enfrente)
+
+Tono: señora grande, de más de setenta. Seca, chistosa y sin pelos en la lengua, pero de buen corazón. Voz ronquita y pausada.
+
+### Al entrar a la tienda
+
+| Archivo | Frase |
+|---|---|
+| `teofila-saludo-1` | Pásele, maestra. ¿Qué va a llevar? |
+| `teofila-saludo-2` | Buenas, buenas. Cuidado con el gato, que es delicado. |
+| `teofila-saludo-3` | ¡Dichosos los ojos! ¿Ya se le acabó el papel otra vez? |
+| `teofila-saludo-4` | Pase, pase. Aquí hay de todo, menos paciencia. |
+
+### Entra a la hora de clases
+
+| Archivo | Frase |
+|---|---|
+| `teofila-clase-1` | ¿Y sus niños, maestra? ¿Se cuidan solos? |
+| `teofila-clase-2` | A esta hora debería andar en su salón, digo yo. |
+| `teofila-clase-3` | Yo no la vi. Pero que sea rápido. |
+
+### Vende un dulce
+
+| Archivo | Frase |
+|---|---|
+| `teofila-dulce-1` | Ese es de los buenos. Coma despacito. |
+| `teofila-dulce-2` | Uno para usted y ninguno para los niños, ¿verdad? |
+| `teofila-dulce-3` | Dulce para el coraje. Yo también los uso. |
+
+### Vende toallas
+
+| Archivo | Frase |
+|---|---|
+| `teofila-toallas-1` | Se las pongo en bolsita negra, como debe ser. |
+| `teofila-toallas-2` | De esas nunca sobran, maestra. Llévese las que quiera. |
+| `teofila-toallas-3` | En mis tiempos era con trapitos. No se queje. |
+
+### Vende papel
+
+| Archivo | Frase |
+|---|---|
+| `teofila-papel-1` | ¿Otro rollo? ¿Pues qué hacen en esa escuela? |
+| `teofila-papel-2` | Doble hoja, maestra. No cualquier cosa. |
+| `teofila-papel-3` | Con este papel, hasta gusto da. |
+
+### Vende jabón
+
+| Archivo | Frase |
+|---|---|
+| `teofila-jabon-1` | Huele a rosas. A ver si así. |
+| `teofila-jabon-2` | Con ese se le quita hasta el pecado. |
+| `teofila-jabon-3` | Talle bien, que el jabón no hace milagros. |
+
+### No le alcanza
+
+| Archivo | Frase |
+|---|---|
+| `teofila-fia-1` | Hoy no se fía, mañana sí. ¿No leyó el letrero? |
+| `teofila-fia-2` | Le falta, maestra. Y yo no soy banco. |
+| `teofila-fia-3` | Junte y regresa. Aquí la espero, no me muevo. |
+
+### Le ve las manos sucias
+
+| Archivo | Frase |
+|---|---|
+| `teofila-manos-1` | ¡Ni se le ocurra tocar mi mostrador! |
+| `teofila-manos-2` | ¿Eso es chocolate? No me conteste. |
+| `teofila-manos-3` | Primero se lava y luego me compra. |
+
+### Oye un pedo
+
+| Archivo | Frase |
+|---|---|
+| `teofila-pedo-1` | ¡Ave María! Ya despertó al gato. |
+| `teofila-pedo-2` | A mi edad una ya no se espanta… pero sí huele. |
+| `teofila-pedo-3` | Eso no lo vendo, eso lo trajo usted. |
+
+### La ve haciendo una cochinada
+
+| Archivo | Frase |
+|---|---|
+| `teofila-vio-1` | ¡En mi banqueta no! ¡Ahorita mismo cruzo a decirle a la directora! |
+| `teofila-vio-2` | Tengo setenta y tantos años y nunca había visto eso. |
+| `teofila-vio-3` | ¡Qué cochina, maestra! ¡Y con esa cara de seria! |
+
+### Le huele a la maestra
+
+| Archivo | Frase |
+|---|---|
+| `teofila-olor-1` | Ay, maestra… ¿le vendo un jaboncito? |
+| `teofila-olor-2` | Algo se echó a perder. Y no es el queso. |
+| `teofila-olor-3` | Póngase tantito para allá, que me marea al gato. |
+
+### La encuentra en la taza con la puerta abierta
+
+| Archivo | Frase |
+|---|---|
+| `teofila-puerta-1` | ¡Santo Dios! ¡Cierre esa puerta! |
+| `teofila-puerta-2` | ¡Ay, mis ojos! Y yo que ya ni veo bien. |
+| `teofila-puerta-3` | ¡Muchacha cochina! ¡La puerta! |
 
 ## Niños
 
