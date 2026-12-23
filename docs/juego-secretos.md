@@ -82,7 +82,7 @@ Pedido el 22 de diciembre: la directora cambia el código y el lugar del panel c
 | 10 | La sombra del asta | A las 12:00 apunta a un adoquín | Moneda de la rocola |
 | 11 | Tono de elefante | Tocar el timbre dos veces y luego tres | Contestan desde abajo |
 | 12 | El libro que no es libro | Biblioteca: el que tiene el lomo al revés | Abre un estante |
-| 13 | El fondo de la alberca | Bucear con la caldera apagada | Placa con un nombre |
+| 13 | La credencial de 1987 | Escondida en el kinder. No se escribe dónde | Abre la puerta del pozo de buceo |
 | 14 | El chicle número 13 | Contar los chicles del ex salón | No es chicle |
 | 15 | La telenovela | Ver cinco capítulos seguidos con Juana | Una frase que sirve de contraseña |
 | 16 | El tinaco 3 | Hay dos en el plano y tres en el techo | Escalera de mano |
@@ -95,7 +95,7 @@ Pedido el 22 de diciembre: la directora cambia el código y el lugar del panel c
 | 23 | La noche sin luz | Apagar el general a las 3:00 y esperar | Se ve lo que solo se ve a oscuras |
 | 24 | La socia | Llegar al 49 % | La directora te cuenta la verdad |
 
-El 1 ya se puede encontrar. Los demás se arman con los bloques N1 a S1. Como aquí dice cómo se resuelven, **al programarlos cambia el detalle**, para que leer esta tabla no los eche a perder.
+Ya se pueden encontrar el **1**, el **13** y el **38** (de los otros 36). Los demás se arman con los bloques N1 a S1. Como aquí dice cómo se resuelven, **al programarlos cambia el detalle**, para que leer esta tabla no los eche a perder.
 
 ## Los otros 36
 
@@ -116,7 +116,7 @@ Aquí solo va qué son y qué dan. **Cómo se resuelven no se escribe en el repo
 | 35 | El hueso de Godofredo | Bodega | Terca | Que la rata trabaje para ti |
 | 36 | La llave que nadie reclama | Dirección | Terca | Un casillero que no está en la lista |
 | 37 | El inspector | Kinder | Terca | Un gafete ajeno |
-| 38 | Agua de dos colores | Alberca | Terca | El drenaje revela por dónde corre |
+| 38 | El fondo del pozo | Pozo de buceo, a 15 m | Terca | Una placa: «A 15 metros. 1987. El plano decía que aquí se acababa.» |
 | 39 | La vecina de la azotea | La calle | Terca | Permiso para usar su escalera |
 | 40 | El menú de los viernes | Cafetería | Terca | Un ingrediente que no está en la receta |
 | 41 | La última cucaracha | Casona | Terca | El overol de encubierta mejorado |
@@ -140,6 +140,8 @@ Aquí solo va qué son y qué dan. **Cómo se resuelven no se escribe en el repo
 | 59 | El día que no existe | Kinder | De leyenda | Vivirlo |
 | 60 | La salida | El kinder viejo | De leyenda | Decidir cómo termina |
 
+**Cambio del 23 de diciembre, para que la lista coincida con lo construido:** el 13 decía «bucear con la caldera apagada» y «placa con un nombre». Lo que existe es la credencial y, aparte, la placa del fondo del pozo, que se lee con agua o sin ella y sin importar la caldera. Las dos cuentan. La placa tomó el lugar de «Agua de dos colores», que queda guardado como extra de temporada.
+
 ## Qué abre cada medalla
 
 | Medalla | Qué abre |
@@ -154,6 +156,7 @@ Aquí solo va qué son y qué dan. **Cómo se resuelven no se escribe en el repo
 | **Fresca como lechuga** (nueva) | Cinco días sin que nadie note un olor: perfume bueno |
 | **Nunca falta** (nueva) | Diez rondas de la directora en tu salón: te deja faltar una vez |
 | **Exploradora** (nueva) | Veinte secretos: linterna que marca lo escondido |
+| **Guardavidas** (nueva) | Sacaste a un niño cansado con el salvavidas: por definir qué abre |
 | **Leyenda del kinder** (nueva) | Los 60 secretos: quinto subnivel |
 
 ## Para que enganche mucho tiempo

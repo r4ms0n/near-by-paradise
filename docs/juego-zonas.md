@@ -75,18 +75,21 @@ Pedido el 23 de diciembre de 2026: *«Tiene que ser un kínder con muchas zonas 
 
 ## La alberca semiolímpica y su pozo (hechos el 23 de diciembre)
 
-**Una sola alberca.** Donde estaba la vieja quedó la entrada, con sus vestidores, regaderas y clóset. La semiolímpica y el pozo comparten la misma nave, de 38.5 × 19 m, y los separa una barda con cristal. La barda norte del kinder se recorrió 13 m. Todo se modela en `game/blender/agua.py`.
+**Una sola alberca.** Donde estaba la vieja quedó la entrada, con sus vestidores, regaderas y clóset. La semiolímpica y el pozo comparten la misma nave, de 38.5 × 19 m, y los separa una barda con cristal. La barda norte del kinder se recorrió 13 m. La nave se modela en `game/blender/agua.py`, y lo que le da vida, en `game/blender/alberca_vida.py`.
 
 - **Alberca:** 25 × 12.5 m, seis carriles, de 1.05 a 2.5 m. Trampolín, dos escalerillas, bancos de salida y gradas.
 - **Pozo:** 6 m de ancho, como el cilindro del Y-40, y 15 m de hondo. El azulejo se va perdiendo, hay una lámpara cada tres metros, la última parpadea, y las marcas siguen por debajo de la rejilla del fondo.
 - **Acceso:** la puerta de la barda tiene un lector y pide una credencial de buceo. Encontrarla es uno de los 60 secretos. Por dentro siempre abre.
-- **Se ve de dos maneras:** por el cristal de la barda y, bajo el agua, por un espejo en el muro del lado hondo. El espejo refleja; con la alberca a oscuras y luz del lado del pozo, se ve a través. A veces el reflejo tarda un instante de más en moverse.
+- **Se ve de dos maneras:** por el cristal de la barda y, bajo el agua, por otro cristal grueso en el muro del lado hondo. Antes era un espejo falso; se cambió porque al usuario no le gustó.
 - **Escalera marina:** con la palanca se sube y se baja, con agua o sin ella.
 - **Bucear:** 34 segundos de aire, con su medidor. Mientras más hondo, más oscuro y más apagado se oye. Sin aire, solo se puede subir.
 - **De noche:** contesta si se golpea el barandal, una vez de más; suelta burbujas; dice el nombre de la maestra a medias; y canta bajito hasta que se prende la luz.
-- **La alarma vacía la alberca:** salen los niños y el agua se va por el fondo en remolino mientras dura la sirena (16 s). Con la alberca vacía no hay natación ni clavados, y se puede caminar por el fondo.
+- **La alarma vacía la alberca:** salen los niños, ven cómo se va el agua y se sientan en las gradas. El agua se va por el fondo en remolino mientras dura la sirena (16 s) y las corcheras quedan colgando. Con la alberca vacía no hay clavados, la clase se da en seco y se puede caminar por el fondo. **El pozo no se vacía con ella: son dos aguas separadas.**
 - **Se llena en el cuarto de máquinas** con el botón verde de su tablero, que tiene su propio tubo de nivel y su foco. Tarda media hora del juego (un minuto real). Sola no se llena, y sin corriente se detiene.
-- **La válvula P-2**, sin explicación, mueve el pozo: abierta lo baja y cerrada lo sube. Cada cosa tarda 10 horas del juego, y llenarlo gasta agua del tinaco de la alberca.
+- **La válvula P-2**, sin explicación, mueve el pozo: abierta lo baja y cerrada lo sube. Cada cosa tarda 10 horas del juego. Ya no gasta agua del tinaco: nada de la alberca mueve al pozo, ni al revés.
+- **La clase de natación** (9:30 a 10:30) va por partes: calentar en la orilla, entrar por los escalones, burbujas, patada con tabla, flotar, nado libre y salir. La da Selene con su traje deportivo, adentro del agua. Si la que juega es Selene, da las indicaciones desde el pizarrón del muro oriente.
+- **Del lado del pozo:** trajes de buzo (falta uno), compresor, bitácora que se lee, teléfono que baja al fondo y malacate con una sonda que marca más de 15 metros.
+- **El botón de emergencia** está dentro de un registro gris que dice «Filtro 2», atrás de la silla alta.
 
 **Falta:**
 - 💡 Cochinada: soltar algo en el pozo, que tarde en llegar al fondo y suba cuando la directora da el recorrido a los papás.

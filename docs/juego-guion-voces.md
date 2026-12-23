@@ -1,6 +1,6 @@
 # Guion de voces
 
-Frases de todos los personajes, con voces generadas. Son **315** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
+Frases de todos los personajes, con voces generadas. Son **457** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
 
 **Cómo entregarlas**
 1. Un archivo por frase, con el nombre exacto de la primera columna (por ejemplo `ivette-sucio-1`). Sirve cualquier formato del celular.
@@ -897,7 +897,7 @@ Las puede grabar un adulto fingiendo la voz; no hace falta grabar a niños.
 
 | Archivo | Frase |
 |---|---|
-| `directora-emergencia-da-1` | Tome la llave. Y ojalá no la ocupe. |
+| `directora-emergencia-da-1` | Tome la llave. La caja está en el registro gris, atrás de la silla alta. Y ojalá no la ocupe. |
 | `directora-emergencia-da-2` | Es la única, maestra. Me la regresa en cuanto se sequen. |
 
 ### Pide la llave de emergencia y su grupo no nada
@@ -926,3 +926,377 @@ Las puede grabar un adulto fingiendo la voz; no hace falta grabar a niños.
 | `directora-calumnia-3` | Me hizo regañar a una inocente. ¡Qué pena! |
 | `directora-calumnia-4` | ¿Y si la acusaran a usted sin deberla? |
 | `directora-calumnia-5` | Vaya y discúlpese con su compañera. |
+
+## Clase de natación (la maestra)
+
+La da Selene, así que se empieza por ella: `selene-nado-preparar-1`, `selene-pozo-1`… Si algún día la da otra, dice lo mismo con su voz. En la nave hay eco: conviene grabarla sin eco y hablando fuerte.
+
+### Clase de natación: preparándose en la orilla
+*Tono: fuerte y animada; hay eco.*
+
+| Archivo | Frase |
+|---|---|
+| `companera-nado-preparar-1` | A ver, todos en la línea. Gorra puesta y nada de mocos. |
+| `companera-nado-preparar-2` | Primero los brazos: ¡molinos, molinos, molinos! |
+| `companera-nado-preparar-3` | ¿Quién ya pasó a la regadera? ¿Y quién dice que sí, pero no? |
+| `companera-nado-preparar-4` | Repasamos: no se corre, no se empuja y no se traga el agua. |
+| `companera-nado-preparar-5` | El que tenga ganas de ir al baño, va ahorita. AHORITA. |
+| `companera-nado-preparar-6` | Goggles en los ojos, no en la frente. No son diadema. |
+| `companera-nado-preparar-7` | Estiren, estiren… hasta tocar el techo. |
+| `companera-nado-preparar-8` | Hoy nadie se hunde. Es mi única regla. |
+
+### Clase de natación: entran al agua
+*Tono: fuerte y animada.*
+
+| Archivo | Frase |
+|---|---|
+| `companera-nado-entrar-1` | ¡Al agua! De uno por uno y por los escalones. |
+| `companera-nado-entrar-2` | Agarrados del barandal, sin brincos. |
+| `companera-nado-entrar-3` | Está fría dos minutos. Luego ya no se quieren salir. |
+| `companera-nado-entrar-4` | Yo voy primero. Si grito, es de gusto. |
+| `companera-nado-entrar-5` | Despacito, un pie y luego el otro. |
+
+### Clase de natación: burbujas
+*Tono: fuerte y animada.*
+
+| Archivo | Frase |
+|---|---|
+| `companera-nado-burbujas-1` | Boca al agua y… ¡burbujas! |
+| `companera-nado-burbujas-2` | Se sopla, no se toma. ¡Se sopla! |
+| `companera-nado-burbujas-3` | La nariz también, que no muerde. |
+| `companera-nado-burbujas-4` | Otra vez: aire por la boca, burbujas por la nariz. |
+| `companera-nado-burbujas-5` | Esas burbujas salieron de atrás, Beto. No cuentan. |
+
+### Clase de natación: patada con tabla
+*Tono: gritando por encima del chapoteo.*
+
+| Archivo | Frase |
+|---|---|
+| `companera-nado-tabla-1` | Brazos estirados y ¡a patalear! |
+| `companera-nado-tabla-2` | Las rodillas no se doblan tanto. ¡Piernas largas! |
+| `companera-nado-tabla-3` | Pies de bailarina, no de pato. |
+| `companera-nado-tabla-4` | Que haga espuma, ¡que haga espuma! |
+| `companera-nado-tabla-5` | Hasta los banderines y de regreso. |
+| `companera-nado-tabla-6` | La tabla no es para pegarle al de junto. |
+| `companera-nado-tabla-7` | ¡Eso, Sofi! ¡Pareces lancha! |
+
+### Clase de natación: flotar
+*Tono: suave, tranquilizando.*
+
+| Archivo | Frase |
+|---|---|
+| `companera-nado-flotar-1` | Pancita arriba, como estrella de mar. |
+| `companera-nado-flotar-2` | Yo te detengo, tú suéltate. Ahí estoy. |
+| `companera-nado-flotar-3` | Las orejas adentro del agua. Se oye bonito. |
+| `companera-nado-flotar-4` | Si aprietan, se hunden. Flojitos, flojitos. |
+| `companera-nado-flotar-5` | Miren el techo y cuenten las lámparas. |
+
+### Clase de natación: nado libre
+*Tono: contenta.*
+
+| Archivo | Frase |
+|---|---|
+| `companera-nado-libre-1` | ¡Nado libre! Cada quien como pueda. |
+| `companera-nado-libre-2` | Síganme los buenos. ¡Y los que flotan también! |
+| `companera-nado-libre-3` | De perrito también se vale. |
+| `companera-nado-libre-4` | Brazo largo, respiro de lado… ¡eso! |
+
+### Clase de natación: salen
+*Tono: fuerte, ya cansada.*
+
+| Archivo | Frase |
+|---|---|
+| `companera-nado-salir-1` | ¡Todos afuera! Por los escalones y sin correr. |
+| `companera-nado-salir-2` | Cuento seis… ¿dónde está el seis? Ah, ya. |
+| `companera-nado-salir-3` | A la toalla, que se me hacen pasita. |
+| `companera-nado-salir-4` | El que corra, mañana entrena en seco. |
+| `companera-nado-salir-5` | Muy bien hoy. Nadie lloró y nadie se ahogó. |
+
+### Suena la alarma con niños en el agua
+*Tono: urgente, sin asustarlos.*
+
+| Archivo | Frase |
+|---|---|
+| `companera-nado-alarma-1` | ¡Todos afuera! ¡Por los escalones, ya! |
+| `companera-nado-alarma-2` | ¡No es juego! ¡Afuera, afuera, afuera! |
+| `companera-nado-alarma-3` | Tranquilos, conmigo. Uno, dos, tres… ¡todos! |
+
+### Clase en las gradas, con la alberca vacía
+*Tono: fastidiada.*
+
+| Archivo | Frase |
+|---|---|
+| `companera-nado-seco-1` | Pues hoy, clase de teoría. ¿Qué es el agua? |
+| `companera-nado-seco-2` | Sin agua no hay natación. Hay chisme. |
+| `companera-nado-seco-3` | ¿Quién apretó eso? Lo voy a saber. |
+| `companera-nado-seco-4` | Sentaditos. Vamos a nadar con la imaginación. |
+
+### Advertencia del pozo
+*Tono: seria; baja la voz al final.*
+
+| Archivo | Frase |
+|---|---|
+| `companera-pozo-1` | Del cristal para allá, nadie. Ahí está el pozo. |
+| `companera-pozo-2` | El pozo mide quince metros. Ustedes, uno. Hagan la cuenta. |
+| `companera-pozo-3` | Si se les va la pelota al pozo, se le dice adiós a la pelota. |
+| `companera-pozo-4` | Esa puerta no se abre. No me pregunten por qué. |
+| `companera-pozo-5` | Yo tampoco me acerco, y eso que sé nadar. |
+| `companera-pozo-6` | Se puede ver por el cristal. Tocar, no. Y contestar, menos. |
+
+## Niños: alberca, pozo y apagones
+
+Voces de niño, distintas entre sí.
+
+### Se apaga la luz
+*Tono: entre risa y susto.*
+
+| Archivo | Frase |
+|---|---|
+| `ninos-luz-1` | ¡Uuuuuuh! ¡Fantasmas! |
+| `ninos-luz-2` | ¡Yo no fui! |
+| `ninos-luz-3` | ¡Otra vez, otra vez! |
+| `ninos-luz-4` | Maestra, me agarró alguien. |
+
+### En la alberca: antes de entrar
+*Tono: tiritando.*
+
+| Archivo | Frase |
+|---|---|
+| `ninos-nado-frio-1` | ¡Está helada! |
+| `ninos-nado-frio-2` | ¡Brrr! ¡Me congelo, maestra! |
+| `ninos-nado-frio-3` | ¿Ya nos metemos? ¿Ya? ¿Ya? |
+| `ninos-nado-frio-4` | Se me metió la gorra en los ojos. |
+
+### En la alberca: contestan a una indicación
+*Tono: a coro.*
+
+| Archivo | Frase |
+|---|---|
+| `ninos-nado-si-1` | ¡Síííí, maestra! |
+| `ninos-nado-si-2` | ¡Yo primero! |
+| `ninos-nado-si-3` | ¡Ya voy, ya voy! |
+| `ninos-nado-si-4` | ¡Eeeeeh! |
+
+### En la alberca: nadando
+*Tono: a gritos, con agua en la boca.*
+
+| Archivo | Frase |
+|---|---|
+| `ninos-nado-1` | ¡Mira, maestra! ¡Mira! ¡Mírame! |
+| `ninos-nado-2` | ¡Le gané, le gané! |
+| `ninos-nado-3` | Tragué agua… sabe a piscina. |
+| `ninos-nado-4` | ¡No me salpiques! |
+| `ninos-nado-5` | ¡Ya toqué la orilla! |
+| `ninos-nado-6` | Me entró agua en la nariz. |
+| `ninos-nado-7` | ¡Soy un tiburón! |
+
+### En la alberca: flotando
+*Tono: quedito, maravillado.*
+
+| Archivo | Frase |
+|---|---|
+| `ninos-nado-flota-1` | ¡Estoy flotando! ¡Suéltame! ¡No, no me sueltes! |
+| `ninos-nado-flota-2` | Se oye como adentro de un caracol. |
+| `ninos-nado-flota-3` | Soy una estrella. |
+| `ninos-nado-flota-4` | Si me duermo, ¿me hundo? |
+
+### Se vacía la alberca
+*Tono: asustado y emocionado.*
+
+| Archivo | Frase |
+|---|---|
+| `ninos-nado-alarma-1` | ¡Se está yendo el agua! |
+| `ninos-nado-alarma-2` | ¿Fue un tiburón? |
+| `ninos-nado-alarma-3` | ¡Mi tabla! ¡Se va mi tabla! |
+| `ninos-nado-alarma-4` | ¿Y si nos hubiera chupado? |
+
+### Hablan del pozo
+*Tono: en secreto.*
+
+| Archivo | Frase |
+|---|---|
+| `ninos-pozo-1` | Mi hermano dice que ahí vive una maestra. |
+| `ninos-pozo-2` | ¿Y qué hay hasta abajo? |
+| `ninos-pozo-3` | Yo vi que alguien saludó. |
+| `ninos-pozo-4` | A mí no me da miedo… poquito. |
+| `ninos-pozo-5` | ¿Por qué hace burbujas si no hay nadie? |
+
+## Comentarios de todos los días
+
+Lo que dice cada quien si la maestra corre adentro, llega escurriendo o les apaga la luz. Habla quien esté más cerca.
+
+### Se va a su casa a las 16:00 (Ivette)
+*Tono: amable, ya con prisa.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-despide-1` | Ya son las cuatro, maestra. Ahí le encargo mis libros. |
+| `ivette-despide-2` | Me voy. Si oye pasos entre los estantes, no soy yo. |
+| `ivette-despide-3` | Hasta mañana. Y me regresa los que se llevó, ¿eh? |
+
+### La maestra corre en la biblioteca (Ivette)
+*Tono: regaño en voz baja.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-corre-1` | Aquí no se corre, maestra. Se lee. |
+| `ivette-corre-2` | ¡Sin correr! Que me tiran los estantes. |
+| `ivette-corre-3` | ¿Quién la viene persiguiendo? |
+
+### Llega escurriendo de la alberca (Ivette)
+*Tono: alarmada por sus libros.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-mojada-1` | ¡Me está escurriendo los libros! |
+| `ivette-mojada-2` | Séquese antes de entrar, por favor. El papel se arruga. |
+| `ivette-mojada-3` | ¿Vino nadando? |
+
+### Le apagan la luz (Ivette)
+*Tono: paciencia que se acaba.*
+
+| Archivo | Frase |
+|---|---|
+| `ivette-luz-1` | ¿Se fue la luz… o fue usted? |
+| `ivette-luz-2` | Así no se puede leer, maestra. |
+| `ivette-luz-3` | Muy graciosa. Préndala, por favor. |
+
+### La maestra corre adentro (Intendenta)
+*Tono: resignada.*
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-corre-1` | ¡Está recién trapeado! ¡Se va a matar! |
+| `intendenta-corre-2` | Corra, corra… al fin que yo limpio. |
+| `intendenta-corre-3` | Si se cae, avíseme de qué lado. |
+
+### Llega escurriendo de la alberca (Intendenta)
+*Tono: indignada.*
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-mojada-1` | ¡Mi piso! ¡Acabo de pasar por ahí! |
+| `intendenta-mojada-2` | Deja un río, maestra. Un río. |
+| `intendenta-mojada-3` | Las toallas son para algo. |
+
+### Le apagan la luz (Intendenta)
+*Tono: a gritos.*
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-luz-1` | ¡Oiga! ¡Que estoy trabajando! |
+| `intendenta-luz-2` | A oscuras no veo la mugre… mejor. |
+| `intendenta-luz-3` | Préndale, que piso algo y luego lloro. |
+
+### La maestra corre en la cafetería (Juana)
+*Tono: mandona, con cariño.*
+
+| Archivo | Frase |
+|---|---|
+| `juana-corre-1` | ¡Sin correr, que traigo caldo caliente! |
+| `juana-corre-2` | Ni que se fueran a acabar los tacos. |
+| `juana-corre-3` | Me tira una charola y la paga. |
+
+### Llega escurriendo de la alberca (Juana)
+*Tono: divertida.*
+
+| Archivo | Frase |
+|---|---|
+| `juana-mojada-1` | ¡Ay, maestra! ¡Me moja las servilletas! |
+| `juana-mojada-2` | ¿Le sirvo algo calientito? Viene hecha una sopa. |
+| `juana-mojada-3` | Sopa ya tengo. No necesito otra. |
+
+### Le apagan la luz (Juana)
+*Tono: burlona.*
+
+| Archivo | Frase |
+|---|---|
+| `juana-luz-1` | ¡A oscuras no respondo por lo que sirvo! |
+| `juana-luz-2` | ¿Romántica o malhora? Préndale. |
+| `juana-luz-3` | Ya se me fue la mano con la sal, por su culpa. |
+
+### La maestra corre en dirección (Directora)
+*Tono: seca.*
+
+| Archivo | Frase |
+|---|---|
+| `directora-corre-1` | ¿Se le quema algo, maestra? Camine. |
+| `directora-corre-2` | Los pasillos son para caminar. Está en el reglamento. |
+| `directora-corre-3` | ¿Corre porque llega tarde o porque hizo algo? |
+
+### Llega escurriendo de la alberca (Directora)
+*Tono: seca.*
+
+| Archivo | Frase |
+|---|---|
+| `directora-mojada-1` | Me está mojando la alfombra. Y no es barata. |
+| `directora-mojada-2` | ¿Así atiende a los papás? ¿Escurriendo? |
+| `directora-mojada-3` | La alberca está allá, maestra. Aquí se viene seca. |
+
+### Le apagan la luz (Directora)
+*Tono: sin levantar la voz.*
+
+| Archivo | Frase |
+|---|---|
+| `directora-luz-1` | Esa broma ya me la hicieron en 1998. |
+| `directora-luz-2` | Prenda eso. Ahora. |
+| `directora-luz-3` | ¿Y ahorita qué quería que no viera? |
+
+### La maestra corre donde ellas están (Selene, Miranda, Yunina y Diana)
+*Tono: de colega.*
+
+| Archivo | Frase |
+|---|---|
+| `companera-corre-1` | ¡Eh! ¡Que luego me copian los niños! |
+| `companera-corre-2` | ¿Qué hiciste? Nadie corre así por nada. |
+| `companera-corre-3` | Despacio, que hay chiquitos. |
+
+### Llega escurriendo de la alberca (Selene, Miranda, Yunina y Diana)
+*Tono: de colega.*
+
+| Archivo | Frase |
+|---|---|
+| `companera-mojada-1` | ¡Vienes empapada! ¿Y tu toalla? |
+| `companera-mojada-2` | Pareces perro en regadera. |
+| `companera-mojada-3` | No te sientes ahí. Ni ahí. Mejor no te sientes. |
+
+### Les apagan la luz (Selene, Miranda, Yunina y Diana)
+*Tono: molesta, sin gritar.*
+
+| Archivo | Frase |
+|---|---|
+| `companera-luz-1` | ¡La luz! ¡Que estoy dando clase! |
+| `companera-luz-2` | Muy chistosa. A ver quién los calma ahora. |
+| `companera-luz-3` | Niños, tranquilos: fue la maestra, no un fantasma. |
+
+## Rescate en la alberca
+
+Uno de cada tres días un niño se cansa a media clase. Siempre acaba bien.
+
+### Se cansó de nadar y pide el salvavidas
+*Tono: asustado, pero hablando claro.*
+
+| Archivo | Frase |
+|---|---|
+| `ninos-nado-cansado-1` | ¡Maestraaa! ¡Ya me cansé! |
+| `ninos-nado-cansado-2` | ¡No alcanzo a pisar! |
+| `ninos-nado-cansado-3` | ¡Ayuda! ¡Se me acabaron las piernas! |
+| `ninos-nado-cansado-4` | ¡El salvavidas, el salvavidas! |
+
+### Agarra el salvavidas
+*Tono: aliviado.*
+
+| Archivo | Frase |
+|---|---|
+| `ninos-nado-gracias-1` | ¡Lo agarré! ¡Lo agarré! |
+| `ninos-nado-gracias-2` | ¡Gracias, maestra! Ya no me suelto. |
+| `ninos-nado-gracias-3` | ¡Otra vez! ¿Me lo avienta otra vez? |
+
+### Felicita a quien aventó el salvavidas
+*Tono: de verdad agradecida.*
+
+| Archivo | Frase |
+|---|---|
+| `companera-nado-bravo-1` | ¡Eso! ¡Qué buen tiro, maestra! |
+| `companera-nado-bravo-2` | ¡Bien aventado! Me salvó el día. |
+| `companera-nado-bravo-3` | Gracias. Yo ya iba, pero gracias. |

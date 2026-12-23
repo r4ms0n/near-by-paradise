@@ -19,10 +19,9 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 | Qué | Qué pasa hoy |
 |---|---|
 | **Poca gente a la vez** | Hay veinte niños para cuatro grupos: siempre están donde andas tú. De un cuarto a otro no se ve que falten. |
-| **Traje de baño** | En el espejo, el cuerpo con traje de baño es el mismo para las cuatro. |
 | **La calle** | Es de día y no pasa nadie: faltan vecinos y ruido de calle. |
 | **De noche** | Se oscurece y se prenden los faroles, pero todo sigue abierto y nadie vigila. |
-| **Voces** | Van 27 de 315, todas de la directora; las demás salen como subtítulo ([guion](juego-guion-voces.md)). |
+| **Voces** | Van 27 de 457, todas de la directora; las demás salen como subtítulo ([guion](juego-guion-voces.md)). |
 | **Sonidos** | Ya son grabaciones 58 de 63. Los que faltan están en [juego-sonidos.md](juego-sonidos.md). |
 | **Animaciones** | Todos caminan y gesticulan por código, cada quien a su modo. Para bailar, trapear o sentarse mejor hacen falta las de Mixamo: [lista](juego-animaciones.md). |
 | **Videos** | Los DVD solo traen el video de prueba. Los reales llegan con la plataforma. |
@@ -217,7 +216,7 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 - [ ] **Varias maneras de colarse de noche**, no solo una ([diseño](juego-fase3-noche.md#3-siete-maneras-de-entrar)).
 - [ ] **60 secretos**, difíciles porque el premio es enorme: 24 ya descritos y 36 nuevos ([lista](juego-secretos.md)).
 - [ ] **Entregas mensuales** con cinco secretos y una jugada nueva que se queda para siempre ([diseño](juego-pueblo.md#entregas-por-mes)).
-- [ ] **Groserías** en las frases de los adultos: revisar las 315 del guion antes de generar las voces.
+- [ ] **Groserías** en las frases de los adultos: revisar las 457 del guion antes de generar las voces.
 - [ ] **Las pistas rotan cada mes:** solo versos, código y panel ([diseño](juego-secretos.md#la-rotación-de-cada-mes)).
 - [ ] **Alijo secreto** en la casona abandonada para guardar objetos cochinos, y uniforme de encubierta ([diseño](juego-alijo.md)).
 
@@ -263,7 +262,7 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 **Alberca**
 - [x] El botón de emergencia no va a la vista: escondido y con llave. La llave se pide en dirección, y solo la tiene la maestra que está usando la alberca con su grupo.
 - [x] **Semiolímpica** de 25 metros.
-- [x] **Pozo de buceo en un cuarto aparte, con llave:** cilindro inquietante de 10 metros de hondo como mínimo, tipo Nemo 33 o Y-40. Se ve desde la alberca por un espejo, se vacía desde el cuarto de máquinas y de noche tiene sonidos ([diseño](juego-zonas.md#la-alberca-semiolímpica-y-su-pozo-diseño-por-construir)).
+- [x] **Pozo de buceo en un cuarto aparte, con llave:** cilindro inquietante de 10 metros de hondo como mínimo, tipo Nemo 33 o Y-40. Se ve desde la alberca por un cristal, se vacía desde el cuarto de máquinas y de noche tiene sonidos ([diseño](juego-zonas.md#la-alberca-semiolímpica-y-su-pozo-diseño-por-construir)).
 
 - [x] **La alberca se vacía a la vista mientras suena la alarma** (pedido el 23 de diciembre): el nivel baja con animación, no de golpe.
 - [x] **Se llena desde el cuarto de máquinas** con un botón que tiene su propio indicador de nivel.
@@ -271,36 +270,59 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 - [x] **Diámetro del pozo** (pedido el 23 de diciembre): bueno, sin ser enorme; la referencia es Nemo 33 y Y-40.
 - [x] **Una sola alberca:** la vieja desaparece. La semiolímpica y el pozo van **en la misma nave**, separados por una barda con una puerta que pide acceso, y el pozo se ve desde la semiolímpica. Cambia lo del cuarto aparte. *Quedó:* 6 m de ancho, como el cilindro del Y-40, y 15 m de hondo; barda con cristal y puerta con lector que pide credencial.
 
-**Visto al probar:** junto al ciprés de la esquina de la cafetería baja a 22-25 fps; en todo lo demás son 30. Falta aligerar ese árbol.
+**Visto al probar:** junto al ciprés de la esquina de la cafetería bajaba a 22-25 fps; ya se aligeró ese árbol y también va a 30.
 
-### Pulido de la alberca y el pozo (antes de la sala de maestras)
+### Pulido de la alberca y el pozo (antes de la sala de maestras) (hecho el 23 de diciembre)
 Pedido del usuario el 23 de diciembre: dejar esta parte bien pulida, sin cosas pendientes, antes de seguir. La sala de maestras con las travesuras 21 a 41 ya está aprobada y va después.
 
-**Hecho pero sin verificar en el teléfono**
-- [ ] El espejo falso: que se vea a través con la alberca a oscuras y luz del lado del pozo, y que refleje bajo el agua.
-- [ ] Los chorros de las bocas mientras se llena la alberca.
-- [ ] Tomar la credencial jugando: que se alcance, se entienda qué es y se guarde.
-- [ ] Guardar y volver a abrir el juego con la alberca a medias y la P-2 abierta.
-- [ ] Que se vacíe con la maestra adentro del agua, y que salga por los escalones.
-- [ ] El canto y el nombre a medias del pozo, de noche y con la luz apagada.
-- [ ] Ir al fondo sin aire y subir.
+**Verificado en el teléfono**
+- [x] ~~El espejo falso~~: ya no existe, lo reemplazó el cristal.
+- [x] Los chorros de las bocas mientras se llena la alberca. *Era:* iban pegados al agua y se hundían con ella; no se veían.
+- [x] Tomar la credencial jugando: se alcanza, se entiende y se guarda. *Quedó:* era una placa amarilla lisa; ahora es una credencial con foto raspada, letras y cordón.
+- [x] Guardar y volver a abrir el juego con la alberca a medias y la P-2 abierta.
+- [x] Que se vacíe con la maestra adentro del agua, y que salga por los escalones.
+- [x] El canto y el nombre a medias del pozo, de noche y con la luz apagada.
+- [x] Ir al fondo sin aire y subir.
 
-**Se ve o se siente a medias**
-- [ ] Las corcheras se quedan tensas en el aire cuando la alberca está vacía: deben colgar.
-- [ ] De lejos, el espejo bajo el agua se ve como una placa gris.
-- [ ] La entrada y el lado del pozo tienen mucho piso vacío: falta vida (equipo, toallas, avisos, cosas que tocar).
-- [ ] La caja roja de emergencia todavía se alcanza a ver desde un costado; se pidió escondida.
-- [ ] Al acabar la alarma los niños se quedan parados en la orilla hasta que termina natación.
-- [ ] Junto al ciprés de la cafetería baja a 22-25 fps.
+**Se veía o se sentía a medias**
+- [x] Las corcheras cuelgan de sus argollas conforme baja el agua, y se recargan en el fondo donde alcanzan.
+- [x] De lejos, la ventana bajo el agua ya no es una placa gris.
+- [x] La entrada y el lado del pozo tienen vida: carro de tablas, churros, zapatera, tapetes, salvavidas, botiquín, perdido y encontrado, banderines y pizarrón de la clase; y del otro lado, trajes de buzo, compresor, bitácora, teléfono, malacate con sonda y conos.
+- [x] La caja roja de emergencia va dentro de un registro gris que dice «Filtro 2»: ni de lado se ve.
+- [x] Después de la alarma los niños ven irse el agua y se sientan en las gradas. Al acabar la clase salen por la puerta.
+- [x] Junto al ciprés de la cafetería, 30 fps. Por dentro va macizo y lleva menos de la mitad de las hojas.
 
-**Documentos que no coinciden con lo construido**
-- [ ] En [juego-secretos.md](juego-secretos.md), el secreto 13 dice «bucear con la caldera apagada» y «placa con un nombre»; hoy la placa se lee sin esa condición y trae otra frase. La credencial tampoco está en la lista de los 60.
+**Encontrado por el usuario jugando (23 de diciembre, tarde)**
+- [x] **El pozo y la alberca, separados.** Los niveles ya lo estaban; compartían el tinaco con el que se rellena el pozo, y ya tampoco.
+- [x] **Cristal en vez de espejo** debajo del agua: por ahí se ve el pozo.
+- [x] Al cerrar una puerta se oye el golpe cuando la hoja llega al marco. *Era:* sonaba al tocar el botón, casi un segundo antes.
+- [x] La voz rara de la cafetería y de dirección. *Era:* un murmullo de adultos hecho por código, porque falta la grabación `maestras`. Se quitó; vuelve solo cuando exista el archivo.
+- [x] El nado de los niños: calientan, hacen burbujas, patalean con tabla, flotan, y nadan de crol o de perrito, con espuma.
+- [x] La maestra se mete a nadar con su grupo, con su traje deportivo. Solo el grupo 1 tiene natación, así que es Selene; si ella es la que juega, da las indicaciones desde el pizarrón.
+- [x] Indicaciones en la alberca: preparándose, en el agua y la advertencia del pozo. **Salen como subtítulo hasta que haya grabaciones.**
+- [x] Muchas voces: 142 frases nuevas (457 en total), también para cuando la maestra corre adentro, llega escurriendo o les apaga la luz.
+- [x] **Oscuridad de todos los lugares:** cada cuarto lleva su luz calculada también para cuando está apagado, con lo que entra por las ventanas y del cuarto de junto, y con sus sombras.
+- [x] De noche, al caminar de adentro de la nave de la alberca hacia afuera, la luz se ve rara. *Era:* desde adentro el patio se alumbraba como cuarto y cambiaba de golpe en la puerta.
+- [x] De noche, los salones y la biblioteca se ven apagados desde afuera. *Era:* los tubos apagados seguían blancos y el vidrio se veía claro.
+- [x] De noche no hay personal: Ivette trabaja de 7:30 a 16:00, de lunes a viernes, y se despide al irse. Solo se quedará la vigilanta, cuando exista (N2).
 
-**Falta que decida el usuario**
+**Segunda vuelta jugando (23 de diciembre, tarde)**
+- [x] El letrero de piso mojado estaba al revés: armado en «V». Ahora sus hojas se juntan arriba, con bisagra y asa.
+- [x] El salvavidas vuela girando plano, cae de panza, flota acostado y se cuelga otra vez en su lugar.
+- [x] **Rescate:** uno de cada tres días de clase, un niño se cansa y pide ayuda. Se le avienta el aro, se agarra y llega a lo bajo: $40, 15 puntos y la medalla **Guardavidas**. Si nadie lo ayuda en 22 segundos, llega la maestra o se agarra de la corchera. Siempre acaba bien.
+- [x] La mochila de la entrada ya está sentada en la banca.
+- [x] La línea hueca: había 8 cm sin muro entre la nave y la entrada. Ya está cerrado, y una pilastra tapa la junta.
+- [x] **Regla:** ningún espacio debe tener huecos o líneas por donde se vea el otro lado. `nbp.sh rendijas` lo revisa en los 21 cuartos con rayos. De paso se corrigieron las esquinas (el castillo de afuera asomaba un centímetro adentro) y la orilla del techo de la alberca. En la tienda solo queda el filo de la banqueta en la puerta, que es a propósito.
+
+**Documentos corregidos**
+- [x] [juego-secretos.md](juego-secretos.md): el 13 es la credencial y el 38, la placa del fondo del pozo.
+
+**Falta que decida el usuario** (se le preguntó el 23 de diciembre y no contestó; sigue como estaba)
 - Si la intendenta llena la alberca en las mañanas o solo se llena con el botón (hoy, solo el botón).
 - Si las frases con voz grabada también llevan subtítulo (hoy no).
+- Si los huecos se llenan, mientras tanto, con las voces mexicanas de la Mac.
 
-**Falta que entregue el usuario:** cinco sonidos (`casillero`, `bomba_arranca`, `oficina`, `maestras`, `emergencia_alberca`), `extractor` y `radio` más largos, y 288 frases con voz.
+**Falta que entregue el usuario:** cinco sonidos (`casillero`, `bomba_arranca`, `oficina`, `maestras`, `emergencia_alberca`), `extractor` y `radio` más largos, y 430 frases con voz.
 
 ### N1 · Exterior y cómo entrar
 - [x] **Dos calles cerradas y dos callejones**, sin mundo infinito: todo el borde son fachadas y tapias. Hay tortillería, papelería, pollería, taller, capilla y casas; por ahora solo abre la tienda.
