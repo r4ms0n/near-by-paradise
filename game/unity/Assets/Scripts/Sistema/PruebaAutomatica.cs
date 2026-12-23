@@ -38,6 +38,8 @@ namespace Nbp
         public Transform[] vistas, mirar;
 
         static string pedido;
+        /// Los escenarios que empiezan con la maestra sin saber nada de travesuras.
+        public static bool DesdeCero => pedido is "descubrir" or "pantalla0";
         /// La app se abrió para una prueba (con «nbpSigue 1» conserva lo que guardó la prueba anterior).
         public static bool EnPrueba => (pedido ??= Leer("nbpPrueba") ?? "").Length > 0;
         /// Con cuál de las cuatro se prueba.
@@ -98,6 +100,8 @@ namespace Nbp
                 case "tienda": yield return ProbarTienda(); break;
                 case "movimiento": yield return ProbarMovimiento(); break;
                 case "calles": yield return ProbarCalles(); break;
+                case "descubrir": yield return ProbarDescubrir(); break;
+                case "pantalla": case "pantalla0": yield return ProbarPantalla(); break;
                 case "calidad": yield return ProbarCalidad(); break;
                 case "borde": yield return ProbarBorde(); break;
                 case "banoslimpieza": yield return ProbarLimpiezaDeBanos(); break;
@@ -146,6 +150,7 @@ namespace Nbp
             int i = System.Array.FindIndex(vistas, v => v.name.EndsWith(vista));
             Maestra.Teleportar(vistas[i].position, mirar[i].position);
             yield return EsperarZonas();
+            Maestra.Teleportar(vistas[i].position, mirar[i].position);       // otra vez, ya con piso: mientras cargaba se pudo caer
             yield return new WaitForSeconds(0.5f);
         }
 

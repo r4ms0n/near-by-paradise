@@ -22,6 +22,8 @@ namespace Nbp
         public bool JoystickActivo { get; private set; }
         public Vector2 JoystickOrigen { get; private set; }
         public Vector2 JoystickPunta { get; private set; }
+        /// El dedo se salió por mucho del joystick hacia adelante, o la tecla de mayúsculas: quiere correr.
+        public bool Empuja { get; private set; }
         public float RadioJoystick => Screen.height * 0.12f;
 
         [Tooltip("Grados por píxel, normalizado a una pantalla de 1080 de alto")]
@@ -45,7 +47,7 @@ namespace Nbp
             var mover = Vector2.zero;
             var mirar = Vector2.zero;
             float escala = 1080f / Mathf.Max(1, Screen.height);
-            bool joystickVivo = false, vistaViva = false;
+            bool joystickVivo = false, vistaViva = false, empuja = false;
 
             foreach (var t in Touch.activeTouches)
             {
@@ -67,6 +69,7 @@ namespace Nbp
                     var d = Vector2.ClampMagnitude(t.screenPosition - JoystickOrigen, RadioJoystick);
                     JoystickPunta = JoystickOrigen + d;
                     if (!termino) mover = d / RadioJoystick;
+                    empuja = !termino && t.screenPosition.y - JoystickOrigen.y > RadioJoystick * (Empuja ? 1.25f : 1.7f);
                 }
                 else if (id == dedoVista)
                 {
@@ -84,12 +87,14 @@ namespace Nbp
             {
                 float x = (kb.dKey.isPressed ? 1 : 0) - (kb.aKey.isPressed ? 1 : 0);
                 float y = (kb.wKey.isPressed || kb.upArrowKey.isPressed ? 1 : 0) - (kb.sKey.isPressed || kb.downArrowKey.isPressed ? 1 : 0);
+                empuja |= kb.leftShiftKey.isPressed;
                 if (x != 0 || y != 0) mover = Vector2.ClampMagnitude(mover + new Vector2(x, y), 1f);
                 mirar.x += ((kb.rightArrowKey.isPressed ? 1 : 0) - (kb.leftArrowKey.isPressed ? 1 : 0)) * 110f * Time.deltaTime;
             }
             var mouse = Mouse.current;
             if (mouse != null && mouse.rightButton.isPressed) mirar += mouse.delta.ReadValue() * 0.15f;
 
+            Empuja = empuja;
             Mover = mover;
             Mirar = mirar;
         }

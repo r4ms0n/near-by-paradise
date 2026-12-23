@@ -159,7 +159,7 @@ namespace Nbp
                 ("mostrador", 1.3f, 43.0f, 2.0f, 1.0f, 44.0f),
                 ("anaquel", 2.2f, 45.9f, 2.0f, 1.15f, 47.4f),
                 ("clientes", -3.0f, 45.9f, -3.0f, 1.0f, 47.4f),
-                ("lamina", 31.5f, 9.9f, 30.1f, 1.55f, 9.2f),
+                ("barda", 31.5f, 9.9f, 30.1f, 1.55f, 9.2f),
                 ("bolsas", 24.2f, 3.6f, 25.4f, 0.1f, 2.6f),
                 ("gas", 25.0f, 18.6f, 26.0f, 0.6f, 17.4f),
                 ("teclado", -28.5f, 21.98f, -27.7f, 1.3f, 21.98f),
@@ -183,7 +183,7 @@ namespace Nbp
             }
             Log($"calidad: {fps.Average():F1} fps de promedio · mínimo {fps.Min():F1}");
             CicloDiaNoche.I.PonerHora(20.5f);
-            yield return VerDeCerca("noche_lamina", 31.5f, 9.9f, 30.1f, 1.55f, 9.2f, fps);
+            yield return VerDeCerca("noche_barda", 31.5f, 9.9f, 30.1f, 1.55f, 9.2f, fps);
             yield return VerDeCerca("noche_bolsas", 24.2f, 3.6f, 25.4f, 0.1f, 2.6f, fps);
             yield return VerDeCerca("noche_audiovisual", 18.0f, 9.8f, 14.2f, 1.2f, 9.8f, fps);
         }

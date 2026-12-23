@@ -100,6 +100,12 @@ namespace Nbp
         public int vistaHoy, penasHoy, rachaFresca;
         /// Secretos que ya encontró (docs/juego-secretos.md).
         public List<string> secretos = new();
+        /// Cuánto sabe de travesuras (ver Manual): 0 nada, 1 ya le dio risa, 2 tiene el manual.
+        public int malicia;
+        /// Reparte lo que cambia de una cuenta a otra, como en qué inodoro está el manual.
+        public int semilla;
+        /// El inodoro ya le contestó.
+        public bool contesto;
         public int diasTrabajados, racha, diasMes, quejasMes, quejasTotal;
         public int lavadas, impunes;
         /// Último día que tomó la torta del casillero: solo hay una por día.

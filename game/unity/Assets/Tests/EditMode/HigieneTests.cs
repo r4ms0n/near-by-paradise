@@ -204,6 +204,10 @@ namespace Nbp.Tests
             Assert.IsTrue(e.Descubrir(Secretos.Libreta));
             Assert.IsFalse(e.Descubrir(Secretos.Libreta));
             Assert.AreEqual(1, e.secretos.Count);
+            Assert.AreEqual(0, Secretos.Subnivel(11));
+            Assert.AreEqual(1, Secretos.Subnivel(12));
+            Assert.AreEqual(4, Secretos.Subnivel(Secretos.Total - 1));
+            Assert.AreEqual(5, Secretos.Subnivel(Secretos.Total));
         }
 
         [Test]

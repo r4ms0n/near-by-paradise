@@ -3,70 +3,87 @@ using UnityEngine.UI;
 
 namespace Nbp
 {
-    /// <summary>Las cuatro barras de la maestra, debajo del reloj: comida, amarillo, café y riesgo de diarrea.</summary>
+    /// <summary>
+    /// Los medidores de la maestra, debajo del reloj: aros que se vacían alrededor de su icono. Al principio solo se ve el de la comida; los demás
+    /// salen cuando encuentra el manual (ver <see cref="Manual"/>).
+    /// </summary>
     public class Barras : MonoBehaviour
     {
-        class Barra { public RectTransform llena; public Image color; public Text texto; public Color normal; public float vista = -1f; }
+        class Aro { public GameObject todo; public Image lleno, icono; public Text texto; public Color normal; public float vista = -1f; public bool alarma; }
 
-        const float Ancho = 172f, Alto = 22f;
-        static readonly Color Alarma = Graficos.Hex("#E23B2E");
-        readonly Barra[] barras = new Barra[4];
+        const float Lado = 86f, Paso = 104f;
+        static readonly Color Alarma = Graficos.Hex("#FF4D42");
+        readonly Aro[] aros = new Aro[4];
 
         public static Barras Crear(RectTransform padre)
         {
-            var panel = Hud.Imagen("Barras", padre, Graficos.Redondeado(), new Color(0.17f, 0.18f, 0.26f, 0.72f));
-            panel.type = Image.Type.Sliced;
-            Hud.Centrar(panel.rectTransform, new Vector2(0, 1), new Vector2(195, -196), new Vector2(330, 172));
-            var b = panel.gameObject.AddComponent<Barras>();
-            (string, string)[] cuales = { ("Comida", "#5BC17F"), ("Pipí", "#D9A81E"), ("Popó", "#9A6231"), ("Diarrea", "#C98A2B") };
-            for (int i = 0; i < cuales.Length; i++) b.barras[i] = Una(panel.rectTransform, cuales[i].Item1, Graficos.Hex(cuales[i].Item2), -28f - i * 38.5f);
-            return b;
+            var todo = new GameObject("Barras", typeof(RectTransform)).AddComponent<Barras>();
+            todo.transform.SetParent(padre, false);
+            Hud.Centrar((RectTransform)todo.transform, new Vector2(0, 1), new Vector2(36, -166), Vector2.zero);
+            (string, string, string)[] cuales = { ("Comida", "comida", "#6FD694"), ("Pipí", "pipi", "#FFCB3D"), ("Popó", "popo", "#C68A54"), ("Panza", "tripas", "#FF9A4D") };
+            for (int i = 0; i < cuales.Length; i++) todo.aros[i] = Uno((RectTransform)todo.transform, cuales[i].Item1, cuales[i].Item2, Graficos.Hex(cuales[i].Item3), Lado / 2f + i * Paso);
+            return todo;
         }
 
-        static Barra Una(RectTransform padre, string nombre, Color color, float y)
+        static Aro Uno(RectTransform padre, string nombre, string icono, Color color, float x)
         {
-            var t = Hud.Texto(padre, 24, Color.white);
-            Hud.Centrar(t.rectTransform, new Vector2(0, 1), new Vector2(76, y), new Vector2(124, 36));
-            t.alignment = TextAnchor.MiddleLeft;
-            t.fontStyle = FontStyle.Bold;
-            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var go = new GameObject(nombre, typeof(RectTransform));
+            go.transform.SetParent(padre, false);
+            Hud.Centrar((RectTransform)go.transform, new Vector2(0, 1), new Vector2(x, 0), new Vector2(Lado, Lado));
+            Image Capa(string n, Sprite s, Color c, float margen)
+            {
+                var i = Hud.Imagen(n, go.transform, s, c);
+                Graficos.Llenar(i.rectTransform, margen);
+                return i;
+            }
+            Capa("Sombra", Graficos.Sombra(), new Color(0, 0, 0, 0.38f), -13f);
+            Capa("Fondo", Graficos.Circulo(), Graficos.Noche, 0f);
+            Capa("Riel", Graficos.Aro(), new Color(1, 1, 1, 0.16f), 4f);
+            var lleno = Capa("Lleno", Graficos.Aro(), color, 4f);
+            lleno.type = Image.Type.Filled;
+            lleno.fillMethod = Image.FillMethod.Radial360;
+            lleno.fillOrigin = (int)Image.Origin360.Top;
+            var ic = Capa("Icono", Graficos.Icono(icono), color, 23f);
+            var t = Hud.Texto(go.transform, 22, Color.white, titulo: true);
             t.text = nombre;
-            var fondo = Hud.Imagen("Fondo", padre, null, new Color(1, 1, 1, 0.20f));
-            Hud.Centrar(fondo.rectTransform, new Vector2(0, 1), new Vector2(226, y), new Vector2(Ancho, Alto));
-            var llena = Hud.Imagen("Llena", fondo.transform, null, color);
-            var rt = llena.rectTransform;
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0, 0.5f);
-            rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = new Vector2(0, Alto);
-            return new Barra { llena = rt, color = llena, texto = t, normal = color };
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Hud.Centrar(t.rectTransform, new Vector2(0.5f, 0), new Vector2(0, -15), new Vector2(110, 30));
+            Hud.Contorno(t);
+            return new Aro { todo = go, lleno = lleno, icono = ic, texto = t, normal = color };
         }
 
         void Update()
         {
             if (VidaMaestra.I == null) return;
             var d = VidaMaestra.I.Digestion;
+            bool sabe = Manual.Sabe;
+            for (int i = 1; i < aros.Length; i++) if (aros[i].todo.activeSelf != sabe) aros[i].todo.SetActive(sabe);
             Pintar(0, d.comida, d.ConHambre);
+            if (!sabe) return;
             Pintar(1, d.amarillo, false);
             Pintar(2, d.cafe, false);
             // con retortijones, la última cuenta lo que le queda para llegar
             bool ya = Diarrea.Activa;
             Pintar(3, ya ? Diarrea.I.Queda / Retortijon.Limite * 100f : d.riesgo, ya || d.riesgo >= 50f);
-            string nombre = ya ? $"¡{Mathf.CeilToInt(Diarrea.I.Queda)} s!" : "Diarrea";
-            if (barras[3].texto.text != nombre) barras[3].texto.text = nombre;
+            string nombre = ya ? $"¡{Mathf.CeilToInt(Diarrea.I.Queda)} s!" : "Panza";
+            if (aros[3].texto.text != nombre) aros[3].texto.text = nombre;
         }
 
         void Pintar(int i, float cuanto, bool alarma)
         {
-            var b = barras[i];
+            var b = aros[i];
             float meta = Mathf.Clamp01(cuanto / 100f);
             // solo se toca si cambió: así la interfaz no se vuelve a dibujar en cada cuadro
             if (Mathf.Abs(meta - b.vista) > 0.004f)
             {
                 b.vista = b.vista < 0f ? meta : Mathf.MoveTowards(b.vista, meta, Mathf.Max(0.004f, Time.deltaTime * 0.8f));
-                b.llena.sizeDelta = new Vector2(Ancho * b.vista, Alto);
+                b.lleno.fillAmount = b.vista;
             }
-            var color = alarma && Mathf.Repeat(Time.time, 0.8f) < 0.4f ? Alarma : b.normal;
-            if (b.color.color != color) b.color.color = color;
+            if (!alarma && !b.alarma) return;
+            b.alarma = alarma;
+            float late = alarma ? 0.5f + 0.5f * Mathf.Sin(Time.time * 7f) : 0f;
+            b.lleno.color = b.icono.color = Color.Lerp(b.normal, Alarma, alarma ? 0.55f + 0.45f * late : 0f);
+            b.todo.transform.localScale = Vector3.one * (1f + 0.07f * late);
         }
     }
 }

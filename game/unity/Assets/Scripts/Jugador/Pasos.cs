@@ -52,7 +52,7 @@ namespace Nbp
             float rapidez = new Vector2(v.x, v.z).magnitude;
             if (rapidez < 0.3f) { recorrido = zancada * 0.6f; return; }
             recorrido += rapidez * Time.deltaTime;
-            if (recorrido < zancada) return;
+            if (recorrido < zancada * (ControladorPrimeraPersona.I.Corriendo ? 1.4f : 1f)) return;
             recorrido = 0;
             Ultima = Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, out var hit, 1f, ~0, QueryTriggerInteraction.Ignore)
                 ? Superficies.Desde(hit.collider.name) : Superficie.Piso;

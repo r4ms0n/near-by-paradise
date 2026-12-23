@@ -61,17 +61,19 @@ namespace Nbp
 
         public override bool Disponible => !Descargando;
         bool Urge => Diarrea.Activa && !descompuesto && !Tapado;
-        public override string Accion => Urge ? "¡Siéntate ya!" : "Jalar la palanca";
-        public override Gesto Gesto => Urge ? Gesto.Ninguno : Gesto.JalarPalanca;
+        /// Mientras no conoce el manual, un solo toque hace todo: se sienta, se limpia y jala.
+        bool DeUna => !Manual.Sabe && SePuedeUsar;
+        public override string Accion => Urge ? "¡Siéntate ya!" : DeUna ? "Ir al baño" : "Jalar la palanca";
+        public override Gesto Gesto => Urge || DeUna ? Gesto.Ninguno : Gesto.JalarPalanca;
         public override Vector3? PuntoGesto => palanca != null ? palanca.position : null;
-        public override string Accion2 => Descargando ? null : papeles.Count > 0 ? "Sacar el papel" : SePuedeUsar ? "Usar la taza" : !descompuesto && Cuerpo.I != null && Cuerpo.I.Sucia ? "Limpiarte" : null;
+        public override string Accion2 => Descargando ? null : Manual.Escondido(this) ? "Meter la mano" : DeUna ? null : papeles.Count > 0 ? "Sacar el papel" : SePuedeUsar ? "Usar la taza" : !descompuesto && Cuerpo.I != null && Cuerpo.I.Sucia ? "Limpiarte" : null;
         bool SePuedeUsar => !descompuesto && !Tapado && PorDescargar == 0 && VidaMaestra.I != null && (VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Pipi) || VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Popo));
-        public override Gesto Gesto2 => papeles.Count > 0 ? Gesto.Tomar : Gesto.Ninguno;
+        public override Gesto Gesto2 => papeles.Count > 0 || Manual.Escondido(this) ? Gesto.Tomar : Gesto.Ninguno;
         public string AccionPapel => descompuesto ? null : "Echarlo a la taza";
 
         public override void Usar(Manos manos)
         {
-            if (Urge) { Usarla(); return; }
+            if (Urge || DeUna) { Usarla(); return; }
             sonido.PlayOneShot(Sonidos.Palanca(), 0.6f);
             if (descompuesto) { Hud.I?.Aviso("No sirve. Hay que echarle agua con la cubeta."); Debug.Log($"[NBP] mueble: {name} descompuesto"); return; }
             if (Tapado) { Hud.I?.Aviso("Está tapado. Lo tiene que destapar la intendenta."); return; }
@@ -83,6 +85,14 @@ namespace Nbp
         /// Mete la mano y saca el último papel, ya mojado.
         public override void Usar2(Manos manos)
         {
+            if (Manual.Escondido(this))
+            {
+                if (Ocupacion.HayNinosAqui) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }
+                sonido.PlayOneShot(Sonidos.Chapuzon(), 0.8f);
+                Hud.I?.Aviso("Está frío… y blando… ¡y hay algo!", 2.2f);
+                Manual.Sacar();
+                return;
+            }
             if (papeles.Count == 0) { if (SePuedeUsar) Usarla(); else Limpiarse(); return; }
             var p = papeles[papeles.Count - 1];
             papeles.RemoveAt(papeles.Count - 1);
@@ -97,9 +107,35 @@ namespace Nbp
         {
             PorDescargar = enorme ? 2 : 1;
             agua.Tenir(enorme ? new Color(0.30f, 0.18f, 0.08f, 0.93f) : new Color(0.72f, 0.60f, 0.18f, 0.78f));
-            Hud.I?.Aviso(enorme ? "¡Por poco! Límpiate y jálale… dos veces." : "Qué alivio. Ahora límpiate y jálale.");
             Debug.Log($"[NBP] mueble: {name} usado · hay que jalarle {PorDescargar}");
+            if (!Manual.Sabe)
+            {
+                VidaMaestra.I.Higiene.Limpiar();
+                PorDescargar = 1;
+                if (CuartoDeMaquinas.HayAgua(transform.position)) { StartCoroutine(JalarSola()); Hud.I?.Aviso("Qué alivio.", 1.8f); }
+                else Hud.I?.Aviso($"No baja: {CuartoDeMaquinas.PorQueNoHay(transform.position)}.");
+                return;
+            }
+            Hud.I?.Aviso(enorme ? "¡Por poco! Límpiate y jálale… dos veces." : "Qué alivio. Ahora límpiate y jálale.");
         });
+
+        IEnumerator JalarSola()
+        {
+            yield return new WaitForSeconds(0.7f);
+            sonido.PlayOneShot(Sonidos.Palanca(), 0.6f);
+            if (!Descargando) yield return Descargar();
+        }
+
+        /// El que guarda el manual contesta con un «glup» (ver Manual).
+        public void Contestar() => StartCoroutine(Glup());
+
+        IEnumerator Glup()
+        {
+            yield return new WaitForSeconds(1.3f);
+            sonido.PlayOneShot(Sonidos.Gorgoteo(), 1f);
+            yield return new WaitForSeconds(0.9f);
+            Hud.I?.Aviso("…¿glup? Algo te contestó desde la taza clausurada.", 3.5f);
+        }
 
         /// Con papel del rollo de junto; lo usado se va a la taza.
         void Limpiarse()

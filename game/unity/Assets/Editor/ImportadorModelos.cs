@@ -263,6 +263,16 @@ namespace Nbp.EditorTools
                 else tp.alphaIsTransparency = true;
                 return;
             }
+            if (assetPath.StartsWith("Assets/Resources/Interfaz/"))
+            {
+                var ui = (TextureImporter)assetImporter;
+                ui.textureType = TextureImporterType.Sprite;
+                ui.spriteImportMode = SpriteImportMode.Single;
+                ui.mipmapEnabled = true;                                 // los iconos se ven a la cuarta parte de su tamaño
+                ui.alphaIsTransparency = true;
+                ui.textureCompression = TextureImporterCompression.Uncompressed;
+                return;
+            }
             if (!assetPath.StartsWith(Texturas + "/")) return;
             var t = (TextureImporter)assetImporter;
             t.maxTextureSize = assetPath.Contains("/Etiquetas/") || assetPath.Contains("/Carteles/") ? 2048 : 1024;      // las letras de los empaques se leen de cerca

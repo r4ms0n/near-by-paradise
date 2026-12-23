@@ -119,7 +119,7 @@ La lógica es pura y está en [`Scripts/Vida`](Assets/Scripts/Vida); [`VidaMaest
 | **Ronda de la directora** | [`Supervision.cs`](Assets/Scripts/Vida/Supervision.cs): hasta dos al día, entre 8:15 y 8:45 y entre 11:15 y 12:15, a una hora que cambia. Se asoma a los cuatro salones. Mientras, su oficina se queda sola. |
 | **Permisos** | Se le piden a ella en su oficina: una hora si toca cambiarse la toalla, 45 minutos para limpiarse o media hora una vez al día. Si nota el olor, ella misma lo ofrece. |
 | **Casilleros y gabinetes** | Cinco casilleros y tres gabinetes que se abren. En cuatro huecos se puede esconder algo que se traiga en la mano, y ahí nadie lo encuentra. Los de dirección no se abren enfrente de ella sin permiso. |
-| **Secretos** | [`Secretos.cs`](Assets/Scripts/Vida/Secretos.cs): se cuentan en el expediente. Ya está el primero, de 24 ([lista, con spoilers](../../docs/juego-secretos.md)). |
+| **Secretos** | [`Secretos.cs`](Assets/Scripts/Vida/Secretos.cs): se cuentan en el expediente. Ya está el primero, de 60 ([lista, con spoilers](../../docs/juego-secretos.md)). |
 
 ### Vigilancia y máquinas (V2)
 
@@ -271,6 +271,8 @@ game/unity/nbp.sh prueba travesura --es nbpSens 2
 | `movimiento` | Cada maestra camina frente a la cámara: cuánto patina el pie que pisa, y los fps del recreo. |
 | `calles`, `borde` | Los fps en cada tramo de afuera; y 240 empujones contra el borde del mapa para comprobar que nadie se sale. |
 | `calidad` | De cerca, una foto y los fps de cada falla de [juego-calidad.md](../../docs/juego-calidad.md), con los espejos y tres paradas de noche. |
+| `pantalla`, `pantalla0` | Campanita, medidores, pastillas, ventanas y correr; con todo descubierto, y como empieza la maestra. |
+| `descubrir` | De santa a cochina: ir al baño de un toque, la toalla sola, el accidente, los tres inodoros y el manual. |
 | `gente`, `salida` | Niños y maestras en cada lugar, con fps; formar la fila, llevarla a la reja y entregarla. `--es nbpQuien diana` prueba con otra maestra. |
 | `culpa` | Pistas, acusar bien, acusar mal y cuando se la echan a ella. |
 | `costo` | Cuántos milisegundos cuesta cada cosa en un salón lleno. |
@@ -306,6 +308,7 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 | Movimientos (J3) | El pie que pisa pasó de patinar 55 % a cerca de 20 %, contando arranques y vueltas, y cae al piso 65 % más despacio al caminar y 75 % al correr. 30.2 fps con el recreo lleno (22 dic 2026). |
 | Calles y tienda (J3) | **30.2 fps de promedio** afuera (mínimo 29.7), y el recreo lleno de niños sigue a 30. 240 empujones contra el borde: ninguna salida. Las 47 puertas abren sin chocar (22 dic 2026). |
 | Lista de calidad (J3) | **30.1 fps de promedio** en 21 paradas de cerca (mínimo 28.7, al cargar los baños), con los espejos de los baños reflejando. 47 puertas y 238 pruebas en verde (22 dic 2026). |
+| Pantalla y descubrimiento | 30.2 fps con la pantalla nueva. Corre a 5.7 m/s (camina a 3.2) y aguanta 9 s. El descubrimiento completo, de principio a fin (23 dic 2026). |
 | Escoger maestra (J3) | «Entrar» con Diana, su avance aparte, recordarla al reabrir y «Cambiar» para volver a escoger. Con Diana, el escenario `gente` completo a 30 fps. |
 | Correcciones (J1) | Las 27 puertas abren sin chocar. Dos pelotazos a 9 m/s: advertencia, consecuencia y disculpa. En 2 minutos sin travesuras Ivette no se movió; el timbre no la manda al baño y el agua sí. |
 | Día y noche | El sol de −68° a 68°, faroles prendidos de ~19:30 a ~6:45 y 4 timbres automáticos al día |

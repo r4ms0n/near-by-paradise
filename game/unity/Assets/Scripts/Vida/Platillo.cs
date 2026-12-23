@@ -31,6 +31,8 @@ namespace Nbp
         {
             get
             {
+                // de santa, la comida solo quita el hambre: lo demás ni lo sospecha
+                if (!Manual.Sabe) return bebida ? "Quita la sed" : llena >= 35f ? "Te deja llena" : llena >= 20f ? "Quita el hambre" : "Un antojito";
                 var partes = new List<string>();
                 if (amarillo > 0) partes.Add($"pipí +{amarillo:F0}");
                 if (cafe > 0) partes.Add($"popó +{cafe:F0}");

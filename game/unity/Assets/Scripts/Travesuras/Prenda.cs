@@ -134,7 +134,7 @@ namespace Nbp
         bool PuedeLimpiarse => Datos.tipo == TipoPrenda.Toalla && Cuerpo.I != null && Cuerpo.I.Sucia;
 
         /// La toalla no se ensucia sola: se mancha al limpiarse con ella.
-        bool SeEnsucia => Datos.tipo != TipoPrenda.Toalla && !Embarrable;
+        bool SeEnsucia => Manual.Sabe && Datos.tipo != TipoPrenda.Toalla && !Embarrable;
         /// Ya sucia y con tinta, la segunda opción es embarrar (el otro color sigue en el menú de travesuras).
         bool Embarrable => Sucio && tinta > 0.05f;
 

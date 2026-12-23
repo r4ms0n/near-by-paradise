@@ -145,7 +145,7 @@ namespace Nbp
         bool PuedeLimpiarse => PapelEnMano is { EsToalla: false, Sucio: false } && Cuerpo.I != null && Cuerpo.I.Sucia && CercaDeUnInodoro;
 
         public const string Amarillo = "Pipí", Cafe = "Popó";
-        bool PuedeEnsuciar => PapelEnMano is { SePuedeEnsuciar: true } p && (p.EsToalla || CercaDeUnInodoro);
+        bool PuedeEnsuciar => Manual.Sabe && PapelEnMano is { SePuedeEnsuciar: true } p && (p.EsToalla || CercaDeUnInodoro);
 
         /// Segunda opción: cortar el papel, sacarlo de la taza, ensuciarlo de amarillo o embarrarlo.
         public string TextoAccion2 =>

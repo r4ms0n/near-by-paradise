@@ -22,9 +22,7 @@ namespace Nbp
         public Mandado Mandado { get; private set; } = new();
 
         readonly System.Random azar = new(Environment.TickCount + 53);
-        readonly Queue<string> avisos = new();
-        float antes, proximoGuardado, proximoAviso;
-        int diaAvisado;
+        float antes, proximoGuardado;
         bool hambre;
         Rango rango;
         AudioSource sonido;
@@ -59,8 +57,10 @@ namespace Nbp
             {
                 if (File.Exists(Archivo)) File.Delete(Archivo);
                 Digestion.amarillo = Digestion.cafe = Digestion.Lleno;      // los escenarios de travesuras necesitan con qué
+                if (!PruebaAutomatica.DesdeCero) Expediente.malicia = Manual.Cochina;
             }
             else if (!Cargar()) Energia.CerrarEdificios();          // el primer día empieza temprano: la intendenta todavía no prende
+            if (Expediente.semilla == 0) Expediente.semilla = azar.Next(1, 1 << 20);
             rango = Expediente.Rango;
             antes = MemoriaPapel.Ahora;
             dentro = true;
@@ -86,8 +86,9 @@ namespace Nbp
             if (Digestion.ConHambre != hambre)
             {
                 hambre = Digestion.ConHambre;
-                if (hambre) { Anunciar("Tienes hambre: caminas más lento. Ve a la cafetería."); sonido.PlayOneShot(Sonidos.Tripas(0), 0.5f); }
+                if (hambre) sonido.PlayOneShot(Sonidos.Tripas(0), 0.5f);
             }
+            if (!Manual.Sabe) Manual.CuidarseSola(Higiene, ahora);
             Expediente.Trabajar(Turno.HorasEntre(desde, ahora));
             if (Turno.TerminoEntre(desde, ahora))
             {
@@ -103,15 +104,11 @@ namespace Nbp
         void EntregarGrupo()
         {
             var r = CicloDiaNoche.I.Reloj;
-            if (Expediente.entregoHoy || !Turno.TocaEntregar(r.Hora, r.FinDeSemana)) return;
-            if (Grupos.I.PuedeEntregar)
-            {
-                Grupos.I.Entregar();
-                int pago = Expediente.Entregar();
-                Cobrar($"Entregaste a tu grupo a tiempo: +${pago}.");
-                Debug.Log($"[NBP] vida: entregó al grupo · tiene ${Expediente.dinero}");
-            }
-            else if (diaAvisado != r.Dia) { diaAvisado = r.Dia; Anunciar(Grupos.I.EnFila ? "Lleva a tu grupo a la reja antes de la 1:20." : "Es la salida: forma a tu grupo desde el pizarrón y llévalo a la reja antes de la 1:20."); }
+            if (Expediente.entregoHoy || !Turno.TocaEntregar(r.Hora, r.FinDeSemana) || !Grupos.I.PuedeEntregar) return;
+            Grupos.I.Entregar();
+            int pago = Expediente.Entregar();
+            Cobrar($"Entregaste a tu grupo a tiempo: +${pago}.");
+            Debug.Log($"[NBP] vida: entregó al grupo · tiene ${Expediente.dinero}");
         }
 
         void Cobrar(string texto)
@@ -120,10 +117,10 @@ namespace Nbp
             sonido.PlayOneShot(Sonidos.Caja(), 0.5f);
         }
 
-        // ------------------------------------------------------------ avisos, uno por uno
+        // ------------------------------------------------------------ novedades, a la campanita
 
         public void Avisar(string texto) => Anunciar(texto);
-        void Anunciar(string texto) => avisos.Enqueue(texto);
+        static void Anunciar(string texto) => Campanita.I?.Notas.Novedad(texto, Notificaciones.IconoDe(texto));
 
         void Anuncios()
         {
@@ -135,9 +132,6 @@ namespace Nbp
                 Anunciar(sube ? $"¡Ahora eres maestra {rango}! Ganas ${Rangos.Sueldo(rango)} por día." : $"Bajaste a maestra {rango} por las quejas.");
                 Debug.Log($"[NBP] vida: rango {rango}");
             }
-            if (avisos.Count == 0 || Time.time < proximoAviso) return;
-            proximoAviso = Time.time + 3.6f;
-            Hud.I?.Aviso(avisos.Dequeue());
         }
 
         static string Minuscula(string s) => char.ToLower(s[0]) + s.Substring(1);

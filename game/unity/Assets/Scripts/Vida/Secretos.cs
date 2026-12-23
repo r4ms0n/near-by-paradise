@@ -5,7 +5,12 @@ namespace Nbp
     /// <summary>Los secretos del kinder (docs/juego-secretos.md). Se anotan en el expediente y, juntos, abren la sala secreta.</summary>
     public static class Secretos
     {
-        public const int Total = 24;
+        public const int Total = 60;
+        /// Cuántos pide cada subnivel, del archivo al del directivo.
+        public static readonly int[] PorSubnivel = { 12, 22, 35, 48, Total };
+        /// Hasta qué subnivel llega (0 = todavía ninguno).
+        public static int Subnivel(int encontrados) { int n = 0; foreach (int pide in PorSubnivel) if (encontrados >= pide) n++; return n; }
+
         public const string Libreta = "libreta";
 
         public static void Encontrar(string id)

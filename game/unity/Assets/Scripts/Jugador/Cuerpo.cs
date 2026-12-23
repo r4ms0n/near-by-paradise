@@ -51,6 +51,7 @@ namespace Nbp
             int ninos = 0;
             foreach (var p in System.Linq.Enumerable.OrderBy(FindObjectsByType<Personaje>(), p => Vector3.Distance(p.transform.position, transform.position)))
                 if (p is not Nino || ninos++ < 2) alguien |= p.OlerPedo(transform.position);
+            Manual.Oir(transform.position);
             if (alguien) return;
             var g = Ocupacion.Ahora(Sala);
             if (Ocupacion.HayNinos(g)) Hud.I?.Aviso("Se oyen risitas…", 2f);
@@ -62,7 +63,9 @@ namespace Nbp
         {
             if (Time.time < proximoPedo) return;
             Hud.I?.Aviso("Ups… se te salió. Algo te inflamó.", 2f);
+            bool testigos = Personaje.HayAlguienCon(transform.position);
             Pedo();
+            Manual.DarRisa(testigos ? "Se te salió uno. Todos voltearon… a ver a otra persona. Te tapaste la boca para que no se te notara la risa." : "Se te salió uno. Miraste a los dos lados: nadie. Y te dio un ataque de risa.");
         }
 
         /// Deja lo suyo en el piso, frente a ella. No se muestra: mientras, ella voltea a ver que no venga nadie (Disimulo).
@@ -115,6 +118,7 @@ namespace Nbp
                 ManosSucias.Ensuciar(EstadoPapel.Popo, 0.15f);
                 if (conTraje) EnElTraje(EstadoPapel.Popo);
                 Aparece(EstadoPapel.Popo, donde, 1f, enorme: true);
+                Manual.DarRisa("No llegaste. Fue lo más asqueroso que te ha pasado en la vida… y aun así no puedes dejar de reírte.");
             });
         }
 
@@ -156,6 +160,7 @@ namespace Nbp
                 if (pipi || todo) H.Ensuciar(EstadoPapel.Pipi, MemoriaPapel.Ahora);
                 if (popo || suelta) H.Ensuciar(EstadoPapel.Popo, MemoriaPapel.Ahora);
                 alTerminar(suelta);
+                if (suelta) Manual.DarRisa("Llegaste de milagro. Los ruidos se oyeron hasta el patio, y afuera le echaron la culpa a la tubería. Te dio un ataque de risa.");
             });
         }
 

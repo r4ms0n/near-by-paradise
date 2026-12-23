@@ -754,6 +754,22 @@ namespace Nbp
 
         /// Tecla del teclado de clave, y el tono de clave equivocada.
         public static AudioClip Tecla() => Clip("tecla", () => Tono(0.09f, 1240f, 1240f), false);
+        /// La campanita de las notificaciones: dos notas que se apagan.
+        public static AudioClip Campanilla() => Grabado("campanilla") ?? Clip("campanilla", () =>
+        {
+            var d = new float[(int)(F * 0.7f)];
+            for (int i = 0; i < d.Length; i++)
+            {
+                float t = i / (float)F, u = t - 0.11f;
+                d[i] = Mathf.Sin(t * 2f * Mathf.PI * 1318f) * Mathf.Exp(-t * 11f) * 0.5f + (u > 0f ? Mathf.Sin(u * 2f * Mathf.PI * 1760f) * Mathf.Exp(-u * 8f) * 0.6f : 0f);
+                d[i] *= Mathf.Clamp01(t / 0.003f);
+            }
+            return d;
+        }, false);
+
+        /// Se quedó sin aire después de correr.
+        public static AudioClip Jadeo() => Grabado("jadeo") ?? Clip("jadeo", () => Soplo(2.4f, 1500f, 141, t => Mathf.Pow(Mathf.Abs(Mathf.Sin(t * Mathf.PI * 2.5f)), 2f) * Mathf.Exp(-t * 0.7f) * 0.8f), false);
+
         public static AudioClip ClaveMal() => Clip("clave_mal", () => Tono(0.42f, 330f, 260f), false);
 
         static float[] Tono(float seg, float f0, float f1)

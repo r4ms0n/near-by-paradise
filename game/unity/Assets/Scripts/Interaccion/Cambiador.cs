@@ -15,7 +15,7 @@ namespace Nbp
         public static void Cambiarse(System.Action alTerminar)
         {
             Vector3? hacia = null, luna = null;
-            if (unico != null) { hacia = unico.puerta.GetComponent<Renderer>().bounds.center + Vector3.up * 0.35f; luna = unico.espejo.GetComponent<Renderer>().bounds.center + Vector3.up * 0.15f; }
+            if (unico != null) { hacia = unico.puerta.position + Vector3.up * 0.35f; luna = unico.espejo.GetComponent<Renderer>().bounds.center + Vector3.up * 0.15f; }
             Disimulo.I.Hacer(Escena.Cambio, alTerminar, hacia, luna);
         }
 

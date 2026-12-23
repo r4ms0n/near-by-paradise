@@ -13,7 +13,7 @@ namespace Nbp
         public Material material;
         [Tooltip("Hacia dónde da la cara del espejo")]
         public Vector3 frente = Vector3.forward;
-        public float alcance = 3.6f;
+        public float alcance = 5.5f;
 
         /// Puntos del lado más largo: suficiente para verse la cara sin gastar de más.
         const int Lado = 896;
@@ -22,11 +22,14 @@ namespace Nbp
         Material mat;
         Vector2 medio;
         Vector3 centro, derecha;
+        /// El reflejo; de lejos se apaga y queda la luna gris de siempre, no un hueco negro.
+        Renderer vidrio, marco;
         public bool Activo => reflejo != null && reflejo.enabled;
 
         void Start()
         {
-            var b = GetComponent<Renderer>().bounds;
+            marco = GetComponent<Renderer>();
+            var b = marco.bounds;
             derecha = Vector3.Cross(Vector3.up, frente);           // de la cámara del reflejo, que mira hacia el cuarto
             medio = new Vector2(Mathf.Abs(Vector3.Dot(b.extents, derecha)), b.extents.y);
             centro = b.center + frente * (Mathf.Abs(Vector3.Dot(b.extents, frente)) + 0.004f);
@@ -44,7 +47,9 @@ namespace Nbp
             mat.SetTextureScale("_BaseMap", new Vector2(-1f, 1f));
             mat.SetTextureOffset("_BaseMap", new Vector2(1f, 0f));
             mat.SetColor("_BaseColor", new Color(0.93f, 0.95f, 0.95f));
-            luna.GetComponent<Renderer>().sharedMaterial = mat;
+            vidrio = luna.GetComponent<Renderer>();
+            vidrio.sharedMaterial = mat;
+            vidrio.enabled = false;
 
             reflejo = new GameObject("CamaraEspejo").AddComponent<Camera>();
             reflejo.transform.SetParent(transform, true);
@@ -70,7 +75,8 @@ namespace Nbp
             var e = ojos.transform.position;
             float d = Vector3.Dot(e - centro, frente);
             bool ve = d > 0.12f && d < alcance && Vector3.Distance(e, centro) < alcance && Vector3.Dot(ojos.transform.forward, centro - e) > 0f;
-            reflejo.enabled = ve;
+            ve &= marco.isVisible || vidrio.isVisible;                 // si no sale en pantalla, no se dibuja dos veces el cuarto
+            reflejo.enabled = vidrio.enabled = ve;
             if (!ve) return;
             // los ojos, del otro lado del vidrio, viendo hacia el cuarto por el hueco del marco
             var otro = e - frente * (2f * d);
