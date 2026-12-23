@@ -827,9 +827,16 @@ def inodoro(n, x, z, e, roto=False, sin_asiento=False):
         if not roto:                             # la tapa, levantada contra el tanque
             o = nuevos(loft, f"{n}_tapa", S((.430, .05, .180, .222), (.434, .05, .186, .228), (.443, .05, .186, .228), (.448, .05, .176, .218)), b, 30)
             girar(o, (x, .432 * e, zc - .175 * e), rx=-96)
-    if roto:                                     # clausurado con bolsa negra y letrero
-        loft(f"{n}_bolsa", [(x, .36 * e, zc + .05 * e, .21 * e, .26 * e), (x, .45 * e, zc + .05 * e, .20 * e, .25 * e),
-                            (x + .02, .485 * e, zc + .03, .10 * e, .14 * e)], M("bolsa"), 14)
+    if roto:                                     # clausurado: la tapa cerrada y dos cintas de precaución que le dan la vuelta a la taza
+        loft(f"{n}_tapa", S((.430, .05, .180, .222), (.434, .05, .187, .229), (.446, .05, .187, .229), (.455, .05, .160, .200), (.458, .05, .02, .03)), M("plas_blanco"), 30)
+        for q, g in enumerate((38, -34)):
+            c_, s_ = math.cos(math.radians(g)), math.sin(math.radians(g))
+            for t in range(15):                  # tramos amarillos y negros, pegados a la curva
+                u = (t / 14 - .5) * .47 * e
+                px, pz = x + u * c_, zc + .05 * e + u * s_
+                cae = max(0, abs(u) / (.235 * e) - .74) / .26
+                o = box(f"{n}_ci{q}{t}", (.036 * e, .0022, .046 * e), (px, (.4600 + q * .0022 - .055 * cae ** 1.5) * e, pz), M("plas_negro" if t % 2 else "plas_amarillo"))
+                girar([o], (px, .46 * e, pz), ry=-g)
         letrero(f"{n}_nosirve", "NO SIRVE", x, .62 * e, z + .19 * e + .012, "cartulina", tam=.055, letra="letra_roja", chueco=6)
     empty(f"inodoro_{n}" + ("_roto" if roto else ""), (x, .284 * e, zc + .04 * e))
     empty(f"jala_{n}" + ("_roto" if roto else ""), (x - .20 * e - .022, .705 * e, z + .19 * e))
@@ -1060,14 +1067,33 @@ def cascaron(n, rect, alto, color, losa=True, tramos=None, azotea=None):
             for t in range(int(w / .9) + 2):
                 pieza(f"{n}_{lado}_mv{j}{t}", .035, hv, .05, q0 + .017 + (w - .035) * t / (int(w / .9) + 1), yc, 0, "metal_gris")
             pieza(f"{n}_{lado}_rep{j}", w + .12, .05, .14, c, an - .025, G / 2, "concreto")
-            nb = max(2, int(w / .13))
-            for t in range(nb + 1):                              # herrería (protecciones)
-                pieza(f"{n}_{lado}_barra{j}_{t}", .012, hv + .06, .012, q0 + w * t / nb, yc, G / 2 + .05, "metal_negro")
-            for y in (an + .1, dt - .1):
-                pieza(f"{n}_{lado}_sol{j}{y}", w + .06, .025, .010, c, y, G / 2 + .05, "metal_negro")
+            # herrería de casa mexicana: marco, barrotes con nudo, una franja de aros entre dos soleras y puntas de lanza arriba
+            fuera, ar = G / 2 + .055, .062
+            en = lambda a_, b_, f_=0: (a_, b_, fijo + s * (fuera + f_)) if eje == "x" else (fijo + s * (fuera + f_), b_, a_)
+            franja = an + hv * (.70 if hv > .6 else .5)
+            for y in (an - .015, franja - ar - .008, franja + ar + .008, dt - .03):
+                pieza(f"{n}_{lado}_sol{j}{y}", w + .08, .022, .026, c, y, fuera, "metal_negro")
+            for q in (q0 - .035, q1 + .035):
+                pieza(f"{n}_{lado}_mar{j}{q}", .026, hv + .05, .026, q, yc, fuera, "metal_negro")
+            nb = max(2, round(w / .155))
+            for t in range(1, nb):
+                bx = q0 + w * t / nb
+                for a_, b_ in ((an - .015, franja - ar - .008), (franja + ar + .008, dt + .02)):
+                    pieza(f"{n}_{lado}_barra{j}_{t}{a_}", .014, b_ - a_, .014, bx, (a_ + b_) / 2, fuera, "metal_negro")
+                if t % 2 and hv > .6:                            # el nudo de los barrotes nones
+                    o = box(f"{n}_{lado}_nudo{j}_{t}", (.030, .030, .030), en(bx, an + (franja - an) * .48), M("metal_negro"))
+                    o.rotation_euler = (math.radians(45), math.radians(35), 0)
+                if t % 2 == 0:
+                    loft(f"{n}_{lado}_lanza{j}_{t}", [(*en(bx, dt + .02), .017, .009), (*en(bx, dt + .085), .001, .001)], M("metal_negro"), 4)
+            for t in range(0, nb, 2):
+                bx = q0 + w * (t + .5) / nb
+                tubo(f"{n}_{lado}_aro{j}_{t}", [en(bx + ar * math.cos(g), franja + ar * math.sin(g)) for g in (k_ / 10 * math.tau for k_ in range(11))], .0080, "metal_negro", 3)
+                box(f"{n}_{lado}_flor{j}_{t}", (.028, .028, .020), en(bx, franja), M("metal_negro")).rotation_euler = (0, math.radians(45), 0) if eje == "x" else (math.radians(45), 0, 0)
     # esquinas: un castillo de concreto en escuadra, con su guardapolvo pintado hasta el filo
-    if not tramos:
-        for cx_, cz_ in ((x0, z0), (x1, z0), (x0, z1), (x1, z1)):
+    if n != "tienda":
+        for cx_, cz_, l1, l2 in ((x0, z0, "n", "o"), (x1, z0, "n", "e"), (x0, z1, "s", "o"), (x1, z1, "s", "e")):
+            if l1 in tramos or l2 in tramos and not (n == "cafeteria" and l1 == "s"):      # ahí sigue el otro edificio
+                continue
             box(f"{n}_esq{cx_}{cz_}", (G + .062, alto - .02, G + .062), (cx_, (alto - .02) / 2, cz_), M("concreto"), bevel=.012)
             box(f"{n}_esqp{cx_}{cz_}", (G + .072, .95, G + .072), (cx_, .475, cz_), M(f"pintura_{color}"), bevel=.012)
     ax0, az0, ax1, az1 = azotea or (x0 - .5, z0 - .5, x1 + .5, z1 + .5)
@@ -1145,6 +1171,7 @@ def banca(n, x, z, eje="x", mira=0):
 def farol(i, x, z):
     """Farol de fundición: base con molduras, poste, collarín y globo con su remate."""
     box(f"farol_{i}_base", (.34, .10, .34), (x, .02, z), M("concreto"), bevel=.012)
+    empty(f"luz_farol_{i}", (x, 3.16, z))
     loft(f"farol_{i}_pie", [(x, .07, z, .13, .13), (x, .11, z, .13, .13), (x, .15, z, .10, .10), (x, .40, z, .075, .075), (x, .44, z, .092, .092), (x, .48, z, .092, .092), (x, .54, z, .052, .052),
                             (x, 2.70, z, .038, .038), (x, 2.74, z, .062, .062), (x, 2.78, z, .062, .062), (x, 2.82, z, .040, .040), (x, 2.94, z, .046, .046), (x, 2.98, z, .115, .115), (x, 3.01, z, .115, .115)], M("metal_verde"), 11)
     globo = [(3.01 + .15 - .15 * math.cos(a), .085 + .075 * math.sin(a)) for a in (k / 9 * math.pi for k in range(10))]
@@ -1190,18 +1217,45 @@ def patio():
         box(f"pinta_franja_{s}", (6.4, .35, .014), (s * 5.4, .3, Z1 + .09), M("pintura_guinda"))
         box(f"zaguan_pilar_{s}", (.35, 2.9, .35), (s * 1.78, 1.45, Z1), M("concreto"))
 
-        def hoja():
-            for k in range(11):
-                box(f"zag_{s}_{k}", (.02, 2.1, .02), (s * (1.55 - k * .145), 1.15, Z1), M("metal_verde"))
-            for y in (.12, 1.1, 2.18):
-                box(f"zag_{s}_h{y}", (1.5, .04, .03), (s * .82, y, Z1), M("metal_verde"))
-            box(f"zag_{s}_placa", (1.46, .75, .008), (s * .82, .6, Z1), M("metal_verde"))
-        girar(nuevos(hoja), (s * 1.57, 0, Z1), ry=s * 95)
+        def hoja():                                          # portón de lámina cerrada: marco de PTR, lámina con canales, bandas remachadas y cerrojo
+            Q = dict(pivot=(s * 1.57, 0, Z1), dynamic=True)
+            V, N_ = M("metal_verde"), M("metal_negro")
+            a0, a1, alto = .008, 1.56, 2.52                  # del centro a la bisagra
+            cx_, an_ = (a0 + a1) / 2, a1 - a0
+            box(f"zag_{s}_lam", (an_ - .06, alto - .10, .016), (s * cx_, .06 + alto / 2, Z1), V, **Q)
+            for q in (a0 + .035, a1 - .035):
+                box(f"zag_{s}_mv{q}", (.07, alto, .07), (s * q, .05 + alto / 2, Z1), V, bevel=.008, **Q)
+            for y in (.085, .92, 1.72, alto + .015):
+                box(f"zag_{s}_mh{y}", (an_, .07, .066), (s * cx_, y, Z1), V, bevel=.008, **Q)
+                for k in range(8):
+                    for f_ in (-1, 1):
+                        cylinder(f"zag_{s}_r{y}{k}{f_}", .012, .007, (s * (a0 + .12 + k * (an_ - .24) / 7), y, Z1 + (.040 if f_ > 0 else -.033)), N_, verts=8, axis="z", **Q)
+            for k in range(9):                               # los canales de la lámina, por los dos lados
+                for f_ in (-1, 1):
+                    for y0_, y1_ in ((.13, .875), (.965, 1.675), (1.765, alto - .03)):
+                        box(f"zag_{s}_c{k}{f_}{y0_}", (.052, y1_ - y0_, .014), (s * (a0 + .16 + k * (an_ - .32) / 8), (y0_ + y1_) / 2, Z1 + f_ * .012), V, bevel=.006, **Q)
+            for k in range(10):                              # puntas de lanza en el copete
+                x_ = s * (a0 + .08 + k * (an_ - .16) / 9)
+                loft(f"zag_{s}_p{k}", [(x_, alto + .05, Z1, .011, .011), (x_, alto + .10, Z1, .011, .011), (x_, alto + .13, Z1, .026, .010), (x_, alto + .21, Z1, .001, .001)], N_, 8, **Q)
+            for y in (.45, 1.32, 2.20):                      # bisagras de barril, con su brazo
+                cylinder(f"zag_{s}_b{y}", .030, .17, (s * 1.575, y - .085, Z1), N_, verts=14, suave=True, **Q)
+                for f_ in (-1, 1):
+                    box(f"zag_{s}_bb{y}{f_}", (.34, .055, .010), (s * 1.40, y, Z1 + f_ * .042), N_, bevel=.003, **Q)
+            for f_ in (-1, 1):                               # jaladera por los dos lados
+                tubo(f"zag_{s}_j{f_}", [(s * .10, 1.18, Z1 + f_ * .034), (s * .10, 1.18, Z1 + f_ * .085), (s * .10, 1.42, Z1 + f_ * .085), (s * .10, 1.42, Z1 + f_ * .034)], .012, "metal_negro", 8, **Q)
+            if s > 0:                                        # el tapajuntas, la chapa y el cerrojo, por dentro
+                box("zag_tj", (.09, alto - .02, .012), (.0, .05 + alto / 2, Z1 + .042), V, bevel=.003, **Q)
+                box("zag_chapa", (.15, .20, .05), (.12, 1.08, Z1 - .058), N_, bevel=.008, **Q)
+                tubo("zag_cerrojo", [(.34, 1.56, Z1 - .058), (-.13, 1.56, Z1 - .058)], .013, "cromo", 10, **Q)
+                for x_ in (.10, .28):
+                    box(f"zag_cg{x_}", (.035, .055, .05), (x_, 1.56, Z1 - .050), N_, bevel=.004, **Q)
+        join(nuevos(hoja), f"puerta_reja_{'R' if s > 0 else 'L'}")
+        empty(f"puerta_reja_{'R' if s > 0 else 'L'}_dentro", (s * .8, 0, Z1 + 1))
     text("pinta_txt_1", "JARDÍN DE NIÑOS", .52, (-5.4, 1.35, Z1 + .10), M("letra_azul"), extrude=.002)
     text("pinta_txt_2", "Anáhuac", .56, (-5.4, .80, Z1 + .10), M("letra_roja"), extrude=.002)
     text("pinta_txt_3", "Prohibido estacionarse", .30, (5.4, 1.35, Z1 + .10), M("letra_negra"), extrude=.002)
     text("pinta_txt_4", "Respeta la entrada de los niños", .21, (5.4, .90, Z1 + .10), M("letra_negra"), extrude=.002)
-    box("zaguan_dintel", (3.9, .28, .3), (0, 2.95, Z1), M("concreto"))
+    box("zaguan_dintel", (3.9, .28, .3), (0, 3.03, Z1), M("concreto"))
     letrero("bienvenidos", "¡Bienvenidos!", 0, 2.95, Z1 - .17, "pintura_amarilla", "-z", .25, "letra_azul", 3.0)
 
     # edificios
@@ -1234,14 +1288,23 @@ def patio():
     v2 = DET.tanque_gas(K, "gas_1", 26.20, 17.44, .30, 2)
     box("gas_reg", (.085, .055, .050), (26.0, 1.42, 17.13), M("metal_gris"), bevel=.010)
     cylinder("gas_reg2", .034, .030, (26.0, 1.42, 17.185), M("metal_rojo"), verts=20, axis="z", suave=True)
+    def curva(p, pasos=7):                                   # la línea quebrada, redondeada (Catmull-Rom)
+        p = [p[0], *p, p[-1]]
+        r = [tuple(.5 * (2 * b[i] + (c_[i] - a_[i]) * t + (2 * a_[i] - 5 * b[i] + 4 * c_[i] - d_[i]) * t * t + (3 * b[i] - a_[i] - 3 * c_[i] + d_[i]) * t ** 3) for i in range(3))
+             for a_, b, c_, d_ in zip(p, p[1:], p[2:], p[3:]) for t in (j / pasos for j in range(pasos))]
+        return r + [p[-1]]
     for k, v in enumerate((v1, v2)):
-        q = 26.0 + (-.045 if k == 0 else .045)
-        tubo(f"gas_man{k}", [v, (v[0] + (-.05 if k == 0 else .05), v[1] - .05, v[2]), (v[0] + (-.06 if k == 0 else .03), 1.20, 17.30), (q + (-.03 if k == 0 else .03), 1.38, 17.16), (q, 1.42, 17.14)], .0085, "plas_negro", 8)
+        s_ = -1 if k == 0 else 1
+        q = 26.0 + s_ * .045
+        tubo(f"gas_man{k}", curva([v, (v[0] + s_ * .045, v[1] - .012, v[2] - .01), (v[0] + s_ * .085, v[1] + .06, v[2] - .06), (v[0] + s_ * .05, v[1] + .20, v[2] - .17), (q + s_ * .075, 1.36, 17.20), (q + s_ * .05, 1.415, 17.165), (q, 1.42, 17.15)]), .0095, "plas_negro", 10)
+        for a_, b_ in ((v, (v[0] + s_ * .030, v[1] - .004, v[2] - .003)), ((q + s_ * .040, 1.418, 17.160), (q, 1.42, 17.15))):      # casquillos de latón en las puntas
+            tubo(f"gas_cq{k}{a_[1]}", [a_, b_], .0135, "metal_amarillo", 8)
     tubo("gas_tubo", [(26.0, 1.44, 17.13), (26.0, 1.86, 17.12), (26.0, 1.88, 17.08), (26.0, 1.88, 16.98)], .010, "metal_amarillo", 8)
-    for k in range(17):                                      # la cadena que los amarra al muro
-        g = k / 16
-        o = nuevos(loft, f"gas_cad{k}", [(25.60 + g * .80, .70 - .045 * math.sin(g * math.pi), 17.26 + .40 * math.sin(g * math.pi) ** .55, .016, .007)] * 1 + [(25.60 + g * .80, .706 - .045 * math.sin(g * math.pi), 17.26 + .40 * math.sin(g * math.pi) ** .55, .016, .007)], M("cromo"), 8)
-        girar(o, (25.60 + g * .80, .70, 17.26 + .40 * math.sin(g * math.pi) ** .55), ry=(k % 2) * 90)
+    for k, x_ in enumerate((25.80, 26.20)):                  # cada uno con su fleje de lámina, atornillado al muro
+        loft(f"gas_fl{k}", [(x_, .690, 17.44, .1590, .1590), (x_, .690, 17.44, .1615, .1615), (x_, .722, 17.44, .1615, .1615), (x_, .722, 17.44, .1590, .1590)], M("metal_gris"), 34, tapas=False)
+        for d_ in (-.150, .150):
+            box(f"gas_fb{k}{d_}", (.004, .032, .30), (x_ + d_ * 1.07, .706, 17.29), M("metal_gris"))
+            cylinder(f"gas_ft{k}{d_}", .009, .006, (x_ + d_ * 1.07, .706, 17.155), M("cromo"), verts=8, axis="z")
 
     # vigilancia (solo áreas comunes) y caseta de máquinas
     camara("entrada", 1.55, 2.62, Z1 - .30, (0, .6, 15), (0, .16))
@@ -1258,7 +1321,7 @@ def patio():
     for sid, t, a, b, color in SALAS_BANO:
         letrero(f"let_{sid}", t, a + 1.2, 2.36, zb, f"pintura_{color}", tam=.16)
     for n, a, b, color in SALAS_SALON:
-        letrero(f"let_salon_{n}", f"{min(n, 3)}° «{'ABCD'[n - 1]}»  Salón {n}", a + 1.5, 2.42, SALONES[1] - G / 2 - .02, f"pintura_{color}", "-z", .13)
+        letrero(f"let_salon_{n}", f"Salón {min(n, 3)}{'ABCD'[n - 1]}", a + 1.5, 2.42, SALONES[1] - G / 2 - .02, f"pintura_{color}", "-z", .13)
     for x, t in ((10.4, "Dirección"), (15.8, "Sala audiovisual"), (22.4, "Intendencia")):
         letrero(f"let_{x}", t, x, 2.36, ADMIN[1] - G / 2 - .02, "pintura_blanca", "-z", .13, "letra_negra", chueco=-3 if t == "Intendencia" else 0)
     letrero("let_caf", "Cafetería", ANEXO[0] - G / 2 - .02, 2.42, 14.75, "pintura_amarilla", "-x", .17, "letra_roja")
@@ -1616,6 +1679,10 @@ def banos():
 
 # ==================================================================== salones
 
+LISTA = [["Sofi", "Leo", "Vale", "Iker", "Mía", "Beto", "Ana Lu", "Dani", "Regi", "Hugo", "Lía", "Toño"], ["Ximena", "Gael", "Pau", "Emi", "Santi", "Romi", "Teo", "Isa", "Nico", "Fer", "Maru", "Luis"],
+         ["Camila", "Mateo", "Renata", "Axel", "Julia", "Memo", "Abril", "Diego", "Noa", "Rafa", "Elisa", "Paco"], ["Zoe", "Bruno", "Lupita", "Andrés", "Vera", "Saúl", "Inés", "Kike", "Aldo", "Meli", "Tere", "Juanito"]]
+
+
 def salones():
     random.seed(9)
     for n, a, b, color in SALAS_SALON:
@@ -1700,16 +1767,20 @@ def salones():
                         sphere(f"jug_{n}_{k}{j}y{q}", .005, (cx_ - .047, cy + .215, jz + q * .016), M("plas_negro"))
         empty(f"juguetes_salon_{n}", (x1 - .2, .95, 9.3))
         empty(f"crayones_salon_{n}", (x0 + 2.35, .56, 8.2))
-        box(f"ganchos_{n}", (.02, .09, 2.2), (x1 - .012, 1.15, 12.2), M("madera"))
-        for k in range(5):
-            z = 11.32 + k * .44
-            box(f"gancho_{n}_{k}", (.004, .045, .11), (x1 - .024, 1.165, z), M("cartulina"))          # cada gancho con su nombre
-            text(f"gancho_{n}_{k}t", ["Sofi", "Leo", "Vale", "Iker", "Mía", "Beto", "Ana Lu", "Dani", "Regi", "Hugo", "Lía", "Toño", "Ximena", "Gael", "Pau", "Emi", "Santi", "Romi", "Teo", "Isa"][(n - 1) * 5 + k], .030, (x1 - .0265, 1.163, z), M("letra_azul"), extrude=.0006, facing="-x")
-            if (n, k) in ((1, 3), (2, 0), (3, 2), (4, 4)):
-                tubo(f"gancho_{n}_{k}g", [(x1 - .024, 1.122, z), (x1 - .070, 1.118, z), (x1 - .085, 1.136, z)], .006, "cromo", 6)
-                continue
-            c1, c2 = [("azul", "rojo"), ("guinda", "crema"), ("verde", "naranja"), ("turquesa", "marino"), ("naranja", "azul"), ("marino", "rojo")][(k + n * 2) % 6]
-            mochila(f"mochila_{n}_{k}", x1 - .022, 1.110, z, c1, c2, random.uniform(-4, 4))
+        def colgadas():
+            for k in range(12):
+                z, y = 11.27 + (k % 6) * .372, 1.42 - (k // 6) * .56
+                c1, c2 = [("azul", "rojo"), ("guinda", "crema"), ("verde", "naranja"), ("turquesa", "marino"), ("naranja", "azul"), ("marino", "rojo")][(k + k // 6 + n * 2) % 6]
+                mochila(f"mochila_{n}_{k}", x1 - .022, y - .040, z, c1, c2, random.uniform(-4, 4))
+        hechas = nuevos(colgadas)
+        for t in (0, 1):
+            box(f"ganchos_{n}_{t}", (.02, .09, 2.22), (x1 - .012, 1.42 - t * .56, 12.2), M("madera"), bevel=.004)
+        for k in range(12):                                  # cada gancho con el nombre de su dueño
+            z, y = 11.27 + (k % 6) * .372, 1.42 - (k // 6) * .56
+            box(f"gancho_{n}_{k}", (.004, .045, .13), (x1 - .024, y + .015, z), M("cartulina"))
+            text(f"gancho_{n}_{k}t", LISTA[n - 1][k], .030, (x1 - .0265, y + .013, z), M("letra_azul"), extrude=.0006, facing="-x")
+            tubo(f"gancho_{n}_{k}g", [(x1 - .024, y - .028, z), (x1 - .070, y - .032, z), (x1 - .085, y - .014, z)], .006, "cromo", 6)
+        join(hechas, f"mochilas_salon_{n}")
         # periódico mural, cartel de cumpleaños y garrafón
         box(f"corcho_{n}", (.015, 1.0, 1.5), (x1 - .008, 1.85, 9.6), M("madera"))
         letrero(f"corcho_{n}_t", ["Cumpleaños", "Reglas del salón", "Nuestros trabajos", "La primavera"][n - 1], x1 - .02, 2.22, 9.6, "cartulina", "-x", .10, "letra_roja")
@@ -2719,7 +2790,11 @@ def cafeteria(cara):
     for s_ in (-1, 1):
         DET.tenis(K, f"cas_ten{s_}", x0 + .24, .070, z3c + s_ * .062, s_)
     empty("esconde_casillero_3", (x0 + .22, .60, z3c))
-    comida("olvidada", x0 + .24, 1.170, cz0 + 3.5 * cw)
+    zt4, P4 = cz0 + 3.5 * cw, dict(pivot=(x0 + .24, 1.170, cz0 + 3.5 * cw), dynamic=True)      # 4: el bote de toallitas húmedas, con una asomada
+    join([loft("tlh_b", [(x0 + .24, 1.170, zt4, .046, .046), (x0 + .24, 1.176, zt4, .050, .050), (x0 + .24, 1.300, zt4, .050, .050), (x0 + .24, 1.306, zt4, .047, .047)], M("plas_blanco"), 28, **P4),
+          DET.banda("tlh_e", x0 + .24, 1.188, zt4, .0506, .100, "jabon", math.pi / 2, 28, False, **P4),
+          loft("tlh_t", [(x0 + .24, 1.302, zt4, .053, .053), (x0 + .24, 1.322, zt4, .053, .053), (x0 + .24, 1.330, zt4, .046, .046), (x0 + .24, 1.331, zt4, .014, .014)], M("plas_turquesa"), 28, **P4),
+          loft("tlh_h", [(x0 + .24, 1.328, zt4, .010, .008), (x0 + .243, 1.350, zt4 + .004, .022, .006), (x0 + .252, 1.374, zt4 + .010, .034, .004), (x0 + .262, 1.388, zt4 + .006, .020, .002)], M("cartulina"), 14, **P4)], "toallitas")
     # mesas de cuatro, con servilletero y salsas
     for k, (mx, mz_) in enumerate(((23.35, 13.85), (25.65, 13.85), (23.35, 15.75), (25.65, 15.75))):
         mesa(f"com_mesa{k}", mx, mz_, 1.2, .75, .74, "madera_clara", "metal_negro")

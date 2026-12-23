@@ -440,6 +440,7 @@ def tienda(k):
     x0, z0, x1, z1 = k.cuarto("tnd", k.TIENDA, H, k.vanos_de("tienda"), "granito", ("pintura_azul", 1.0), "pintura_crema")
     # ---- mostrador
     zm, xm = 43.95, -1.55
+    k.apagador("tienda", -1.95, 1.25, z0, "z")
     alto = 1.02
     largo = x1 - xm
     box("most_base", (largo, .14, .56), ((xm + x1) / 2, .10, zm), M("madera_osc"))
