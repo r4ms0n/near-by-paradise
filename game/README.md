@@ -50,6 +50,7 @@ game/
 │   ├── kinder.py            # kinder completo para Unity a escala real: patio, biblioteca, baños, salones, alberca, administración (un FBX por zona)
 │   ├── calles.py            # lo de afuera: dos calles, callejones, casas abandonadas y la tienda de doña Teófila (lo usa kinder.py)
 │   ├── fachada.py           # la tienda de doña Teófila por fuera, por la calle y por el callejón (lo usa calles.py)
+│   ├── agua.py              # la nave de la alberca semiolímpica y el pozo de buceo (lo usa kinder.py)
 │   ├── salas.py             # libros uno por uno, sillones, torniquetes, botes, intendencia y la caja de emergencia (lo usa kinder.py)
 │   ├── detalle.py           # objetos finos: empaques, bolsas, gas, caja fuerte, computadora, cortinas, el gato (lo usan kinder.py y calles.py)
 │   ├── etiquetas.py         # láminas de etiquetas, carteles y pantallas, con las marcas inventadas

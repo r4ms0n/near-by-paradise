@@ -31,10 +31,10 @@ C1 = (30.08, 33.0)             # callejón de la obra
 C1_FIN = 6.0
 PONIENTE, ORIENTE, NORTE = -41.0, 41.0, -28.6
 CASONA = (-18.5, SUR, -8.5, FONDO_C2[0])
-MAPA = (PONIENTE - .3, NORTE - .3, ORIENTE + .3, FONDO_C2[1] + .3)
+MAPA = (PONIENTE - .3, -41.2, ORIENTE + .3, FONDO_C2[1] + .3)
 # trozos en que se parte lo de afuera, para que Unity solo dibuje lo que se ve; "" = lo de adentro del kinder, que se queda como estaba
-TROZOS = {"": (-30.09, -28.09, 30.09, 28.3), "calle_1o": (-30, 28.35, -4.6, 60), "calle_1e": (4.6, 28.35, 60, 60), "calle_1c": (-4.55, 28.35, 4.55, 60),
-          "calle_2s": (-60, 6, -30.1, 60), "calle_2n": (-60, -60, -30.1, 6), "calle_vn": (-30, -60, 60, -28.12), "calle_ve": (30.12, -28.1, 60, 28.3)}
+TROZOS = {"": (-30.09, -40.89, 30.09, 28.3), "calle_1o": (-30, 28.35, -4.6, 60), "calle_1e": (4.6, 28.35, 60, 60), "calle_1c": (-4.55, 28.35, 4.55, 60),
+          "calle_2s": (-60, 6, -30.1, 60), "calle_2n": (-60, -60, -30.1, 6), "calle_vn": (-30, -60, 60, -40.92), "calle_ve": (30.12, -40.9, 60, 28.3)}
 
 
 class Frente:
@@ -180,7 +180,7 @@ def construir(k):
     a.cortina(34.4, 5.0, 3.0, "metal_azul"); a.letrero("Taller cerrado", 34.4, 3.62, "pintura_blanca", .34, "letra_negra")
     obra(k)
     a = F("vecino_e", "z", X1 + .32, -1)
-    for q0, q1, alto, color in ((-28, -19, 4.6, "tabique"), (-19, -11, 3.4, "pintura_crema"), (-11, -3, 5.4, "concreto"), (-3, C1_FIN - .30, 3.9, "pintura_naranja")):
+    for q0, q1, alto, color in ((-41, -34, 4.4, "pintura_verde"), (-34, -28, 5.2, "concreto"), (-28, -19, 4.6, "tabique"), (-19, -11, 3.4, "pintura_crema"), (-11, -3, 5.4, "concreto"), (-3, C1_FIN - .30, 3.9, "pintura_naranja")):
         a.casa(q0, q1, alto, color, None, 6)
         a.ventana((q0 + q1) / 2, 1.3, alto - 1.35, alto - .45, "reja" if color != "concreto" else "rota")
     k.tinaco("vecino_tin", 33.5, 3.95, 1.5, "negro")
@@ -191,6 +191,11 @@ def construir(k):
         a.casa(q0, q1, alto, color, None, 6)
         for q in (.3, .7):
             a.ventana(q0 + (q1 - q0) * q, 1.2, alto - 1.3, alto - .45)
+
+    a = F("vecino_o", "z", X0 - .32, 1)                     # al poniente, después de donde acaba la calle 2
+    for q0, q1, alto, color in ((-41, -35, 3.6, "pintura_naranja"), (-35, NORTE - .3, 5.0, "pintura_crema")):
+        a.casa(q0, q1, alto, color, None, 6)
+        a.ventana((q0 + q1) / 2, 1.3, alto - 1.35, alto - .45)
 
     # ------------------------------------------------------------ calle 2: ven al oriente
     W = lambda n: F(n, "z", PONIENTE, 1)
