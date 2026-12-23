@@ -115,12 +115,12 @@ El primero corta los silencios, empareja el volumen, separa los sonidos que veng
 
 Las voces van aparte, en el [guion](juego-guion-voces.md).
 
-## Pozo de buceo (para cuando se construya)
+## Pozo de buceo (ya construido)
 
 | Archivo | Qué es | Tomas | Para buscarlo |
 |---|---|---|---|
-| `pozo-golpes` | Golpes metálicos lejanos, bajo el agua | 3 tomas | *underwater metal knocks* |
-| `pozo-burbujas` | Burbujas grandes que suben solas | 3 tomas | *deep water bubbles* |
-| `pozo-canto` | Tarareo muy bajito, con eco de cisterna | 1 toma | *ghost humming reverb* |
-| `pozo-tuberia` | Tubería que respira y algo que raspa | 2 tomas | *pipe groan scraping* |
+| `pozo_golpes` | Golpes metálicos lejanos, bajo el agua | 3 tomas | *underwater metal knocks* |
+| `pozo_burbujas` | Burbujas grandes que suben solas | 3 tomas | *deep water bubbles* |
+| `pozo_canto` | Tarareo muy bajito, con eco de cisterna | 1 toma | *ghost humming reverb* |
+| `pozo_tuberia` | Tubería que respira y algo que raspa | 2 tomas | *pipe groan scraping* |
 

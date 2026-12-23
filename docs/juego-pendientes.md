@@ -262,11 +262,14 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 
 **Alberca**
 - [x] El botón de emergencia no va a la vista: escondido y con llave. La llave se pide en dirección, y solo la tiene la maestra que está usando la alberca con su grupo.
-- [ ] **Semiolímpica** de 25 metros.
-- [ ] **Pozo de buceo en un cuarto aparte, con llave:** cilindro inquietante de 10 metros de hondo como mínimo, tipo Nemo 33 o Y-40. Se ve desde la alberca por un espejo, se vacía desde el cuarto de máquinas y de noche tiene sonidos ([diseño](juego-zonas.md#la-alberca-semiolímpica-y-su-pozo-diseño-por-construir)).
+- [x] **Semiolímpica** de 25 metros.
+- [x] **Pozo de buceo en un cuarto aparte, con llave:** cilindro inquietante de 10 metros de hondo como mínimo, tipo Nemo 33 o Y-40. Se ve desde la alberca por un espejo, se vacía desde el cuarto de máquinas y de noche tiene sonidos ([diseño](juego-zonas.md#la-alberca-semiolímpica-y-su-pozo-diseño-por-construir)).
 
-- [ ] **La alberca se vacía a la vista mientras suena la alarma** (pedido el 23 de diciembre): el nivel baja con animación, no de golpe.
-- [ ] **Se llena desde el cuarto de máquinas** con un botón que tiene su propio indicador de nivel.
+- [x] **La alberca se vacía a la vista mientras suena la alarma** (pedido el 23 de diciembre): el nivel baja con animación, no de golpe.
+- [x] **Se llena desde el cuarto de máquinas** con un botón que tiene su propio indicador de nivel.
+
+- [x] **Diámetro del pozo** (pedido el 23 de diciembre): bueno, sin ser enorme; la referencia es Nemo 33 y Y-40.
+- [x] **Una sola alberca:** la vieja desaparece. La semiolímpica y el pozo van **en la misma nave**, separados por una barda con una puerta que pide acceso, y el pozo se ve desde la semiolímpica. Cambia lo del cuarto aparte. *Quedó:* 6 m de ancho, como el cilindro del Y-40, y 15 m de hondo; barda con cristal y puerta con lector que pide credencial.
 
 **Visto al probar:** junto al ciprés de la esquina de la cafetería baja a 22-25 fps; en todo lo demás son 30. Falta aligerar ese árbol.
 

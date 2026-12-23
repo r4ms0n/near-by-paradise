@@ -30,7 +30,7 @@ Pedido el 23 de diciembre de 2026: *«Tiene que ser un kínder con muchas zonas 
 | **Salones 1A a 3D** | ✅ Pizarrón, TV, DVD, crayones, luz y ventilador · 🔨 mochilas que se van con los niños | 🔨 Bolsa, zapatos, silla, suéter y cajón (21 a 26), ventilador (34) | Aire acondicionado, pantalla táctil, muebles nuevos |
 | **Biblioteca** | ✅ Computadora, TV, libros, baño, torniquetes y sillones | 💡 El libro que nadie abre: adentro va una sorpresa plana | Cabinas de lectura, tableta de búsqueda, segundo piso |
 | **Baños** | ✅ Todo: tazas, lavabos, papel, espejos | ✅ La base de todas · 🔨 taza floja (43), contracorriente (42) | Secadores, jabón automático, música ambiental |
-| **Alberca** | ✅ Clavados, trampolín, regaderas, vestidores · emergencia con llave · 🔨 semiolímpica, pozo de buceo | 💡 El flotador café que nadie quiere sacar | Tobogán, luces bajo el agua, equipo de buceo |
+| **Alberca** | ✅ Clavados, trampolín, regaderas, vestidores · emergencia con llave, semiolímpica, pozo de buceo | 💡 El flotador café que nadie quiere sacar | Tobogán, luces bajo el agua, equipo de buceo |
 | **Dirección** | ✅ Archivero, caja fuerte, cámaras, teléfono, llaves | 🔨 Termo (23), teléfono (33), aire (39) | Elevador secreto (N4), escritorio nuevo |
 | **Sala audiovisual** | ✅ TV y DVD · 🔨 videos de verdad | 💡 Las palomitas con «mantequilla» | Butacas reclinables, sonido, dulcería |
 | **Cafetería** | ✅ Comprar, comer, casilleros · 🔨 torta por algo útil | 🔨 Olla (28), salsa (31), pastel (29), lonche (27) | Horno, barra de jugos, terraza |
@@ -67,36 +67,29 @@ Pedido el 23 de diciembre de 2026: *«Tiene que ser un kínder con muchas zonas 
 ## Orden
 
 1. Bugs y cambios de la revisión del 23 de diciembre ([pendientes](juego-pendientes.md)).
-2. Alberca semiolímpica con pozo.
+2. ~~Alberca semiolímpica con pozo.~~ Hecha.
 3. Sala de maestras con las travesuras 21 a 41, si se aprueba.
 4. Bodega, lavandería y enfermería, que usan lo que ya hay (papel, jabón, ropa, remedios).
 5. Huerto, música, ludoteca, usos múltiples y las dos albercas chicas.
 6. El sistema de mejoras (S1), que se aplica a todas de una vez.
 
-## La alberca semiolímpica y su pozo (diseño, por construir)
+## La alberca semiolímpica y su pozo (hechos el 23 de diciembre)
 
-**¿Es viable para un kinder?** En la vida real, la alberca de 25 metros sí; un pozo de 10 metros, no: ningún kinder lo podría justificar por seguridad ni por costo. **En el juego sí, y conviene que se sienta raro.** Que nadie sepa explicar qué hace eso ahí es parte del misterio. La versión oficial: «es el único kinder donde se enseña buceo».
+**Una sola alberca.** Donde estaba la vieja quedó la entrada, con sus vestidores, regaderas y clóset. La semiolímpica y el pozo comparten la misma nave, de 38.5 × 19 m, y los separa una barda con cristal. La barda norte del kinder se recorrió 13 m. Todo se modela en `game/blender/agua.py`.
 
-- **Alberca:** 25 × 12.5 m, seis carriles, de 1.05 a 2.5 m. El edificio de hoy mide 18 × 15 m y no alcanza: hay que hacerlo de unos 32 × 19 m.
-- **Dónde:** hacia el poniente se come parte del patio de juegos; hacia el norte habría que recorrer la barda. Propuesta: recorrer la barda norte unos 8 m, para no quitar el patio.
-- **Pozo, en su propio cuarto** (decidido por el usuario el 23 de diciembre): separado de la semiolímpica y **con llave**. Cilindro de 4 m de ancho y 12 m de hondo, con barandal. Los niños nunca entran.
-- **Se ve desde la alberca principal por un espejo** (pedido): en el muro del lado hondo, bajo el agua, hay un espejo grande. *Cómo lo propone Claude:* es un espejo falso, de los que dejan ver por un solo lado.
-  - De día solo te refleja a ti nadando.
-  - Si el cuarto del pozo tiene la luz prendida y la alberca está a oscuras, **se ve a través**: el cilindro bajando hasta perderse.
-  - A veces el reflejo tarda un instante de más en moverse.
-- **Se vacía desde el cuarto de máquinas** (pedido): una válvula grande con su propio medidor, marcado solo «P-2».
-  - Tarda toda una noche del juego en bajar, y otra en llenarse. Gasta agua de los tinacos.
-  - Conforme baja deja ver algo distinto a cada profundidad: repisas, una puerta soldada, marcas de uñas.
-  - Vacío se baja por una escalera marina; lleno se bucea. Hay cosas que solo se alcanzan de una manera.
-  - Si lo vacías con alguien adentro, o lo llenas contigo abajo, tienes un problema.
-- **De noche suena** (pedido):
-  - En el cuarto del pozo: golpes desde abajo que contestan si golpeas el barandal, burbujas sin nadie buceando, un canto muy bajito que se calla al prender la luz y tu nombre a medias entre el eco.
-  - En el cuarto de máquinas, con la válvula abierta: la tubería respira y algo raspa por dentro.
-  - De día no se oye nada, y nadie te cree.
-- **Cómo inquieta a la vista:** el azulejo se va perdiendo conforme bajas, hay una lámpara cada tres metros y la última parpadea, y las marcas de profundidad siguen después de donde debería acabar.
-- **Bucear:** aire limitado (visor primero, tanque después), presión en los oídos, silencio y tu propia respiración. Usa el aliento que ya existe para correr.
-- **Qué hay abajo:** la placa del secreto 13. El pozo **no** es una de las paredes secretas.
-- **Botón de emergencia** (✅ hecho en la alberca de hoy; se recorre con la nueva): adentro de una caja roja con chapa, junto a la silla alta. La llave se pide en dirección, solo el día y a la hora en que tu grupo nada. Si suena, todos salen del agua; de broma, es queja segura.
-- **La llave del pozo 💡:** no está en el llavero de dirección, y la directora dice que ese cuarto es una bodega. Encontrarla es uno de los 60 secretos.
-- **Cochinada 💡:** soltar algo en el pozo. Tarda en llegar al fondo, y sube cuando la directora está dando el recorrido a los papás.
-- **Técnico:** cambian `ALBERCA`, `POOL` y `CAMPUS` en kinder.py, `Alberca.Profundidad`, las rutas de natación, la cámara y el cuarto de máquinas.
+- **Alberca:** 25 × 12.5 m, seis carriles, de 1.05 a 2.5 m. Trampolín, dos escalerillas, bancos de salida y gradas.
+- **Pozo:** 6 m de ancho, como el cilindro del Y-40, y 15 m de hondo. El azulejo se va perdiendo, hay una lámpara cada tres metros, la última parpadea, y las marcas siguen por debajo de la rejilla del fondo.
+- **Acceso:** la puerta de la barda tiene un lector y pide una credencial de buceo. Encontrarla es uno de los 60 secretos. Por dentro siempre abre.
+- **Se ve de dos maneras:** por el cristal de la barda y, bajo el agua, por un espejo en el muro del lado hondo. El espejo refleja; con la alberca a oscuras y luz del lado del pozo, se ve a través. A veces el reflejo tarda un instante de más en moverse.
+- **Escalera marina:** con la palanca se sube y se baja, con agua o sin ella.
+- **Bucear:** 34 segundos de aire, con su medidor. Mientras más hondo, más oscuro y más apagado se oye. Sin aire, solo se puede subir.
+- **De noche:** contesta si se golpea el barandal, una vez de más; suelta burbujas; dice el nombre de la maestra a medias; y canta bajito hasta que se prende la luz.
+- **La alarma vacía la alberca:** salen los niños y el agua se va por el fondo en remolino mientras dura la sirena (16 s). Con la alberca vacía no hay natación ni clavados, y se puede caminar por el fondo.
+- **Se llena en el cuarto de máquinas** con el botón verde de su tablero, que tiene su propio tubo de nivel y su foco. Tarda media hora del juego (un minuto real). Sola no se llena, y sin corriente se detiene.
+- **La válvula P-2**, sin explicación, mueve el pozo: abierta lo baja y cerrada lo sube. Cada cosa tarda 10 horas del juego, y llenarlo gasta agua del tinaco de la alberca.
+
+**Falta:**
+- 💡 Cochinada: soltar algo en el pozo, que tarde en llegar al fondo y suba cuando la directora da el recorrido a los papás.
+- 💡 Tanque de aire que sirva, para bucear más tiempo.
+- 💡 Que haya cosas que solo se alcancen con agua o sin ella, además de la placa del fondo.
+- Grabaciones del pozo ([lista](juego-sonidos.md)); hoy suenan las generadas por código.
