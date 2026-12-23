@@ -3,7 +3,7 @@
 Cada zona se exporta a su propio FBX (Unity las carga y descarga al caminar):
   kinder_patio           siempre cargado: terreno, barda, juegos, cascarones de los edificios, puertas exteriores, timbre
   kinder_biblioteca      12 × 14 m, con baño propio, mostrador de Ivette y rincón de lectura
-  kinder_banos           niños, niñas y maestras (4 × 5.5 m cada uno)
+  kinder_banos           niños y niñas (6 × 5.5 m) y maestras (7.2 × 5.5 m), con cinco cubículos y uno accesible cada uno
   kinder_salones         tres salones de 6 × 8 m (la medida típica de un aula)
   kinder_alberca         alberca infantil bajo techo de lámina
   kinder_administracion  dirección, sala audiovisual, cafetería e intendencia
@@ -40,7 +40,7 @@ from nbp import (box, cylinder, empty, girar, join, loft, marco, muro, nuevos, p
 # ------------------------------------------------------------------ plano (x0, z0, x1, z1)
 CAMPUS = (-30, -28, 30, 28)
 BIBLIOTECA = (-26, -16, -14, -2)
-BANOS0 = (11, -3.5, 23, 2)          # donde se modelan los baños…
+BANOS0 = (3.8, -3.5, 23, 2)         # donde se modelan los baños…
 D_BANOS = (3.6, 22.8)               # …y cuánto se recorren: atrás de administración, lejos del patio (múltiplos de 1.2 para no romper el azulejo)
 BANOS = (BANOS0[0] + D_BANOS[0], BANOS0[1] + D_BANOS[1], BANOS0[2] + D_BANOS[0], BANOS0[3] + D_BANOS[1])
 CLAVE0 = (21, 8.4, 27, 12)          # el cuarto con clave (de las sentencias), igual: se modela aquí
@@ -60,7 +60,8 @@ H_ALB = 4.0
 G = 0.16                # muro exterior de tabique
 F = 0.02                # forro interior
 PTA = 2.1               # altura de las puertas
-SALAS_BANO0 = [("ninos", "Niños", 11, 15, "azul"), ("ninas", "Niñas", 15, 19, "naranja"), ("maestras", "Maestras", 19, 23, "verde")]
+SALAS_BANO0 = [("ninos", "Niños", 3.8, 9.8, "azul"), ("ninas", "Niñas", 9.8, 15.8, "naranja"), ("maestras", "Maestras", 15.8, 23, "verde")]     # anchos múltiplos de 1.2, por el azulejo
+ACCESIBLE = 1.6         # ancho del cubículo para personas con discapacidad (va al fondo, junto a los lavabos)
 SALAS_BANO = [(i, n, a + D_BANOS[0], b + D_BANOS[0], c) for i, n, a, b, c in SALAS_BANO0]
 SALAS_SALON = [(1, -27, -21, "verde"), (2, -21, -15, "azul"), (3, -15, -9, "naranja"), (4, -9, -3, "rosa")]
 
@@ -68,8 +69,8 @@ SALAS_SALON = [(1, -27, -21, "verde"), (2, -21, -15, "azul"), (3, -15, -9, "nara
 VANOS = {
     "biblioteca": [("s", -20.8, -19.2, PTA, 0), ("s", -18.4, -15.2, 2.3, 1.0), ("o", -14.5, -11.5, 2.4, 1.5), ("e", -14, -11, 2.3, 1.1),
                    ("e", -8.5, -5.5, 2.3, 1.1)],
-    "banos": [("s", a + 0.75, a + 1.65, PTA, 0) for *_, a, b, _ in SALAS_BANO] + [("n", a + 0.8, a + 3.2, 2.5, 2.05) for *_, a, b, _ in SALAS_BANO],
-    "banos0": [("s", a + 0.75, a + 1.65, PTA, 0) for *_, a, b, _ in SALAS_BANO0] + [("n", a + 0.8, a + 3.2, 2.5, 2.05) for *_, a, b, _ in SALAS_BANO0],
+    "banos": [("s", a + 0.75, a + 1.65, PTA, 0) for *_, a, b, _ in SALAS_BANO] + [("n", q, q + 2.0, 2.5, 2.05) for *_, a, b, _ in SALAS_BANO for q in (a + .6, b - 2.6)],
+    "banos0": [("s", a + 0.75, a + 1.65, PTA, 0) for *_, a, b, _ in SALAS_BANO0] + [("n", q, q + 2.0, 2.5, 2.05) for *_, a, b, _ in SALAS_BANO0 for q in (a + .6, b - 2.6)],
     "sentencias": [("o", 9.93 + D_CLAVE[1], 10.87 + D_CLAVE[1], PTA, 0), ("s", 23.2 + D_CLAVE[0], 24.8 + D_CLAVE[0], 2.4, 1.8)],
     "salones": [v for _, a, b, _ in SALAS_SALON for v in
                 (("n", a + 0.6, a + 1.55, PTA, 0), ("n", a + 2.2, a + 5.4, 2.3, 1.0), ("s", a + 1.2, a + 4.8, 2.3, 1.1))],
@@ -861,6 +862,47 @@ def portarrollo(n, xw, y, z, s, papel=True):
         empty(f"papel_{n}", (x, y, z))
 
 
+def barra_apoyo(n, puntos, cara):
+    """Barra de apoyo de acero: sale del muro, corre y regresa. puntos = los dos extremos, ya en la pared; cara = hacia dónde sale."""
+    s, eje = (-1 if cara.startswith("-") else 1), cara[-1]
+    sale = lambda q, d: (q[0] + s * d, q[1], q[2]) if eje == "x" else (q[0], q[1], q[2] + s * d)
+    a, b = puntos
+    c = [p + (q - p) * .04 for p, q in zip(a, b)], [q - (q - p) * .04 for p, q in zip(a, b)]
+    tubo(n, [a, sale(a, .055), sale(c[0], .07), sale(c[1], .07), sale(b, .055), b], .016, "cromo", 12)
+    for k, q in enumerate(puntos):                           # rosetas (el cilindro crece hacia +x y hacia -z)
+        cylinder(f"{n}_r{k}", .036, .008, sale(q, .008) if cara in ("-x", "z") else q, M("cromo"), verts=18, axis=eje)
+
+
+def cubiculo_accesible(sid, xa, x1, z0, D, hc, e, color):
+    """Para personas con discapacidad: puerta de 95 cm hacia afuera que da al espacio libre junto a la taza, taza más alta, barras en los dos muros
+    y su letrero. xa = división con el último cubículo; x1 = muro oriente. e = escala de la taza (el agua de Unity la toma de su altura)."""
+    n, zf, ap = f"{sid}_accesible", z0 + D, .95
+    box(f"cub_{n}", (.03, hc, D), (xa, .15 + hc / 2, z0 + D / 2), M("metal_crema"))
+    xp = xa + .06 + ap / 2
+    xf = xp + ap / 2 + .03                                   # donde empieza el tramo fijo del frente
+    for k, x in enumerate((xa, xf)):
+        box(f"cub_{n}_poste{k}", (.09 if k == 0 else .05, hc + .15, .035), (x, (hc + .15) / 2, zf), M("metal_crema"))
+    box(f"cub_{n}_fijo", (x1 - xf, hc, .025), ((xf + x1) / 2, .15 + hc / 2, zf), M("metal_crema"))
+    puerta(f"puerta_cubiculo_{n}", "x", zf, xp, ap, hc - .1, color, (xp, 0, zf + .6), y0=.2, grosor=.025, jaladera=M("cromo"))
+    xt = x1 - .48
+    inodoro(n, xt, z0, e)
+    y = .43 * e + .28
+    barra_apoyo(f"barra_{n}_lado", ((x1, y, z0 + .28), (x1, y, z0 + 1.12)), "-x")
+    barra_apoyo(f"barra_{n}_alta", ((x1, y + .12, z0 + 1.20), (x1, y + .74, z0 + 1.20)), "-x")
+    barra_apoyo(f"barra_{n}_atras", ((x1 - .90, .97 * e, z0), (x1 - .14, .97 * e, z0)), "z")
+    portarrollo(n, x1, y - .17, z0 + .92, -1)
+    loft(f"bote_wc_{n}", [(x1 - .14, .03, z0 + .20, .08, .08), (x1 - .14, .28, z0 + .20, .10, .10)], M("plas_blanco"), 18, grueso=.005)
+    empty(f"basura_wc_{n}", (x1 - .14, .28, z0 + .20))
+    # letrero con la silla de ruedas, en el tramo fijo
+    px, py, pz = (xf + x1) / 2, 1.12, zf + .0165
+    box(f"silla_{n}", (.28, .28, .008), (px, py, pz), M("plas_azul"), bevel=.003)
+    T = lambda k, ps: tubo(f"silla_{n}_{k}", [(px + u, py + v, pz + .005) for u, v in ps], .0085, "plas_blanco", 8)
+    cylinder(f"silla_{n}_c", .021, .008, (px - .030, py + .093, pz + .010), M("plas_blanco"), verts=18, axis="z")
+    T("cuerpo", [(-.030, .056), (-.022, -.008), (.036, -.008), (.060, -.078), (.084, -.070)])
+    T("brazo", [(-.026, .030), (.026, .030)])
+    T("rueda", [(-.012 + .062 * math.cos(math.radians(g)), -.046 + .062 * math.sin(math.radians(g))) for g in range(125, 351, 15)])
+
+
 def bote_pedal(n, x, z, frente=1):
     """Bote de baño con pedal: cuerpo de lámina, bolsa asomada, tapa abierta y pedal. frente = hacia dónde da el pedal (1 sur, -1 norte)."""
     y0 = .042
@@ -1158,7 +1200,7 @@ def patio():
     for s, x in ((0, ax0), (1, ax1)):                    # tímpanos bajo el techo de lámina
         nbp.prism_roof(f"timpano_{s}", .16, az1 - az0, .95, (x, H_ALB, (az0 + az1) / 2), M("tabique"), axis="x")
     # tinacos en las azoteas y los tanques de gas: siluetas de cualquier colonia
-    tinaco("tinaco_0", BANOS[0] + 2.2, H + .15, BANOS[1] + 1.9)
+    tinaco("tinaco_0", BANOS[2] - 9.8, H + .15, BANOS[1] + 1.9)
     tinaco("tinaco_1", -24.5, H + .15, 12.4, "crema")
     for x, z in ((26.2, 17.42), (25.8, 17.42)):              # con su aro de base, hombro, cuello protector y válvula
         loft(f"gas_{x}", [(x, .05, z, .10, .10), (x, .08, z, .145, .145), (x, .13, z, .155, .155), (x, .52, z, .155, .155), (x, .53, z, .159, .159), (x, .55, z, .159, .159), (x, .56, z, .155, .155),
@@ -1375,7 +1417,7 @@ def patio():
 
     # vegetación, bancas, macetas y faroles
     for i, (x, z, e, esp) in enumerate(((-5.5, -13, 1.25, "laurel"), (4.4, -19.6, 1.25, "jacaranda"), (-11.5, -21.5, 1.1, "laurel"), (-9.4, 19.6, 1.0, "jacaranda"), (5, 10.5, 1.1, "laurel"),
-                                        (-6, 20, 1.25, "laurel"), (7, 20.5, 1.25, "jacaranda"), (-17.2, 21, 1.35, "laurel"), (-12.5, 17.5, 1.1, "jacaranda"), (12, 16.2, 1.2, "laurel"),
+                                        (-6, 20, 1.25, "laurel"), (-17.2, 21, 1.35, "laurel"), (-12.5, 17.5, 1.1, "jacaranda"), (12, 16.2, 1.2, "laurel"),
                                         (28.4, 15.5, 1.0, "cipres"), (-28.2, -1, 1.0, "cipres"), (29.2, -5.5, .9, "cipres"), (29.2, -1.0, .95, "cipres"), (-28.2, -9, 1.05, "cipres"), (16.9, 15.2, 1.1, "jacaranda"))):
         arbol(f"arbol_{i}", x, z, e, esp)
         for k in range(10):                                 # cajete encalado
@@ -1397,7 +1439,7 @@ def patio():
     seto("seto_alto_1", CLAVE[2] + .75, 16.6, CLAVE[2] + .75, CLAVE[3] + 1.2, alto=2.0, ancho=.7)
     seto("seto_alto_2", CLAVE[0] + .3, 17.3, CLAVE[2] + .1, 17.3, alto=2.0, ancho=.7)
     for i, (x, z, r, f) in enumerate(((-4.4, 15.2, .42, "rojo"), (3.6, 6.9, .42, "amarillo"), (-3.2, 26.4, .5, "rosa"), (3.4, 24.6, .45, None), (-9.2, 14.9, .4, "rojo"), (-26.5, 15.0, .45, None),
-                                      (28.4, 12.4, .45, None), (13.4, 24.0, .5, "rosa"), (28.0, 25.6, .5, None), (7.4, 1.4, .4, "naranja"), (-13.2, -4.0, .45, "rosa"), (10.2, -9.4, .38, None))):
+                                      (28.4, 12.4, .45, None), (28.0, 25.6, .5, None), (7.4, 1.4, .4, "naranja"), (-13.2, -4.0, .45, "rosa"), (10.2, -9.4, .38, None))):
         mata(f"mata_{i}", x, z, r, f)
     # descuidos: escombro, tabiques apilados, cubeta, manguera, bolsas y una silla rota
     for k in range(26):
@@ -1427,7 +1469,9 @@ def patio():
     for sid, _, a, b, _ in SALAS_BANO:
         empty(f"limpieza_{sid}_afuera", (a + 1.2, 0, 3.0 + D_BANOS[1]))
         empty(f"limpieza_{sid}_dentro", (a + 1.2, 0, 1.0 + D_BANOS[1]))
-        empty(f"limpieza_{sid}_centro", (a + 1.6, 0, -.9 + D_BANOS[1]))
+        empty(f"limpieza_{sid}_centro", ((a + b) / 2, 0, -.5 + D_BANOS[1]))                   # el pasillo, libre aunque estén abiertas las puertas
+        x1 = b - F - (G if b == BANOS[2] else .12) / 2
+        empty(f"limpieza_{sid}_accesible", (x1 - ACCESIBLE + .535, 0, BANOS[1] + .9))        # el espacio libre junto a la taza, frente a su puerta
     empty("intendenta_casa", (22.45, 0, 7.8))               # su cuarto: sale de ahí a su hora y ahí regresa
     empty("intendenta_salida", (22.175, 0, 4.4))
     empty("spawn_jugador", (0, 0, 24.5))
@@ -1445,8 +1489,7 @@ def patio():
     for sid, r in salas.items():
         rect_marcadores(f"sala_{sid}", *r)
     vistas = [("entrada", (0, 0, 24.5), (0, 1.5, 8)), ("patio", (1.5, 0, 2.2), (-2, .9, -12)), ("juegos", (5.8, 0, -5.6), (-2, .8, -14)),
-              ("pasillo", (-7.6, 0, 4), (9, 1.4, 3.4)), ("banos_ninas", (16.0 + D_BANOS[0], 0, 1.2 + D_BANOS[1]), (17.2 + D_BANOS[0], .75, -3 + D_BANOS[1])),
-              ("banos_ninos", (12.0 + D_BANOS[0], 0, 1.2 + D_BANOS[1]), (13.6 + D_BANOS[0], .7, -2.6 + D_BANOS[1])),
+              ("pasillo", (-7.6, 0, 4), (9, 1.4, 3.4)), *((f"banos_{sid}", (a + 1.0, 0, 1.2 + D_BANOS[1]), (a + 3.4, .7, -2.6 + D_BANOS[1])) for sid, _, a, b, _ in (SALAS_BANO[1], SALAS_BANO[0])),
               ("salon_1", (-22.0, 0, 13.0), (-26.5, .9, 7.6)), ("salon_2", (-20.2, 0, 7.0), (-16, .8, 13)), ("alberca", (18.6, 0, -11.2), (15.5, .4, -21)),
               ("direccion", (10.2, 0, 7.1), (12.4, .9, 11.5)), ("audiovisual", (20.2, 0, 7), (14.4, 1.2, 9.8)), ("sentencias", (CLAVE[0] - 1.5, 0, 10.0 + D_CLAVE[1]), (CLAVE[0], 1.3, 10.6 + D_CLAVE[1])),
               ("biblioteca", (-20.2, 0, -3.0), (-20.4, 1.1, -13)), ("noche", (0, 0, 14), (0, 1.8, 3)), ("explanada", (12.2, 0, -1.2), (24.6, 2.3, -3.6)),
@@ -1455,7 +1498,8 @@ def patio():
               ("closet", (20.6, 0, -13.0), (21.2, 1.0, -10.3)), ("trampolin", (17.5, 0, -13.6), (14.2, .5, -18.4)),
               ("cafeteria_barra", (22.9, 0, 11.3), (26.2, 1.35, 10.4)), ("cafeteria_afuera", (15.6, 0, 18.4), (21, 1.4, 14.4)),
               ("maquinas", (28.95, 0, -20.0), (28.0, 1.0, -26.6)), ("maquinas_afuera", (27.8, 0, -14.6), (28.4, 1.5, -19.4)),
-              ("salon_4", (-8.2, 0, 7.0), (-4, .8, 13)), ("salon_4_afuera", (-5.0, 0, 3.4), (-7.0, 1.5, 6.0))]
+              ("salon_4", (-8.2, 0, 7.0), (-4, .8, 13)), ("salon_4_afuera", (-5.0, 0, 3.4), (-7.0, 1.5, 6.0)),
+              ("banos_maestras", (SALAS_BANO[2][2] + 1.0, 0, 1.2 + D_BANOS[1]), (SALAS_BANO[2][2] + 3.8, .7, -2.6 + D_BANOS[1]))]
     for i, (n, pos, m) in enumerate(vistas):
         empty(f"vista_{i:02d}_{n}", pos)
         empty(f"mirar_{i:02d}_{n}", m)
@@ -1472,26 +1516,29 @@ def banos():
         ext = "ns" + ("o" if a == BANOS[0] else "") + ("e" if b == BANOS[2] else "")
         x0, z0, x1, z1 = cuarto(f"b_{sid}", (a, BANOS[1], b, BANOS[3]), H, vanos_de("banos0", a, b), "azpiso", ("azmuro", 1.5), f"pintura_{'crema' if ninos else 'blanca'}", ext=ext)
         box(f"b_{sid}_cenefa", (x1 - x0, .06, .008), ((x0 + x1) / 2, 1.5, z0 + .004), M(f"pintura_{color}"))
-        # cubículos de lámina
-        n, W, D, hc = (3, .92, 1.35, 1.35) if ninos else (2, 1.1, 1.5, 1.75)
+        # cinco cubículos de lámina (uno descompuesto) y, al fondo, el accesible
+        n, D, hc = 5, (1.35 if ninos else 1.5), (1.35 if ninos else 1.75)
+        xa = x1 - ACCESIBLE
+        W = (xa - x0 - .05) / n
         zf = z0 + D
-        for i in range(n + 1):
-            xm = x0 + .06 + i * W
+        lamina_, mala = M({"ninos": "metal_azul", "ninas": "metal_rojo", "maestras": "metal_verde"}[sid]), {"ninos": 2, "ninas": 2, "maestras": 3}[sid]
+        for i in range(n):
+            xm = x0 + .05 + i * W
             box(f"cub_{sid}_{i}", (.03, hc, D), (xm, .15 + hc / 2, z0 + D / 2), M("metal_crema"))
             box(f"cub_{sid}_{i}_poste", (.09, hc + .15, .035), (xm, (hc + .15) / 2, zf), M("metal_crema"))
         for i in range(n):
-            cx = x0 + .06 + (i + .5) * W
+            cx = x0 + .05 + (i + .5) * W
             wp = W - .06
-            if sid == "ninos" and i == 2:                 # puerta vencida: cuelga de una sola bisagra
-                o = nuevos(box, f"cub_{sid}_caida", (wp, hc - .1, .025), (cx, .2 + (hc - .1) / 2, zf + .03), M(f"metal_{'azul'}"))
-                girar(o, (cx - wp / 2, 1.4, zf), rz=-9, ry=-28)
+            if sid == "ninos" and i == mala:              # puerta vencida: cuelga de una sola bisagra
+                o = nuevos(box, f"cub_{sid}_caida", (wp, hc - .1, .025), (cx, .2 + (hc - .1) / 2, zf + .03), lamina_)
+                girar(o, (cx - wp / 2, 1.4, zf), rz=-7, ry=-84)     # abierta de par en par: que se vea el «NO SIRVE» y se pueda entrar a limpiar
             else:
-                puerta(f"puerta_cubiculo_{sid}_{i}", "x", zf, cx, wp, hc - .1, M({"ninos": "metal_azul", "ninas": "metal_rojo", "maestras": "metal_verde"}[sid]),
-                       (cx, 0, zf + .6), y0=.2, grosor=.025, jaladera=M("cromo"))
-            inodoro(f"{sid}_{i}", cx, z0, e, roto=(sid, i) in (("ninos", 1), ("ninas", 2)), sin_asiento=(sid, i) == ("ninos", 2))
+                puerta(f"puerta_cubiculo_{sid}_{i}", "x", zf, cx, wp, hc - .1, lamina_, (cx, 0, zf + .6), y0=.2, grosor=.025, jaladera=M("cromo"))
+            inodoro(f"{sid}_{i}", cx, z0, e, roto=i == mala, sin_asiento=(sid, i) == ("ninos", mala))
             portarrollo(f"{sid}_{i}", cx + W / 2 - .015, .62 * e + .1, z0 + .75, -1, papel=(sid, i) != ("ninos", 0))   # en ese nunca hay papel
-            loft(f"bote_wc_{sid}_{i}", [(cx - W / 2 + .16, .03, z0 + .22, .08, .08), (cx - W / 2 + .16, .28, z0 + .22, .10, .10)], M(f"plas_{JUGUETES[i]}"), 18, grueso=.005)
-            empty(f"basura_wc_{sid}_{i}", (cx - W / 2 + .16, .28, z0 + .22))
+            loft(f"bote_wc_{sid}_{i}", [(cx - W / 2 + .13, .03, z0 + .22, .08, .08), (cx - W / 2 + .13, .28, z0 + .22, .10, .10)], M(f"plas_{JUGUETES[i]}"), 18, grueso=.005)
+            empty(f"basura_wc_{sid}_{i}", (cx - W / 2 + .13, .28, z0 + .22))
+        cubiculo_accesible(sid, xa, x1, z0, D + .25, hc, 1.0 if ninos else 1.12, lamina_)
         # lavabos
         y = .58 if ninos else .82
         for i, z in enumerate((-.75, .25)):
@@ -1506,15 +1553,15 @@ def banos():
         loft(f"bote_{sid}", [(xb, .03, zb, .16, .16), (xb, .52, zb, .20, .20)], M(f"plas_{ {'ninos': 'azul', 'ninas': 'rojo', 'maestras': 'verde'}[sid] }"), 22, grueso=.007)
         empty(f"basura_{sid}", (xb, .55, zb))
         cx0 = x0 + .3
-        loft(f"cubeta_{sid}", [(cx0, .03, -.6, .12, .12), (cx0, .32, -.6, .15, .15)], M("plas_blanco" if ninos else "plas_azul"), 20, grueso=.005)
-        cylinder(f"cubeta_{sid}_agua", .135, .005, (cx0, .24, -.6), M("agua_wc"), verts=16)
-        o = nuevos(cylinder, f"trap_{sid}", .012, 1.3, (x0 + .12, .06, .1), M("madera_clara"), verts=6)
-        o += nuevos(loft, f"trapm_{sid}", [(x0 + .12, .03, .1, .13, .10), (x0 + .12, .16, .1, .04, .04)], M("cartulina"), 10)
-        girar(o, (x0 + .12, .03, .1), rz=4)
+        loft(f"cubeta_{sid}", [(cx0, .03, .8, .12, .12), (cx0, .32, .8, .15, .15)], M("plas_blanco" if ninos else "plas_azul"), 20, grueso=.005)
+        cylinder(f"cubeta_{sid}_agua", .135, .005, (cx0, .24, .8), M("agua_wc"), verts=16)
+        o = nuevos(cylinder, f"trap_{sid}", .012, 1.3, (x0 + .12, .06, 1.1), M("madera_clara"), verts=6)
+        o += nuevos(loft, f"trapm_{sid}", [(x0 + .12, .03, 1.1, .13, .10), (x0 + .12, .16, 1.1, .04, .04)], M("cartulina"), 10)
+        girar(o, (x0 + .12, .03, 1.1), rz=4)
         cylinder(f"coladera_{sid}", .06, .004, ((x0 + x1) / 2, .03, -.6), M("cromo"), verts=14)
-        # luz: en el de niños una funciona y la otra parpadea
-        lampara(f"b_{sid}_0", (x0 + x1) / 2, H, -.4, "x", "parpadea" if sid == "ninos" else "bien")
-        lampara(f"b_{sid}_1", (x0 + x1) / 2, H, -2.5, "x", "bien" if sid != "ninas" else "fundida")
+        # luz: en el de niños una parpadea y en el de niñas hay una fundida
+        for k, (lado, z) in enumerate(((-1, -.4), (1, -.4), (-1, -2.5), (1, -2.5))):
+            lampara(f"b_{sid}_{k}", (x0 + x1) / 2 + lado * (x1 - x0) / 4, H, z, "x", {("ninos", 0): "parpadea", ("ninas", 2): "fundida"}.get((sid, k), "bien"))
         apagador(f"banos_{sid}", a + 1.98, 1.25, z1, "-z")
         # deterioro
         calca(f"b_{sid}_hum", "humedad", ((x0 + x1) / 2 + .6, H - .02, z0 + 1.1), 2.2, 1.9, "-y", 20)
