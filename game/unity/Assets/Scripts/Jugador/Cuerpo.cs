@@ -159,20 +159,28 @@ namespace Nbp
             });
         }
 
-        /// Las puertas que tapan esa taza: la del cubículo (si no tiene, está abierta) y la del baño.
+        /// Las puertas que tapan esa taza: la del cubículo (si no tiene, está abierta) y la del baño. La bisagra de cada cubículo queda al poniente
+        /// de su taza (a menos de 1.15 m, también en el accesible), así que la de junto nunca se confunde con la suya.
         static (bool cubiculo, bool entrada) Puertas(Vector3 taza)
         {
             Puerta cub = null, baño = null;
-            float dc = 1.9f, db = 6f;
+            var sala = GestorZonas.I.SalaEn(taza);
+            bool publico = sala != null && sala.zona == "banos";
+            float dc = 1.15f, db = 6f;
             foreach (var p in FindObjectsByType<Puerta>())
             {
                 var c = p.TryGetComponent<Renderer>(out var r) && !p.Abierta ? r.bounds.center : p.transform.position;
                 float d = Vector2.Distance(new Vector2(c.x, c.z), new Vector2(taza.x, taza.z));
-                if (p.name.StartsWith("puerta_cubiculo") && d < dc) { dc = d; cub = p; }
+                if (p.name.StartsWith("puerta_cubiculo"))
+                {
+                    var bisagra = p.transform.position;
+                    float dx = taza.x - bisagra.x;
+                    if (dx > 0f && dx < dc && Mathf.Abs(taza.z - bisagra.z) < 1.8f) { dc = dx; cub = p; }
+                }
+                else if (publico) { if (p.name == "puerta_" + sala.id) baño = p; }
                 else if (p.name.StartsWith("puerta_ban") && d < db) { db = d; baño = p; }
             }
             bool entrada = baño == null || baño.Abierta;
-            bool publico = GestorZonas.I.ZonaEn(taza) == "banos";
             return publico ? (cub == null || cub.Abierta, entrada) : (entrada, entrada);
         }
 

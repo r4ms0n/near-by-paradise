@@ -8,6 +8,8 @@ namespace Nbp
     /// <summary>
     /// Escenarios del bloque M y de J3 (ver PruebaAutomatica):
     ///   higiene    periodo, cambio de toalla con y sin repuesto, usar la taza con la puerta cerrada y abierta, y limpiarse
+    ///   banos      los tres baños: contar cubículos, entrar caminando a cada uno y usar el accesible con la puerta cerrada y abierta
+    ///   banoslimpieza  un papel en cada cubículo y la taza accesible tapada: la intendenta limpia los tres baños
     ///   olor       Juana lo nota de cerca; y los pedos que se salen solos
     ///   ronda      la directora sale: no encuentra a la maestra, luego sí, y con permiso; su oficina se queda sola
     ///   guardar    casilleros y gabinetes: abrirlos, tomar, esconder y sacar, el candado y la libreta
@@ -89,6 +91,111 @@ namespace Nbp
                 yield return new WaitForSeconds(6.5f);
             }
 
+        }
+
+        static readonly string[] losBanos = { "ninos", "ninas", "maestras" };
+
+        static List<Inodoro> TazasDe(string bano) => FindObjectsByType<Inodoro>().Where(w => w.name.StartsWith($"inodoro_{bano}_")).OrderBy(w => w.transform.position.x).ToList();
+
+        /// Los tres baños: cuántos cubículos hay, entrar caminando a cada uno, y usar el accesible con la puerta cerrada y abierta.
+        IEnumerator ProbarBanos()
+        {
+            CicloDiaNoche.I.PonerHora(9f);
+            GestorTravesuras.I.sensibilidad = 0f;
+            var cc = Maestra.GetComponent<CharacterController>();
+            foreach (var b in losBanos)
+            {
+                CicloDiaNoche.I.PonerHora(9f);                       // entre el minuto 20 y el 30 hay niños
+                yield return IrA("banos_" + b);
+                yield return new WaitForSeconds(1.5f);
+                var tazas = TazasDe(b);
+                Log($"baño {b}: {tazas.Count} cubículos · descompuestos {tazas.Count(t => t.descompuesto)} · accesible {tazas.Any(t => t.name.EndsWith("_accesible"))} · {MedidorFps.Fps:F1} fps");
+                yield return Captura("bano_" + b);
+                foreach (var t in tazas)
+                {
+                    var puerta = FindObjectsByType<Puerta>().FirstOrDefault(p => p.name == t.name.Replace("inodoro_", "puerta_cubiculo_").Replace("_roto", ""));
+                    if (puerta == null) { Log($"{t.name}: sin puerta (la vencida)"); continue; }
+                    float x = puerta.GetComponent<Renderer>().bounds.center.x, linea = puerta.transform.position.z;
+                    puerta.Abrir();
+                    yield return new WaitForSeconds(0.7f);
+                    Maestra.Teleportar(new Vector3(x, 0.05f, linea - 0.6f), new Vector3(x, 1.2f, linea + 1f));
+                    yield return null;
+                    for (int k = 0; k < 45; k++) { cc.Move(new Vector3(0, -0.01f, 0.05f)); if (k % 5 == 0) yield return null; }
+                    float adentro = Maestra.transform.position.z - linea;
+                    Log($"{t.name}: puerta {puerta.Angulo:F0}° · entró {adentro:F2} m {(adentro > 0.3f ? "bien" : "NO CABE")}");
+                    if (t.name.EndsWith("_accesible")) continue;
+                    puerta.Cerrar();
+                }
+                var acc = tazas.First(t => t.name.EndsWith("_accesible"));
+                var suya = Buscar<Puerta>($"puerta_cubiculo_{b}_accesible");
+                Maestra.Teleportar(new Vector3(acc.transform.position.x - 0.55f, 0.05f, suya.transform.position.z - 0.95f), acc.transform.position + Vector3.up * 0.25f);
+                yield return Captura("accesible_" + b);
+                bool abierta = b == "ninas";
+                if (abierta) suya.Abrir(); else suya.Cerrar();
+                yield return new WaitForSeconds(0.8f);
+                Digestion.amarillo = Digestion.cafe = 60f;
+                Maestra.Teleportar(new Vector3(acc.transform.position.x - 0.5f, 0.05f, acc.transform.position.z - 0.55f), acc.transform.position);
+                yield return new WaitForSeconds(0.4f);
+                Log($"accesible de {b}, puerta {(abierta ? "abierta" : "cerrada")}: «{Manos.TextoAccion}» y «{Manos.TextoAccion2}» · agua a {acc.transform.position.y:F2} m");
+                Manos.Accion2();
+                yield return Escena();
+                var rollo = Buscar<RolloPapel>($"papel_{b}_accesible");
+                float metros = rollo.Metros;
+                Manos.Accion2();
+                yield return Escena();
+                Log($"se limpió: sucia {Cuerpo.I.Sucia} · gastó {metros - rollo.Metros:F1} m del rollo accesible");
+                while (acc.PorDescargar > 0) { Manos.Accion(); yield return new WaitForSeconds(7.2f); }
+            }
+        }
+
+        /// Un papel en cada cubículo y la taza accesible tapada, en los tres baños: la intendenta debe dejar todo limpio sin meterse en los paneles.
+        IEnumerator ProbarLimpiezaDeBanos()
+        {
+            CicloDiaNoche.I.PonerHora(11.9f);
+            GestorTravesuras.I.sensibilidad = 0f;
+            yield return IrA("banos_ninas");
+            var materiales = FindObjectsByType<PapelEnZona>().First(p => p.zona == "banos").materiales;
+            PedazoPapel Papel(float largo, Vector3 donde) => PedazoPapel.Crear(new RegistroPapel { origen = "banos", zona = "banos", largo = largo, semilla = 5, estado = EstadoPapel.Limpio }, materiales, donde);
+            foreach (var b in losBanos)
+                foreach (var t in TazasDe(b))
+                {
+                    if (!t.name.EndsWith("_accesible")) { Papel(1.2f, t.transform.position + new Vector3(0, 0.1f, -0.42f)); continue; }
+                    t.Recibir(Papel(4f, t.transform.position + Vector3.up * 0.2f));
+                    t.Usar(Manos);
+                }
+            yield return new WaitForSeconds(2.5f);
+            int Faltan(string b) => Evidencias.ALaVista("banos").Count(e => GestorZonas.I.SalaEn(e.Punto)?.id == "banos_" + b);
+            Log($"antes: {string.Join(", ", losBanos.Select(b => $"{b} {Faltan(b)}"))} (6 en cada uno)");
+            CicloDiaNoche.I.PonerHora(12f);
+            var inte = Intendenta.I;
+            yield return null;
+            yield return null;
+            var encimada = new Dictionary<string, int>();
+            float limite = Time.realtimeSinceStartup + 110f, foto = 0f;
+            Time.timeScale = 6f;
+            while (inte.EnTurno && losBanos.Sum(Faltan) > 0 && Time.realtimeSinceStartup < limite)
+            {
+                var donde = inte.transform.position;
+                if (GestorZonas.I.ZonaEn(donde) == "banos" && !Rutas.HayLugar(donde))
+                {
+                    string c = $"({donde.x:F1}, {donde.z:F1})";
+                    encimada[c] = encimada.TryGetValue(c, out var n) ? n + 1 : 1;
+                }
+                var acc = Buscar<Inodoro>("inodoro_maestras_accesible").transform.position;
+                if (foto == 0f && Vector3.Distance(donde, acc) < 1f)
+                {
+                    foto = 1f;
+                    Maestra.Teleportar(new Vector3(acc.x - 0.9f, 0.05f, acc.z - 2.3f), acc + new Vector3(-0.4f, 0.8f, 0));
+                    Time.timeScale = 1f;
+                    yield return new WaitForSeconds(1.2f);
+                    yield return Captura("intendenta_accesible");
+                    Time.timeScale = 6f;
+                }
+                yield return null;
+            }
+            Time.timeScale = 1f;
+            Log($"después: {string.Join(", ", losBanos.Select(b => $"{b} {Faltan(b)}"))} · limpió {inte.Limpiadas} · tapadas {FindObjectsByType<Inodoro>().Count(w => w.Tapado)} · {CicloDiaNoche.I.Reloj.Texto}");
+            Log(encimada.Count == 0 ? "no se metió en ningún panel" : "encimada en: " + string.Join(", ", encimada.Select(e => $"{e.Key}×{e.Value}")));
         }
 
         /// El olor lo nota Juana de cerca; y los gases salen solos.

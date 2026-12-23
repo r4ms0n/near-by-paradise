@@ -797,6 +797,7 @@ namespace Nbp.EditorTools
             p.banos = new[] { "maestras", "ninas", "ninos" }.Select(b => new Intendenta.Bano
             {
                 nombre = b, afuera = T($"limpieza_{b}_afuera"), dentro = T($"limpieza_{b}_dentro"), centro = T($"limpieza_{b}_centro"),
+                accesible = T($"limpieza_{b}_accesible"), sala = Rect($"sala_banos_{b}"),
             }).ToArray();
         }
 
@@ -1003,7 +1004,7 @@ namespace Nbp.EditorTools
                 ((MeshRenderer)r).receiveGI = ReceiveGI.Lightmaps;
             }
             // con más lámparas por cuarto, cada una alumbra menos
-            float fuerza = modelo.name switch { "kinder_alberca" => 32f, "kinder_biblioteca" => 8f, _ => 12.5f };
+            float fuerza = modelo.name switch { "kinder_alberca" => 32f, "kinder_biblioteca" => 8f, "kinder_banos" => 10f, _ => 12.5f };
             bool alberca = modelo.name == "kinder_alberca";
             foreach (var t in Todos("luz_").Where(t => t.parent == modelo.transform))
             {

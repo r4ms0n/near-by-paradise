@@ -12,9 +12,9 @@ El kinder pasa del estilo caricatura a uno realista, con recursos gratuitos CC0 
 
 | Qué | Cómo |
 |---|---|
-| **Escala real** | Medidas de un kinder público: salones de 6 × 8 m, baños de 4 × 5.5 m, biblioteca de 12 × 14 m, dirección de 5 × 6 m y techos de 2.9 m. Antes la biblioteca medía 32 × 44 m. |
+| **Escala real** | Medidas de un kinder público: salones de 6 × 8 m, baños de 6 × 5.5 m (el de maestras, 7.2 m) con cinco cubículos y uno accesible, biblioteca de 12 × 14 m, dirección de 5 × 6 m y techos de 2.9 m. Antes la biblioteca medía 32 × 44 m. |
 | **Ambientación mexicana** | Tabique aparente con castillos y dalas de concreto, guardapolvo de color, herrería en las ventanas, pisos de granito, losa con impermeabilizante rojo, tinacos, techos de lámina, llantas pintadas, papel picado, avioncito, árboles con cajete y barda con el nombre pintado. |
-| **Años de uso** | Aplanado descarapelado, humedad en plafones, óxido escurrido, azulejos caídos, un WC clausurado con bolsa («NO SIRVE»), una puerta de cubículo vencida, una llave y una regadera que no dan agua, tubos que parpadean o ya se fundieron, relojes sin pila y sillas rotas arrumbadas. |
+| **Años de uso** | Aplanado descarapelado, humedad en plafones, óxido escurrido, azulejos caídos, un WC clausurado con bolsa en cada baño («NO SIRVE»), una puerta de cubículo vencida, una llave y una regadera que no dan agua, tubos que parpadean o ya se fundieron, relojes sin pila y sillas rotas arrumbadas. |
 | **Texturas** | Las de desgaste se generan por código ([`texturas_kinder.py`](../blender/texturas_kinder.py)), sin descargas. La madera, la alfombra y la tela son de foto ([`texturas.py`](../blender/texturas.py), ambientCG). El importador ([`ImportadorModelos.cs`](Assets/Editor/ImportadorModelos.cs)) se las pone a cada material según el prefijo de su nombre (`tabique`, `pintura_*`, `azmuro`, `metal_*`…), a tamaño real. |
 | **Luz horneada** | Cada interior trae la luz de sus lámparas ya calculada: rebotes, sombras suaves y esquinas oscuras. Se hornea sola al correr `nbp.sh escena` (unos segundos por zona). El sol sigue en tiempo real y entra por las ventanas. Los tubos que parpadean son luces en tiempo real. |
 | **Estantes llenos** | Filas de DVDs y libros con un atlas de lomos generado por código. |
@@ -41,7 +41,7 @@ Diseño y reglas de contenido: [docs/juego-fase2.md](../../docs/juego-fase2.md).
 | **Patio y jardín** | Pasto con volumen, árboles, bancas, faroles, barda con el nombre «Jardín de Niños Anáhuac», pasillo techado | Caminar por pasto, caminos y arena; cada piso suena distinto |
 | **Juegos** | Arenero, columpios, resbaladilla, sube y baja, pasamanos, túnel, pelotas | Empujar los columpios y el sube y baja (física con bisagras); subir la escalera de la resbaladilla; tomar y lanzar pelotas |
 | **Timbre** | La campana está en el pasillo techado; el botón, en dirección | Suena sola según el horario, corta y con un aviso de qué toca. Tocar el botón fuera de horario es travesura (se reporta a los testigos) |
-| **Baños públicos** | Atrás de administración, con las puertas hacia la barda. Niños, niñas y maestras: cubículos, inodoros, lavabos con espejo, papel, basurero | Abrir cubículos, jalar la palanca, abrir la llave y todo lo del papel (ver abajo) |
+| **Baños públicos** | Atrás de administración, con las puertas hacia la barda. Niños, niñas y maestras: en cada uno, cinco cubículos (uno descompuesto) y uno accesible con barras, puerta ancha y taza más alta; inodoros, lavabos con espejo, papel, basurero | Abrir cubículos, jalar la palanca, abrir la llave y todo lo del papel (ver abajo) |
 | **Salones (4)** | Mesas y sillas de niños, pizarrón, escritorio, juguetero, TV, abecedario | Bloques, pelotas y crayones con física; TV con MP4 |
 | **Alberca techada** | De 1.05 m a 2.50 m de hondo, con rampa, escalones, escalerilla, trampolín, gradas, regaderas, clóset de trajes y toallero | Nadar, bucear, clavado y bombita (solo en lo hondo y con traje); abrir las regaderas; las pelotas y flotadores flotan. El botón de pánico llega en F2.4 |
 | **Dirección** | Escritorio de la directora, librero, archivero | La queja y la clave llegan en F2.3 |
@@ -245,7 +245,7 @@ game/unity/nbp.sh prueba travesura --es nbpSens 2
 
 | Escenario | Qué recorre |
 |---|---|
-| `recorrido` | 26 paradas, entre ellas: entrada, patio, juegos, los tres baños, salón, alberca, dirección, audiovisual, cuarto de las sentencias, biblioteca y el patio de noche. Por parada reporta el lugar, las zonas cargadas, el ambiente y los fps, y toma una captura. |
+| `recorrido` | 29 paradas, entre ellas: entrada, patio, juegos, los tres baños, salón, alberca, dirección, audiovisual, cuarto de las sentencias, biblioteca y el patio de noche. Por parada reporta el lugar, las zonas cargadas, el ambiente y los fps, y toma una captura. |
 | `papel` | Desenrollar, cortar, ensuciar, embarrar, tapar la taza, descargar, bote y pegarlo en la pared. |
 | `cuerpo` | Pedo en la biblioteca, no se puede con niños, papel del bolso, queja, regaño y limpieza a las 12. |
 | `embarrar` | Lavabo, pizarrón, banca, manija y pared; y limpiarlo. |
@@ -264,6 +264,7 @@ game/unity/nbp.sh prueba travesura --es nbpSens 2
 | `higiene`, `olor` | Periodo, cambio con y sin repuesto, la taza con la puerta cerrada y abierta, limpiarse; que Juana note el olor y los gases. |
 | `ronda` | La directora no la encuentra, sí la encuentra y con permiso; y el pago con una falta. |
 | `guardar` | Casilleros y gabinetes: abrir, tomar, esconder y sacar, candado, perfume, remedio y libreta. |
+| `banos`, `banoslimpieza` | Los tres baños: contar cubículos, entrar caminando a cada uno y usar el accesible con la puerta cerrada y abierta; y la intendenta con un papel en cada cubículo y las tres tazas accesibles tapadas. |
 | `gente`, `salida` | Niños y maestras en cada lugar, con fps; formar la fila, llevarla a la reja y entregarla. `--es nbpQuien diana` prueba con otra maestra. |
 | `culpa` | Pistas, acusar bien, acusar mal y cuando se la echan a ella. |
 | `costo` | Cuántos milisegundos cuesta cada cosa en un salón lleno. |
@@ -295,6 +296,8 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 | Carga de zonas | Unos 70–280 ms cada una. El peor cuadro del recorrido fue de 66 ms. |
 | Tirones por shaders | El agua, los cuartos con luz horneada y la noche ya no dan tirón (antes, 265 a 546 ms): el precalentador prepara los 240 materiales en cada combinación de luz |
 | Muebles | Todos responden: cubículo (90°, abre hacia afuera), lavabo, inodoro, papel a la basura, timbre fuera de horario (reportado), columpio (hasta 20°), sube y baja (13°), puerta de salón, puerta con clave. |
+| Baños nuevos (J3) | Se entra caminando a los cubículos de los tres baños, a 30 fps. El accesible se usa con la puerta cerrada y abierta. La intendenta limpió los 18 cubículos y destapó las tres tazas accesibles sin meterse en ningún panel. Las 46 puertas abren sin chocar (22 dic 2026). |
+| Escoger maestra (J3) | «Entrar» con Diana, su avance aparte, recordarla al reabrir y «Cambiar» para volver a escoger. Con Diana, el escenario `gente` completo a 30 fps. |
 | Correcciones (J1) | Las 27 puertas abren sin chocar. Dos pelotazos a 9 m/s: advertencia, consecuencia y disculpa. En 2 minutos sin travesuras Ivette no se movió; el timbre no la manda al baño y el agua sí. |
 | Día y noche | El sol de −68° a 68°, faroles prendidos de ~19:30 a ~6:45 y 4 timbres automáticos al día |
 | Rebanada dentro del kinder | Ivette (entonces Rosi) vio el grifo abierto, impuso la consecuencia y la dio por cumplida al limpiar |

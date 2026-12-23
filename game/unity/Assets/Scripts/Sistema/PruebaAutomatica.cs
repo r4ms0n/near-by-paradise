@@ -94,6 +94,8 @@ namespace Nbp
                 case "costo": yield return ProbarCosto(); break;
                 case "salida": yield return ProbarSalida(); break;
                 case "multitud": yield return Multitud(); break;
+                case "banos": yield return ProbarBanos(); break;
+                case "banoslimpieza": yield return ProbarLimpiezaDeBanos(); break;
                 case "ivette": yield return IrABiblioteca(); yield return VerIvette(); break;
                 default: Log("escenario desconocido"); break;
             }
@@ -446,17 +448,19 @@ namespace Nbp
             yield return SacarPapel(Buscar<RolloPapel>("papel_ninas_1"), 2);
             Manos.Accion2();
             yield return new WaitForSeconds(0.6f);
-            // sucio de amarillo y contra la pared: no rebota, se pega y se escurre
+            // sucio de amarillo y contra la pared: no rebota, se pega y se escurre (a la hora en punto no hay niñas en el baño)
+            CicloDiaNoche.I.PonerHora(10f);
+            yield return new WaitForSeconds(0.5f);
             Manos.Accion2();
             yield return new WaitForSeconds(2f);
-            Maestra.Teleportar(new Vector3(20.20f, 0.05f, -23.20f), new Vector3(18.70f, 1.5f, -23.20f));
+            Maestra.Teleportar(new Vector3(15.00f, 0.05f, -23.20f), new Vector3(13.50f, 1.5f, -23.20f));
             if (Manos.Cargando) Manos.Cargando.Cuerpo.position = Manos.PuntoCarga;
             yield return new WaitForSeconds(0.5f);
             int manchas = Mancha.Todas.Count;
             Manos.Lanzar();
             yield return new WaitForSeconds(0.9f);
             var volado = MemoriaPapel.Papeles[^1].pedazo;
-            Log($"contra la pared: a {volado.transform.position.x - 18.68f:F2} m de ella · alto {volado.transform.position.y:F1} m · manchas nuevas {Mancha.Todas.Count - manchas}");
+            Log($"contra la pared: a {volado.transform.position.x - 13.48f:F2} m de ella · alto {volado.transform.position.y:F1} m · manchas nuevas {Mancha.Todas.Count - manchas}");
             Log("captura papel_pegado");
             yield return new WaitForSeconds(4.5f);
             for (int k = 0; k < 4 && !volado.ALaVista; k++)
@@ -576,7 +580,7 @@ namespace Nbp
                 Log($"captura rastro_{que}");
                 yield return new WaitForSeconds(2.5f);
             }
-            yield return En("lavabo", new Vector3(21.35f, 0.05f, -22.05f), new Vector3(22.22f, 0.56f, -22.05f));
+            yield return En("lavabo", new Vector3(18.15f, 0.05f, -22.05f), new Vector3(19.02f, 0.56f, -22.05f));
             int conLavabo = Mancha.Todas.Count;
             Log($"en el lavabo: «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»");
             for (int i = 0; i < 3; i++) { Manos.Accion2(); yield return new WaitForSeconds(0.4f); }
@@ -589,7 +593,7 @@ namespace Nbp
             Maestra.Teleportar(new Vector3(-25.6f, 0.05f, -9.3f), pizarron.Punto);
             yield return new WaitForSeconds(0.4f);
             int total = Mancha.Todas.Count;
-            for (int i = 0; i < 3; i++) { if (i == 0) Log($"frente a la mancha: «{Manos.TextoAccion}»"); Manos.Accion(); yield return new WaitForSeconds(0.4f); }
+            for (int i = 0; i < 3; i++) { if (i == 0) Log($"frente a la mancha: «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»"); if (Manos.TextoAccion == "Limpiar la mancha") Manos.Accion(); else Manos.Accion2(); yield return new WaitForSeconds(0.4f); }
             Log($"limpiar el pizarrón: de {total} a {Mancha.Todas.Count} manchas · {MedidorFps.Fps:F1} fps");
         }
 
@@ -600,9 +604,9 @@ namespace Nbp
             yield return IrA("banos_ninas");
             var materiales = FindObjectsByType<PapelEnZona>().First(p => p.zona == "banos").materiales;
             PedazoPapel Tirar(float x, float z, EstadoPapel e) => PedazoPapel.Crear(new RegistroPapel { origen = "banos", zona = "banos", largo = 1.4f, semilla = 5, estado = e }, materiales, new Vector3(x, 0.2f, z));
-            Tirar(21.0f, -21.9f, EstadoPapel.Popo);
-            Tirar(21.5f, -22.7f, EstadoPapel.Limpio);
-            Mancha.Trazo(EstadoPapel.Popo, materiales, new Vector3(19.20f, 1.25f, -23.50f), new Vector3(19.20f, 1.1f, -22.90f), Vector3.left);
+            Tirar(15.8f, -21.9f, EstadoPapel.Popo);
+            Tirar(16.3f, -22.7f, EstadoPapel.Limpio);
+            Mancha.Trazo(EstadoPapel.Popo, materiales, new Vector3(14.00f, 1.25f, -23.50f), new Vector3(14.00f, 1.1f, -22.90f), Vector3.left);
             yield return new WaitForSeconds(2f);
             var inte = Intendenta.I;
             Log($"{CicloDiaNoche.I.Reloj.Texto} · en turno {inte.EnTurno} · papeles a la vista {MemoriaPapel.Papeles.Count(p => p.enPiso)}");
@@ -754,6 +758,7 @@ namespace Nbp
             Log($"con niños: empezó {Disimulo.I.Activo}");
             CicloDiaNoche.I.PonerHora(15f);
             yield return new WaitForSeconds(1f);
+            for (float t = 0; t < 20f && Ocupacion.HayNinosAqui; t += Time.deltaTime) yield return null;      // apenas van saliendo
             Cuerpo.I.QuitarseToalla();
             while (Disimulo.I.Activo) yield return null;
             yield return new WaitForSeconds(0.6f);
@@ -809,7 +814,7 @@ namespace Nbp
             yield return IrA("banos_ninas");
             var lav = Buscar<Lavabo>("lavabo_ninas_0");
             yield return Usar(lav);
-            Maestra.Teleportar(new Vector3(21.75f, 0.05f, -22.05f), new Vector3(22.25f, 0.62f, -22.05f));
+            Maestra.Teleportar(new Vector3(18.55f, 0.05f, -22.05f), new Vector3(19.05f, 0.62f, -22.05f));
             yield return new WaitForSeconds(1.5f);
             Log($"captura lavabo · abierto {lav.Abierto}");
             yield return new WaitForSeconds(3f);
@@ -867,7 +872,7 @@ namespace Nbp
             CicloDiaNoche.I.PonerHora(15f);
             yield return IrA("banos_ninas");
             var materiales = FindObjectsByType<PapelEnZona>().First(p => p.zona == "banos").materiales;
-            foreach (var (estado, x) in new[] { (EstadoPapel.Pipi, 19.9f), (EstadoPapel.Popo, 20.9f), (EstadoPapel.Popo, 21.3f) })
+            foreach (var (estado, x) in new[] { (EstadoPapel.Pipi, 14.7f), (EstadoPapel.Popo, 15.7f), (EstadoPapel.Popo, 16.1f) })
             {
                 Maestra.Teleportar(new Vector3(x, 0.05f, -23.4f), new Vector3(x, 1.3f, -25.0f));
                 yield return null;
@@ -877,7 +882,7 @@ namespace Nbp
                 Manos.Accion2();
                 yield return new WaitForSeconds(3.2f);
                 Log($"tras embarrar {estado}: amarillo {ManosSucias.I.De(EstadoPapel.Pipi):F2} · café {ManosSucias.I.De(EstadoPapel.Popo):F2}");
-                if (x < 21.2f) { Manos.Soltar(); MemoriaPapel.Papeles.Remove(p.Registro); Destroy(p.gameObject); }
+                if (x < 16f) { Manos.Soltar(); MemoriaPapel.Papeles.Remove(p.Registro); Destroy(p.gameObject); }
                 yield return null;
             }
             Log("captura manos_sucias");

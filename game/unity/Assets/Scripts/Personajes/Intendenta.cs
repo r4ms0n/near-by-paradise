@@ -25,7 +25,13 @@ namespace Nbp
         bool operando;
         protected override float BrazoOcupado => operando ? 68f : 0f;
         [System.Serializable]
-        public class Bano { public string nombre; public Transform afuera, dentro, centro; }
+        public class Bano
+        {
+            public string nombre;
+            [Tooltip("accesible = el espacio libre dentro del cubículo para personas con discapacidad")]
+            public Transform afuera, dentro, centro, accesible;
+            public RectZona sala;
+        }
         public Bano[] banos;
 
         Renderer[] cuerpo;
@@ -125,7 +131,7 @@ namespace Nbp
                 // de una en una: mientras limpia, la maestra puede ensuciar más
                 for (int k = 0; k < 20; k++)
                 {
-                    var e = Evidencias.ALaVista(Zona).Where(x => Mathf.Abs(x.Punto.x - b.centro.position.x) < 2.4f && EsDeEsteBano(b, x.Punto))
+                    var e = Evidencias.ALaVista(Zona).Where(x => EsDeEsteBano(b, x.Punto))
                         .OrderBy(x => Vector3.Distance(x.Punto, transform.position)).FirstOrDefault();
                     if (e == null) break;
                     yield return Atender(b, e);
@@ -161,18 +167,22 @@ namespace Nbp
 
         IEnumerator IrPorElPatio(Vector3 meta) => IrPorElPatio(meta, velocidadPrisa);
 
-        /// Cada baño mide 4 m de ancho; los tres están en fila.
-        static bool EsDeEsteBano(Bano b, Vector3 p) => p.x > b.dentro.position.x - 1.2f && p.x < b.dentro.position.x + 2.8f;
+        static bool EsDeEsteBano(Bano b, Vector3 p) => b.sala.Contiene(new Vector2(p.x, p.z));
+
+        /// El cubículo accesible: su puerta da al espacio libre junto a la taza, no enfrente de ella.
+        static bool EnElAccesible(Bano b, Vector3 p) => p.x > b.accesible.position.x - 0.52f && p.z > b.accesible.position.z - 0.78f;
 
         IEnumerator Atender(Bano b, IEvidencia e)
         {
             // por el pasillo del baño hasta quedar enfrente, y luego se acerca (si está en un cubículo, abre su puerta)
-            float x = Mathf.Clamp(e.Punto.x, b.dentro.position.x - 0.75f, b.dentro.position.x + 2.2f);      // lo de las paredes, desde adentro
+            float x = Mathf.Clamp(e.Punto.x, b.sala.min.x + 0.45f, b.sala.max.x - 0.6f);      // lo de las paredes, desde adentro
+            bool accesible = EnElAccesible(b, e.Punto);
+            if (accesible) x = b.accesible.position.x;
             var frente = new Vector3(x, 0, b.centro.position.z);
             float lado = Mathf.Sign(e.Punto.z - frente.z);
-            var cerca = new Vector3(x, 0, e.Punto.z - lado * 0.75f);
+            var cerca = accesible ? new Vector3(x, 0, Mathf.Clamp(e.Punto.z, b.accesible.position.z - 0.35f, b.accesible.position.z + 0.35f)) : new Vector3(x, 0, e.Punto.z - lado * 0.75f);
             yield return Caminar(new[] { frente }, velocidadCaminar);
-            bool adentro = lado > 0 && e.Punto.z - frente.z > 1.1f;          // detrás de la puerta de un cubículo
+            bool adentro = accesible || (lado > 0 && e.Punto.z - frente.z > 1.1f);          // detrás de la puerta de un cubículo
             if (adentro) yield return Caminar(new[] { cerca }, velocidadCaminar);
             if (!e.ALaVista) yield break;                                    // la maestra se le adelantó
 

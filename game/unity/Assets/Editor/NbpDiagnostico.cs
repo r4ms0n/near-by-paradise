@@ -16,10 +16,18 @@ namespace Nbp.EditorTools
         /// Acercamientos para revisar muebles (coordenadas de kinder.py: x este, y arriba, z sur): dónde se para la cámara y a dónde mira.
         static readonly (string nombre, Vector3 ojo, Vector3 mira)[] Detalles =
         {
-            ("d_inodoro_ninas", new(19.20f, 1.35f, 20.65f), new(19.20f, 0.3f, 19.75f)),
-            ("d_inodoro_maestras", new(23.55f, 1.45f, 20.80f), new(23.20f, 0.35f, 19.75f)),
-            ("d_papel", new(19.02f, 0.95f, 20.35f), new(19.60f, 0.55f, 20.08f)),
-            ("d_lavabo_ninas", new(21.55f, 1.2f, 22.45f), new(22.35f, 0.6f, 22.05f)),
+            ("d_inodoro_ninas", new(13.95f, 1.35f, 20.65f), new(13.95f, 0.3f, 19.75f)),
+            ("d_inodoro_maestras", new(20.30f, 1.45f, 20.80f), new(20.02f, 0.35f, 19.75f)),
+            ("d_accesible_ninos", new(11.95f, 1.62f, 21.05f), new(12.95f, 0.55f, 19.75f)),
+            ("d_accesible_ninas", new(17.95f, 1.62f, 21.05f), new(18.95f, 0.55f, 19.75f)),
+            ("d_accesible_maestras", new(25.15f, 1.62f, 21.15f), new(26.15f, 0.60f, 19.75f)),
+            ("d_accesible_frente", new(23.6f, 1.62f, 22.9f), new(25.4f, 0.85f, 21.0f)),
+            ("d_fila_ninos", new(12.8f, 1.62f, 24.3f), new(9.6f, 0.75f, 21.0f)),
+            ("d_fila_ninas", new(18.8f, 1.62f, 24.3f), new(15.6f, 0.75f, 21.0f)),
+            ("d_fila_maestras", new(26.0f, 1.62f, 24.3f), new(22.2f, 0.75f, 21.0f)),
+            ("d_banos_norte_afuera", new(4.6f, 2.2f, 17.4f), new(14.0f, 1.4f, 20.5f)),
+            ("d_papel", new(13.75f, 0.95f, 20.35f), new(14.32f, 0.55f, 20.08f)),
+            ("d_lavabo_ninas", new(18.35f, 1.2f, 22.45f), new(19.15f, 0.6f, 22.05f)),
             ("d_lavabo_maestras", new(25.55f, 1.5f, 22.45f), new(26.35f, 0.85f, 22.05f)),
             ("d_bano_biblioteca", new(-23.85f, 1.6f, -2.4f), new(-25.3f, 0.6f, -3.7f)),
             ("d_pc_publico", new(-16.35f, 1.6f, -4.05f), new(-15.95f, 1.2f, -5.05f)),
@@ -30,7 +38,7 @@ namespace Nbp.EditorTools
             ("d_puerta_bano", new(-22.0f, 1.5f, -3.3f), new(-23.6f, 1.05f, -3.3f)),
             ("d_timbre", new(12.9f, 1.5f, 11.3f), new(13.9f, 1.2f, 11.1f)),
             ("d_campana", new(4.0f, 1.62f, 4.6f), new(4.0f, 2.1f, 2.6f)),
-            ("d_pedazos", new(20.6f, 0.75f, 22.95f), new(20.7f, 0.03f, 22.2f)),
+            ("d_pedazos", new(15.4f, 0.75f, 22.95f), new(15.5f, 0.03f, 22.2f)),
             ("d_mochilas", new(-22.9f, 1.45f, 12.0f), new(-21.1f, 1.0f, 12.2f)),
             ("d_mural", new(-22.7f, 1.6f, 9.6f), new(-21.1f, 1.55f, 9.6f)),
             ("d_juguetero", new(-22.6f, 1.2f, 9.3f), new(-21.2f, .45f, 9.6f)),
@@ -142,13 +150,13 @@ namespace Nbp.EditorTools
                 ("a_asco_ivette", iv + new Vector3(0.35f, 1.5f, -1.15f), iv + Vector3.up * 1.42f),
                 ("a_asco_intendenta", inte + new Vector3(0.3f, 1.42f, -1.1f), inte + Vector3.up * 1.32f),
                 ("a_limpiar_intendenta", inte + new Vector3(1.6f, 1.3f, -0.9f), inte + Vector3.up * 0.75f),
-                ("m_JalarPalanca", Unity(new(19.15f, 1.45f, 20.45f)), Unity(new(19.04f, 0.6f, 19.60f))),
-                ("m_Desenrollar", Unity(new(19.10f, 1.25f, 20.50f)), Unity(new(19.58f, 0.6f, 20.15f))),
-                ("m_Cortar", Unity(new(19.10f, 1.25f, 20.50f)), Unity(new(19.58f, 0.6f, 20.15f))),
+                ("m_JalarPalanca", Unity(new(13.90f, 1.45f, 20.45f)), Unity(new(13.79f, 0.6f, 19.60f))),
+                ("m_Desenrollar", Unity(new(13.83f, 1.25f, 20.50f)), Unity(new(14.30f, 0.6f, 20.15f))),
+                ("m_Cortar", Unity(new(13.83f, 1.25f, 20.50f)), Unity(new(14.30f, 0.6f, 20.15f))),
                 ("m_Teclear", Unity(new(-28.4f, 1.5f, 21.9f)), Unity(new(-27.74f, 1.3f, 21.98f))),
                 ("m_AbrirPuerta", Unity(new(-22.8f, 1.5f, -3.1f)), Unity(new(-23.6f, 1.05f, -3.05f))),
                 ("m_Presionar", Unity(new(13.25f, 1.5f, 11.0f)), Unity(new(13.88f, 1.13f, 11.1f))),
-                ("m_Lanzar", Unity(new(20.20f, 1.62f, 23.40f)), Unity(new(20.60f, 1.2f, 20.80f))),
+                ("m_Lanzar", Unity(new(15.00f, 1.62f, 23.40f)), Unity(new(15.40f, 1.2f, 20.80f))),
             };
         }
 
@@ -176,9 +184,9 @@ namespace Nbp.EditorTools
                 float largo = r.name == "papel_ninas_0" ? 6f : r.name == "papel_biblioteca_0" ? 3.2f : 0.14f;
                 Papel(CintaPapel.Tira(largo, r.afuera * 0.055f, 0.032f - r.transform.position.y, Vector3.forward, r.afuera, r.direccion, r.alcance), r.transform.position, mats.limpio);
             }
-            foreach (var (e, px) in new[] { (EstadoPapel.Popo, 20.3f), (EstadoPapel.Popo, 20.9f), (EstadoPapel.Pipi, 21.5f) })
+            foreach (var (e, px) in new[] { (EstadoPapel.Popo, 15.1f), (EstadoPapel.Popo, 15.7f), (EstadoPapel.Pipi, 16.3f) })
                 Necesidad.Crear(e, mats, Unity(new(px, 0.031f, 22.2f))).transform.SetParent(utileria.transform);
-            float x = 20f;
+            float x = 14.8f;
             foreach (var (m, l) in new[] { (mats.limpio, 0.6f), (mats.limpio, 2.4f), (mats.mojado, 1.2f), (mats.pipi, 1.2f), (mats.popo, 1.2f) })
                 Papel(CintaPapel.Monton(l, (int)(x * 10)), Unity(new(x += 0.42f, 0.031f, 21.45f)), m);
         }
