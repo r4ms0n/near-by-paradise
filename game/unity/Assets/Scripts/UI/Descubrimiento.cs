@@ -77,9 +77,9 @@ namespace Nbp
             dibujo.sprite = Graficos.Icono(c.dibujo);
             dibujo.color = esIcono ? Graficos.Tinta : Color.white;
             Hud.Centrar(dibujo.rectTransform, new Vector2(0, 0.5f), new Vector2(270, 0), esIcono ? new Vector2(230, 230) : new Vector2(430, 560));
-            titulo.text = Graficos.Suelto(c.titulo);
+            titulo.text = c.titulo;
             texto.text = c.texto;
-            premio.text = Graficos.Suelto(c.premio);
+            premio.text = c.premio;
             vista = velo.alpha = 0f;
             Abierta = true;
             gameObject.SetActive(true);

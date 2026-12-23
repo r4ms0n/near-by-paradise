@@ -104,6 +104,7 @@ namespace Nbp
                 case "pantalla": case "pantalla0": yield return ProbarPantalla(); break;
                 case "revision": yield return ProbarRevision(); break;
                 case "calidad": yield return ProbarCalidad(); break;
+                case "revision2": yield return ProbarRevision2(); break;
                 case "borde": yield return ProbarBorde(); break;
                 case "banoslimpieza": yield return ProbarLimpiezaDeBanos(); break;
                 case "ivette": yield return IrABiblioteca(); yield return VerIvette(); break;

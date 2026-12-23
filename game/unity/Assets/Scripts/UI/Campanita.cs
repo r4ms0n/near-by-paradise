@@ -188,7 +188,8 @@ namespace Nbp
                 t.alignment = TextAnchor.MiddleLeft;
                 t.resizeTextForBestFit = true;
                 t.verticalOverflow = VerticalWrapMode.Truncate;        // sin esto no se encoge
-                t.resizeTextMinSize = 20;
+                t.resizeTextMinSize = 15;
+                t.lineSpacing = 0.78f;                                  // Kalam trae mucho aire entre renglones
                 t.resizeTextMaxSize = tam + 4;
                 Hud.Centrar(t.rectTransform, new Vector2(0, 0.5f), new Vector2(104 + ancho / 2f, y), new Vector2(ancho, alto));
             }

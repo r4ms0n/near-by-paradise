@@ -6,16 +6,16 @@ namespace Nbp
     public enum Gesto { Ninguno, Empujar, AbrirPuerta, JalarPalanca, Teclear, Presionar, Girar, Desenrollar, Cortar, Ensuciar, Lanzar, Tomar, Soltar, Frotar, Embarrar, Comer }
 
     /// <summary>
-    /// La mano derecha de la maestra en primera persona. Se asoma para hacer cada acción (jalar la palanca, teclear, abrir,
-    /// desenrollar, cortar, lanzar…) y sostiene lo que carga. Se anima por código: hacia dónde va, cómo gira y cuánto se cierran los dedos.
+    /// El brazo derecho de la maestra en primera persona. Se asoma para hacer cada acción (jalar la palanca, teclear, abrir,
+    /// desenrollar, cortar, lanzar…) y sostiene lo que carga. Se anima por código: se decide a dónde va la palma, cómo gira y cuánto se cierran
+    /// los dedos, y de ahí salen la muñeca, el codo y el hombro, con las medidas del modelo (como en Marcha.cs, primero la punta).
     /// </summary>
     public class ManoMaestra : MonoBehaviour
     {
         public static ManoMaestra I { get; private set; }
 
-        [Tooltip("Modelo del antebrazo con la mano (mano_maestra.fbx)")]
+        [Tooltip("Modelo del brazo con su manga (mano_maestra.fbx)")]
         public Transform modelo;
-        public Material materialManga;
 
         /// Qué tan cerrados van los dedos (grados por falange): índice, los otros tres y el pulgar.
         readonly struct Pose
@@ -27,22 +27,31 @@ namespace Nbp
 
         static readonly Pose Suelta = new(12, 18, 6), Agarre = new(52, 58, 26), Senala = new(4, 72, 30), Pinza = new(38, 48, 24), Abierta = new(4, 6, 0);
 
-        // en el espacio de la cámara: de dónde sale el brazo, dónde descansa (fuera de cuadro) y dónde sostiene
-        static readonly Vector3 Codo = new(0.36f, -0.50f, 0.10f), Descanso = new(0.34f, -0.62f, 0.34f), Sosten = new(0.215f, -0.235f, 0.58f);
+        // en el espacio de la cámara: su hombro, de dónde apunta la mano, dónde descansa (fuera de cuadro) y dónde sostiene
+        static readonly Vector3 Hombro = new(0.19f, -0.33f, -0.02f), Codo = new(0.34f, -0.44f, 0.12f), Descanso = new(0.34f, -0.62f, 0.34f), Sosten = new(0.215f, -0.235f, 0.58f);
         const float AlcanceMaximo = 0.66f;
+        const float SueltaManija = 0.58f;                         // en qué momento del gesto suelta la manija
 
         class Falange { public Transform hueso; public Quaternion reposo; public int dedo; public float vuelta; }
 
+        /// Un hueso y cómo está puesto respecto a la línea que sigue (de su inicio a su fin, con el dorso hacia arriba).
+        class Tramo { public Transform hueso; public Quaternion desfase; public float largo; }
+
         Transform pivote;
+        Tramo brazo, antebrazo, mano;
+        Vector3 deMunecaAPalma;                              // en los ejes de la mano
+        float torcido;                                       // del plano del codo al dorso del antebrazo, en reposo
+        GameObject[] saco;                                   // manga, puño y botones
         readonly List<Falange> falanges = new();
         Renderer[] dibujos;
         /// La malla de la piel, para pintarle la mugre encima.
-        public SkinnedMeshRenderer Piel => modelo.GetComponentInChildren<SkinnedMeshRenderer>(true);
+        public SkinnedMeshRenderer Piel => piel;
         /// El tono de piel de la que juega.
-        public void Tono(Color c) => Piel.material.SetColor("_BaseColor", c);
+        public void Tono(Color c) => piel.material.SetColor("_BaseColor", c);
         public void Agregar(Renderer r) { r.enabled = dibujos[0].enabled; System.Array.Resize(ref dibujos, dibujos.Length + 1); dibujos[^1] = r; }
-        Renderer manga;
-        Material piel, tela;
+        SkinnedMeshRenderer piel;
+        Transform ancla;                                     // lo que se mueve con la mano puesta: la puerta
+        Vector3 enAncla;
 
         Gesto gesto;
         float inicio, dura;
@@ -62,7 +71,7 @@ namespace Nbp
 
         static float Duracion(Gesto g) => g switch
         {
-            Gesto.Teclear => 1.5f, Gesto.Ensuciar => 1.5f, Gesto.Frotar => 0.9f, Gesto.Embarrar => 2.9f, Gesto.JalarPalanca => 0.95f, Gesto.AbrirPuerta => 0.85f,
+            Gesto.Teclear => 1.5f, Gesto.Ensuciar => 1.5f, Gesto.Frotar => 0.9f, Gesto.Embarrar => 2.9f, Gesto.JalarPalanca => 0.95f, Gesto.AbrirPuerta => 0.95f,
             Gesto.Desenrollar => 0.8f, Gesto.Girar => 0.8f, Gesto.Cortar => 0.6f, Gesto.Lanzar => 0.5f, Gesto.Comer => 0.8f, _ => 0.55f,
         };
 
@@ -72,23 +81,30 @@ namespace Nbp
             Preparar();
         }
 
-        /// Arma el pivote en la punta de los dedos, con la mano apuntando al frente y el dorso hacia arriba.
+        /// Mide el brazo en su pose de reposo: con eso se puede poner en cualquier otra.
         public void Preparar()
         {
             if (pivote != null) return;
             var h = new Dictionary<string, Transform>();
             foreach (var t in modelo.GetComponentsInChildren<Transform>(true)) h[t.name] = t;
-            Vector3 codo = h["lowerarm_r"].position, nudillo = h["middle_01_r"].position;
-            var frente = (nudillo - codo).normalized;
+            Vector3 hombro = h["upperarm_r"].position, codo = h["lowerarm_r"].position, muneca = h["hand_r"].position, nudillo = h["middle_01_r"].position;
+            var frente = (nudillo - muneca).normalized;
             var haciaPulgar = h["index_01_r"].position - h["pinky_01_r"].position;          // mano derecha con la palma abajo: queda a la izquierda
-            var derecha = Vector3.ProjectOnPlane(-haciaPulgar, frente).normalized;
-            var arriba = Vector3.Cross(frente, derecha);
+            var arriba = Vector3.Cross(frente, Vector3.ProjectOnPlane(-haciaPulgar, frente).normalized);
+            var plano = Vector3.Cross(codo - hombro, muneca - codo).normalized;
+            var eje = (muneca - codo).normalized;
+            Tramo Medir(string n, Vector3 a, Vector3 b, Vector3 dorso) => new() { hueso = h[n], largo = Vector3.Distance(a, b), desfase = Quaternion.Inverse(Quaternion.LookRotation(b - a, dorso)) * h[n].rotation };
+            brazo = Medir("upperarm_r", hombro, codo, plano);
+            antebrazo = Medir("lowerarm_r", codo, muneca, arriba);
+            mano = Medir("hand_r", muneca, nudillo, arriba);
+            torcido = Vector3.SignedAngle(plano, Vector3.ProjectOnPlane(arriba, eje), eje);
+            var ejes = Quaternion.LookRotation(frente, arriba);
             var punta = Vector3.Lerp(h["middle_02_r"].position, h["thumb_03_r"].position, 0.5f);
+            deMunecaAPalma = Quaternion.Inverse(ejes) * (punta - muneca);
 
-            pivote = new GameObject("PivoteMano").transform;
-            pivote.SetPositionAndRotation(punta, Quaternion.LookRotation(frente, arriba));
-            modelo.SetParent(pivote, true);
-            float largo = Vector3.Distance(codo, punta);
+            pivote = new GameObject("Palma").transform;
+            pivote.SetPositionAndRotation(punta, ejes);
+            pivote.SetParent(transform, true);
 
             string[] dedos = { "index", "middle", "ring", "pinky", "thumb" };
             for (int d = 0; d < dedos.Length; d++)
@@ -98,20 +114,10 @@ namespace Nbp
                     falanges.Add(new Falange { hueso = hueso, reposo = Quaternion.Inverse(pivote.rotation) * hueso.rotation, dedo = d, vuelta = d == 4 ? k * 0.7f : k });
                 }
 
-            // la manga de la blusa: tapa el corte del antebrazo
-            var tubo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            if (Application.isPlaying) Destroy(tubo.GetComponent<Collider>()); else DestroyImmediate(tubo.GetComponent<Collider>());
-            tubo.name = "manga";
-            tubo.layer = gameObject.layer;
-            tubo.transform.SetParent(pivote, false);
-            tubo.transform.localRotation = Quaternion.Euler(90, 0, 0);
-            tubo.transform.localScale = new Vector3(0.105f, 0.26f, 0.095f);
-            tubo.transform.localPosition = pivote.InverseTransformPoint(codo) + new Vector3(0, 0, -0.26f + largo * 0.42f);
-            manga = tubo.GetComponent<Renderer>();
-            manga.sharedMaterial = materialManga;
-
-            pivote.SetParent(transform, false);
-            dibujos = pivote.GetComponentsInChildren<Renderer>(true);
+            piel = System.Array.Find(modelo.GetComponentsInChildren<SkinnedMeshRenderer>(true), r => r.name.EndsWith("body"));
+            saco = System.Array.ConvertAll(System.Array.FindAll(modelo.GetComponentsInChildren<SkinnedMeshRenderer>(true), r => r != piel), r => r.gameObject);
+            ConManga(false);
+            dibujos = modelo.GetComponentsInChildren<Renderer>(true);
             foreach (var r in dibujos)
             {
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -121,20 +127,23 @@ namespace Nbp
             pose = Suelta;
         }
 
-        /// Con el traje de baño no hay manga: el mismo tramo se ve del color de la piel.
+        /// Solo Miranda trae saco. Con el traje de baño o el vestido de manga corta se ve el brazo, igual que en el espejo.
         public void ConManga(bool si)
         {
-            if (manga == null) return;
-            si &= Cuenta.MangaLarga;                          // si su vestido es de manga corta, aquí se ve el brazo, igual que en el espejo
-            if (piel == null) { piel = new Material(materialManga); piel.SetFloat("_Smoothness", 0.35f); }
-            piel.SetColor("_BaseColor", new Color(0.80f, 0.60f, 0.49f) * Cuenta.Piel);
-            if (tela == null) { tela = new Material(materialManga); }
-            tela.SetColor("_BaseColor", Cuenta.Manga);
-            manga.sharedMaterial = si ? tela : piel;
-            manga.transform.localScale = si ? new Vector3(0.105f, 0.26f, 0.095f) : new Vector3(0.069f, 0.26f, 0.061f);
+            if (saco == null) return;
+            si &= Cuenta.MangaLarga;
+            foreach (var g in saco)
+            {
+                g.SetActive(si);
+                if (si && g.name.EndsWith("manga")) g.GetComponent<Renderer>().material.SetColor("_BaseColor", Cuenta.Manga);
+            }
         }
 
-        public void Hacer(Gesto g, Vector3 donde)
+        /// Para las imágenes de prueba: con el saco puesto aunque no sea Miranda.
+        public void PonerSaco(bool si) { Preparar(); foreach (var g in saco) g.SetActive(si); }
+
+        /// con = lo que se mueve al usarlo: la mano se queda agarrada y lo acompaña un tramo.
+        public void Hacer(Gesto g, Vector3 donde, Transform con = null)
         {
             if (g == Gesto.Ninguno) return;
             gesto = g;
@@ -143,12 +152,14 @@ namespace Nbp
             teclas = 0;
             Hechos[g] = Hechos.TryGetValue(g, out var n) ? n + 1 : 1;
             meta = Alcanzable(transform.InverseTransformPoint(donde));
+            ancla = con;
+            if (con != null) enAncla = con.InverseTransformPoint(donde);
         }
 
         /// Mueve la meta del gesto en curso (al embarrar, la mano va detrás del camino).
         public void Seguir(Vector3 donde) => meta = Alcanzable(transform.InverseTransformPoint(donde));
 
-        /// El brazo no se estira de más: si está lejos, la mano va en esa dirección.
+        /// El brazo no se estira de más: si está lejos, la mano va en esa dirección (y desde sus ojos se ve encima, igual).
         static Vector3 Alcanzable(Vector3 local)
         {
             local.z = Mathf.Max(local.z, 0.3f);
@@ -159,7 +170,8 @@ namespace Nbp
         {
             float u = gesto == Gesto.Ninguno ? 1f : (Time.time - inicio) / dura;
             bool carga = Manos.I != null && Manos.I.Cargando != null;
-            if (u >= 1f) gesto = Gesto.Ninguno;
+            if (u >= 1f) { gesto = Gesto.Ninguno; ancla = null; }
+            if (ancla != null && u < SueltaManija) meta = Alcanzable(transform.InverseTransformPoint(ancla.TransformPoint(enAncla)));
             var reposo = carga ? Sosten : Descanso;
             Vector3 destino = reposo;
             float giro = carga ? 35f : 10f;
@@ -205,7 +217,13 @@ namespace Nbp
             {
                 case Gesto.Empujar: forma = Abierta; extra.z = 0.05f * onda; break;
                 case Gesto.Presionar: forma = Senala; giro = 10; extra.z = 0.045f * onda; break;
-                case Gesto.AbrirPuerta: forma = Agarre; giro = 80 + 35 * Mathf.SmoothStep(0, 1, m * 2f); extra = new Vector3(0.03f, 0, -0.12f) * Mathf.SmoothStep(0, 1, (m - 0.4f) / 0.6f); break;
+                case Gesto.AbrirPuerta:
+                    // los dedos abrazan la palanca al llegar, la muñeca la baja, y suelta cuando la hoja ya va caminando
+                    float cierra = Mathf.SmoothStep(0, 1, (u - 0.16f) / 0.09f), baja = Mathf.SmoothStep(0, 1, (u - 0.23f) / 0.09f), abre = Mathf.SmoothStep(0, 1, (u - SueltaManija) / 0.14f);
+                    forma = Pose.Mezclar(Pose.Mezclar(Abierta, Agarre, cierra), Suelta, abre);
+                    giro = -6f + 26f * baja * (1f - abre);
+                    extra = new Vector3(0, 0.012f - 0.030f * baja, 0.012f) * (1f - abre);
+                    break;
                 case Gesto.JalarPalanca: forma = Pose.Mezclar(Suelta, Agarre, m * 4f); giro = 15; extra.y = -0.10f * onda; break;
                 case Gesto.Teclear:
                     forma = Senala;
@@ -252,15 +270,37 @@ namespace Nbp
             bool seVe = (p - Descanso).sqrMagnitude > 0.0006f || gesto != Gesto.Ninguno;
             foreach (var r in dibujos) if (r.enabled != seVe) r.enabled = seVe;
             if (!seVe) return;
+            // la mano apunta desde abajo a la derecha, con su giro; la palma queda justo en p
+            var deMano = Quaternion.LookRotation((p - Codo).normalized, Vector3.up) * Quaternion.Euler(0, 0, -giro);
+            var muneca = p - deMano * deMunecaAPalma;
+            // si queda lejos, el hombro se adelanta: al estirarse una se inclina
+            float a = brazo.largo, b = antebrazo.largo;
+            var hacia = Hombro - muneca;
+            float d = Mathf.Clamp(hacia.magnitude, (a + b) * 0.55f, (a + b) * 0.965f);
+            var hombro = muneca + hacia.normalized * d;
+            var linea = -hacia.normalized;                                                   // del hombro a la muñeca
+            float x = (a * a - b * b + d * d) / (2f * d), y = Mathf.Sqrt(Mathf.Max(0f, a * a - x * x));
+            var codo = hombro + linea * x + Vector3.ProjectOnPlane(new Vector3(0.55f, -0.80f, -0.10f), linea).normalized * y;
+            var plano = Vector3.Cross(codo - hombro, muneca - codo).normalized;
+            var eje = (muneca - codo).normalized;
+            // el antebrazo se tuerce a medias: lo demás lo pone la muñeca, como en un brazo de verdad
+            var neutro = Quaternion.AngleAxis(torcido, eje) * plano;
+            float falta = Vector3.SignedAngle(neutro, Vector3.ProjectOnPlane(deMano * Vector3.up, eje), eje);
+            var dorso = Quaternion.AngleAxis(falta * 0.62f, eje) * neutro;
+
+            var ojos = transform.rotation;
+            brazo.hueso.rotation = ojos * Quaternion.LookRotation(codo - hombro, plano) * brazo.desfase;
+            brazo.hueso.position = transform.TransformPoint(hombro);
+            antebrazo.hueso.rotation = ojos * Quaternion.LookRotation(eje, dorso) * antebrazo.desfase;
+            mano.hueso.rotation = ojos * deMano * mano.desfase;
             pivote.localPosition = p;
-            // el antebrazo siempre viene del codo, abajo a la derecha
-            pivote.localRotation = Quaternion.LookRotation((p - Codo).normalized, Vector3.up) * Quaternion.Euler(0, 0, -giro);
+            pivote.localRotation = deMano;
             foreach (var f in falanges)
             {
-                float a = f.dedo == 0 ? forma.indice : f.dedo == 4 ? forma.pulgar : forma.otros + (f.dedo - 2) * 3f;
+                float cierra = f.dedo == 0 ? forma.indice : f.dedo == 4 ? forma.pulgar : forma.otros + (f.dedo - 2) * 3f;
                 // el pulgar cierra hacia la palma por dentro; los demás se doblan hacia abajo
-                var eje = f.dedo == 4 ? new Vector3(0.55f, 0.75f, 0f).normalized : Vector3.right;
-                f.hueso.rotation = pivote.rotation * Quaternion.AngleAxis(a * f.vuelta, eje) * f.reposo;
+                var nudo = f.dedo == 4 ? new Vector3(0.55f, 0.75f, 0f).normalized : Vector3.right;
+                f.hueso.rotation = pivote.rotation * Quaternion.AngleAxis(cierra * f.vuelta, nudo) * f.reposo;
             }
         }
     }

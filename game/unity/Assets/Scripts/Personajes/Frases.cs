@@ -612,6 +612,24 @@ namespace Nbp
                 "Ella estaba conmigo a esa hora, maestra.",
                 "No, maestra. Acusar sin pruebas también es una falta.",
             },
+            ["directora-emergencia-da"] = new[]
+            {
+                "Tome la llave. Y ojalá no la ocupe.",
+                "Es la única, maestra. Me la regresa en cuanto se sequen.",
+            },
+            ["directora-emergencia-no"] = new[]
+            {
+                "Esa llave es de quien está nadando con su grupo. ¿Usted trae grupo en el agua?",
+                "¿Para qué la quiere, si hoy no nada? No, maestra.",
+            },
+            ["directora-broma"] = new[]
+            {
+                "¿Le dio risa sacar a los niños del agua? A mí no.",
+                "Esa alarma es para emergencias, no para aburridas.",
+                "La próxima la pongo a secar niños uno por uno.",
+                "Con eso no se juega, maestra. Se me salió el café del susto.",
+                "Ahora vaya y explíqueles que no había ningún tiburón.",
+            },
             ["directora-calumnia"] = new[]
             {
                 "Levantar falsos es muy feo, maestra. Y le cuesta.",

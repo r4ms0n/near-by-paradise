@@ -43,7 +43,7 @@ namespace Nbp
             cerrar.SetActive(conCerrar);
             foreach (var f in filas) Destroy(f);
             filas.Clear();
-            titulo.text = Graficos.Suelto(encabezado);
+            titulo.text = encabezado;
             float Ancho = columnas > 1 ? AnchoDoble : AnchoSolo;
             int porColumna = Mathf.CeilToInt(renglones.Count / (float)columnas);
             Hud.Centrar(hoja, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Ancho * columnas, 150 + porColumna * Alto));
@@ -62,7 +62,7 @@ namespace Nbp
                 b.text = r.detalle;
                 b.verticalOverflow = VerticalWrapMode.Truncate;
                 b.resizeTextForBestFit = true;                    // si no cabe, letra más chica en vez de cortarlo
-                b.resizeTextMinSize = 20;
+                b.resizeTextMinSize = 17;
                 b.resizeTextMaxSize = 29;
                 foreach (var (texto, y) in new[] { (a, 21f), (b, -22f) })
                 {

@@ -348,6 +348,8 @@ namespace Nbp.EditorTools
                 r.grosorChorro = 0.10f;
             }
             foreach (var t in Todos("puerta_vestidor_").Where(t => !t.name.EndsWith("_dentro"))) PuertaHacia(t, "la puerta del vestidor", grados: 90f);
+            PuertaHacia(T("puerta_emergencia"), "la caja", grados: 115f);
+            T("gira_emergencia").gameObject.AddComponent<BotonEmergencia>().caja = T("puerta_emergencia").GetComponent<CajaEmergencia>();
             var p = T("flotadores").position;
             foreach (var t in Todos("flotador_"))
             {
@@ -957,7 +959,6 @@ namespace Nbp.EditorTools
             modeloMano.transform.SetParent(go.transform, false);
             var m = go.AddComponent<ManoMaestra>();
             m.modelo = modeloMano.transform;
-            m.materialManga = NbpRebanada.Lit("Manga", "#7FA3B8", 1f, 0.12f);
             foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Capas.SoloOjos;
         }
 
@@ -1058,7 +1059,7 @@ namespace Nbp.EditorTools
         {
             foreach (var r in modelo.GetComponentsInChildren<Renderer>())
             {
-                if (!r.name.StartsWith("static_") || Regex.IsMatch(r.name, "calca|vidrio|follaje|garrafon|letra|etiquetas|carteles|palomita|gato|tela_guinda")) continue;
+                if (!r.name.StartsWith("static_") || Regex.IsMatch(r.name, "calca|vidrio|follaje|garrafon|letra|etiquetas|carteles|rotulos|palomita|gato|tela_guinda")) continue;
                 GameObjectUtility.SetStaticEditorFlags(r.gameObject, StaticEditorFlags.ContributeGI);
                 ((MeshRenderer)r).receiveGI = ReceiveGI.Lightmaps;
             }
@@ -1132,7 +1133,7 @@ namespace Nbp.EditorTools
         public static void PuertaHacia(Transform t, string nombre, bool conClave = false, float grados = 100f)
         {
             float giro = Giro(t, grados);
-            var p = conClave ? t.gameObject.AddComponent<PuertaConClave>() : t.name == "puerta_maquinas" ? t.gameObject.AddComponent<PuertaCaseta>() : t.name == "puerta_tienda" ? t.gameObject.AddComponent<PuertaTienda>() : t.name.StartsWith("puerta_reja_") ? t.gameObject.AddComponent<Reja>() : t.gameObject.AddComponent<Puerta>();
+            var p = conClave ? t.gameObject.AddComponent<PuertaConClave>() : t.name == "puerta_maquinas" ? t.gameObject.AddComponent<PuertaCaseta>() : t.name == "puerta_tienda" ? t.gameObject.AddComponent<PuertaTienda>() : t.name == "puerta_emergencia" ? t.gameObject.AddComponent<CajaEmergencia>() : t.name.StartsWith("puerta_reja_") ? t.gameObject.AddComponent<Reja>() : t.gameObject.AddComponent<Puerta>();
             p.anguloAbierta = giro;
             p.nombre = nombre;
             if (p is Reja) { p.nombre = "la reja"; p.empiezaAbierta = true; p.anguloAbierta = Mathf.Sign(giro) * 95f; var bb = t.GetComponent<MeshFilter>().sharedMesh.bounds; foreach (var c in t.GetComponents<Collider>()) Object.DestroyImmediate(c); var caja = t.gameObject.AddComponent<BoxCollider>(); caja.center = bb.center; caja.size = Vector3.Max(bb.size, Vector3.one * 0.05f); }
@@ -1155,7 +1156,7 @@ namespace Nbp.EditorTools
             tv.materialPantalla = NbpRebanada.Unlit("Pantalla TV");
         }
 
-        static Rigidbody Cuerpo(GameObject go, float masa)
+        public static Rigidbody Cuerpo(GameObject go, float masa)
         {
             foreach (var mc in go.GetComponents<MeshCollider>()) Object.DestroyImmediate(mc);
             var rb = go.AddComponent<Rigidbody>();

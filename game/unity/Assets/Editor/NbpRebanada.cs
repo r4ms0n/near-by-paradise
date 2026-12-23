@@ -43,6 +43,7 @@ namespace Nbp.EditorTools
             NbpKinder.PuertaHacia(T("puerta_entrada_L"), "la puerta");
             NbpKinder.PuertaHacia(T("puerta_entrada_R"), "la puerta");
             NbpKinder.PuertaHacia(T("puerta_bano"), "la puerta del baño");
+            NbpKinder.PuertaHacia(T("puerta_ivette"), "la puertita de Ivette", grados: 85f);
             NbpKinder.Ambientar();
 
             // ---------------------------------------------------------- grifo (travesura) y TV
@@ -73,14 +74,33 @@ namespace Nbp.EditorTools
             for (int i = 0; i < 6; i++)
                 Objeto($"Pelota_{i}", PrimitiveType.Sphere, p + new Vector3((i % 3) * 0.45f, 0.1f + i / 3 * 0.4f, (i / 3) * 0.4f), Vector3.one * (0.24f + i % 2 * 0.06f),
                     colores[i], "la pelota", 0.25f, rebote);
-            p = T("spawn_libros").position;
-            for (int i = 0; i < 6; i++)
-                Objeto($"Libro_{i}", PrimitiveType.Cube, p + new Vector3(0, i * 0.055f, 0), new Vector3(0.22f, 0.05f, 0.17f), colores[(i + 2) % 6], "el libro", 0.3f, null);
-            p = T("spawn_cojines").position;
-            for (int i = 0; i < 3; i++)
-                Objeto($"Cojin_{i}", PrimitiveType.Cube, p + new Vector3(i * 0.6f, 0, 0), new Vector3(0.5f, 0.18f, 0.45f), colores[(i + 4) % 6], "el cojín", 0.4f, null);
+            Suelto("objeto_libro_", 6, 0.3f, "el libro");
+            Suelto("objeto_cojin_", 3, 0.4f, "el cojín");
+            for (int i = 0; i < 2; i++)
+            {
+                var brazos = T($"gira_torniquete_{i}").gameObject;
+                foreach (var c in brazos.GetComponents<Collider>()) Object.DestroyImmediate(c);      // se pasa empujando: no detiene a nadie
+                brazos.AddComponent<Torniquete>();
+            }
 
             return NbpKinder.GuardarZona(Escena);
+        }
+
+        /// Lo que Blender ya modeló con su forma y aquí se vuelve cosa que se toma y se avienta.
+        static void Suelto(string prefijo, int cuantos, float masa, string etiqueta)
+        {
+            for (int i = 0; i < cuantos; i++)
+            {
+                var go = T(prefijo + i).gameObject;
+                var rb = NbpKinder.Cuerpo(go, masa);
+                rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+                rb.interpolation = RigidbodyInterpolation.Interpolate;
+                var b = go.GetComponent<MeshFilter>().sharedMesh.bounds;
+                var caja = go.AddComponent<BoxCollider>();
+                caja.center = b.center;
+                caja.size = b.size * 0.97f;
+                go.AddComponent<Agarrable>().nombre = etiqueta;
+            }
         }
 
         public static PhysicsMaterial Rebote()

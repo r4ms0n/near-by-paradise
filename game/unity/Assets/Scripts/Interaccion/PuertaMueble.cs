@@ -10,6 +10,7 @@ namespace Nbp
         public bool conCandado;
 
         public override Gesto Gesto => conCandado ? Gesto.Girar : Gesto.AbrirPuerta;
+        protected override Vector3? Manija => null;           // su jaladera es otra: la mano va a donde se apunta
 
         public override void Usar(Manos manos)
         {

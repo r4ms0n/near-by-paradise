@@ -804,6 +804,22 @@ namespace Nbp
             return d;
         }, false);
 
+        /// Sirena de la alberca: dos tonos que se alternan, con su bocina rasposa.
+        public static AudioClip Emergencia() => Clip("emergencia_alberca", () =>
+        {
+            int n = (int)(F * 1.2f);
+            var d = new float[n];
+            float fase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)F, f = t % 1.2f < 0.6f ? 780f : 585f;
+                fase += 2f * Mathf.PI * f / F;
+                float s = Mathf.Sin(fase) + 0.45f * Mathf.Sin(fase * 2f) + 0.30f * Mathf.Sin(fase * 3f);
+                d[i] = (float)System.Math.Tanh(s * 1.8f) * (0.85f + 0.15f * Mathf.Sin(t * 2f * Mathf.PI * 27f));
+            }
+            return d;
+        }, true);
+
         public static AudioClip Candado() => Grabado("candado") ?? Clip("candado", () =>
         {
             var d = new float[(int)(F * 0.4f)];
@@ -815,7 +831,7 @@ namespace Nbp
         public static AudioClip Rociada() => Grabado("perfume") ?? Clip("rociada", () => Soplo(0.45f, 6200f, 134, t => Mathf.Clamp01(t / 0.02f) * Mathf.Exp(-t * 8f)), false);
 
         /// Bisagra y pestillo de una puerta.
-        public static AudioClip Puerta() => Grabado("puerta") ?? Clip("puerta", () =>
+        public static AudioClip Puerta(bool abre = true) => Grabado(abre ? "puerta_abre" : "puerta_cierra") ?? Grabado("puerta") ?? Clip("puerta", () =>
         {
             int n = (int)(F * 0.5f);
             var d = new float[n];

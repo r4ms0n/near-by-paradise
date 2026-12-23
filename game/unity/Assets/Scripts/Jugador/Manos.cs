@@ -183,7 +183,7 @@ namespace Nbp
             else if (ObjetivoAgarrable != null) { mano?.Hacer(Gesto.Tomar, ObjetivoAgarrable.transform.position); Tomar(ObjetivoAgarrable); }
             else if (Objetivo != null)
             {
-                mano?.Hacer(Objetivo.Gesto, Objetivo.PuntoGesto ?? puntoMira);
+                mano?.Hacer(Objetivo.Gesto, Objetivo.PuntoGesto ?? puntoMira, Objetivo is Puerta ? Objetivo.transform : null);
                 Objetivo.Usar(this);
             }
             else if (Sentada) Sentarse.I.Levantarse();

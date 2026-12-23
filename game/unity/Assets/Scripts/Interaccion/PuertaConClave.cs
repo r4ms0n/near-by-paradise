@@ -15,7 +15,7 @@ namespace Nbp
         public Transform teclado;
 
         public override Gesto Gesto => cerrada ? Gesto.Teclear : base.Gesto;
-        public override Vector3? PuntoGesto => cerrada && teclado != null ? teclado.position : null;
+        public override Vector3? PuntoGesto => cerrada && teclado != null ? teclado.position : base.PuntoGesto;
         public override string Accion => cerrada ? "Teclear la clave" : base.Accion;
 
         public override void Usar(Manos manos)

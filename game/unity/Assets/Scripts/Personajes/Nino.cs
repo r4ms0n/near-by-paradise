@@ -152,6 +152,33 @@ namespace Nbp
             rutina = StartCoroutine(Salir(por, espera));
         }
 
+        /// Sale del agua por los escalones del lado bajo (orilla = x donde acaban) y se queda parado afuera, viendo a la alberca.
+        public void SalirDelAgua(float orilla, float espera)
+        {
+            Parar();
+            Estado = Modo.DePie;
+            rutina = StartCoroutine(PorLosEscalones(orilla, espera));
+        }
+
+        IEnumerator PorLosEscalones(float orilla, float espera)
+        {
+            yield return new WaitForSeconds(espera);
+            float hundido = transform.position.y;
+            caminando = true;
+            while (transform.position.x < orilla + 0.75f)
+            {
+                var p = transform.position;
+                p.x += 1.15f * Time.deltaTime;
+                p.y = Mathf.Lerp(hundido, 0.03f, Mathf.InverseLerp(orilla - 1.35f, orilla + 0.05f, p.x));
+                transform.position = p;
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(Vector3.left), 300f * Time.deltaTime);      // el modelo ve hacia su -z
+                yield return null;
+            }
+            caminando = false;
+            float t = 0f;
+            while ((t += Time.deltaTime) < 0.7f) { transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(Vector3.right), 300f * Time.deltaTime); yield return null; }
+        }
+
         IEnumerator Salir(IEnumerable<Vector3> por, float espera)
         {
             yield return new WaitForSeconds(espera);

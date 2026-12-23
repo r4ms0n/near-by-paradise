@@ -30,6 +30,33 @@ namespace Nbp
         public override string Accion => Abierta ? $"Cerrar {nombre}" : $"Abrir {nombre}";
 
         public override Gesto Gesto => Gesto.AbrirPuerta;
+        public override Vector3? PuntoGesto => Manija;
+
+        /// Dónde está la palanca, del lado de la maestra. Las puertas de nbp.puerta() llevan el pivote en la bisagra y la manija en la otra orilla.
+        protected virtual Vector3? Manija
+        {
+            get
+            {
+                if (ControladorPrimeraPersona.I == null || !TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null) return null;
+                return transform.TransformPoint(PuntoManija(f.sharedMesh.bounds, transform.InverseTransformPoint(ControladorPrimeraPersona.I.transform.position)));
+            }
+        }
+
+        /// b = la hoja en sus propios ejes; quien = la maestra, en los mismos.
+        public static Vector3 PuntoManija(Bounds b, Vector3 quien)
+        {
+            bool enX = b.extents.x > b.extents.z;
+            float centro = enX ? b.center.x : b.center.z, medio = enX ? b.extents.x : b.extents.z, grueso = enX ? b.extents.z : b.extents.x;
+            bool chica = b.size.y < 1.8f;                            // la de un cubículo trae perilla
+            float largo = centro + Mathf.Sign(centro) * (medio - (chica ? 0.035f : 0.115f));
+            float alto = b.center.y + (chica ? 0.02f * b.size.y : Mathf.Min(1f, b.size.y * 0.55f) - b.size.y * 0.5f);
+            float lado = (enX ? b.center.z : b.center.x) + Mathf.Sign(enX ? quien.z : quien.x) * grueso * 0.88f;
+            return enX ? new Vector3(largo, alto, lado) : new Vector3(lado, alto, largo);
+        }
+
+        /// La hoja espera a que la mano llegue a la palanca. Los personajes no: ellos ya traen la mano puesta.
+        const float LlegaLaMano = 0.24f, Empuja = 0.35f;
+        float arranca = -9f;
 
         /// De noche las principales tienen llave por fuera; adentro del edificio siempre abren.
         bool ConLlave => !Abierta && Cierre.LlaveAhora && Cierre.Principal(name) && GestorZonas.I != null && !GestorZonas.I.EnInterior;
@@ -44,6 +71,7 @@ namespace Nbp
                 return;
             }
             Abierta = !Abierta;
+            arranca = Time.time + LlegaLaMano;
             Sonar();
         }
 
@@ -79,15 +107,16 @@ namespace Nbp
             sonido.PlayOneShot(Ruido, 0.5f);
         }
 
-        protected virtual AudioClip Ruido => Sonidos.Puerta();
+        protected virtual AudioClip Ruido => Sonidos.Puerta(Abierta);
 
         protected virtual void Update()
         {
             bool noche = Cierre.LlaveAhora;
             if (noche != echaron) { echaron = noche; if (noche && Cierre.Principal(name)) Cerrar(); }
             float meta = Abierta ? anguloAbierta : 0f;
-            if (Mathf.Approximately(angulo, meta)) return;   // quieta: no se mueve su colisionador
-            angulo = Mathf.MoveTowards(angulo, meta, velocidad * Time.deltaTime);
+            if (Mathf.Approximately(angulo, meta) || Time.time < arranca) return;   // quieta: no se mueve su colisionador
+            // con la mano en la palanca empieza despacio y luego agarra vuelo
+            angulo = Mathf.MoveTowards(angulo, meta, velocidad * Mathf.Lerp(0.22f, 1f, (Time.time - arranca) / Empuja) * Time.deltaTime);
             transform.localRotation = inicial * Quaternion.Euler(0, angulo, 0);
         }
     }

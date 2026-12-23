@@ -134,7 +134,7 @@ namespace Nbp
             string hora = $"{r.NombreDia.Substring(0, 3)} {r.Texto}";
             if (hora == horaPuesta) return;
             horaPuesta = hora;
-            textoHora.text = Graficos.Suelto(hora);
+            textoHora.text = hora;
             textoPeriodo.text = HorarioEscolar.Nombre(r.Periodo);
             bool dia = Sol.Elevacion(r.Hora) > 0f;
             iconoHora.sprite = Graficos.Icono(dia ? "sol" : "luna");
@@ -161,17 +161,17 @@ namespace Nbp
         public void Descubrir(string dibujo, string titulo, string texto, string premio) => descubrimiento.Encolar(dibujo, titulo, texto, premio, 2.6f);
         public Descubrimiento Tarjeta => descubrimiento;
 
-        /// Lo que dice un personaje: letra blanca chica en la parte de abajo, sin caja.
+        /// Lo que dice un personaje: letra blanca en la parte de abajo, sin caja, y su nombre de su color.
         public void Subtitulo(string quien, string texto, float segundos)
         {
-            subtitulo.text = $"{quien}: {texto}";
+            subtitulo.text = $"<color=#{ColorUtility.ToHtmlStringRGB(Graficos.ColorDe(quien))}>{quien}:</color> {texto}";
             subtituloHasta = Time.time + segundos;
         }
 
         /// Nombre del lugar al entrar (por ejemplo «Baño de niñas»).
         public void Lugar(string nombre)
         {
-            textoLugar.text = Graficos.Suelto(nombre);
+            textoLugar.text = nombre;
             lugarHasta = Time.time + 2.5f;
             Debug.Log($"[NBP] lugar: {nombre}");
         }
@@ -337,7 +337,7 @@ namespace Nbp
             Opcion("Cambiarme", "toalla", Graficos.Hex("#B24C5E"), -600, () => Cuerpo.I.QuitarseToalla());
 
             // subtítulos y nombre del lugar: sin caja; un contorno oscuro delgado los hace legibles sobre paredes claras
-            subtitulo = Texto(raiz, 30, Color.white);
+            subtitulo = Texto(raiz, 32, Color.white);
             Centrar(subtitulo.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 78), new Vector2(1080, 100));
             subtitulo.alignment = TextAnchor.LowerCenter;
             Contorno(subtitulo);
@@ -367,14 +367,14 @@ namespace Nbp
             textoHora.alignment = TextAnchor.MiddleLeft;
             textoHora.horizontalOverflow = HorizontalWrapMode.Overflow;
             Centrar(textoHora.rectTransform, new Vector2(0, 0.5f), new Vector2(158, 0), new Vector2(170, 60));
-            textoPeriodo = Texto(pr, 23, Graficos.Hueso);
+            textoPeriodo = Texto(pr, 25, Graficos.Hueso, titulo: true);
             textoPeriodo.alignment = TextAnchor.MiddleRight;
             Centrar(textoPeriodo.rectTransform, new Vector2(1, 0.5f), new Vector2(-88, 0), new Vector2(130, 60));
 
             panelCamara = Capsula("Camara", raiz, new Vector2(0, 1), new Vector2(36 + 230, -290), new Vector2(480, 62), Graficos.Carmin);
             var ojo = Imagen("Icono", panelCamara, Graficos.Icono("camara"), Color.white);
             Centrar(ojo.rectTransform, new Vector2(0, 0.5f), new Vector2(34, 0), new Vector2(34, 34));
-            textoCamara = Texto(panelCamara, 23, Color.white);
+            textoCamara = Texto(panelCamara, 25, Color.white, titulo: true);
             textoCamara.alignment = TextAnchor.MiddleLeft;
             Centrar(textoCamara.rectTransform, new Vector2(0, 0.5f), new Vector2(250, 0), new Vector2(380, 50));
             panelCamara.gameObject.SetActive(false);
@@ -387,7 +387,7 @@ namespace Nbp
             Relieve(textoExpediente, 2.6f);
             textoExpediente.alignment = TextAnchor.MiddleLeft;
             Centrar(textoExpediente.rectTransform, new Vector2(0, 0.5f), new Vector2(134, 0), new Vector2(120, 60));
-            textoRango = Texto(pd, 23, Graficos.Hueso);
+            textoRango = Texto(pd, 25, Graficos.Hueso, titulo: true);
             textoRango.alignment = TextAnchor.MiddleRight;
             Centrar(textoRango.rectTransform, new Vector2(1, 0.5f), new Vector2(-72, 0), new Vector2(96, 60));
             botonExpediente = pd.gameObject.AddComponent<Button>();
@@ -446,9 +446,10 @@ namespace Nbp
         /// titulo = con la letra de cartel; si no, con la de leer.
         internal static Text Texto(Transform padre, int tam, Color color, bool titulo = false)
         {
-            var t = Nuevo("Texto", padre).gameObject.AddComponent<Letra>();
+            var t = Nuevo("Texto", padre).gameObject.AddComponent<Text>();
             t.font = titulo ? Graficos.Titulo : Graficos.Fuente;
-            t.fontSize = titulo ? tam : tam + 3;                // es más angosta que una letra común: lo chico va un poco más grande
+            t.fontSize = Graficos.Tam(tam, titulo);
+            if (titulo) t.fontStyle = FontStyle.Bold;           // Bahiana es de trazo delgado
             t.color = color;
             t.alignment = TextAnchor.MiddleCenter;
             t.raycastTarget = false;

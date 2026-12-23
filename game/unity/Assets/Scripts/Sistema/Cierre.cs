@@ -30,6 +30,7 @@ namespace Nbp
         public override bool Disponible => Cierre.RejaAhora;
         public override string Accion => Abierta ? "Cerrar la reja" : Afuera ? "Irte a tu casa" : "Abrir la reja";
         public override Gesto Gesto => !Abierta && Afuera ? Gesto.Ninguno : Gesto.AbrirPuerta;
+        protected override Vector3? Manija => null;
 
         public override void Usar(Manos manos)
         {

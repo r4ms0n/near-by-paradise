@@ -5,12 +5,6 @@ using UnityEngine.UI;
 
 namespace Nbp
 {
-    /// <summary>Texto con la letra de cartel: separa bien las palabras, que Ranchers trae muy juntas.</summary>
-    public class Letra : Text
-    {
-        public override string text { get => base.text; set => base.text = value?.Replace(" ", "  "); }
-    }
-
     /// <summary>Se hunde un poco al tocarlo y regresa con un rebote corto.</summary>
     public class Pulsar : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
@@ -93,13 +87,14 @@ namespace Nbp
             if (color != null && cuerpo.color != color.Value) cuerpo.color = color.Value;
             if (que == puesto) return;
             puesto = que;
-            texto.text = Graficos.Suelto(que);
+            texto.text = que;
             icono.sprite = Graficos.Icono(Graficos.IconoDe(que));
-            float cabe = 430f, pide = texto.preferredWidth + 2f;
+            texto.fontSize = Graficos.Tam(alto * 0.36f, true);        // se mide siempre con la letra grande
+            float cabe = 430f, pide = texto.preferredWidth + 8f;
             float ancho = Mathf.Min(pide, cabe);
             rt.sizeDelta = new Vector2(ancho + alto * 1.72f, alto);
             Hud.Centrar(texto.rectTransform, new Vector2(1, 0.5f), new Vector2(-alto * 1.17f - ancho / 2f, 0), new Vector2(ancho, alto));
-            texto.fontSize = Mathf.RoundToInt(alto * (pide > cabe ? 0.28f : 0.36f));       // si no cabe en un renglón, dos más chicos
+            texto.fontSize = Graficos.Tam(alto * (pide > cabe ? 0.28f : 0.36f), true);       // si no cabe en un renglón, dos más chicos
         }
 
         public void Altura(float y) => rt.anchoredPosition = Vector2.MoveTowards(rt.anchoredPosition, new Vector2(-44f, y), Mathf.Abs(rt.anchoredPosition.y - y) > 300f ? 9999f : Time.unscaledDeltaTime * 1400f);

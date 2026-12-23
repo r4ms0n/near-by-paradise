@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace Nbp
 {
     /// <summary>
-    /// Recursos de la interfaz: colores, la letra de cartel (Ranchers), iconos
+    /// Recursos de la interfaz: colores, las dos letras (Bahiana en los letreros, Kalam en lo que se lee), iconos
     /// (game/unity/interfaz.py) y formas hechas por código: cápsula, escuadra de orillas suaves, aro, brillo y sombra.
     /// </summary>
     public static class Graficos
@@ -23,16 +23,27 @@ namespace Nbp
         /// El fondo de todo lo que flota: vidrio oscuro.
         public static readonly Color Noche = new(0.075f, 0.082f, 0.135f, 0.80f);
 
-        static Font titulo;
+        static Font titulo, fuente;
         static Sprite circulo, redondeado, capsula, escuadra, aro, corcholata, dobleces, placa, filete, brilloCapsula, brilloEscuadra, sombra;
         static readonly Dictionary<string, Sprite> iconos = new();
 
-        /// Nada con letra estándar: lo chico también va con letra de cartel.
-        public static Font Fuente => Titulo;
-        public static Font Titulo => titulo ? titulo : titulo = Resources.Load<Font>("Interfaz/Ranchers-Regular");
+        /// Nada con letra estándar. Kalam, escrita a mano: lo que dicen los personajes, los avisos y las explicaciones.
+        public static Font Fuente => fuente ? fuente : fuente = Resources.Load<Font>("Interfaz/Kalam-Bold");
+        /// Bahiana, de cartel: títulos, botones y travesuras.
+        public static Font Titulo => titulo ? titulo : titulo = Resources.Load<Font>("Interfaz/Bahiana-Regular");
 
-        /// Ranchers trae los espacios muy angostos: con dos se separan bien las palabras.
-        public static string Suelto(string s) => s;                 // ya lo hace Letra al escribir
+        /// Bahiana es muy angosta: pide más tamaño para leerse igual.
+        public static int Tam(float tam, bool deTitulo) => Mathf.RoundToInt(tam * (deTitulo ? 1.36f : 0.96f));
+
+        /// El color del nombre de quien habla. Los niños se reparten entre unos pocos.
+        public static Color ColorDe(string quien) => quien switch
+        {
+            "Selene" => Hex("#6FD08C"), "Miranda" => Hex("#E8B84A"), "Yunina" => Hex("#FF9548"), "Diana" => Hex("#FF8FC0"), "Ivette" => Hex("#B4C6FF"),
+            "Directora" => Hex("#FF5F5A"), "Intendenta" => Hex("#7AD0FF"), "Juana" => Hex("#5CF2DC"), "Doña Teófila" => Hex("#FFE04A"), "Una compañera" => Hex("#E3D3FF"),
+            _ => DeNinos[Suma(quien) % DeNinos.Length],
+        };
+        static readonly Color[] DeNinos = { Hex("#C9F29B"), Hex("#FFC2A8"), Hex("#C8B6FF"), Hex("#A8F0DC"), Hex("#FFD9F0") };
+        static int Suma(string s) { int n = 0; foreach (char c in s ?? "") n += c; return n; }
 
         public static Color Hex(string h) => ColorUtility.TryParseHtmlString(h, out var c) ? c : Color.magenta;
 

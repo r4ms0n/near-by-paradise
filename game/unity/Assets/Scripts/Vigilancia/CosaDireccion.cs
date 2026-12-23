@@ -32,6 +32,7 @@ namespace Nbp
         {
             Cosa.Microfono => "Un pedo por el altavoz",
             Cosa.Expedientes when !SeQueda && Expediente.quejasMes > 0 => "Arrancar una queja",
+            Cosa.Llavero => LlaveEmergencia.Trae ? "Devolver la de emergencia" : "Pedir la de emergencia",
             _ => null,
         };
 
@@ -89,6 +90,7 @@ namespace Nbp
                 GestorTravesuras.I.Reportar(new EventoTravesura { nombre = "un pedo por el altavoz", posicion = transform.position, ruido = 1f, visibilidad = 0.6f });
                 Debug.Log("[NBP] dirección: pedo por el altavoz");
             }
+            else if (cosa == Cosa.Llavero) PedirEmergencia();
             else if (cosa == Cosa.Expedientes && Accion2 != null)
             {
                 Sonar(Sonidos.Rasgar(), 0.7f);
@@ -105,6 +107,22 @@ namespace Nbp
             PuertaCaseta.LlaveDelDia = Hoy;
             Sonar(Sonidos.Tecla(), 0.4f);
             Hud.I?.Aviso("Tienes la llave del cuarto de máquinas. Mañana la van a echar de menos.");
+        }
+
+        /// La de la caja roja de la alberca no se toma: se pide, y solo mientras su grupo nada.
+        void PedirEmergencia()
+        {
+            if (LlaveEmergencia.Trae) { LlaveEmergencia.Devolver(); Hud.I?.Aviso("Le regresaste la llave de emergencia."); return; }
+            if (!SeQueda) { Hud.I?.Aviso("Ese gancho está vacío: la llave de emergencia la trae la directora.", 4f); return; }
+            bool toca = LlaveEmergencia.TocaAhora;
+            Directora.I.Regañar(toca ? "directora-emergencia-da" : "directora-emergencia-no");
+            if (toca)
+            {
+                LlaveEmergencia.Tomar();
+                Sonar(Sonidos.Tecla(), 0.4f);
+                Hud.I?.Aviso("Tienes la llave de emergencia hasta que acabe natación.", 4f);
+            }
+            Debug.Log($"[NBP] emergencia: pidió la llave · le toca {toca}");
         }
 
         void Sonar(AudioClip clip, float volumen) => AudioSource.PlayClipAtPoint(clip, transform.position, volumen);

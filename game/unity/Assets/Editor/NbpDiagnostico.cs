@@ -129,6 +129,26 @@ namespace Nbp.EditorTools
             ("q_placa_vestidor", new(13.5f, 1.62f, -15.6f), new(12.5f, 1.62f, -15.9f)),
             ("w_fachada_afuera", new(0f, 1.7f, 36.5f), new(-3.2f, 1.5f, 28.1f)),
             ("w_bienvenidos_afuera", new(0f, 1.7f, 23.5f), new(0f, 2.9f, 28f)),
+            ("y_bib_entrada", new(-20.2f, 1.62f, -2.7f), new(-20.6f, 1.0f, -9f)),
+            ("y_bib_ivette", new(-22.6f, 1.62f, -3.6f), new(-16.5f, .9f, -6.2f)),
+            ("y_bib_rincon", new(-25.2f, 1.6f, -6.4f), new(-23.3f, .4f, -8.2f)),
+            ("y_bib_lomos", new(-20.9f, 1.6f, -14.3f), new(-20.6f, 1.35f, -15.8f)),
+            ("y_bib_torniquete", new(-21.3f, 1.55f, -4.2f), new(-21.5f, .75f, -5.8f)),
+            ("y_bib_puertita", new(-16.4f, 1.62f, -3.2f), new(-14.6f, .7f, -5.0f)),
+            ("y_int_fondo", new(22.3f, 1.62f, 6.7f), new(25.4f, .8f, 7.5f)),
+            ("y_int_lavadero", new(24.8f, 1.55f, 6.6f), new(23.6f, .7f, 8.3f)),
+            ("y_int_escobas", new(24.6f, 1.62f, 7.9f), new(24.1f, .9f, 6.0f)),
+            ("y_int_rincon", new(24.2f, 1.62f, 6.9f), new(21.6f, .8f, 7.9f)),
+            ("y_botes_afuera", new(-7.1f, 1.35f, 3.3f), new(-7.4f, .55f, 2.05f)),
+            ("y_eme_lejos", new(22.0f, 1.6f, -17.5f), new(26.9f, 1.2f, -21.5f)),
+            ("y_eme_caja", new(26.1f, 1.5f, -21.2f), new(26.9f, 1.22f, -21.55f)),
+            ("t_frente_afuera", new(-0.3f, 1.65f, 34.6f), new(-0.3f, 1.75f, 40.6f)),
+            ("t_fruta_afuera", new(-0.3f, 1.62f, 38.0f), new(-0.1f, .75f, 40.2f)),
+            ("t_puerta_afuera", new(-3.0f, 1.62f, 37.9f), new(-3.1f, 1.45f, 40.5f)),
+            ("t_banca_afuera", new(2.6f, 1.5f, 38.3f), new(3.0f, 1.05f, 40.4f)),
+            ("t_atras_afuera", new(1.6f, 1.62f, 50.1f), new(-.4f, 1.3f, 47.7f)),
+            ("t_servicio_afuera", new(1.0f, 1.62f, 50.0f), new(3.2f, .9f, 47.8f)),
+            ("t_callejon_afuera", new(9.0f, 1.62f, 49.6f), new(-2f, 1.2f, 48.6f)),
             ("w_tienda_afuera", new(-0.5f, 1.7f, 35.5f), new(-0.5f, 2.3f, 40.6f)),
             ("w_tortilleria_afuera", new(-36.5f, 1.7f, 35f), new(-37.6f, 2.7f, 40.6f)),
             ("w_polleria_afuera", new(15.2f, 1.7f, 35.6f), new(15.2f, 2.7f, 40.6f)),
@@ -189,7 +209,7 @@ namespace Nbp.EditorTools
             {
                 if (filtro.Length > 0 && !filtro.Any(n.Contains)) { continue; }
                 float h = n.Contains("noche") ? 21f : 10f, luz = Sol.Luz(h);
-                bool dentro = !new[] { "entrada", "patio", "juegos", "pasillo", "noche", "explanada", "jardin", "afuera", "sentencias", "clave", "Teclear", "cafeteria_afuera", "maquinas_afuera" }.Any(n.Contains);
+                bool dentro = !new[] { "entrada", "patio", "juegos", "pasillo", "noche", "explanada", "jardin", "afuera", "sentencias", "clave", "Teclear", "AbrirPuerta", "cafeteria_afuera", "maquinas_afuera" }.Any(n.Contains);
                 ciclo.sol.transform.rotation = luz > 0.1f ? Quaternion.Euler(Sol.Elevacion(h), Sol.Azimut(h), 0) : Quaternion.Euler(55, 35, 0);
                 ciclo.sol.intensity = luz > 0.1f ? 1.25f : 0.22f;
                 CicloDiaNoche.Ambiente(luz, 0f, dentro);
@@ -227,7 +247,13 @@ namespace Nbp.EditorTools
                 ("m_Desenrollar", Unity(new(13.83f, 1.25f, 20.50f)), Unity(new(14.30f, 0.6f, 20.15f))),
                 ("m_Cortar", Unity(new(13.83f, 1.25f, 20.50f)), Unity(new(14.30f, 0.6f, 20.15f))),
                 ("m_Teclear", Unity(new(-28.4f, 1.5f, 21.9f)), Unity(new(-27.74f, 1.3f, 21.98f))),
-                ("m_AbrirPuerta", Unity(new(-22.8f, 1.5f, -3.1f)), Unity(new(-23.6f, 1.05f, -3.05f))),
+                // la puerta en cuatro momentos: llega, agarra, baja la palanca y suelta; y con el saco de Miranda
+                ("m_AbrirPuerta_16", Unity(new(-2.75f, 1.62f, 39.9f)), Unity(new(-2.45f, 1.12f, 40.6f))),
+                ("m_AbrirPuerta_25", Unity(new(-2.75f, 1.62f, 39.9f)), Unity(new(-2.45f, 1.12f, 40.6f))),
+                ("m_AbrirPuerta_40", Unity(new(-2.75f, 1.62f, 39.9f)), Unity(new(-2.45f, 1.12f, 40.6f))),
+                ("m_AbrirPuerta_60", Unity(new(-2.75f, 1.62f, 39.9f)), Unity(new(-2.45f, 1.12f, 40.6f))),
+                ("m_AbrirPuerta_40_saco", Unity(new(-2.75f, 1.62f, 39.9f)), Unity(new(-2.45f, 1.12f, 40.6f))),
+                ("m_Presionar_50_saco", Unity(new(13.25f, 1.5f, 11.0f)), Unity(new(13.88f, 1.13f, 11.1f))),
                 ("m_Presionar", Unity(new(13.25f, 1.5f, 11.0f)), Unity(new(13.88f, 1.13f, 11.1f))),
                 ("m_Lanzar", Unity(new(15.00f, 1.62f, 23.40f)), Unity(new(15.40f, 1.2f, 20.80f))),
             };
@@ -246,8 +272,19 @@ namespace Nbp.EditorTools
             if (n == "a_asco_ivette") Object.FindAnyObjectByType<Ivette>().Posar(1f);
             if (n == "a_asco_intendenta") Object.FindAnyObjectByType<Intendenta>().Posar(1f);
             if (n == "a_limpiar_intendenta") Object.FindAnyObjectByType<Intendenta>().Posar(0.4f, 1f);
-            if (n.StartsWith("m_") && System.Enum.TryParse<Gesto>(n.Substring(2), out var g))
-                mano.Posar(g, g == Gesto.Lanzar ? 0.6f : 0.5f, mano.transform.position + mano.transform.forward * 0.6f);
+            var partes = n.Split('_');                       // m_<gesto>[_<momento de 0 a 100>][_saco]
+            if (partes[0] == "m" && System.Enum.TryParse<Gesto>(partes[1], out var g))
+            {
+                var ojos = mano.transform;
+                var donde = ojos.position + ojos.forward * 0.6f;
+                if (g == Gesto.AbrirPuerta)
+                {
+                    var p = Object.FindObjectsByType<Puerta>().OrderBy(q => (q.transform.position - ojos.position).sqrMagnitude).First().transform;
+                    donde = p.TransformPoint(Puerta.PuntoManija(p.GetComponent<MeshFilter>().sharedMesh.bounds, p.InverseTransformPoint(ojos.position)));
+                }
+                mano.PonerSaco(n.EndsWith("_saco"));
+                mano.Posar(g, partes.Length > 2 && int.TryParse(partes[2], out var u) ? u / 100f : g == Gesto.Lanzar ? 0.6f : 0.5f, donde);
+            }
             // el papel solo existe jugando: aquí se dibuja una tira regada y unos pedazos en cada estado
             if (n is not ("m_Desenrollar" or "04_banos_ninas" or "d_bano_biblioteca" or "d_papel" or "d_pedazos")) return;
             utileria = new GameObject("utileria");

@@ -117,6 +117,7 @@ namespace Nbp
                 // la mitad nada en lo bajo; los demás esperan su turno en las gradas
                 var a = Alberca.I;
                 if (a == null) return;
+                if (Time.time < fueraHasta) return;
                 for (int k = 0; k < 6 && libres.Count > 0; k++) libres.Dequeue().Nadar(clave, new Vector3(20.9f + k % 3 * 0.95f, 0, 17.3f + k / 3 * 1.7f), a.nivel);
                 foreach (var s in Sillas("asiento_grada_0")) { if (libres.Count == 0) break; libres.Dequeue().Sentar(clave, s, alAgua: true); }
             }
@@ -148,6 +149,19 @@ namespace Nbp
                 }
             }
             if (antes > libres.Count) Debug.Log($"[NBP] niños: {antes - libres.Count} en {clave} · {Reloj.Texto}");
+        }
+
+        float fueraHasta;
+
+        /// Sonó la emergencia: los que nadan salen por los escalones y se quedan parados en la orilla. true = había alguien en el agua.
+        public bool SacarDelAgua(float segundos)
+        {
+            var a = Alberca.I;
+            var mojados = Con(Nino.Modo.Nadando).ToList();
+            if (a == null || mojados.Count == 0) return false;
+            fueraHasta = Time.time + segundos;
+            for (int k = 0; k < mojados.Count; k++) mojados[k].SalirDelAgua(a.rect.max.x, 0.25f * k);
+            return true;
         }
 
         static IEnumerable<Asiento> Sillas(string prefijo) => FindObjectsByType<Asiento>().Where(a => a.name.StartsWith(prefijo)).OrderBy(a => a.name);

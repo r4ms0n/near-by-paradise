@@ -66,7 +66,7 @@ def manual():
     """El Manual de la Cochina Mayor: libreta de espiral, manchada, con su etiqueta de cuaderno escolar y adentro de una bolsa amarrada."""
     import random
     a = random.Random(9)
-    fuente = os.path.join(SALIDA, "Ranchers-Regular.ttf")
+    fuente = os.path.join(SALIDA, "Bahiana-Regular.ttf")
     mancha = lambda x, y, r, c, o: "<path fill='%s' fill-opacity='%s' d='M%s Z'/>" % (c, o, " L".join(f"{x + r * q * (1 + .20 * a.uniform(-1, 1)):.1f} {y + r * w * (1 + .20 * a.uniform(-1, 1)):.1f}" for q, w in
                                                                                  ((__import__("math").cos(t / 22 * 6.2832), __import__("math").sin(t / 22 * 6.2832)) for t in range(22))))
     libreta = ["<rect x='118' y='118' width='424' height='580' rx='14' fill='#3b2a1a'/>"]                     # contraportada
@@ -87,8 +87,8 @@ def manual():
         bolsa += f"<path d='{d}' fill='#fff' fill-opacity='0' stroke='#ffffff' stroke-width='{w}' stroke-opacity='{o}' stroke-linecap='round'/>"
     caja = lambda c: f'<svg xmlns="http://www.w3.org/2000/svg" width="650" height="780" viewBox="0 0 650 780">{c}</svg>'
     tmp = os.path.join(SALIDA, "_libreta.png")
-    subprocess.run(["magick", "-background", "none", "svg:-", "-font", fuente, "-gravity", "North", "-fill", "#7a1820", "-pointsize", "44", "-annotate", "+0+292", "MANUAL", "-fill", "#2b2118", "-pointsize", "27", "-annotate", "+0+342", "de la",
-                    "-fill", "#7a1820", "-pointsize", "46", "-annotate", "+0+368", "Cochina Mayor", "-fill", "#5a4a34", "-pointsize", "20", "-annotate", "+0+422", "Grupo 3° B  ·  1987", "-gravity", "Center", "-distort", "SRT", "0.90 -6", tmp], input=caja("".join(libreta)).encode(), check=True)
+    subprocess.run(["magick", "-background", "none", "svg:-", "-font", fuente, "-gravity", "North", "-fill", "#7a1820", "-pointsize", "62", "-annotate", "+0+284", "MANUAL", "-fill", "#2b2118", "-pointsize", "36", "-annotate", "+0+342", "de la",
+                    "-fill", "#7a1820", "-pointsize", "64", "-annotate", "+0+366", "Cochina Mayor", "-fill", "#5a4a34", "-pointsize", "27", "-annotate", "+0+424", "Grupo 3° B  ·  1987", "-gravity", "Center", "-distort", "SRT", "0.90 -6", tmp], input=caja("".join(libreta)).encode(), check=True)
     subprocess.run(["magick", tmp, "(", "-background", "none", "svg:-", ")", "-composite", "-define", "png:exclude-chunks=date,time", f"PNG32:{SALIDA}/manual.png"], input=caja(bolsa).encode(), check=True)
     os.remove(tmp)
 
@@ -103,7 +103,7 @@ def main():
     manual()
     print(f"{len(ICONOS)} iconos y el manual en {SALIDA}")
     if "--hoja" in sys.argv:
-        fuente = os.path.join(SALIDA, "Ranchers-Regular.ttf")
+        fuente = os.path.join(SALIDA, "Bahiana-Regular.ttf")
         subprocess.run(["magick", "montage", "-font", fuente, *[f"{SALIDA}/{n}.png" for n in ICONOS], "-background", "#1b1e2e", "-geometry", "110x110+18+14", "-tile", "9x", sys.argv[sys.argv.index("--hoja") + 1]], check=True)
 
 

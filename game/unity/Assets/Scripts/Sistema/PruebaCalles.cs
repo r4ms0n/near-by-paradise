@@ -188,6 +188,69 @@ namespace Nbp
             Log($"revisión: {fps.Average():F1} fps de promedio · mínimo {fps.Min():F1}");
         }
 
+        /// La segunda tanda del 23 de diciembre: el brazo en la puerta, la tienda por atrás, los torniquetes, intendencia y la emergencia con llave.
+        IEnumerator ProbarRevision2()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(15f);
+            var fps = new List<float>();
+            yield return VerDeCerca("rev2_tienda", -0.3f, 35.2f, -0.3f, 1.75f, 40.6f, fps);
+            yield return VerDeCerca("rev2_fruta", -0.3f, 38.2f, -0.1f, 0.75f, 40.2f, fps);
+            yield return VerDeCerca("rev2_atras", 1.6f, 49.9f, -0.4f, 1.3f, 47.7f, fps);
+            Maestra.Teleportar(new Vector3(-2.75f, 0.05f, -39.75f), new Vector3(-2.45f, 1.05f, -40.6f));
+            yield return EsperarZonas();
+            yield return new WaitForSeconds(1f);
+            var tienda = Buscar<Puerta>("puerta_tienda");
+            Manos.Accion();
+            yield return new WaitForSeconds(0.30f);
+            var ojos = Manos.camara.transform.position;
+            Log($"mano en la puerta: a {Vector3.Angle(ManoMaestra.I.Palma - ojos, tienda.PuntoGesto.Value - ojos):F1}° de la manija, vista desde sus ojos · la hoja va en {tienda.Angulo:F0}°");
+            yield return Captura("rev2_mano_puerta");
+            yield return new WaitForSeconds(1f);
+            Log($"puerta de la tienda: abierta {tienda.Abierta} · {tienda.Angulo:F0}°");
+
+            yield return VerDeCerca("rev2_biblioteca", -20.2f, -2.8f, -20.6f, 1.0f, -9f, fps);
+            int antes = Torniquete.Vueltas;
+            Maestra.Teleportar(new Vector3(-21.3f, 0.05f, 4.0f), new Vector3(-21.3f, 1.3f, 9f));
+            yield return new WaitForSeconds(0.6f);
+            yield return Andar(new Vector3(-21.3f, 0, 5.45f), 1.4f);
+            yield return Captura("rev2_torniquete");
+            yield return Andar(new Vector3(-21.3f, 0, 7.0f), 1.4f);
+            yield return new WaitForSeconds(0.5f);
+            Log($"torniquete: {antes} → {Torniquete.Vueltas} vueltas · quedó en z {Maestra.transform.position.z:F1} (debe ser 7.0)");
+            yield return VerDeCerca("rev2_rincon", -25.0f, -6.5f, -23.3f, 0.4f, -8.2f, fps);
+            var camino = Rutas.Buscar(Ivette.I.transform.position, new Vector3(-22.4f, 0, 8.6f), Rutas.HayLugar);
+            Log($"Ivette hasta la sala: {camino.Count} tramos · llega a {(camino.Count > 0 ? Vector3.Distance(camino[^1], new Vector3(-22.4f, camino[^1].y, 8.6f)) : 99f):F1} m");
+            yield return VerDeCerca("rev2_intendencia", 22.3f, 6.7f, 25.4f, 0.8f, 7.5f, fps);
+            yield return VerDeCerca("rev2_botes", -7.1f, 3.4f, -7.4f, 0.55f, 2.05f, fps);
+
+            CicloDiaNoche.I.PonerHora(9.6f);
+            yield return IrA("direccion");
+            yield return new WaitForSeconds(1.5f);
+            var llavero = FindObjectsByType<CosaDireccion>().First(c => c.cosa == Cosa.Llavero);
+            Log($"llavero: «{llavero.Accion2}» · le toca {LlaveEmergencia.TocaAhora}");
+            llavero.Usar2(Manos);
+            yield return new WaitForSeconds(1.2f);
+            Log($"trae la llave de emergencia {LlaveEmergencia.Trae} (debe ser True)");
+            yield return VerDeCerca("rev2_caja_lejos", 23.2f, -17.2f, 26.9f, 1.2f, -21.5f, fps);
+            Maestra.Teleportar(new Vector3(26.0f, 0.05f, 21.25f), new Vector3(26.9f, 1.22f, 21.55f));
+            yield return new WaitForSeconds(1.5f);
+            var caja = Buscar<CajaEmergencia>("puerta_emergencia");
+            Log($"caja: «{caja.Accion}»");
+            caja.Usar(Manos);
+            yield return new WaitForSeconds(1.2f);
+            yield return Captura("rev2_caja_abierta");
+            var boton = FindObjectsByType<BotonEmergencia>().First();
+            Log($"botón: disponible {boton.Disponible} · nadando {Nino.Todos.Count(n => n.Estado == Nino.Modo.Nadando)}");
+            boton.Usar(Manos);
+            Maestra.Teleportar(new Vector3(25.6f, 0.05f, 14.2f), new Vector3(23.0f, 0.4f, 18.2f));
+            yield return new WaitForSeconds(4f);
+            yield return Captura("rev2_salen_del_agua");
+            yield return new WaitForSeconds(7f);
+            Log($"tras la alarma: nadando {Nino.Todos.Count(n => n.Estado == Nino.Modo.Nadando)} (debe ser 0) · parados {Nino.Todos.Count(n => n.Estado == Nino.Modo.DePie)} · quejas {Quejas.Total} · sonando {boton.Sonando}");
+            Log($"revisión 2: {fps.Average():F1} fps de promedio · mínimo {fps.Min():F1}");
+        }
+
         IEnumerator ProbarCalidad()
         {
             GestorTravesuras.I.sensibilidad = 0f;

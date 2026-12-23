@@ -44,6 +44,8 @@ namespace Nbp.EditorTools
             ("etiquetas_", "Etiquetas", Color.white, 1f, 0.45f, 0f),
             ("carteles_brillo", "Carteles", Color.white, 1f, 1.3f, 0f),
             ("carteles_", "Carteles", Color.white, 1f, 0.35f, 0f),
+            ("rotulos_brillo", "Rotulos", Color.white, 1f, 1.1f, 0f),
+            ("rotulos_", "Rotulos", Color.white, 1f, 0.3f, 0f),
         };
 
         void OnPreprocessModel()
@@ -275,10 +277,10 @@ namespace Nbp.EditorTools
             }
             if (!assetPath.StartsWith(Texturas + "/")) return;
             var t = (TextureImporter)assetImporter;
-            t.maxTextureSize = assetPath.Contains("/Etiquetas/") || assetPath.Contains("/Carteles/") ? 2048 : 1024;      // las letras de los empaques se leen de cerca
+            t.maxTextureSize = assetPath.Contains("/Etiquetas/") || assetPath.Contains("/Carteles/") || assetPath.Contains("/Rotulos/") ? 2048 : 1024;      // las letras de los empaques se leen de cerca
             t.mipmapEnabled = true;
             t.anisoLevel = 4;
-            t.wrapMode = assetPath.Contains("/Lomos/") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Dibujos/") || assetPath.Contains("/Etiquetas/") || assetPath.Contains("/Carteles/") || assetPath.Contains("/tela_") || assetPath.Contains("/salpica_") || assetPath.Contains("/Follaje") || assetPath.Contains("/PastoHoja/") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+            t.wrapMode = assetPath.Contains("/Lomos/") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Dibujos/") || assetPath.Contains("/Etiquetas/") || assetPath.Contains("/Carteles/") || assetPath.Contains("/Rotulos/") || assetPath.Contains("/tela_") || assetPath.Contains("/salpica_") || assetPath.Contains("/Follaje") || assetPath.Contains("/PastoHoja/") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
             t.alphaIsTransparency = assetPath.Contains("/rastro_") || assetPath.Contains("/salpica_") || assetPath.Contains("/tela_") || assetPath.Contains("/charquito") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Follaje");
             if (assetPath.Contains("/Follaje")) { t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = 0.5f; }
             if (assetPath.Contains("_normal.")) t.textureType = TextureImporterType.NormalMap;

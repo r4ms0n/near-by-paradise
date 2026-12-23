@@ -17,7 +17,7 @@ El kinder pasa del estilo caricatura a uno realista, con recursos gratuitos CC0 
 | **Años de uso** | Aplanado descarapelado, humedad en plafones, óxido escurrido, azulejos caídos, un WC clausurado con bolsa en cada baño («NO SIRVE»), una puerta de cubículo vencida, una llave y una regadera que no dan agua, tubos que parpadean o ya se fundieron, relojes sin pila y sillas rotas arrumbadas. |
 | **Texturas** | Las de desgaste se generan por código ([`texturas_kinder.py`](../blender/texturas_kinder.py)), sin descargas. La madera, la alfombra y la tela son de foto ([`texturas.py`](../blender/texturas.py), ambientCG). El importador ([`ImportadorModelos.cs`](Assets/Editor/ImportadorModelos.cs)) se las pone a cada material según el prefijo de su nombre (`tabique`, `pintura_*`, `azmuro`, `metal_*`…), a tamaño real. |
 | **Luz horneada** | Cada interior trae la luz de sus lámparas ya calculada: rebotes, sombras suaves y esquinas oscuras. Se hornea sola al correr `nbp.sh escena` (unos segundos por zona). El sol sigue en tiempo real y entra por las ventanas. Los tubos que parpadean son luces en tiempo real. |
-| **Estantes llenos** | Filas de DVDs y libros con un atlas de lomos generado por código. |
+| **Estantes llenos** | Cada DVD y cada libro es uno, con su lomo tomado del atlas (`lomos.json` dice dónde empieza cada uno). |
 | **Cielo y reflejos** | Cielo HDRI de Poly Haven que se oscurece de noche. Pisos y vidrios lo reflejan; bajo techo, el reflejo baja. |
 | **Ajuste de color** | Contraste, saturación, brillo suave y viñeta ligera. Sigue a 30 fps en el OPPO. |
 | **Ivette** | [`personas.py`](../blender/personas.py) la crea con MPFB2: 23 años, delgada y atlética, piel clara, ojos cafés, cabello castaño claro en cola de caballo, vestido de algodón estampado a la rodilla hecho a su medida. Esqueleto `game_engine`, que Unity reconoce como humanoide. Mientras llegan las animaciones de Mixamo, [`Ivette.cs`](Assets/Scripts/Personajes/Ivette.cs) la anima por código: brazos abajo, caminar, escribir y mirar a la maestra. |
@@ -271,6 +271,7 @@ game/unity/nbp.sh prueba travesura --es nbpSens 2
 | `movimiento` | Cada maestra camina frente a la cámara: cuánto patina el pie que pisa, y los fps del recreo. |
 | `calles`, `borde` | Los fps en cada tramo de afuera; y 240 empujones contra el borde del mapa para comprobar que nadie se sale. |
 | `revision` | Lo reportado el 23 de diciembre: espejo, taza, gas, mochilas, reja a las 17:00, llave a las 19:30, faroles y dormir en su casa. |
+| `revision2` | La segunda tanda del 23 de diciembre: el brazo al abrir una puerta, la tienda por enfrente y por atrás, torniquetes, intendencia, botes y la emergencia con su llave. |
 | `calidad` | De cerca, una foto y los fps de cada falla de [juego-calidad.md](../../docs/juego-calidad.md), con los espejos y tres paradas de noche. |
 | `pantalla`, `pantalla0` | Campanita, medidores, pastillas, ventanas y correr; con todo descubierto, y como empieza la maestra. |
 | `descubrir` | De santa a cochina: ir al baño de un toque, la toalla sola, el accidente, los tres inodoros y el manual. |
@@ -336,11 +337,12 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 - No hay oclusión precalculada. La carga por zonas y la distancia de dibujo de 100 m bastan para 30 fps.
 - Los espejos de los baños no reflejan: solo el del vestidor de maestras.
 
-## Pruebas de Unity (217)
+## Pruebas de Unity (253)
 
 | Archivo | Qué prueba |
 |---|---|
 | [`TestigosTests.cs`](Assets/Tests/EditMode/TestigosTests.cs) | Con una pared nunca te ven. De cerca y de frente casi siempre te atrapan. De espaldas solo oyen. Lejos, nadie. Del mostrador al baño es raro pero posible. La sensibilidad ajusta la frecuencia. Misma semilla, mismo resultado. |
+| [`RevisionTests.cs`](Assets/Tests/EditMode/RevisionTests.cs) | La mano va a la manija del lado de la maestra, el torniquete da un tercio de vuelta, la llave de emergencia solo es de quien nada, y cada persona habla con su color. |
 | [`CalidadDispositivoTests.cs`](Assets/Tests/EditMode/CalidadDispositivoTests.cs) | El nivel de calidad elegido según el teléfono. |
 | [`RelojJuegoTests.cs`](Assets/Tests/EditMode/RelojJuegoTests.cs) | El reloj avanza según la duración del día, cruza la medianoche y cambia de día, y reconoce el fin de semana. El horario dice qué toca a cada hora y cuándo suena el timbre, incluso al cruzar la medianoche. El sol sale del este, culmina al mediodía, es simétrico y de noche está bajo el horizonte. |
 | [`ZonasTests.cs`](Assets/Tests/EditMode/ZonasTests.cs) | Distancia a una zona, esquinas invertidas, cargar al acercarse y descargar al alejarse, sin parpadeo en el borde (histéresis), y la sala más pequeña gana. |
