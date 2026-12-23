@@ -46,6 +46,9 @@ dist/
 .expo/
 *.tsbuildinfo
 
+# Efectos de sonido originales: pesan casi 100 MB; al repo van los ya cortados (nbp.sh sonidos)
+game/unity/Assets/Audio/Cuerpo/fuente/
+
 # Medios locales de prueba
 media/
 *.mp4

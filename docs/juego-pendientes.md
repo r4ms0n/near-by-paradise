@@ -22,8 +22,8 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 | **Traje de baño** | En el espejo, el cuerpo con traje de baño es el mismo para las cuatro. |
 | **La calle** | Es de día y no pasa nadie: faltan vecinos y ruido de calle. |
 | **De noche** | Se oscurece y se prenden los faroles, pero todo sigue abierto y nadie vigila. |
-| **Voces** | Las 306 frases salen como subtítulo: faltan las grabaciones ([guion](juego-guion-voces.md)). |
-| **Sonidos** | Casi todos los genera el código. Ya se puede cambiar cualquiera: la lista de los 61 que faltan está en [juego-sonidos.md](juego-sonidos.md). |
+| **Voces** | Van 27 de 315, todas de la directora; las demás salen como subtítulo ([guion](juego-guion-voces.md)). |
+| **Sonidos** | Ya son grabaciones 58 de 63. Los que faltan están en [juego-sonidos.md](juego-sonidos.md). |
 | **Animaciones** | Todos caminan y gesticulan por código, cada quien a su modo. Para bailar, trapear o sentarse mejor hacen falta las de Mixamo: [lista](juego-animaciones.md). |
 | **Videos** | Los DVD solo traen el video de prueba. Los reales llegan con la plataforma. |
 | **Computadora de la biblioteca** | Muestra la búsqueda, pero no se puede usar. |
@@ -217,7 +217,7 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 - [ ] **Varias maneras de colarse de noche**, no solo una ([diseño](juego-fase3-noche.md#3-siete-maneras-de-entrar)).
 - [ ] **60 secretos**, difíciles porque el premio es enorme: 24 ya descritos y 36 nuevos ([lista](juego-secretos.md)).
 - [ ] **Entregas mensuales** con cinco secretos y una jugada nueva que se queda para siempre ([diseño](juego-pueblo.md#entregas-por-mes)).
-- [ ] **Groserías** en las frases de los adultos: revisar las 306 del guion antes de generar las voces.
+- [ ] **Groserías** en las frases de los adultos: revisar las 315 del guion antes de generar las voces.
 - [ ] **Las pistas rotan cada mes:** solo versos, código y panel ([diseño](juego-secretos.md#la-rotación-de-cada-mes)).
 - [ ] **Alijo secreto** en la casona abandonada para guardar objetos cochinos, y uniforme de encubierta ([diseño](juego-alijo.md)).
 
@@ -236,18 +236,24 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 - [x] Quitar la torta olvidada del casillero y poner algo más útil.
 - [x] Salones con nombre de escuela mexicana, sin «»: 1A, 2B, 3C…
 - [x] Mochilas del perchero: una por niño del salón, y se van con ellos.
-- [ ] **Biblioteca:** libros y sillones con forma de verdad, y algo que separe el lugar de Ivette de la sala, como torniquetes.
-- [ ] Botes de basura del pasillo con más detalle.
-- [ ] **Intendencia:** sigue igual; se había quedado en cambiarla.
-- [ ] Lo de afuera de la tienda de doña Teófila, con identidad.
+- [x] **Biblioteca:** libros y sillones con forma de verdad, y algo que separe el lugar de Ivette de la sala, como torniquetes. *Quedó:* cada libro es uno, con su lomo, y hay recargados y acostados; dos sillones, un puff y su lámpara; barandal con dos torniquetes que giran al pasar, y la puertita de Ivette junto al mostrador.
+- [x] Botes de basura del pasillo con más detalle.
+- [x] **Intendencia:** sigue igual; se había quedado en cambiarla. *Quedó:* lavadero de cemento, escobas colgadas, carrito, cubeta con exprimidor, estante surtido y su rincón con radio, lonche y delantal. Falta su travesura: el trapeador (38).
+- [x] Lo de afuera de la tienda de doña Teófila, con identidad.
 - [x] **Botones** con estilo ranchero, grafiti o mexicano. El de correr se vacía por dentro, sin aro afuera.
 
 - [x] **Sin marcos negros en la pantalla:** el día, los medidores, el dinero, el nivel y los avisos («Te graba la cámara») van como letreros pintados, igual que los botones.
-- [ ] **Nada con letra estándar en ningún lado:** pendientes, avisos, menús y subtítulos con letra mexicana, cochina o de grafiti. Por ahora todo va con Ranchers. **Escogidas por el usuario el 23 de diciembre:**
-  - **Kalam** (negrita) para los diálogos, con **el nombre de quien habla en un color distinto por persona**. Colores propuestos: Selene verde, Miranda dorado, Yunina naranja, Diana rosa, Ivette azul claro, Directora rojo, intendenta celeste, Juana turquesa y doña Teófila amarillo.
+- [x] **Nada con letra estándar en ningún lado:** pendientes, avisos, menús y subtítulos con letra mexicana, cochina o de grafiti. **Escogidas por el usuario el 23 de diciembre:**
+  - **Kalam** (negrita) para los diálogos, con **el nombre de quien habla en un color distinto por persona**. Los avisos y las explicaciones largas también van con Kalam, porque Bahiana es solo de mayúsculas. Colores: Selene verde, Miranda dorado, Yunina naranja, Diana rosa, Ivette azul claro, Directora rojo, intendenta celeste, Juana turquesa y doña Teófila amarillo.
   - **Bahiana** para títulos, botones y travesuras. Es muy angosta: va más grande que Ranchers y con su sombra, y se revisa en el teléfono que lo chico se lea.
 - [x] **Herrería de las ventanas** rediseñada: las rejas simples no convencen.
 - [x] **Portón del kinder** más robusto y de lámina cerrada: no se ve hacia adentro.
+
+**Segunda tanda, encontrada jugando (23 de diciembre)**
+- [x] Rediseñar las cosas de afuera de la tienda de doña Teófila (se junta con lo de «con identidad» de arriba). *Quedó:* letrero pintado sobre la azotea, toldo de lona, puesto de fruta en huacales, chiclera, banca, rejas de refresco, pizarrón y sus hojas pegadas.
+- [x] La tienda se ve flotando desde el callejón de atrás. *Era:* una franja sin piso entre su muro y el callejón. Ya tiene cimiento y banqueta.
+- [x] Hay un estandarte con banderas atrás de la tienda que no tiene nada que hacer ahí. *Era:* un tendedero mal hecho. Se quitó; ahora hay un anuncio pintado, puerta de servicio, gas y envases vacíos.
+- [x] El brazo de la maestra que uno maneja se ve como de Lego al abrir una puerta. *Era:* un cilindro pegado a la mano. Ahora tiene hombro, codo y muñeca, y la mano agarra la manija, la baja y acompaña la puerta.
 
 **Horarios**
 - [x] La luz de la tienda se apaga al cerrar.
@@ -255,9 +261,12 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 - [x] A las 19:30 la vigilanta apaga las luces y todo queda cerrado con llave, incluido el cuarto de máquinas.
 
 **Alberca**
-- [ ] El botón de emergencia no va a la vista: escondido y con llave. La llave se pide en dirección, y solo la tiene la maestra que está usando la alberca con su grupo.
+- [x] El botón de emergencia no va a la vista: escondido y con llave. La llave se pide en dirección, y solo la tiene la maestra que está usando la alberca con su grupo.
 - [ ] **Semiolímpica** de 25 metros.
 - [ ] **Pozo de buceo en un cuarto aparte, con llave:** cilindro inquietante de 10 metros de hondo como mínimo, tipo Nemo 33 o Y-40. Se ve desde la alberca por un espejo, se vacía desde el cuarto de máquinas y de noche tiene sonidos ([diseño](juego-zonas.md#la-alberca-semiolímpica-y-su-pozo-diseño-por-construir)).
+
+- [ ] **La alberca se vacía a la vista mientras suena la alarma** (pedido el 23 de diciembre): el nivel baja con animación, no de golpe.
+- [ ] **Se llena desde el cuarto de máquinas** con un botón que tiene su propio indicador de nivel.
 
 **Visto al probar:** junto al ciprés de la esquina de la cafetería baja a 22-25 fps; en todo lo demás son 30. Falta aligerar ese árbol.
 

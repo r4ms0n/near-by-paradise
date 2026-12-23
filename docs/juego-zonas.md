@@ -26,15 +26,15 @@ Pedido el 23 de diciembre de 2026: *«Tiene que ser un kínder con muchas zonas 
 | **Entrada y reja** | ✅ Entregar al grupo · 🔨 la reja cierra a las 17:00 | 💡 Embarrar el checador y la manija de la reja (37) | Interfón, techo para la lluvia, reja eléctrica |
 | **Patio de juegos** | ✅ Columpios, sube y baja, arenero | 🔨 La resbaladilla embarrada, de noche | Juegos nuevos, tirolesa, casa del árbol |
 | **Explanada** | ✅ Pelotas y canchas | 🔨 El discurso (46) | Domo, gradas, pantalla gigante |
-| **Pasillo del timbre** | ✅ Bebederos y botes · 🔨 botes con más detalle | 💡 Lo que hay en el bote sale cuando alguien pisa el pedal | Bancas, plantas, lockers |
+| **Pasillo del timbre** | ✅ Bebederos y botes de separación | 💡 Lo que hay en el bote sale cuando alguien pisa el pedal | Bancas, plantas, lockers |
 | **Salones 1A a 3D** | ✅ Pizarrón, TV, DVD, crayones, luz y ventilador · 🔨 mochilas que se van con los niños | 🔨 Bolsa, zapatos, silla, suéter y cajón (21 a 26), ventilador (34) | Aire acondicionado, pantalla táctil, muebles nuevos |
-| **Biblioteca** | ✅ Computadora, TV, libros, baño · 🔨 torniquetes y muebles de verdad | 💡 El libro que nadie abre: adentro va una sorpresa plana | Cabinas de lectura, tableta de búsqueda, segundo piso |
+| **Biblioteca** | ✅ Computadora, TV, libros, baño, torniquetes y sillones | 💡 El libro que nadie abre: adentro va una sorpresa plana | Cabinas de lectura, tableta de búsqueda, segundo piso |
 | **Baños** | ✅ Todo: tazas, lavabos, papel, espejos | ✅ La base de todas · 🔨 taza floja (43), contracorriente (42) | Secadores, jabón automático, música ambiental |
-| **Alberca** | ✅ Clavados, trampolín, regaderas, vestidores · 🔨 semiolímpica, pozo de buceo, emergencia con llave | 💡 El flotador café que nadie quiere sacar | Tobogán, luces bajo el agua, equipo de buceo |
+| **Alberca** | ✅ Clavados, trampolín, regaderas, vestidores · emergencia con llave · 🔨 semiolímpica, pozo de buceo | 💡 El flotador café que nadie quiere sacar | Tobogán, luces bajo el agua, equipo de buceo |
 | **Dirección** | ✅ Archivero, caja fuerte, cámaras, teléfono, llaves | 🔨 Termo (23), teléfono (33), aire (39) | Elevador secreto (N4), escritorio nuevo |
 | **Sala audiovisual** | ✅ TV y DVD · 🔨 videos de verdad | 💡 Las palomitas con «mantequilla» | Butacas reclinables, sonido, dulcería |
 | **Cafetería** | ✅ Comprar, comer, casilleros · 🔨 torta por algo útil | 🔨 Olla (28), salsa (31), pastel (29), lonche (27) | Horno, barra de jugos, terraza |
-| **Intendencia** | 🔨 Rediseño completo | 🔨 El trapeador (38) | Carrito motorizado, lavadora de pisos |
+| **Intendencia** | ✅ Rediseñada · 🔨 lavadero y radio que se usen | 🔨 El trapeador (38) | Carrito motorizado, lavadora de pisos |
 | **Cuarto de máquinas** | ✅ Tablero, bomba, caldera, filtro · 🔨 se cierra de noche | 💡 Meter algo a la caldera y que huela toda la alberca | Planta de luz, bomba silenciosa, tinacos grandes |
 | **Cuarto de las sentencias** | ✅ Solo la puerta con clave | 💡 Cambiar el video de la sanción | Por decidir |
 | **Azotea y tinacos** | 🔨 Entrar de noche | 💡 La cisterna (8) | Paneles solares, mirador |
@@ -96,7 +96,7 @@ Pedido el 23 de diciembre de 2026: *«Tiene que ser un kínder con muchas zonas 
 - **Cómo inquieta a la vista:** el azulejo se va perdiendo conforme bajas, hay una lámpara cada tres metros y la última parpadea, y las marcas de profundidad siguen después de donde debería acabar.
 - **Bucear:** aire limitado (visor primero, tanque después), presión en los oídos, silencio y tu propia respiración. Usa el aliento que ya existe para correr.
 - **Qué hay abajo:** la placa del secreto 13. El pozo **no** es una de las paredes secretas.
-- **Botón de emergencia:** adentro de una caja roja con chapa, junto a la silla alta. La llave se pide en dirección, solo el día y a la hora en que tu grupo nada. Si suena, todos salen del agua; de broma, es queja segura.
+- **Botón de emergencia** (✅ hecho en la alberca de hoy; se recorre con la nueva): adentro de una caja roja con chapa, junto a la silla alta. La llave se pide en dirección, solo el día y a la hora en que tu grupo nada. Si suena, todos salen del agua; de broma, es queja segura.
 - **La llave del pozo 💡:** no está en el llavero de dirección, y la directora dice que ese cuarto es una bodega. Encontrarla es uno de los 60 secretos.
 - **Cochinada 💡:** soltar algo en el pozo. Tarda en llegar al fondo, y sube cuando la directora está dando el recorrido a los papás.
 - **Técnico:** cambian `ALBERCA`, `POOL` y `CAMPUS` en kinder.py, `Alberca.Profundidad`, las rutas de natación, la cámara y el cuarto de máquinas.

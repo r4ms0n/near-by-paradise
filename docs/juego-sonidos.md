@@ -1,6 +1,12 @@
-# Juego · Sonidos que faltan
+# Juego · Sonidos
 
-Hoy todo suena con versiones generadas por código, salvo la descarga del inodoro, que ya es una grabación. **Cualquiera de esta lista se cambia con solo poner el archivo**; los que falten siguen sonando como ahora.
+**Al 23 de diciembre ya son grabaciones 58 de los 63 de esta lista.** Lo que falta suena con una versión generada por código, y **se cambia con solo poner el archivo**.
+
+| Falta | Por qué |
+|---|---|
+| `casillero`, `bomba_arranca`, `oficina`, `maestras`, `emergencia_alberca` | Todavía no hay archivo |
+| `extractor` | Dura 2 s y se nota la repetición: hacen falta 9 |
+| `radio` | Dura 15 s y se nota la repetición: hacen falta 61 |
 
 ## Cómo entregarlos
 
@@ -18,7 +24,7 @@ game/unity/nbp.sh escena patio
 game/unity/nbp.sh all
 ```
 
-El primero corta los silencios, empareja el volumen, separa los sonidos que vengan juntos y avisa si no reconoce algún archivo.
+El primero corta los silencios, empareja el volumen, separa los sonidos que vengan juntos, avisa si no reconoce algún archivo y dice cuáles faltan. Los originales no se suben al repo (pesan casi 100 MB): guárdalos aparte.
 
 **Dónde buscar.** [Freesound](https://freesound.org) (con el filtro de licencia *Creative Commons 0*), [Pixabay](https://pixabay.com/sound-effects/) y [BigSoundBank](https://bigsoundbank.com). También valen grabados con el celular: a un palmo, sin música ni gente atrás. Que sean CC0 o tuyos, para no deberle permiso a nadie.
 
@@ -46,6 +52,7 @@ El primero corta los silencios, empareja el volumen, separa los sonidos que veng
 | `salon` | Salón vacío | Continuo, 21 s | *empty classroom room tone* |
 | `alberca` | Alberca techada, sin gente | Continuo, 26 s | [indoor pool 1](https://bigsoundbank.com/indoor-pool-1-s1210.html) |
 | `alberca_ninos` | Alberca con niños | Continuo, 26 s | *children indoor swimming pool* |
+| `emergencia_alberca` | Sirena del botón de emergencia de la alberca | Continuo, 4 s o más | *alarm siren loop*, *evacuation alarm* |
 | `bano` | Baño: goteo y eco | Continuo, 21 s | *bathroom dripping ambience* |
 | `ninos_bano` | Niños en el baño, con eco | Continuo, 21 s | *kids echo hallway* |
 | `oficina` | Dirección y cafetería | Continuo, 26 s | *quiet office room tone* |
@@ -91,7 +98,7 @@ El primero corta los silencios, empareja el volumen, separa los sonidos que veng
 
 | Archivo | Qué es | Cuánto dura | Qué buscar |
 |---|---|---|---|
-| `puerta` | Puertas | 4 tomas | [door opening 1](https://bigsoundbank.com/apartment-door-opening-1-s1702.html), [door closing 1](https://bigsoundbank.com/apartment-door-closing-1-s1704.html) |
+| `puerta_abriendo`, `puerta_cerrando` | Puertas | 4 tomas | [door opening 1](https://bigsoundbank.com/apartment-door-opening-1-s1702.html), [door closing 1](https://bigsoundbank.com/apartment-door-closing-1-s1704.html) |
 | `casillero` | Puerta de casillero de lámina | 4 tomas | *metal locker door* |
 | `candado` | Candado que no abre | Corto | *padlock rattle* |
 | `toquidos` | Tocan la puerta del baño | 1 a 2 s | *knock on door 3* |

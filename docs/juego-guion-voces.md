@@ -1,6 +1,6 @@
 # Guion de voces
 
-Frases de todos los personajes, con voces generadas. Son **306** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
+Frases de todos los personajes, con voces generadas. Son **315** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
 
 **Cómo entregarlas**
 1. Un archivo por frase, con el nombre exacto de la primera columna (por ejemplo `ivette-sucio-1`). Sirve cualquier formato del celular.
@@ -892,6 +892,30 @@ Las puede grabar un adulto fingiendo la voz; no hace falta grabar a niños.
 |---|---|
 | `directora-inocente-1` | Ella estaba conmigo a esa hora, maestra. |
 | `directora-inocente-2` | No, maestra. Acusar sin pruebas también es una falta. |
+
+### Pide la llave de emergencia de la alberca y sí le toca
+
+| Archivo | Frase |
+|---|---|
+| `directora-emergencia-da-1` | Tome la llave. Y ojalá no la ocupe. |
+| `directora-emergencia-da-2` | Es la única, maestra. Me la regresa en cuanto se sequen. |
+
+### Pide la llave de emergencia y su grupo no nada
+
+| Archivo | Frase |
+|---|---|
+| `directora-emergencia-no-1` | Esa llave es de quien está nadando con su grupo. ¿Usted trae grupo en el agua? |
+| `directora-emergencia-no-2` | ¿Para qué la quiere, si hoy no nada? No, maestra. |
+
+### Queja: tocó la alarma de la alberca de broma
+
+| Archivo | Frase |
+|---|---|
+| `directora-broma-1` | ¿Le dio risa sacar a los niños del agua? A mí no. |
+| `directora-broma-2` | Esa alarma es para emergencias, no para aburridas. |
+| `directora-broma-3` | La próxima la pongo a secar niños uno por uno. |
+| `directora-broma-4` | Con eso no se juega, maestra. Se me salió el café del susto. |
+| `directora-broma-5` | Ahora vaya y explíqueles que no había ningún tiburón. |
 
 ### Queja: acusó sin razón
 
