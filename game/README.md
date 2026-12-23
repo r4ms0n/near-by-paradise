@@ -48,6 +48,9 @@ game/
 │   ├── biblioteca.py        # planta baja de la demo web: estantes, mostrador, PC, registro, elevador
 │   ├── bibliotecaria.py     # Rosi, solo para la demo web (en Unity la reemplaza Ivette, de personas.py)
 │   ├── kinder.py            # kinder completo para Unity a escala real: patio, biblioteca, baños, salones, alberca, administración (un FBX por zona)
+│   ├── calles.py            # lo de afuera: dos calles, callejones, casas abandonadas y la tienda de doña Teófila (lo usa kinder.py)
+│   ├── detalle.py           # objetos finos: empaques, bolsas, gas, caja fuerte, computadora, cortinas, el gato (lo usan kinder.py y calles.py)
+│   ├── etiquetas.py         # láminas de etiquetas, carteles y pantallas, con las marcas inventadas
 │   ├── personas.py          # personas realistas con MPFB2 (Ivette)
 │   ├── texturas.py          # texturas de foto y atlas de lomos
 │   ├── texturas_kinder.py   # texturas de desgaste generadas por código

@@ -277,9 +277,86 @@ def cuarto_de(ob, cuartos):
     return min(cuartos, key=lambda n: (round(fuera(cuartos[n]), 3), (cuartos[n][2] - cuartos[n][0]) * (cuartos[n][3] - cuartos[n][1])))
 
 
+def separar_encimadas(junto=0.0012, avisar=6):
+    """Dos piezas de distinto material en el mismo plano se pelean por el mismo pixel y parpadean («cortes raros»). Aquí se buscan todas y la
+    cara más chica se adelanta un par de milímetros (más si es grande, porque se ve de lejos). Devuelve cuántas separó."""
+    bpy.context.view_layer.update()
+    ejes = [(e, s) for e in range(3) for s in (1, -1)]
+    cajas, caras = [], {}
+    for ob in bpy.data.collections[STATIC].objects:
+        me, mw = ob.data, ob.matrix_world
+        vs = [mw @ v.co for v in me.vertices]
+        if not vs:
+            continue
+        lo, hi = [min(v[k] for v in vs) for k in range(3)], [max(v[k] for v in vs) for k in range(3)]
+        rot, rectas = mw.to_3x3().normalized(), 0
+        for f in me.polygons:
+            n = rot @ f.normal
+            for e, sg in ejes:
+                if n[e] * sg > .9995:
+                    rectas += 1
+                    if e == 2 and sg < 0 and vs[f.vertices[0]][2] < .06:      # por debajo del piso no se ve
+                        break
+                    q = [vs[i] for i in f.vertices]
+                    a, b = [k for k in range(3) if k != e]
+                    r = (min(v[a] for v in q), min(v[b] for v in q), max(v[a] for v in q), max(v[b] for v in q))
+                    if (r[2] - r[0]) * (r[3] - r[1]) > 2e-5:
+                        d = q[0][e]
+                        caras.setdefault((e, sg, round(d / .004)), []).append((d, r, ob, f.index, me.materials[0].name))
+                    break
+        if len(me.polygons) == 6 and rectas == 6:
+            cajas.append((lo, hi, ob))
+    celda, rejilla = 1.0, {}
+    for lo, hi, ob in cajas:
+        for x in range(int(lo[0] // celda), int(hi[0] // celda) + 1):
+            for y in range(int(lo[1] // celda), int(hi[1] // celda) + 1):
+                rejilla.setdefault((x, y), []).append((lo, hi, ob))
+
+    def tapado(p, a, b):
+        return any(o is not a and o is not b and all(lo[k] < p[k] < hi[k] for k in range(3)) for lo, hi, o in rejilla.get((int(p[0] // celda), int(p[1] // celda)), ()))
+    mover, lista = {}, []
+    for (e, sg, c), unas in caras.items():
+        vecinas = sorted(unas + caras.get((e, sg, c + 1), []), key=lambda q: q[1][0])
+        for i, (d0, r0, o0, f0, m0) in enumerate(vecinas):
+            for d1, r1, o1, f1, m1 in vecinas[i + 1:]:
+                if r1[0] >= r0[2]:
+                    break
+                if o0 is o1 or m0 == m1 or abs(d0 - d1) > junto:
+                    continue
+                w, h = min(r0[2], r1[2]) - max(r0[0], r1[0]), min(r0[3], r1[3]) - max(r0[1], r1[1])
+                if w < .003 or h < .003 or w * h < 6e-5:
+                    continue
+                a, b = [k for k in range(3) if k != e]
+                p = [0, 0, 0]
+                p[a], p[b], p[e] = max(r0[0], r1[0]) + w / 2, max(r0[1], r1[1]) + h / 2, d0 + sg * .004
+                if tapado(p, o0, o1):
+                    continue
+                area0, area1 = (r0[2] - r0[0]) * (r0[3] - r0[1]), (r1[2] - r1[0]) * (r1[3] - r1[1])
+                ob, f = (o0, f0) if area0 <= area1 else (o1, f1)
+                cuanto = .002 if w * h < .05 else .004 if w * h < .6 else .008
+                k = (ob.name, f)
+                if cuanto > mover.get(k, (0,))[0]:
+                    mover[k] = (cuanto, e, sg, ob)
+                lista.append((w * h, o0.name, o1.name, m0, m1, [round(q, 2) for q in p]))
+    for (_, f), (cuanto, e, sg, ob) in mover.items():
+        d = Vector((0, 0, 0))
+        d[e] = sg * cuanto
+        d = ob.matrix_world.to_3x3().inverted() @ d
+        for i in {i for i in ob.data.polygons[f].vertices}:
+            ob.data.vertices[i].co += d
+    if lista:
+        print(f"[nbp] caras encimadas: {len(lista)} · separadas {len(mover)}")
+        for area, a, b, m0, m1, p in sorted(lista, reverse=True)[:avisar]:
+            print(f"[nbp]   {area:6.2f} m² {a} ({m0}) con {b} ({m1}) en x {p[0]}, y {p[2]}, z {-p[1]:.2f}")
+    return len(mover)
+
+
 def merge_static(cuartos=None):
     """Une toda la geometría estática por material: pocos draw calls en el navegador.
     Con `cuartos`, además por cuarto («static_<material>__<cuarto>»): así Unity puede oscurecer uno solo al apagar su luz."""
+    for _ in range(3):
+        if not separar_encimadas():
+            break
     bpy.context.view_layer.update()
     groups = {}
     for ob in list(bpy.data.collections[STATIC].objects):
@@ -334,23 +411,64 @@ def muro(name, a, b, fijo, alto, material, eje="x", grosor=0.25, huecos=()):
     return piezas
 
 
+def _herraje(name, eje, fijo, centro, ancho, y, grosor, material, pivot, chica=False):
+    """Manija de palanca con su escudo, su tornillo y la cerradura, por los dos lados de la hoja. chica = la de un cubículo: perilla y pasador."""
+    piezas, u = [], centro + ancho / 2 - (.055 if chica else .075)
+    P = dict(pivot=pivot, dynamic=True)
+    ej = "z" if eje == "x" else "x"
+
+    def p(a, b, d):
+        return (a, b, fijo + d) if eje == "x" else (fijo + d, b, a)
+
+    def t(la, al, ld):
+        return (la, al, ld) if eje == "x" else (ld, al, la)
+
+    def disco(n, r, h, a, b, d, s, **kw):                    # sale de la hoja hacia el lado s (el cilindro crece hacia +x y hacia -z)
+        crece = 1 if ej == "x" else -1
+        base = d if s == crece else d + s * h
+        return cylinder(n, r, h, p(a, b, base), material, axis=ej, suave=True, **{"verts": 16, **P, **kw})
+    for s in (-1, 1):
+        d = s * grosor / 2
+        if chica:
+            piezas.append(disco(f"{name}_ch{s}", .024, .006, u, y, d, s))
+            piezas.append(disco(f"{name}_cu{s}", .010, .026, u, y, d + s * .006, s, verts=12))
+            piezas.append(sphere(f"{name}_pe{s}", .021, p(u, y, d + s * .040), material, subdiv=2, scale=(1, 1, .7) if eje == "x" else (.7, 1, 1), **P))
+            if s < 0:                                        # pasador por dentro
+                piezas.append(box(f"{name}_ps", t(.075, .026, .010), p(u, y + .085, d - .006), material, bevel=.003, **P))
+                piezas.append(box(f"{name}_pb", t(.016, .012, .016), p(u - .014, y + .085, d - .016), material, bevel=.004, **P))
+            continue
+        piezas.append(box(f"{name}_es{s}", t(.044, .205, .006), p(u, y - .030, d + s * .003), material, bevel=.0045, **P))
+        piezas.append(disco(f"{name}_ro{s}", .0215, .009, u, y, d + s * .006, s, verts=20))
+        piezas.append(disco(f"{name}_cu{s}", .0095, .038, u, y, d + s * .012, s, verts=12))
+        # la palanca: gruesa junto al eje y más delgada en la punta, con la orilla redondeada
+        piezas.append(box(f"{name}_pa{s}", t(.066, .019, .013), p(u - .029, y, d + s * .049), material, bevel=.0055, **P))
+        piezas.append(box(f"{name}_pb{s}", t(.062, .0155, .012), p(u - .087, y - .0015, d + s * .048), material, bevel=.0055, **P))
+        piezas.append(disco(f"{name}_ci{s}", .0135, .006, u, y - .082, d + s * .006, s, verts=18))          # la cerradura
+        piezas.append(box(f"{name}_ra{s}", t(.0028, .013, .002), p(u, y - .083, d + s * .0122), mat("ranura", "15161A", rough=.9), **P))
+        for q in (-.092, .062):
+            piezas.append(disco(f"{name}_to{s}{q}", .0042, .0022, u, y - .030 + q, d + s * .006, s, verts=8))
+    return piezas
+
+
 def puerta(name, eje, fijo, centro, ancho, alto, material, dentro, y0=0.0, grosor=0.06, jaladera=None):
-    """Hoja de puerta con el pivote en la bisagra (Unity la gira sobre ese punto).
+    """Hoja de puerta con el pivote en la bisagra (Unity la gira sobre ese punto), con su manija, sus bisagras y un tablero marcado.
     `dentro` es un punto del lado hacia el que abre: Unity lo usa para decidir el sentido del giro.
     eje="x": la puerta está en un muro que corre en x (sobre z=fijo); eje="z": en un muro que corre en z."""
+    herraje, chica = jaladera or mat("sol"), alto < 1.8
     if eje == "x":
         bisagra = (centro - ancho / 2 + 0.02, y0 + alto / 2, fijo)
-        hoja = box(f"{name}_hoja", (ancho - 0.04, alto, grosor), (centro, y0 + alto / 2, fijo), material,
-                   pivot=bisagra, dynamic=True)
-        jal = box(f"{name}_jaladera", (0.06, 0.28, grosor + 0.1), (centro + ancho / 2 - 0.18, y0 + min(1.0, alto * 0.55), fijo),
-                  jaladera or mat("sol"), pivot=bisagra, dynamic=True)
+        hoja = box(f"{name}_hoja", (ancho - 0.04, alto, grosor), (centro, y0 + alto / 2, fijo), material, pivot=bisagra, dynamic=True)
     else:
         bisagra = (fijo, y0 + alto / 2, centro - ancho / 2 + 0.02)
-        hoja = box(f"{name}_hoja", (grosor, alto, ancho - 0.04), (fijo, y0 + alto / 2, centro), material,
-                   pivot=bisagra, dynamic=True)
-        jal = box(f"{name}_jaladera", (grosor + 0.1, 0.28, 0.06), (fijo, y0 + min(1.0, alto * 0.55), centro + ancho / 2 - 0.18),
-                  jaladera or mat("sol"), pivot=bisagra, dynamic=True)
-    ob = join([hoja, jal], name)
+        hoja = box(f"{name}_hoja", (grosor, alto, ancho - 0.04), (fijo, y0 + alto / 2, centro), material, pivot=bisagra, dynamic=True)
+    piezas = [hoja] + _herraje(name, eje, fijo, centro, ancho, y0 + (alto * .52 if chica else min(1.0, alto * .55)), grosor, herraje, bisagra, chica)
+    if not chica:
+        # tableros resaltados: arriba y abajo, por los dos lados
+        for s in (-1, 1):
+            for k, (yc, h) in enumerate(((y0 + alto * .74, alto * .38), (y0 + alto * .27, alto * .34))):
+                w, d = ancho - .30, fijo + s * (grosor / 2 + .004)
+                piezas.append(box(f"{name}_tab{s}{k}", (w, h, .014) if eje == "x" else (.014, h, w), (centro, yc, d) if eje == "x" else (d, yc, centro), material, bevel=.0068, pivot=bisagra, dynamic=True))
+    ob = join(piezas, name)
     empty(f"{name}_dentro", dentro)
     return ob
 

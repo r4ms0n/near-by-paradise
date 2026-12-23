@@ -69,7 +69,7 @@ PERSONAS = {
         "vestido": {"escote": (0.105, 0.110, 0.085), "manga": 0.55, "cintura": 0.60, "bajo": 0.46, "fraccion": True, "tela": "lisa", "color": (0.46, 0.34, 0.44)},
     },
     "juana": {
-        # Persona real, con su consentimiento. Atiende la cafetería: 1.58 m, morena clara, lentes, trenzas, llenita sin ser obesa y de curvas marcadas.
+        # Personaje inventado, como todo el personal. Atiende la cafetería: 1.58 m, morena clara, lentes, trenzas, llenita sin ser obesa y de curvas marcadas.
         # Proporciones naturales, vestido de trabajo a la rodilla y mandil.
         "phenotype": {"gender": 0.0, "age": 0.54, "muscle": 0.47, "weight": 0.74, "proportions": 0.62,
                       "height": 0.485, "cupsize": 0.72, "firmness": 0.55,
@@ -92,7 +92,27 @@ PERSONAS = {
         "mandil": (0.93, 0.89, 0.80),
         "lentes": (0.15, 0.03, 0.045),
     },
-    # Las cuatro maestras: personas reales, con su consentimiento. Rasgos dados por el usuario, proporciones naturales y ropa de trabajo.
+    "teofila": {
+        # Personaje inventado: la señora grande de la tienda de enfrente. 1.52 m, setenta y tantos, canas en una trenza, lentes, vestido de florecitas y mandil.
+        "phenotype": {"gender": 0.0, "age": 1.0, "muscle": 0.38, "weight": 0.66, "proportions": 0.45,
+                      "height": 0.40, "cupsize": 0.55, "firmness": 0.25,
+                      "race": {"asian": 0.45, "caucasian": 0.40, "african": 0.15}},
+        "volumen": {"mouth/mouth-dimples-in": 0.30, "eyes/l-eye-bag-incr": 0.8, "eyes/r-eye-bag-incr": 0.8, "eyes/l-eye-scale-decr": 0.25, "eyes/r-eye-scale-decr": 0.25, "cheek/l-cheek-trans-down": 0.5, "cheek/r-cheek-trans-down": 0.5, "mouth/mouth-lowerlip-volume-decr": 0.5, "mouth/mouth-upperlip-volume-decr": 0.5},
+        "sonrisa": 0.25,
+        "skin_mhmat": "old_caucasian_female/old_caucasian_female.mhmat",
+        "tono_piel": (0.92, 0.78, 0.66),
+        "eyes": "low-poly/low-poly.mhclo",
+        "eyebrows": "eyebrow009/eyebrow009.mhclo",
+        "eyelashes": "eyelashes02/eyelashes02.mhclo",
+        "hair": "braid01/braid01.mhclo",
+        "color_cabello": (0.80, 0.79, 0.77),
+        "canas": True,
+        "clothes": ["shoes03/shoes03.mhclo"],
+        "vestido": {"escote": (0.085, 0.075, 0.070), "manga": 0.75, "cintura": 0.60, "bajo": 0.20, "fraccion": True},
+        "mandil": (0.80, 0.34, 0.36),
+        "lentes": (0.30, 0.20, 0.12),
+    },
+    # Las cuatro maestras: personajes inventados. Rasgos dados por el usuario, proporciones naturales y ropa de trabajo.
     "selene": {
         # 1.66 m, morena, complexión media a robusta, cabello negro, ojos cafés.
         "phenotype": {"gender": 0.0, "age": 0.53, "muscle": 0.50, "weight": 0.64, "proportions": 0.60,
@@ -236,7 +256,7 @@ def activar_mpfb():
     raise RuntimeError("Falta el complemento MPFB2 en Blender")
 
 
-def teñir_cabello(objeto, color):
+def teñir_cabello(objeto, color, canas=False):
     """Las texturas de cabello de MakeHuman son castaño oscuro: se aclaran conservando sus mechones."""
     for slot in objeto.material_slots:
         if not slot.material or not slot.material.use_nodes:
@@ -250,6 +270,8 @@ def teñir_cabello(objeto, color):
             px = px.reshape(-1, 4)
             lum = px[:, :3].mean(axis=1, keepdims=True)
             lum = lum / max(1e-4, float(np.percentile(lum[px[:, 3] > 0.5], 90)))
+            if canas:                                        # blanco parejo: los mechones oscuros también encanecen
+                lum = 0.58 + 0.42 * np.sqrt(np.clip(lum, 0, 1))
             px[:, :3] = np.clip(lum * np.array(color, dtype=np.float32), 0, 1)
             img.pixels.foreach_set(px.ravel())
             img.update()
@@ -602,7 +624,7 @@ def crear(nombre, datos):
 
     for o in bpy.data.objects:
         if o.type == "MESH" and any(k in o.name.lower() for k in PEINADOS):
-            teñir_cabello(o, datos["color_cabello"])
+            teñir_cabello(o, datos["color_cabello"], datos.get("canas", False))
     if "tono_piel" in datos:
         entonar_piel(cuerpo, datos["tono_piel"])
     if "ojos" in datos:
