@@ -163,8 +163,17 @@ namespace Nbp
                 Calcular(gesto, u, meta, reposo, out destino, out giro, out forma);
                 if (gesto == Gesto.Teclear) SonarTeclas(u);
             }
+            // mientras disimula, junto a la cadera: se calcula con el cuerpo, no con la cámara, para que no se vaya con la vista al techo
+            bool abajo = Disimulo.I != null && Disimulo.I.ManoAbajo;
+            if (abajo)
+            {
+                var cuerpo = Disimulo.I.transform;
+                destino = transform.InverseTransformPoint(transform.position + Vector3.down * 0.85f + cuerpo.right * 0.08f + cuerpo.forward * 0.03f);
+                giro = 35f;
+                forma = Agarre;
+            }
             // el gesto ya trae su propia curva; al terminar, la mano regresa suave
-            float k = 1f - Mathf.Exp(-Time.deltaTime * (gesto != Gesto.Ninguno ? 28f : 9f));
+            float k = 1f - Mathf.Exp(-Time.deltaTime * (abajo ? 13f : gesto != Gesto.Ninguno ? 28f : 9f));
             Poner(Vector3.Lerp(posicion, destino, k), Mathf.Lerp(ladeo, giro, k), Pose.Mezclar(pose, forma, k));
         }
 
@@ -214,7 +223,7 @@ namespace Nbp
                     break;
                 case Gesto.Comer: forma = Agarre; giro = 45; extra = new Vector3(-0.17f, 0.10f, -0.26f) * onda; break;      // a la boca
                 case Gesto.Ensuciar:
-                    // baja fuera de cuadro con el papel y vuelve a subir
+                    // baja fuera de cuadro con el papel; ahí se queda mientras dure el disimulo (Disimulo.ManoAbajo)
                     forma = Agarre;
                     giro = 35;
                     extra = new Vector3(0.05f, -0.55f, -0.20f) * Mathf.SmoothStep(0, 1, Mathf.Min(m * 3f, (1 - m) * 3f));

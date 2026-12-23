@@ -400,7 +400,22 @@ namespace Nbp
             yield return new WaitForSeconds(3f);
             Log($"colores: «{Manos.TextoAccion2}» y «{Manos.TextoAccion3}»");
             Manos.Accion3();
+            foreach (float espera in new[] { 0.35f, 1.1f })                       // la mano ya bajó; y luego, vigilando
+            {
+                yield return new WaitForSeconds(espera);
+                var v = Camera.main.WorldToViewportPoint(Manos.Cargando.transform.position);
+                bool seVe = v.z > 0f && v.x is > 0f and < 1f && v.y is > 0f and < 1f;
+                Log($"disimulo: el papel está {Camera.main.transform.position.y - Manos.Cargando.transform.position.y:F2} m abajo de los ojos · se ve {seVe} ({(espera < 1f ? "va bajando" : "debe ser False")})");
+                Time.timeScale = 0f;
+                Log($"captura disimulo_{(espera < 1f ? "baja" : "vigila")}");
+                yield return new WaitForSecondsRealtime(2.5f);
+                Time.timeScale = 1f;
+            }
             while (Disimulo.I.Activo) yield return null;
+            yield return new WaitForSeconds(0.5f);
+            Log($"terminó: chocan otra vez {Manos.Cargando != null && Manos.Cargando.Cuerpo.detectCollisions}");
+            Log("captura disimulo_sube");
+            yield return new WaitForSeconds(2.5f);
             var sucio = MemoriaPapel.Papeles.Count > 0 ? MemoriaPapel.Papeles[^1] : null;
             if (sucio == null) { Log("FALLA: no hay papel en la mano"); yield break; }
             Log($"ensuciado: {sucio.estado}");

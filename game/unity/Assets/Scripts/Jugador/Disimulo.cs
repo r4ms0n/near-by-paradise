@@ -17,6 +17,9 @@ namespace Nbp
 
         public bool Activo => pendiente != null || rutina != null;
         public int Hechos { get; private set; }
+        /// Lo que trae en la mano (papel o prenda) está abajo, junto al cuerpo y fuera de cuadro; sube cuando regresa la vista.
+        public bool ManoAbajo { get; private set; }
+        const float BajaLaMano = 0.4f;              // segundos: primero baja la mano y luego voltea
 
         ControladorPrimeraPersona control;
         AudioSource sonido;
@@ -52,6 +55,7 @@ namespace Nbp
             if (!Activo) return;
             if (rutina != null) StopCoroutine(rutina);
             rutina = null;
+            ManoAbajo = false;
             sonido.Stop();
             control.Bloqueado = false;
             Consumar();
@@ -68,6 +72,8 @@ namespace Nbp
         {
             var (dura, momento) = Tiempos(e);
             control.Bloqueado = true;
+            bool conAlgo = e != Escena.Cambio && Manos.I != null && Manos.I.Cargando != null && Manos.I.Cargando.GetComponent<IEmbarra>() != null;
+            ManoAbajo = conAlgo;
             float yaw0 = control.Yaw, pitch0 = control.Pitch, yaw = yaw0, pitch = pitch0;
             sonido.pitch = UnityEngine.Random.Range(0.96f, 1.05f);
             sonido.PlayOneShot(Sonidos.De(e), 0.85f);
@@ -101,7 +107,8 @@ namespace Nbp
                         metaYaw = yaw0 + Mathf.Sin(s * 2.5f) * 18f;
                         break;
                 }
-                if (t > Mathf.Max(momento, Mathf.Min(0.86f, 1f - 0.65f / dura)) && e != Escena.Cambio) { metaYaw = yaw0; metaPitch = pitch0; }       // y como si nada
+                if (t > Mathf.Max(momento, Mathf.Min(0.86f, 1f - 0.65f / dura)) && e != Escena.Cambio) { metaYaw = yaw0; metaPitch = pitch0; ManoAbajo = false; }       // y como si nada
+                else if (conAlgo && s < BajaLaMano) { metaYaw = yaw0; metaPitch = pitch0; }
                 float k = 1f - Mathf.Exp(-Time.deltaTime * 6f);
                 yaw = Mathf.LerpAngle(yaw, metaYaw, k);
                 pitch = Mathf.Lerp(pitch, metaPitch, k);
@@ -110,6 +117,7 @@ namespace Nbp
                 yield return null;
             }
             if (pendiente != null) Consumar();
+            ManoAbajo = false;
             control.Bloqueado = false;
             rutina = null;
         }

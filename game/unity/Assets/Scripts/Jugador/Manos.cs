@@ -121,8 +121,11 @@ namespace Nbp
             // mientras la mano hace un gesto con el papel, el papel va con ella
             var mano = ManoMaestra.I;
             bool conLaMano = mano != null && (mano.Actual == Gesto.Comer || (Cargando.GetComponent<IEmbarra>() != null && mano.Actual is Gesto.Embarrar or Gesto.Ensuciar));
-            var donde = conLaMano ? mano.Palma : punto.position;
+            bool abajo = mano != null && Disimulo.I != null && Disimulo.I.ManoAbajo;
+            var donde = conLaMano || abajo ? mano.Palma : punto.position;
             var d = donde - rb.position;
+            // junto al cuerpo no choca con ella ni con la taza; vuelve a chocar cuando ya subió
+            if (abajo) rb.detectCollisions = false; else if (!rb.detectCollisions && d.magnitude < 0.15f) rb.detectCollisions = true;
             if (d.magnitude > 1.6f) { Soltar(); return; }   // se atoró detrás de algo
             rb.linearVelocity = d * 14f;
             rb.angularVelocity *= 0.85f;
@@ -245,6 +248,7 @@ namespace Nbp
         {
             if (Cargando == null) return;
             Cargando.Cuerpo.useGravity = true;
+            Cargando.Cuerpo.detectCollisions = true;
             Cargando.Cuerpo.linearDamping = 0.05f;
             Cargando = null;
         }
