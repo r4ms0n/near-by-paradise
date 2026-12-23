@@ -181,6 +181,36 @@ def prism_roof(name, width, depth, height, base_center, material, axis="x"):
     return _finish(name, bm, G(*base_center), material, False)
 
 
+ROTULOS = None        # kinder.py pone aquí rotulos.py: qué letra lleva cada letrero. La demo web se queda con la de Blender
+
+
+def _medir(cu):
+    ob = bpy.data.objects.new("_m", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.update()
+    w, h = ob.dimensions.x, ob.dimensions.y
+    bpy.data.objects.remove(ob)
+    return w, h
+
+
+def _con_su_letra(cu, name):
+    """Le pone su letra y la ajusta para que ocupe lo mismo que la de siempre: así cabe en su tabla."""
+    letra = ROTULOS.cual(name)
+    w0, h0 = _medir(cu)
+    cu.font = ROTULOS.de(name)
+    w1, h1 = _medir(cu)
+    if min(w0, h0, w1, h1) < 1e-6:
+        return
+    k = max(.6, min(1.5, h0 / h1))
+    if w1 * k > w0 * 1.06:
+        k = w0 * 1.06 / w1
+    elif w1 * k < w0 * .92:
+        k *= min(ROTULOS.CRECE.get(letra, 1.22), w0 * .92 / (w1 * k))
+    cu.size *= k
+    cu.offset = ROTULOS.GORDURA.get(letra, 0) * cu.size
+    cu.resolution_u = 1 if letra in ROTULOS.RUGOSAS or cu.size < .05 else 2
+
+
 def text(name, body, size, pos, material, extrude=0.03, align="CENTER", rot_y=0.0,
          facing="z", dynamic=False):
     """Texto 3D convertido a malla, de pie y mirando hacia +z del juego."""
@@ -191,6 +221,8 @@ def text(name, body, size, pos, material, extrude=0.03, align="CENTER", rot_y=0.
     cu.resolution_u = 3   # curvas más simples: menos triángulos en el navegador
     cu.align_x = align
     cu.align_y = "CENTER"
+    if ROTULOS:
+        _con_su_letra(cu, name)
     ob = bpy.data.objects.new(name, cu)
     bpy.context.scene.collection.objects.link(ob)
     ob.rotation_euler = (math.pi / 2, 0, rot_y)
@@ -199,6 +231,9 @@ def text(name, body, size, pos, material, extrude=0.03, align="CENTER", rot_y=0.
     elif facing == "-x":
         ob.rotation_euler = (math.pi / 2, 0, -math.pi / 2)
     ob.location = G(*pos)
+    if ROTULOS and extrude <= .003:        # letra pintada: solo la cara de enfrente. Los lados y la espalda no se ven y son dos tercios del peso
+        cu.extrude = 0
+        ob.location = ob.location + ob.rotation_euler.to_matrix() @ Vector((0, 0, extrude))
     bpy.context.view_layer.update()
     me = bpy.data.meshes.new_from_object(ob)
     bpy.data.objects.remove(ob)

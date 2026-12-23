@@ -5,7 +5,7 @@
       │  C  │                      │vecinos│
       │  a  │       KINDER         ├──┐    │      Calle 1: frente al kinder (z 30.9 a 37.9)
       │  l  │                      │c1│obra│      Calle 2: al poniente (x -39 a -33)
-      │  2  │                      │  │    │      c1: callejón de la barda dañada (x 30 a 33)
+      │  2  │                      │  │    │      c1: callejón de la obra (x 30 a 33)
       │     └──────── reja ────────┘  └────┤      c2: callejón de atrás de la tienda (z 48 a 50.4)
       │            C a l l e   1           │
       └───┬──────┬───────┬─────┬c2┬────────┘
@@ -25,11 +25,10 @@ from nbp import box, cylinder, empty, girar, join, loft, marco, muro, nuevos, pu
 SUR = 40.6                     # paño de las fachadas de enfrente
 FONDO_C2 = (48.0, 50.4)        # callejón de atrás de la tienda
 C2 = (9.6, 12.0)               # su entrada, entre dos casas
-C1 = (30.08, 33.0)             # callejón de la barda dañada
+C1 = (30.08, 33.0)             # callejón de la obra
 C1_FIN = 6.0
 PONIENTE, ORIENTE, NORTE = -41.0, 41.0, -28.6
 CASONA = (-18.5, SUR, -8.5, FONDO_C2[0])
-HUECO_BARDA = (8.5, 9.9)       # tramo dañado de la barda oriente (a lo largo de z)
 MAPA = (PONIENTE - .3, NORTE - .3, ORIENTE + .3, FONDO_C2[1] + .3)
 # trozos en que se parte lo de afuera, para que Unity solo dibuje lo que se ve; "" = lo de adentro del kinder, que se queda como estaba
 TROZOS = {"": (-30.09, -28.09, 30.09, 28.3), "calle_1o": (-30, 28.35, -4.6, 60), "calle_1e": (4.6, 28.35, 60, 60), "calle_1c": (-4.55, 28.35, 4.55, 60),
@@ -251,7 +250,6 @@ def construir(k):
     for sid, r in {"calle_1": (-33, 28.3, ORIENTE, SUR), "calle_2": (PONIENTE, NORTE, X0, SUR), "callejon_1": (X1 + .05, C1_FIN, C1[1], 28.3), "callejon_2": (-19, FONDO_C2[0], C2[1], FONDO_C2[1]),
                    "callejon_2b": (C2[0], SUR, C2[1], FONDO_C2[0]), "casona": CASONA, "tienda": k.TIENDA}.items():
         nbp.rect_marcadores(f"sala_{sid}", *r)
-    empty("barda_danada", (X1, 1.0, sum(HUECO_BARDA) / 2))   # para N1: aquí se termina de abrir con el marro
     random.setstate(estado)
 
 
@@ -336,43 +334,6 @@ def obra(k):
     box("obra_losa1", (7.0, .22, 14.4), (x0 + 4.2, 3.4, 19.2), M("concreto"))
     box("obra_losa2", (4.0, .22, 9.6), (x0 + 2.8, 6.6, 21.6), M("concreto"))
     box("obra_piso", (x1 - x0, .06, z1 - z0), ((x0 + x1) / 2, 0, (z0 + z1) / 2), M("tierra"))
-    # la barda del kinder, por este lado: ya le faltan hiladas y la taparon con una lámina
-    c, X = sum(HUECO_BARDA) / 2, k.CAMPUS[2]
-    _acanalada("danada_lam1", X + .115, 1.60, c - .42, 1.05, 1.18, 4, M("metal_gris"), esquina=.10)
-    _acanalada("danada_lam2", X + .137, 1.64, c + .44, 1.00, 1.12, -6, M("metal_crema"), esquina=.05)
-    girar([box("danada_polin", (.045, .085, 2.05), (X + .185, 1.72, c), M("madera_osc"), bevel=.006)], (X + .185, 1.72, c), rx=-3)       # el polín que las detiene
-    for t, q in enumerate((-.88, -.42, .05, .47, .90)):      # clavos con su corcholata, y el alambre que la amarra
-        y = 1.72 - q * math.tan(math.radians(-3))
-        cylinder(f"danada_k{t}", .016, .004, (X + .2095, y, c + q), M("metal_rojo"), verts=12, axis="x")
-        sphere(f"danada_kc{t}", .006, (X + .214, y, c + q), M("cromo"), subdiv=1)
-    for t, q in enumerate((-.66, .70)):
-        k.tubo(f"danada_a{t}", [(X + .16, 1.80, c + q), (X + .222, 1.79, c + q + .01), (X + .224, 1.66, c + q - .01), (X + .16, 1.64, c + q), (X + .20, 1.60, c + q + .03), (X + .19, 1.55, c + q + .02)], .0022, "metal_negro", 5)
-    for t in range(12):
-        box(f"danada_t{t}", (.12, .06, .24), (X + .35 + random.uniform(0, .5), .06 + (t % 3) * .05, c + random.uniform(-.7, .7)), M("tabique"), rot_y=random.uniform(0, 3))
-    for t, h in enumerate((.18, .08, .02, .13, .24)):        # la orilla dispareja
-        box(f"danada_o{t}", (.16, h, .28), (X, 1.35 + h / 2, HUECO_BARDA[0] + .14 + t * .28), M("tabique"))
-    k.calca("danada_c", "tabique", (X + .085, .8, c - 1.6), 1.0, .9, "x")
-
-
-def _acanalada(n, x, y, z, ancho, alto, giro, material, esquina=0.0, paso=.076, hondo=.009):
-    """Lámina de zinc acanalada, de pie sobre un muro que ve al oriente, con una esquina doblada. Se ve por los dos lados."""
-    N, J, vs, caras, uvs = round(ancho / paso * 6), 6, [], [], []
-    cg, sg = math.cos(math.radians(giro)), math.sin(math.radians(giro))
-    for cara in (0, 1):
-        for j in range(J + 1):
-            for i in range(N + 1):
-                u, v = (i / N - .5) * ancho, (j / J - .5) * alto
-                dobla = max(0, i / N + j / J - 1.45) / .55
-                vs.append((x + hondo * math.sin(u / paso * math.tau) + esquina * dobla ** 2 - .0012 * cara, y + v * cg + u * sg - .05 * dobla ** 2, z + u * cg - v * sg))
-    for cara in (0, 1):
-        b = cara * (N + 1) * (J + 1)
-        for j in range(J):
-            for i in range(N):
-                q = [b + j * (N + 1) + i, b + (j + 1) * (N + 1) + i, b + (j + 1) * (N + 1) + i + 1, b + j * (N + 1) + i + 1]
-                q = q if cara else q[::-1]
-                caras.append(q)
-                uvs.append([(vs[t][2], vs[t][1]) for t in q])
-    return DET.malla(n, vs, caras, uvs, material)
 
 
 # ==================================================================== la tienda
@@ -383,7 +344,7 @@ def tienda_por_fuera(k):
     k.cascaron("tienda", k.TIENDA, k.H, "amarilla", tramos={"o": None, "e": None}, azotea=(x0 - .1, z0 - .55, x1 + .1, z1 + .4))
     zf = z0 - k.G / 2 - .02
     k.letrero("let_tienda", "ABARROTES", 0.9, 2.62, zf, "pintura_guinda", "-z", .34, "letra_blanca", 4.4)
-    k.letrero("let_tienda2", "Doña Teófila", -2.8, 2.46, zf, "pintura_amarilla", "-z", .20, "letra_roja", 1.75)
+    k.letrero("let_tienda2", "Doña Teófila", -2.8, 2.46, zf, "pintura_amarilla", "-z", .27, "letra_roja", 1.75)
     puerta("puerta_tienda", "x", z0, -2.8, 1.0, k.PTA, M("metal_blanco"), (-2.8, 0, z0 + 1), jaladera=M("cromo"), grosor=.04)
     marco("marco_tienda", "x", z0, -3.3, -2.3, k.PTA, (0, 0, z0 + 1), M("metal_gris"))
     # toldo de rayas, huacales con fruta, la máquina de chicles y la banca de afuera

@@ -51,6 +51,7 @@ game/
 │   ├── calles.py            # lo de afuera: dos calles, callejones, casas abandonadas y la tienda de doña Teófila (lo usa kinder.py)
 │   ├── detalle.py           # objetos finos: empaques, bolsas, gas, caja fuerte, computadora, cortinas, el gato (lo usan kinder.py y calles.py)
 │   ├── etiquetas.py         # láminas de etiquetas, carteles y pantallas, con las marcas inventadas
+│   ├── rotulos.py           # qué letra lleva cada letrero: salones, dirección, biblioteca, cada negocio…
 │   ├── personas.py          # personas realistas con MPFB2 (Ivette)
 │   ├── texturas.py          # texturas de foto y atlas de lomos
 │   ├── texturas_kinder.py   # texturas de desgaste generadas por código

@@ -36,6 +36,7 @@ sys.path[:0] = [os.path.join(AQUI, "lib"), AQUI]
 import bmesh  # noqa: E402
 import calles  # noqa: E402
 import detalle as DET  # noqa: E402
+import rotulos  # noqa: E402
 import nbp  # noqa: E402
 from nbp import (box, cylinder, empty, girar, join, loft, marco, muro, nuevos, puerta, rect_marcadores, sphere,  # noqa: E402
                  tarjeta, text)
@@ -140,6 +141,7 @@ def foco():
     return nbp.mat("lampara", "FFF4DC", emission=2.0)
 
 
+nbp.ROTULOS = rotulos
 K = sys.modules[__name__]           # detalle.py usa estos mismos materiales
 
 
@@ -1171,7 +1173,7 @@ def patio():
 
     # barda de tabique con cadena de concreto, tramo pintado con el nombre y zaguán de herrería
     hb = 2.2
-    for n, (a, b, f, eje, hs) in {"n": (X0, X1, Z0, "x", ()), "s": (X0, X1, Z1, "x", ((-1.6, 1.6, hb),)), "o": (Z0, Z1, X0, "z", ()), "e": (Z0, Z1, X1, "z", ((*calles.HUECO_BARDA, hb, 1.35),))}.items():
+    for n, (a, b, f, eje, hs) in {"n": (X0, X1, Z0, "x", ()), "s": (X0, X1, Z1, "x", ((-1.6, 1.6, hb),)), "o": (Z0, Z1, X0, "z", ()), "e": (Z0, Z1, X1, "z", ())}.items():
         muro(f"barda_{n}", a, b, f, hb, M("tabique"), eje, .16, hs)
         muro(f"barda_{n}_cad", a, b, f, .15, M("concreto"), eje, .2, hs)
         for o in nuevos(muro, f"barda_{n}_cor", a, b, f, .16, M("concreto"), eje, .2, [(q[0], q[1], .16) for q in hs]):
@@ -1200,7 +1202,7 @@ def patio():
     text("pinta_txt_3", "Prohibido estacionarse", .30, (5.4, 1.35, Z1 + .10), M("letra_negra"), extrude=.002)
     text("pinta_txt_4", "Respeta la entrada de los niños", .21, (5.4, .90, Z1 + .10), M("letra_negra"), extrude=.002)
     box("zaguan_dintel", (3.9, .28, .3), (0, 2.95, Z1), M("concreto"))
-    letrero("bienvenidos", "¡Bienvenidos!", 0, 2.95, Z1 - .17, "pintura_amarilla", "-z", .2, "letra_azul", 3.0)
+    letrero("bienvenidos", "¡Bienvenidos!", 0, 2.95, Z1 - .17, "pintura_amarilla", "-z", .25, "letra_azul", 3.0)
 
     # edificios
     cascaron("salones", SALONES, H, "azul")
