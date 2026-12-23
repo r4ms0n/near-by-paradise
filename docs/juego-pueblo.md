@@ -32,7 +32,7 @@ Ninguno es decoración. Cada uno da algo que cambia cómo se juega.
 
 | Local | Para qué sirve |
 |---|---|
-| **Ferretería El Tornillo Flojo** | Marro (barda dañada), pala (enterrar y desenterrar), gancho para coladeras, linterna, cinta, candados propios, manguera, pintura para tapar manchas, sosa para destapar el drenaje. También renta escaleras |
+| **Ferretería El Tornillo Flojo** | Marro, pala (enterrar y desenterrar), gancho para coladeras, linterna, cinta, candados propios, manguera, pintura para tapar manchas, sosa para destapar el drenaje. También renta escaleras |
 | **Cerrajería** | Copia llaves con un molde de jabón: el jabón de doña Teófila sirve para eso |
 | **Botica** | Remedios para la panza, laxantes para la venganza y té para aguantar la noche |
 | **Mercado** | Hierbas, fruta, disfraces y piñatas. Cada puesto cambia según el día |
@@ -60,21 +60,61 @@ Ninguno es decoración. Cada uno da algo que cambia cómo se juega.
 
 ## Entregas por mes
 
-Cada mes trae **un pedazo de mapa, un local, una historia corta, tres secretos y un tramo de túnel**. Los meses con fiesta se visten solos con el calendario del teléfono, y lo de cada fiesta regresa al año siguiente.
+Pedido el 23 de diciembre: **cinco secretos por mes** (antes tres) y algo nuevo que hacer, para que enganche mes con mes.
 
-| Entrega | Tema | Lo principal |
+### Qué trae siempre
+
+| Pieza | Para qué |
+|---|---|
+| **Una jugada nueva** | Algo que antes no se podía hacer. **Se queda para siempre** y sirve en todo el juego, no solo ese mes |
+| **Cinco secretos** | Terminan en el golpe del mes |
+| **Un pedazo de mapa** | Un barrio o local, y su tramo de túnel |
+| **Una persona nueva** | Con su rutina, su chisme y algo que esconder |
+| **Un ala del complejo** | El premio grande: más videos en la pantalla de abajo |
+
+### Los cinco secretos del mes
+
+Van en cadena, uno por semana más o menos, y cada uno da algo:
+
+| # | Secreto | Qué desbloquea |
 |---|---|---|
-| **P1** | Coladeras | Se abren con el gancho; primer tramo del drenaje debajo de las dos calles |
-| **P2** | La ferretería | Herramientas, y abrir por fin la barda dañada y las casas tapiadas |
-| **P3** | El centro | Plaza, kiosco, gente con rutina y el sistema de chismes |
-| **P4** | El mercado | Puestos que cambian según el día, disfraces y cerrajería |
-| **P5** | La vía | Cine abandonado: se rescata el proyector |
-| **P6** | Temporada de lluvias | Túneles que se inundan y el río |
-| **Fiesta patronal** | La fecha la escoge el usuario | Santa Cerdina sale en procesión desde la capilla: leyenda, milagro y una coladera que solo se abre ese día |
-| **Fiestas patrias** | 15 de septiembre | Feria, lotería, cohetes y castillo |
-| **Día de Muertos** | 1 y 2 de noviembre | Panteón, ofrendas que abren puertas y quien vuelve de visita |
-| **Posadas** | Diciembre | Piñatas, pastorela y pedir posada en casas que nunca abren |
-| **Reyes y Candelaria** | Enero y febrero | A quien le sale el muñeco le toca pagar los tamales |
+| 1 | **El chisme** | A la persona nueva y su historia |
+| 2 | **La herramienta** | La jugada nueva |
+| 3 | **La página** | Otra hoja del Manual de la Cochina Mayor, con una travesura |
+| 4 | **La cochinada** | Un objeto nuevo para el alijo, que hay que dejar añejar |
+| 5 | **El golpe** | Una noche especial que usa todo lo anterior. Si sale bien, abre el ala del complejo |
+
+No cuentan entre los [60 del kinder](juego-secretos.md): esos son la historia principal y tienen final. Los del mes son extras.
+
+### Para que den ganas de volver
+
+- **El golpe tiene tres finales:** limpio, cochino o desastre. Se puede repetir para sacar los tres, y el pueblo recuerda el primero.
+- **Lo que haces se queda:** si en marzo quemaste el kiosco, en junio sigue chamuscado y alguien te lo reclama.
+- **La Cochina del Mes:** al cerrar el mes se comparan las cuentas (golpe más limpio, peor olor, más chismes) y la foto de la ganadora aparece en el pizarrón de todas. Cada quien sigue en su partida.
+- **Un reto por semana**, corto: «que la directora se ría», «un día sin que nadie te vea correr».
+- **Se acaba en suspenso:** el último secreto deja ver algo del mes siguiente.
+- **Nadie se queda fuera:** quien llegue tarde puede jugar los meses pasados. Solo la foto y el trofeo con fecha son de ese mes.
+
+### Los doce primeros
+
+| Mes | Tema | Lo nuevo que puedes hacer | El golpe |
+|---|---|---|---|
+| **1** | Coladeras | **Bajar al drenaje** y mandar cosas por el caño | Que algo salga por la taza de la directora |
+| **2** | La ferretería | **Desarmar:** aflojar sillas, letreros, puertas y grifos | Que todo el kinder se caiga a la misma hora |
+| **3** | El centro | **Sembrar chismes** y ver cómo se deforman | Que el pueblo corra al presidente municipal por algo que inventaste |
+| **4** | El mercado | **Disfrazarte** y que te hablen como a otra persona | Dar la clase haciéndote pasar por la directora |
+| **5** | La vía | **Grabar y proyectar:** voces y sombras en cualquier pared | Una función de cine que vacía la presidencia |
+| **6** | Temporada de lluvias | **Inundar y secar** túneles; flotar por el drenaje | Que la alberca amanezca en otra parte |
+| **7** | Fiesta patronal | **Hacer milagros** falsos | Que la santa llore algo que no son lágrimas |
+| **8** | Fiestas patrias | **Cohetes:** distraer, espantar y prender mechas a distancia | Que el castillo diga lo que tú quieras |
+| **9** | Día de Muertos | **Hablar con los muertos** y, una noche, ser la Llorona | Cenar con la Cochina Mayor |
+| **10** | Posadas | **Rellenar:** piñatas, colchones y regalos con lo que sea | Entrar por fin a la casa que nunca abre |
+| **11** | Reyes | **Cobrar deudas:** al que le sale el muñeco te debe un favor | Que todo el pueblo te deba uno el mismo día |
+| **12** | Candelaria y 14 de febrero | **Falsificar** letra y firmas | Casar a dos que no se soportan |
+
+El orden de las fiestas sigue el calendario; los demás temas llenan los meses libres. La fecha de la fiesta patronal la escoge el usuario.
+
+**Las jugadas se combinan.** Con seis meses encima se puede disfrazar una de repartidora, meter una grabación en una piñata y salir por la coladera. Ahí está el enganche a largo plazo: cada mes hace más divertidos los anteriores.
 
 ## El complejo de abajo
 

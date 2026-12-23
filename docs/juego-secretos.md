@@ -4,17 +4,19 @@
 
 ## Cómo funcionan
 
-- Hay **24 secretos**. Cada uno se anota en el expediente («Secretos: 3 de 24») y la mayoría hace algo: abre una puerta, da una herramienta o cambia algo del kinder.
+- Hay **60 secretos** (eran 24; el usuario pidió cerca de 60 el 23 de diciembre, y difíciles, porque el premio de abajo es enorme). Cada uno se anota en el expediente («Secretos: 3 de 60») y la mayoría hace algo: abre una puerta, da una herramienta o cambia algo del kinder.
 - Unos se encuentran solos por curiosidad, otros piden juntar pistas y otros dependen de la hora o del clima.
-- La sala secreta se abre por partes. El quinto subnivel pide los 24, salvo para la cuenta del directivo.
+- La sala secreta se abre por partes. El quinto subnivel pide los 60, salvo para la cuenta del directivo.
+- **Son permanentes:** lo encontrado no se pierde. Lo que rota cada mes son los ocho versos, el código y el panel, que no cuentan entre los 60.
+- Los secretos que traiga el pueblo cada mes son **extras de temporada**: dan premios, pero no se suman a los 60. Si no, la meta se movería cada mes.
 
 | Subnivel | Secretos | Qué hay |
 |---|---|---|
-| **−1 · El archivo** | 5 | Expedientes, álbumes y los videos por categoría. Aquí llega el elevador |
-| **−2 · La cantina** | 9 | Barra, rocola, billar, dominó y la telenovela completa |
-| **−3 · El laboratorio de la sopa** | 14 | De dónde sale el caldo de la cafetería. Mejor no preguntar |
-| **−4 · El kinder viejo** | 19 | Un salón de hace 60 años, intacto. Se oyen clases |
-| **−5 · El directivo** | 24 | Humor negro, terror y el final |
+| **−1 · El archivo** | 12 | Expedientes, álbumes y los videos por categoría. Aquí llega el elevador |
+| **−2 · La cantina** | 22 | Barra, rocola, billar, dominó y la telenovela completa |
+| **−3 · El laboratorio de la sopa** | 35 | De dónde sale el caldo de la cafetería. Mejor no preguntar |
+| **−4 · El kinder viejo** | 48 | Un salón de hace 60 años, intacto. Se oyen clases |
+| **−5 · El directivo** | 60 | Humor negro, terror y el final |
 
 ## Las dos paredes y los ocho versos (pedido el 22 de diciembre)
 
@@ -26,7 +28,45 @@
 - **Difícil, no imposible:** cada verso tiene una segunda pista para quien se atore. Los dígitos se sortean por cuenta, para que no sirva copiar el código de alguien más.
 - Los versos y los secretos no se le enseñan al usuario: solo sabrá qué secretos hay, no cómo se resuelven los que falten por diseñar.
 
-## Los 24 secretos
+## Cómo se descubren las travesuras
+
+Al principio la maestra es una santa: no hay botón de travesuras, ni medidores de pipí y popó. Se cambia la toalla sola, y con sentarse en la taza queda todo resuelto.
+
+1. **El accidente.** Un día algo le cae mal y se le sale uno, o le da un retortijón. Le echan la culpa a otra… y le da un ataque de risa. Desde ahí ya puede echarse uno cuando quiera, y es lo único que sabe hacer.
+2. **El eco.** Uno de los inodoros clausurados del kinder contesta. Nadie lo dice: hay que echárselo cerca y oír el «glup». Cuál es cambia con cada cuenta.
+3. **Meter la mano.** Adentro, en una bolsa amarrada, está el **Manual de la Cochina Mayor**, de una maestra de hace años. Al sacarlo se desbloquea lo demás, salen los medidores y se queda con la mano hecha un asco.
+
+Las travesuras 21 a 41 serán páginas arrancadas de ese manual, repartidas por el kinder y el barrio.
+
+**Ir al baño.** Antes del manual, un solo toque hace todo: se sienta, se limpia y jala. Después es manual, porque ahí está el juego: la puerta, el papel, la palanca y las manos.
+
+## La rotación de cada mes
+
+Pedido el 22 de diciembre: la directora cambia el código y el lugar del panel cada mes; quien no juntó todo empieza de nuevo.
+
+- **Se hace sola, sin mantenimiento.** El mes y la cuenta deciden el código, en qué lugar va el panel y qué versos tocan. Con servidor, la fecha la pone el servidor, para que nadie adelante su reloj.
+- **Las paredes sí pueden cambiar de lugar.** Se construyen varias paredes que se deslizan de verdad, iguales a las demás, y cada mes solo funcionan dos. No cuesta rendimiento.
+- **Se reinicia solo la búsqueda** (aprobado el 23 de diciembre): los versos, los dígitos y el panel. No se pierden dinero, rango, medallas, alijo ni los 60 secretos.
+- **Avisa a tiempo:** la campanita dice cuando faltan siete, tres y un día.
+- **Quien ya entró, ya entró:** conserva lo que abrió, aunque la entrada se mueva.
+- Contenido nuevo cada mes (más versos y lugares) es opcional: con lo que se programe hay para muchos meses sin repetirse.
+
+## Qué tan difíciles son
+
+| Nivel | Cuántos | Cómo se siente |
+|---|---|---|
+| **Curiosa** | 14 | Sale por andar de metiche. Una sesión |
+| **Terca** | 20 | Hay que juntar dos cosas de lugares distintos |
+| **Obsesiva** | 18 | Varios días del juego, a cierta hora o con algo añejado en el alijo |
+| **De leyenda** | 8 | Encadena otros secretos ya resueltos. Se resuelve platicando con las demás |
+
+- **Difícil, no injusto:** todo se puede deducir de algo que está a la vista. Nunca depende de tocar cada pared ni de la suerte.
+- **Se encadenan:** uno obsesivo usa algo de dos secretos anteriores, y uno de leyenda, de cuatro. Por eso no se pueden saltar con una guía.
+- **Lo que se puede copiar se sortea por cuenta:** códigos, números y lugares.
+- **Segunda pista** para quien se atore, pero cuesta: se compra en el juego y tarda un día.
+- **No conviene pasar de 60.** Con más habría relleno, y cada uno tiene que abrir, dar o cambiar algo.
+
+## Los primeros 24
 
 | # | Secreto | Dónde y cómo | Qué da |
 |---|---|---|---|
@@ -55,7 +95,50 @@
 | 23 | La noche sin luz | Apagar el general a las 3:00 y esperar | Se ve lo que solo se ve a oscuras |
 | 24 | La socia | Llegar al 49 % | La directora te cuenta la verdad |
 
-El 1 ya se puede encontrar. Los demás se arman con los bloques N1 a S1.
+El 1 ya se puede encontrar. Los demás se arman con los bloques N1 a S1. Como aquí dice cómo se resuelven, **al programarlos cambia el detalle**, para que leer esta tabla no los eche a perder.
+
+## Los otros 36
+
+Aquí solo va qué son y qué dan. **Cómo se resuelven no se escribe en el repositorio.**
+
+| # | Secreto | Por dónde anda | Nivel | Qué da |
+|---|---|---|---|---|
+| 25 | La página 1 | Kinder | Curiosa | Primera hoja arrancada del manual |
+| 26 | El gato que cobra | Tienda | Curiosa | Doña Teófila te fía una vez |
+| 27 | La butaca caliente | Cine | Curiosa | Un boleto de 1978 |
+| 28 | Firma en la barda | La calle | Curiosa | El apodo de la Cochina Mayor |
+| 29 | El reloj que atrasa | Salones | Curiosa | Cinco minutos de ventaja en la ronda |
+| 30 | Chismes del lavadero | Baños | Curiosa | Te enteras de quién hizo la última maldad |
+| 31 | La paloma mensajera | Explanada | Curiosa | Un recado sin firma |
+| 32 | El refresco sin etiqueta | Tienda | Curiosa | Abre el pedido especial de doña Teófila |
+| 33 | La tarea de 1987 | Biblioteca | Terca | Una foto del grupo 3° B |
+| 34 | Tres campanadas de más | La capilla | Terca | La hora exacta de algo |
+| 35 | El hueso de Godofredo | Bodega | Terca | Que la rata trabaje para ti |
+| 36 | La llave que nadie reclama | Dirección | Terca | Un casillero que no está en la lista |
+| 37 | El inspector | Kinder | Terca | Un gafete ajeno |
+| 38 | Agua de dos colores | Alberca | Terca | El drenaje revela por dónde corre |
+| 39 | La vecina de la azotea | La calle | Terca | Permiso para usar su escalera |
+| 40 | El menú de los viernes | Cafetería | Terca | Un ingrediente que no está en la receta |
+| 41 | La última cucaracha | Casona | Terca | El overol de encubierta mejorado |
+| 42 | Retrato hablado | Dirección | Terca | Quitar tu cara de un expediente |
+| 43 | Radio pasillo | Kinder | Terca | Oír a las maestras a distancia |
+| 44 | El taller cerrado | La calle | Terca | Quien haga copias de llaves sin preguntar |
+| 45 | La cama tendida | Casona | Terca | Alguien duerme ahí, y no eres tú |
+| 46 | Torta de aniversario | Alijo | Obsesiva | El arma más apestosa del juego |
+| 47 | La ronda perfecta | Kinder, de noche | Obsesiva | El itinerario de la vigilanta |
+| 48 | Siete entradas | Todo el mapa | Obsesiva | Una octava |
+| 49 | La niña del columpio | Patio, 3:00 | Obsesiva | Te cuida una noche |
+| 50 | La Llorona tiene razón | Drenaje | Obsesiva | Te dice qué busca |
+| 51 | El turno de Juana | Cafetería, de noche | Obsesiva | Entrar a la cocina cuando nadie cocina |
+| 52 | Clase de historia | Biblioteca | Obsesiva | El plano original de la escuela |
+| 53 | El coro | Salones | Obsesiva | Una canción que abre algo |
+| 54 | Las cuatro firmas | Con las cuatro maestras | Obsesiva | Un acta que la directora escondía |
+| 55 | Lo que guarda la sosa | Drenaje | Obsesiva | Un anillo |
+| 56 | La Cochina Mayor | Todo el mapa | De leyenda | Saber quién fue |
+| 57 | El manual completo | Todo el mapa | De leyenda | La travesura final |
+| 58 | La otra directora | Abajo | De leyenda | La verdad de la foto |
+| 59 | El día que no existe | Kinder | De leyenda | Vivirlo |
+| 60 | La salida | El kinder viejo | De leyenda | Decidir cómo termina |
 
 ## Qué abre cada medalla
 
@@ -70,8 +153,8 @@ El 1 ya se puede encontrar. Los demás se arman con los bloques N1 a S1.
 | Desastre anónimo | Una estatua en la explanada, sin nombre |
 | **Fresca como lechuga** (nueva) | Cinco días sin que nadie note un olor: perfume bueno |
 | **Nunca falta** (nueva) | Diez rondas de la directora en tu salón: te deja faltar una vez |
-| **Exploradora** (nueva) | Ocho secretos: linterna que marca lo escondido |
-| **Leyenda del kinder** (nueva) | Los 24 secretos: quinto subnivel |
+| **Exploradora** (nueva) | Veinte secretos: linterna que marca lo escondido |
+| **Leyenda del kinder** (nueva) | Los 60 secretos: quinto subnivel |
 
 ## Para que enganche mucho tiempo
 

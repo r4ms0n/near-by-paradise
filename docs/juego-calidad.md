@@ -52,7 +52,7 @@ Las veinte quedaron corregidas el 22 de diciembre y se revisaron de cerca: en el
 
 ### Lo que salió al revisarlas de cerca
 - [x] Letras de las placas de los vestidores hundidas y sin contraste.
-- [x] La lámina del callejón era un rectángulo gris: ahora son dos láminas acanaladas con su polín.
+- [x] La lámina del callejón: al final se quitó y la barda quedó entera.
 - [x] Bolsas de basura como globos: se asientan, se arrugan y brillan.
 - [x] El estante de papel y jabón estaba cargado de un solo lado.
 - [x] Concreto asomado en el guardapolvo de los salones.
@@ -61,3 +61,4 @@ Las veinte quedaron corregidas el 22 de diciembre y se revisaron de cerca: en el
 - [x] Una franja de sol en la esquina del baño de la biblioteca.
 - [x] Los tableros de las puertas se veían como rayas.
 - [x] Los tenis del casillero 3 parecían zapatos de punta.
+- [x] De lejos, los espejos se veían negros hasta acercarse.

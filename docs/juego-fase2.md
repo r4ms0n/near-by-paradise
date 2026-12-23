@@ -2,7 +2,7 @@
 
 Requerimientos del directivo (retro del 21 de diciembre de 2026, tras ver la rebanada jugable) y propuesta de diseño para implementarlos en Unity (Android). Base técnica actual: [game/unity/README.md](../game/unity/README.md).
 
-**Propósito pedagógico:** que las maestras nuevas reconozcan las conductas reales del kinder (travesuras, accidentes, descuidos) mientras recorren el juego, sepan **a quién corresponde**, **levanten la queja en dirección**, **limpien** y **apliquen la sanción**. Los niños también juegan, así que todo debe ser apto para ellos.
+**Propósito pedagógico:** que las maestras nuevas reconozcan las conductas reales del kinder (travesuras, accidentes, descuidos) mientras recorren el juego, sepan **a quién corresponde**, **levanten la queja en dirección**, **limpien** y **apliquen la sanción**. *Cambió el 22 y 23 de diciembre:* los niños ya no juegan y el juego es solo para adultos, de uso personal.
 
 ## 1. Requerimientos (tal como los pidió el directivo)
 
@@ -43,7 +43,7 @@ El juego lo usan maestras y también niños. Además, la app se distribuye. Por 
 - **Trajes de baño** de los niños: modestos y propios de clases infantiles (licra o traje completo).
 - **Personajes inventados:** todo el personal del juego es inventado y sus voces son generadas (precisado el 22 de diciembre de 2026). Si algún día alguien real prestara su nombre, voz o imagen, se necesita su **consentimiento**.
 - **Sin estereotipos:** las conductas se presentan como comunes en preescolar y se atienden con supervisión. No se atribuyen en el juego a la comunidad ni a su origen.
-- Clasificación objetivo: apto para todo público (equivalente a PEGI 3 / ESRB E).
+- **Para adultos** (cambió el 22 y 23 de diciembre de 2026): los niños ya no juegan, hay humor negro y se dicen groserías. Los límites de esta sección siguen igual.
 
 ## 3. Mundo
 

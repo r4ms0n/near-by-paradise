@@ -183,7 +183,7 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
   - **Créditos:** quién lo hizo y los recursos gratuitos que se usan.
   - **Salir.**
 - [ ] El reloj del juego no corre mientras se está en el menú ni al escoger maestra (hoy sí corre).
-- [ ] **Historia** (base aprobada el 22 de diciembre): *llegas como maestra nueva a un kinder donde todas esconden algo, la directora más que nadie. Entre travesura y travesura vas juntando los 24 secretos que llevan a lo que hay debajo de la escuela.* Falta desarrollarla completa, junto con los versos y las paredes secretas; va en «Acerca de» sin contar los secretos.
+- [ ] **Historia** (base aprobada el 22 de diciembre): *llegas como maestra nueva a un kinder donde todas esconden algo, la directora más que nadie. Entre travesura y travesura vas juntando los 60 secretos que llevan a lo que hay debajo de la escuela.* Falta desarrollarla completa, junto con los versos y las paredes secretas; va en «Acerca de» sin contar los secretos.
 
 ### Registro de lo pedido el 22 de diciembre
 Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar en este documento.
@@ -206,12 +206,27 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 - [ ] Voces generadas para las frases del guion.
 - [ ] Cuentas y juego en línea en el servidor: cada quien con su avance por separado, sin lobby ni varios jugadores a la vez.
 
+### Pantalla, descubrimiento y alijo (pedido el 22 de diciembre, segunda tanda)
+- [x] **Notificaciones en una campanita:** al tocarla se abre la lista, y cada una se quita sola cuando se cumple lo que pide.
+- [x] **Barras** de la izquierda más bonitas, no cuadradas.
+- [x] **Botones** bonitos: ni solo redondos ni tan grandes.
+- [x] **Letra propia para cada lugar**, con sabor a rótulo mexicano: nombre del kinder, salones, áreas comunes, dirección, biblioteca, alberca, máquinas, cada negocio de la calle y los menús. Nada con la letra por defecto.
+- [x] **Correr.**
+- [x] **Las travesuras se descubren.** Al principio la maestra ni sabe que puede: no hay botón, ni barras de pipí y popó, ni aviso de toalla; todo eso se resuelve solo. Cómo se descubre está en [juego-secretos.md](juego-secretos.md#cómo-se-descubren-las-travesuras).
+- [x] **La barda del kinder, entera:** fuera el muro roto con láminas.
+- [ ] **Varias maneras de colarse de noche**, no solo una ([diseño](juego-fase3-noche.md#3-siete-maneras-de-entrar)).
+- [ ] **60 secretos**, difíciles porque el premio es enorme: 24 ya descritos y 36 nuevos ([lista](juego-secretos.md)).
+- [ ] **Entregas mensuales** con cinco secretos y una jugada nueva que se queda para siempre ([diseño](juego-pueblo.md#entregas-por-mes)).
+- [ ] **Groserías** en las frases de los adultos: revisar las 306 del guion antes de generar las voces.
+- [ ] **Las pistas rotan cada mes:** solo versos, código y panel ([diseño](juego-secretos.md#la-rotación-de-cada-mes)).
+- [ ] **Alijo secreto** en la casona abandonada para guardar objetos cochinos, y uniforme de encubierta ([diseño](juego-alijo.md)).
+
 ### N1 · Exterior y cómo entrar
 - [x] **Dos calles cerradas y dos callejones**, sin mundo infinito: todo el borde son fachadas y tapias. Hay tortillería, papelería, pollería, taller, capilla y casas; por ahora solo abre la tienda.
-- [x] Callejón al oriente del kinder con un tramo de barda dañado, tapado con una lámina. *Falta poder abrirlo.*
+- [x] Callejón al oriente del kinder. El tramo de barda roto se quitó: al usuario no le gustó.
 - [x] **Casas abandonadas:** una casona en ruinas a la que ya se entra por el callejón de atrás de la tienda, y tres casas tapiadas para infiltrarse después.
-- [ ] Casa vecina donde se consigue un marro para terminar de abrir el hueco. Hace ruido.
-- [ ] Obra suspendida junto al callejón: ya se ve por encima del tapial. Falta su entrada.
+- [ ] Las siete maneras de entrar de [juego-fase3-noche.md](juego-fase3-noche.md#3-siete-maneras-de-entrar). Aprobadas.
+- [x] Obra suspendida junto al callejón: se ve por encima del tapial. Es escenografía.
 - [ ] De noche todo con llave; llavero en dirección.
 - [ ] Traje ninja negro completo, con capucha y guantes: pasos silenciosos y más difícil de ver.
 
@@ -312,7 +327,13 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 - Si cachan a la maestra en el baño, la regañan o hacen cara de asco; nadie comenta su cuerpo ni dice que le gustó. Los niños nunca lo presencian.
 - La ropa de los niños no se toma ni se ensucia. Ninguna de estas travesuras se hace con niños presentes.
 - Entradas, cerraduras, cámaras y rutas de la vigilanta son inventadas: nada corresponde a la escuela real.
-- Reglas completas en [juego-fase2.md](juego-fase2.md) (sección 2) y [juego-fase3-noche.md](juego-fase3-noche.md) (sección 3).
+- Reglas completas en [juego-fase2.md](juego-fase2.md) (sección 2) y [juego-fase3-noche.md](juego-fase3-noche.md) (sección 5).
+
+- **Groserías, sí** (aprobado el 23 de diciembre): las dicen los adultos. *Propuesta de Claude para aprovecharlas:*
+  - Los niños nunca las dicen a cuadro: repiten la que oyeron y la tapa el timbre. Al otro día llega la mamá a reclamar, y es queja.
+  - **El tarro de dirección:** si la directora oye una, son $5. Ella es la que más debe.
+  - Cada quien maldice a su modo: Yunina en seco, Diana entre dientes, doña Teófila como carretonera.
+  - Van con gracia y nunca se burlan del color, el cuerpo o las preferencias de alguien.
 
 ## 5. Falta que decidas
 
