@@ -38,6 +38,7 @@ import calles  # noqa: E402
 import detalle as DET
 import salas as SALAS  # noqa: E402
 import agua as AGUA  # noqa: E402
+import alberca_vida as VIDA  # noqa: E402
 import rotulos  # noqa: E402
 import nbp  # noqa: E402
 from nbp import (box, cylinder, empty, girar, join, loft, marco, muro, nuevos, puerta, rect_marcadores, sphere,  # noqa: E402
@@ -245,6 +246,14 @@ def lampara(n, x, y, z, eje="x", estado="bien", largo=1.2):
         empty(f"luz_{n}_{eje}", (x, y - 0.12, z))
 
 
+def cielo(n, lado, q0, q1, dintel, antepecho, fijo):
+    """Marca una ventana para hornear la luz que entra por ella con la lámpara apagada: «vano_<n>_<lado>_<ancho>_<alto>_<k>», en centímetros."""
+    if antepecho <= 0:
+        return
+    c, y = (q0 + q1) / 2, (dintel + antepecho) / 2
+    empty(f"vano_{n}_{lado}_{round((q1 - q0) * 100)}_{round((dintel - antepecho) * 100)}_{round(abs(c) * 100)}", (c, y, fijo) if lado in "ns" else (fijo, y, c))
+
+
 def cuarto(n, rect, alto, vanos=None, piso="granito", bajo=("pintura_verde", 1.0), arriba="pintura_crema", plafon="pintura_plafon", ext="nsoe", sobre=0.0, sin_moldura=()):
     """Forro interior completo. ext = lados que dan al muro exterior (los demás dan a una división de 12 cm).
     sobre = cuánto se separa del forro de otro cuarto que ya pasa por ahí (si quedan en el mismo plano, se enciman).
@@ -273,6 +282,7 @@ def cuarto(n, rect, alto, vanos=None, piso="granito", bajo=("pintura_verde", 1.0
             if lado not in ext:
                 continue
             f = {"n": z0, "s": z1, "o": x0, "e": x1}[lado]
+            cielo(n, lado, q0, q1, dt, an, f)
             for j, (t, cc) in enumerate((((q1 - q0, 0.02), (dt, (q0 + q1) / 2)), ((q1 - q0, 0.02), (an, (q0 + q1) / 2)))):
                 if j == 1 and an == 0:
                     continue
@@ -640,10 +650,13 @@ def arbol(n, x, z, esc, especie="laurel"):
     if especie == "cipres":
         loft(f"{n}_tronco", [(x, -.05, z, .15 * esc, .15 * esc), (x, 1.0 * esc, z, .10 * esc, .10 * esc), (x, 3.9 * esc, z, .02, .02)], M("madera_osc"), 8)
         t = []
-        for k in range(230):
-            u = random.random() ** .8
-            r, g = (1 - u) * .62 * esc + .08, random.uniform(0, math.tau)
-            t.append(((x + math.cos(g) * r, (.45 + u * 3.7) * esc, z + math.sin(g) * r), (math.cos(g), .35, math.sin(g)), random.uniform(.34, .58) * esc * (1.15 - .5 * u)))
+        # por dentro va macizo: así no se dibujan las hojas de atrás, que no se ven y en el teléfono costaban la mitad de los cuadros
+        ancho = lambda u: ((1 - u) ** .85 * .60 + .05) * min(1, .55 + u * 5) * esc
+        loft(f"{n}_macizo", [(x + .02 * math.sin(q * 2.1), (.42 + q / 11 * 3.75) * esc, z + .02 * math.cos(q * 1.7), ancho(q / 11) * (.90 + .07 * (q % 2)), ancho(q / 11) * (.97 - .07 * (q % 2))) for q in range(12)], M("seto"), 14)
+        for k in range(104):
+            u = (k + random.random()) / 104
+            r, g = ancho(u) + .015, k * 2.39996 + random.uniform(-.3, .3)
+            t.append(((x + math.cos(g) * r, (.45 + u * 3.72) * esc, z + math.sin(g) * r), (math.cos(g), .35, math.sin(g)), random.uniform(.36, .52) * esc * (1.12 - .5 * u)))
         hojas(f"{n}_copa", t, "follaje")
         return
     alto = (1.75 if especie == "laurel" else 2.1) * esc
@@ -995,11 +1008,14 @@ def cascaron(n, rect, alto, color, losa=True, tramos=None, azotea=None, lisos=()
         if lado in tramos:
             if tramos[lado] is None:
                 continue
+            e0, e1 = i0, i1
             i0, i1 = tramos[lado]
         muro(f"{n}_{lado}", i0, i1, fijo, alto, M("tabique"), eje, G, v[lado])
         if lado not in lisos:
             muro(f"{n}_{lado}_guarda", i0, i1, fijo + s * (G / 2 + .006), .95, M(f"pintura_{color}"), eje, .012, v[lado])
-        cortes = [i0 + .1, i1 - .1]
+        # donde se une con otro edificio, el castillo se recorre: sus dientes se asomaban adentro del cuarto de junto
+        junta = (i0 - e0, e1 - i1) if lado in tramos else (0, 0)
+        cortes = [i0 + (.18 if junta[0] > .3 else .1), i1 - (.18 if junta[1] > .3 else .1)]
         k = 1
         while i0 + 3 * k < i1 - 1.5:
             cortes.append(i0 + 3 * k)
@@ -1056,8 +1072,10 @@ def cascaron(n, rect, alto, color, losa=True, tramos=None, azotea=None, lisos=()
         for cx_, cz_, l1, l2 in ((x0, z0, "n", "o"), (x1, z0, "n", "e"), (x0, z1, "s", "o"), (x1, z1, "s", "e")):
             if l1 in tramos or l2 in tramos and not (n == "cafeteria" and l1 == "s"):      # ahí sigue el otro edificio
                 continue
-            box(f"{n}_esq{cx_}{cz_}", (G + .062, alto - .02, G + .062), (cx_, (alto - .02) / 2, cz_), M("concreto"), bevel=.012)
-            box(f"{n}_esqp{cx_}{cz_}", (G + .072, .95, G + .072), (cx_, .475, cz_), M(f"pintura_{color}"), bevel=.012)
+            # se carga hacia afuera: centrado asomaba un centímetro en la esquina de adentro
+            fx, fz = -1 if l2 == "o" else 1, -1 if l1 == "n" else 1
+            box(f"{n}_esq{cx_}{cz_}", (G + .056, alto - .02, G + .056), (cx_ + fx * .022, (alto - .02) / 2, cz_ + fz * .022), M("concreto"), bevel=.012)
+            box(f"{n}_esqp{cx_}{cz_}", (G + .066, .95, G + .066), (cx_ + fx * .027, .475, cz_ + fz * .027), M(f"pintura_{color}"), bevel=.012)
     ax0, az0, ax1, az1 = azotea or (x0 - .5, z0 - .5, x1 + .5, z1 + .5)
     cx, cz, w, d = (ax0 + ax1) / 2, (az0 + az1) / 2, ax1 - ax0 - 1.0, az1 - az0 - 1.0
     if losa:
@@ -1310,7 +1328,7 @@ def patio():
         empty(f"salon_{n}_afuera", (a + 1.075, 0, 4.95))
     # por dónde entran las maestras a cada lugar («va_<lugar>_<paso>»), dónde se quedan (el último) y hacia dónde ven («va_<lugar>_mira»)
     rutas = {f"salon_{n}": ((a + 1.075, 4.95), (a + 1.075, 6.75), (a + 1.15, 9.3), (a + 3.5, 9.3)) for n, a, b, _ in SALAS_SALON}
-    rutas |= {"alberca": ((18, -9.2), (18, -11.0), (25.3, -21.6), (21, -27)), "biblioteca": ((-20, -1.2), (-20, -3.2), (-20.4, -6.0), (-20.4, -9)),
+    rutas |= {"alberca": ((18, -9.2), (18, -11.6), (13.6, -15.17), (10.9, -15.17), (12.4, -15.17)), "biblioteca": ((-20, -1.2), (-20, -3.2), (-20.4, -6.0), (-20.4, -9)),
               "audiovisual": ((15.175, 4.9), (15.175, 6.9), (15.4, 8.2), (18, 9.6)), "comedor": ((19.6, 14.75), (22.0, 14.75), (23.05, 14.45), (23.05, 13.4)),
               "patio_1": ((-1.5, -7.0), (2, -10)), "patio_2": ((13.5, -1.6), (18, -3.5)), "patio_3": ((-9.6, -6.4), (-9, -10)), "patio_4": ((4.9, -6.0), (2, -9)),
               **{f"jardin_{n}": (((.8 if n % 2 == 0 else -.8), 15.7 + n * 1.2), (0, 28)) for n in range(1, 5)}}
@@ -1318,6 +1336,7 @@ def patio():
         for k, (x, z) in enumerate(ps):
             empty(f"va_{nn}_" + ("mira" if k == len(ps) - 1 else str(k)), (x, 0, z))
     empty("reja", (0, 0, 27.5))
+    VIDA.credencial(K, -10.42, .034, 41.22, 24)
     empty("maquinas_dentro", (28.55, 0, -20.3))
     cp = 10.4 + D_CLAVE[1]                                    # cuarto con clave: sin letrero que lo delate
     puerta("puerta_sentencias", "z", CLAVE[0], cp, .9, PTA - .02, M("metal_negro"), (CLAVE[0] + 1, 0, cp), grosor=.045, jaladera=M("cromo"))
@@ -2011,6 +2030,7 @@ def alberca():
     a, c, b, d = X0 + G / 2, Z0 + G / 2, X1 - G / 2, Z1 - G / 2
     AGUA.nave(K)
     AGUA.pozo(K)
+    VIDA.vida(K)
     apagador("alberca", 19.25, 1.30, d - F, "-z", techo=H_ALB)
     # regaderas (una no sirve)
     xo = a + F
@@ -2036,7 +2056,8 @@ def alberca():
     # botón de pánico (F2.4), reglamento, silla alta, salvavidas, toallero
     xe = b - F
     sx, sz = 25.7, -37.0                                     # la silla alta, en la esquina junto a las gradas
-    SALAS.caja_emergencia(K, xe, 1.22, sz - .95)             # escondida atrás de la silla y con chapa: la llave se pide en dirección
+    SALAS.caja_emergencia(K, xe - .012, 1.30, sz - .95)      # adentro de un registro gris que dice «Filtro 2»: ni de lado se ve. La llave se pide en dirección
+    VIDA.gabinete(K, xe, 1.30, sz - .95)
     letrero("regla_1", "No correr", xe - .012, 1.95, -22.4, "cartulina", "-x", .16, "letra_roja")
     letrero("regla_2", "No empujar", xe - .012, 1.6, -22.4, "cartulina", "-x", .16, "letra_roja")
     mesa("silla_alta", sx, sz, .5, .5, 1.3, "metal_blanco", "metal_blanco")

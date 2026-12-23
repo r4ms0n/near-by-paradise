@@ -132,7 +132,7 @@ def construir(k):
     piso("c1_asfalto", -39, 30.9, ORIENTE, 37.9, -.09, asfalto)
     piso("c2_asfalto", -39, NORTE, -33, 30.9, -.09, asfalto)
     piso("ban_kinder", -33, 28.05, ORIENTE, 30.9, .04, "concreto")
-    piso("ban_sur", PONIENTE, 37.9, ORIENTE, SUR + .1, .04, "concreto")
+    piso("ban_sur", PONIENTE, 37.9, ORIENTE, SUR + .09, .04, "concreto")          # sin llegar a la cara de adentro de la tienda
     piso("ban_pon", PONIENTE, NORTE, -39, 37.9, .04, "concreto")
     piso("ban_ori", -33, NORTE, X0 - .05, 28.05, .04, "concreto")
     piso("c1_piso", C1[0] - .03, C1_FIN, C1[1], 28.05, .03, "concreto")

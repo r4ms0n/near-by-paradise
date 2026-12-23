@@ -4,7 +4,7 @@ Requiere el complemento MPFB2 instalado en Blender y el paquete «makehuman_syst
 (ver game/unity/README.md, sección «Pase de realismo»). Cada persona se exporta a FBX con su esqueleto
 «game_engine» (compatible con Humanoid de Unity y con animaciones de Mixamo).
 
-Uso: Blender --background --python game/blender/personas.py -- [ivette] [intendenta] [directora] [juana] [selene] [miranda] [yunina] [diana] [nina_1…3] [nino_1…3] [maestra] [maestra_traje] [mano_maestra]
+Uso: Blender --background --python game/blender/personas.py -- [ivette] [intendenta] [directora] [juana] [selene] [miranda] [yunina] [diana] [<maestra>_traje] [nina_1…3] [nino_1…3] [maestra] [maestra_traje] [mano_maestra]
 """
 import json
 import os
@@ -206,6 +206,9 @@ PERSONAS = {
         "vestido": None,
         "traje": {"escote": (0.105, 0.105, 0.100), "hombro": 0.02, "bajo": 0.405},
     },
+    # Las cuatro con el mismo traje deportivo, cada una con su cuerpo: para el espejo, y para la que se mete a dar la clase de natación.
+    **{f"{q}_traje": {"igual_que": q, "clothes": [], "vestido": None, "traje": {"escote": (0.100, 0.100, 0.095), "hombro": 0.02, "bajo": 0.405}, **({"hair": "ponytail01/ponytail01.mhclo"} if q in ("selene", "miranda") else {})}
+       for q in ("selene", "miranda", "yunina", "diana")},
     # Niños de unos cinco años, inventados. Siempre con el uniforme puesto: playera blanca, pantalón marino y tenis.
     "nina_1": {"nino": True, "phenotype": {"gender": 0.0, "age": 0.095, "muscle": 0.5, "weight": 0.5, "proportions": 0.5, "height": 0.5, "cupsize": 0.0, "firmness": 0.5, "race": {"asian": 0.25, "caucasian": 0.65, "african": 0.1}},
               "skin_mhmat": "young_caucasian_female/young_caucasian_female.mhmat", "tono_piel": (1.0, 0.88, 0.78), "eyes": "low-poly/low-poly.mhclo", "eyebrows": "eyebrow010/eyebrow010.mhclo", "eyelashes": "eyelashes01/eyelashes01.mhclo",
@@ -888,8 +891,11 @@ def coser_traje(nombre, cuerpo, v):
         escote = np.linalg.norm((c - cuello) / np.array(v["escote"])) - 1
         lado = "l" if c[0] > 0 else "r"
         h, codo = hueso[f"upperarm_{lado}"], hueso[f"lowerarm_{lado}"]
-        # todo lo que está más afuera que la cadera es brazo o mano, aunque cuelgue
-        manga = v["hombro"] - np.dot(c - h, codo - h) / np.dot(codo - h, codo - h) if abs(c[0]) > .215 or (abs(c[0]) > abs(h[0]) * .72 and c[2] > alto * .62) else 1.0
+        # lo que cae junto a la línea del brazo es brazo o mano, aunque cuelgue: así la cadera ancha no se confunde con él
+        mano = hueso[f"hand_{lado}"]
+        baja = min(1.35, max(0.0, (h[2] - c[2]) / (h[2] - mano[2])))
+        del_brazo = c[2] > mano[2] - .22 and abs(c[0]) > max(abs(h[0]) * .72, abs(h[0]) + (abs(mano[0]) - abs(h[0])) * baja - .085)
+        manga = v["hombro"] - np.dot(c - h, codo - h) / np.dot(codo - h, codo - h) if del_brazo else 1.0
         return min(escote, manga * 2, (c[2] - v["bajo"] * alto) * 8, (hueso["neck_01"][2] + .015 - c[2]) * 8)      # arriba del cuello, nada
 
     ob = cuerpo.copy()

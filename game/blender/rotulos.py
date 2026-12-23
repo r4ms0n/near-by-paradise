@@ -43,7 +43,7 @@ REGLAS = [(re.compile(q), letra) for q, letra in (
     # dirección
     (r"dir_placa|dir_t|let_dir|let_1[01]", "oficina"), (r"gab_|dir_llaves|mon_t|sen_|bt_t|exp", "archivo"),
     # alberca y máquinas
-    (r"let_alb|prof_|regla_|reg_let|panico|ves_|clo_", "alberca"), (r"let_maq|tab_|trafo|niv_|filtro|cal_|maq_|mano_|pcd_|reg_|pc_ui|cas_t", "fabrica"),
+    (r"let_alb|prof_|filtro_gab|regla_|reg_let|panico|ves_|clo_", "alberca"), (r"let_maq|tab_|trafo|niv_|filtro|cal_|maq_|mano_|pcd_|reg_|pc_ui|cas_t", "fabrica"),
 )]
 
 

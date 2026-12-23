@@ -3,7 +3,7 @@
       x -11.5     -1.5                                        27
           ┌─────────╥──────────────── gradas ──────────────────┐  z -39.5
           │  pozo   ║  hondo 2.50 m   seis carriles   1.05 m   │
-          │ 6 × 15 m║← espejo bajo el agua                     │
+          │ 6 × 15 m║← cristal bajo el agua                    │
           │         ║                                          │
           └─────────╨─puerta────────────┐      ┌───────────────┤  z -20.5
              con acceso                 │ entrada: vestidores,  │
@@ -11,7 +11,7 @@
                                         └────────puerta─────────┘  z -10
 
 Los separa una barda con cristal: desde la semiolímpica se ve el pozo, pero para entrar hay que tener acceso. El cilindro mide 6 m de ancho, como el del
-Y-40, y toca el muro del lado hondo: por eso también se ve bajo el agua, a través del espejo, cuando su lado tiene luz y la alberca está a oscuras.
+Y-40, y toca el muro del lado hondo: por eso también se ve bajo el agua, por un cristal grueso en el muro del lado hondo.
 """
 import math
 import random
@@ -34,7 +34,7 @@ RAMPA = (8.0, 13.0)                                          # dónde empieza y 
 NIVEL = -.10
 R, FONDO = 3.0, 15.0                                         # el cilindro
 CX, CZ = POOL[0] - .45 - R, (POOL[1] + POOL[3]) / 2
-VENTANA = (1.70, -2.20, -.55)                                # medio ancho del espejo, y de dónde a dónde (y)
+VENTANA = (1.70, -2.20, -.55)                                # medio ancho del cristal, y de dónde a dónde (y)
 PUERTA_POZO = -22.0                                          # en la barda, junto a la orilla sur
 AZ = ((-4.0, "azpozo_1", "8CC4D6"), (-8.0, "azpozo_2", "4F8797"), (-11.5, "azpozo_3", "2A4C55"), (-FONDO, "azpozo_4", "131F22"))
 G, F = .16, .02
@@ -97,10 +97,15 @@ def nave(k):
     a, c, b, d = x0 + G / 2, z0 + G / 2, x1 - G / 2, z1 - G / 2
     ea, eb, ed = ENTRADA[0] + G / 2, ENTRADA[2] - G / 2, ENTRADA[3] - G / 2
     v, ve = k.vanos_de("nave"), k.vanos_de("alberca")
-    _forro(k, "nav_n", "x", a, b, c + F / 2, H_NAVE, v.get("n", ()))
-    _forro(k, "nav_o", "z", c, d, a + F / 2, H_NAVE)
-    _forro(k, "nav_e", "z", c, d, b - F / 2, H_NAVE, v.get("e", ()))
-    _forro(k, "nav_s", "x", a, ENTRADA[0] - G / 2, d - F / 2, H_NAVE)
+    for zona, vv, (rx0, rz0, rx1, rz1) in (("nave", v, NAVE), ("entrada", ve, ENTRADA)):
+        for lado, hs in vv.items():
+            for h in hs:
+                k.cielo(zona, lado, *h, {"n": rz0, "s": rz1, "o": rx0, "e": rx1}[lado])
+    # los forros suben hasta meterse en la lámina: si no, entre el muro y el techo quedaba una línea por donde se veía el tabique
+    _forro(k, "nav_n", "x", a, b, c + F / 2, H_NAVE + .07, v.get("n", ()))
+    _forro(k, "nav_o", "z", c, d, a + F / 2, H_NAVE + .06)
+    _forro(k, "nav_e", "z", c, z1, b - F / 2, H_NAVE + .06, v.get("e", ()))          # hasta donde empieza el de la entrada: si no, quedaba una línea por donde se veía afuera
+    _forro(k, "nav_s", "x", a, ENTRADA[0] - G / 2, d - F / 2, H_NAVE + .07)
     barda(k)
     box("nav_viga", (eb - ENTRADA[0] + .1, H_NAVE - 3.92, .30), ((eb + ENTRADA[0]) / 2, (H_NAVE + 3.92) / 2, z1), M("pintura_azul"))
     box("nav_viga_b", (eb - ENTRADA[0] + .1, .10, .36), ((eb + ENTRADA[0]) / 2, 3.90, z1), M("concreto"))
@@ -108,8 +113,11 @@ def nave(k):
     for x in (13.0, 23.2):                                   # columnas de la viga
         box(f"nav_col{x}", (.32, 3.86, .32), (x, 1.93, z1), M("pintura_blanca"), bevel=.025)
         box(f"nav_colp{x}", (.35, 1.2, .35), (x, .62, z1), M("pintura_azul"), bevel=.025)
+    # pilastra donde se juntan el muro de la nave y el de la entrada: recibe la viga y tapa la junta
+    box("nav_pil", (.07, 3.92, .30), (eb - F - .030, 1.96, z1), M("pintura_blanca"), bevel=.012)
+    box("nav_pilp", (.085, 1.2, .33), (eb - F - .030, .62, z1), M("pintura_azul"), bevel=.012)
     # la entrada
-    _forro(k, "alb_s", "x", ea, eb, ed - F / 2, 4.0, ve.get("s", ()))
+    _forro(k, "alb_s", "x", ea, eb, ed - F / 2, 4.09, ve.get("s", ()))
     _forro(k, "alb_o", "z", z1, ed, ea + F / 2, 4.0, ve.get("o", ()))
     _forro(k, "alb_e", "z", z1, ed, eb - F / 2, 4.0, ve.get("e", ()))
     px0, pz0, px1, pz1 = POOL
@@ -160,9 +168,9 @@ def nave(k):
     k.lamina("nav_lam_2", a, zm, b, d, H_NAVE + CUMBRE - .02, H_NAVE + .02, "metal_crema")
     k.lamina("ent_lam", ea, z1 - .10, eb, ed, 4.86, 4.02, "metal_crema")
     for s, x in enumerate((a + F / 2, b - F / 2)):
-        nbp.prism_roof(f"nav_tim_{s}", F, d - c, CUMBRE - .03, (x, H_NAVE, zm), M("pintura_azul"), axis="x")
+        nbp.prism_roof(f"nav_tim_{s}", F, d - c, CUMBRE, (x, H_NAVE + .04, zm), M("pintura_azul"), axis="x")
     for s, x in enumerate((ea + F / 2, eb - F / 2)):
-        DET.malla(f"ent_tim_{s}", [(x, 3.98, z1), (x, 4.84, z1), (x, 3.98, ed)], [(0, 1, 2) if s == 0 else (0, 2, 1)], [[(0, 0)] * 3], M("pintura_azul"), suave=False)
+        DET.malla(f"ent_tim_{s}", [(x, 3.96, z1), (x, 4.93, z1), (x, 4.09, ed), (x, 3.96, ed)], [(0, 1, 2, 3) if s == 0 else (0, 3, 2, 1)], [[(0, 0)] * 4], M("pintura_azul"), suave=False)
     for i in range(5):
         for j, z in enumerate((c + 2.4, zm - 3.4, zm, zm + 3.4, d - 1.2)):
             if j == 2 and i % 2:
@@ -229,7 +237,7 @@ def alberca(k):
     for i, z in enumerate((pz0 + .05, pz1 - .05)):
         box(f"pool_p{i}", (w, alto, .1), (cx, ym, z), A)
     box("pool_p3", (.1, alto, l), (px1 - .05, ym, cz), A)
-    # muro del lado hondo, con el hueco del espejo
+    # muro del lado hondo, con el hueco del cristal
     vw, vy0, vy1 = VENTANA
     xw = px0 + .05
     box("pool_p2a", (.1, alto, cz - vw - pz0), (xw, ym, (pz0 + cz - vw) / 2), A)
@@ -241,7 +249,14 @@ def alberca(k):
     for t in range(9):                                       # tornillos del marco
         for y in (vy0 - .02, vy1 + .02):
             cylinder(f"esp_t{t}{y}", .012, .008, (px0 + .145, y, cz - vw + .1 + t * (vw * 2 - .2) / 8), M("metal_negro"), verts=8, axis="x")
-    box("espejo_pozo", (.012, vy1 - vy0, vw * 2), (px0 + .085, (vy0 + vy1) / 2, cz), M("espejo"), dynamic=True)
+    # cristal grueso: de aquí se ve el pozo por dentro. Se le notan el canto verde y las juntas de hule
+    box("cristal_pozo", (.050, vy1 - vy0, vw * 2), (px0 + .062, (vy0 + vy1) / 2, cz), M("vidrio"))
+    for s in (-1, 1):
+        box(f"cri_jv{s}", (.056, vy1 - vy0, .014), (px0 + .062, (vy0 + vy1) / 2, cz + s * (vw - .007)), M("plas_negro"))
+        box(f"cri_jh{s}", (.056, .014, vw * 2), (px0 + .062, (vy0 + vy1) / 2 + s * ((vy1 - vy0) / 2 - .007), cz), M("plas_negro"))
+        box(f"cri_c{s}", (.052, vy1 - vy0 - .03, .005), (px0 + .062, (vy0 + vy1) / 2, cz + s * (vw - .017)), M("plas_turquesa"))
+    for s in (-.57, .57):                                    # son tres hojas
+        box(f"cri_u{s}", (.051, vy1 - vy0 - .03, .006), (px0 + .062, (vy0 + vy1) / 2, cz + s * vw * .585), M("plas_turquesa"))
     # orilla antiderrapante y rebosadero
     for i, (sx, sz, x, z) in enumerate(((w + .30, .34, cx, pz0 - .07), (w + .30, .34, cx, pz1 + .07), (.34, l, px1 + .07, cz))):
         box(f"pool_b{i}", (sx, .035, sz), (x, .040, z), M("concreto"), bevel=.012)
@@ -270,7 +285,7 @@ def alberca(k):
     P = dict(dynamic=True, pivot=(cx, NIVEL, cz))
     for t in range(5):
         z = pz1 - .1 - an * (t + 1)
-        boyas.append(k.tubo(f"corch_{t}", [(px0 + .11, NIVEL + .01, z), (cx, NIVEL + .005, z), (px1 - .11, NIVEL + .01, z)], .007, "plas_blanco", 5, **P))
+        boyas.append(k.tubo(f"corch_{t}", [(px0 + .11 + (w - .22) * q / 60, NIVEL + .008, z) for q in range(61)], .007, "plas_blanco", 5, **P))
         n = 46
         for j in range(n):
             x = px0 + .45 + j * (w - .9) / (n - 1)
@@ -385,7 +400,7 @@ def pozo(k):
         i = int(ang / TAU * N)
         w = [vs[i * 2 + 1], (ex, .03, ez), vs[(i + 1) % N * 2 + 1]]
         DET.malla(f"poz_pe{q}", w, [(0, 2, 1)], [[(p[0], p[2]) for p in (w[0], w[2], w[1])]], M("azpiso"), suave=False)
-    # el cilindro, por anillos; en el del espejo se dejan sin cerrar las caras que dan al hueco
+    # el cilindro, por anillos; en el del cristal se dejan sin cerrar las caras que dan al hueco
     vw, vy0, vy1 = VENTANA
     ys = [.03, vy1, vy0, *(y for y, _, _ in AZ)]
     for j, (ya, yb) in enumerate(zip(ys, ys[1:])):
@@ -400,7 +415,7 @@ def pozo(k):
             n = (i + 1) % N
             caras.append((i * 2, i * 2 + 1, n * 2 + 1, n * 2))
         DET.malla(f"poz_c{j}", vs, caras, [[(math.atan2(vs[q][2] - CZ, vs[q][0] - CX) * R, vs[q][1]) for q in f] for f in caras], nbp.mat(nombre, color, rough=.4), suave=False)
-    # el nicho entre el cilindro y el espejo
+    # el nicho entre el cilindro y el cristal
     borde = [pt(i, R) for i in range(-N // 4, N // 4 + 1)]
     borde = [p for p in borde if abs(p[1] - CZ) < vw + R * TAU / N * .55]
     xe = POOL[0] - .005
