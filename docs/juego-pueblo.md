@@ -60,7 +60,7 @@ Ninguno es decoración. Cada uno da algo que cambia cómo se juega.
 
 ## Entregas por mes
 
-Pedido el 23 de diciembre: **cinco secretos por mes** (antes tres) y algo nuevo que hacer, para que enganche mes con mes.
+Pedido el 23 de diciembre: **cinco secretos por mes** (antes tres) y algo nuevo que hacer, para que enganche mes con mes. El usuario aprobó esta fórmula y los doce meses ese mismo día.
 
 ### Qué trae siempre
 
@@ -113,6 +113,96 @@ No cuentan entre los [60 del kinder](juego-secretos.md): esos son la historia pr
 | **12** | Candelaria y 14 de febrero | **Falsificar** letra y firmas | Casar a dos que no se soportan |
 
 El orden de las fiestas sigue el calendario; los demás temas llenan los meses libres. La fecha de la fiesta patronal la escoge el usuario.
+
+### La travesura de cada mes
+
+Es la página del manual que sale con el tercer secreto. Usa la jugada nueva y sigue la cuenta de [pendientes](juego-pendientes.md#3-ideas-grotescas-para-escoger) (21 a 41). *El 23 de diciembre el usuario las pidió más claras y luego más fuertes: de ahí el **remate**, que solo sale completo en el último nivel.*
+
+**42 · La contracorriente** (Coladeras)
+- **Haces:** Tapas la salida del drenaje con trapos y le jalas a todas las tazas del kinder. La presión se junta. Esperas a que la directora se siente en la suya y quitas el tapón.
+- **Pasa:** Todo lo que el kinder echó en una semana sube de golpe por su taza. Se oye el borbotón, el grito y el portazo. Sale café de pies a cabeza, dejando huellas hasta su oficina.
+- **Remate:** La agarra gritando, con la boca abierta. Hace gárgaras sin querer, vomita, y el vómito tapa la coladera: el nivel vuelve a subir. Sale nadando.
+- **Te sale mal:** Si te tardas, revienta en el baño donde estás tú.
+
+**43 · La taza floja** (Ferretería)
+- **Haces:** Aflojas los tornillos del inodoro de maestras y dejas la taza llena, sin jalarle.
+- **Pasa:** La que se sienta se va de lado con todo y taza, y le cae encima lo suyo y lo que ya estaba. Tiene que gritar para que la saquen, y la que entra a ayudarla se resbala.
+- **Remate:** La taza se parte y el tubo queda como fuente, apuntando al techo. Todo escurre del plafón durante días, gota por gota, sobre el lavabo donde se cepillan los dientes.
+- **Te sale mal:** Nadie puede usar ese baño en tres días. Tú tampoco.
+
+**44 · El pedo con dueña** (El centro)
+- **Haces:** Comes frijoles, huevo y repollo, y te echas uno podrido en la junta. Antes ya sembraste el chisme de que otra maestra anda mal del estómago.
+- **Pasa:** El olor se ve: una nube verde que avanza de silla en silla. Una se tapa la nariz, otra tiene arcadas y la tercera vomita en su bolsa. Todas voltean a ver a la del chisme.
+- **Remate:** La que vomitó en su bolsa la cierra por pena. A la salida mete la mano por las llaves, hasta el codo, y las encuentra masticadas.
+- **Te sale mal:** Si traes la panza floja, no sale solo aire.
+
+**45 · Las pruebitas** (El mercado)
+- **Haces:** Te disfrazas de marchanta y preparas un «mole de la abuela» con lo que tengas en el alijo. Lo das a probar en tortilla.
+- **Pasa:** La gente mastica, saborea y pide más. A la media hora corre todo el mercado, y solo hay un baño. Los que no llegan usan cubetas, macetas y el puesto de los sombreros.
+- **Remate:** Los que vomitan lo hacen en la misma cazuela. Una señora no se fija, la revuelve, la prueba y dice que ahora sí agarró sabor.
+- **Te sale mal:** La directora te compra un kilo y lo sirve en la comida de maestras, contigo en la mesa.
+
+**46 · El discurso** (La vía)
+- **Haces:** Grabas tu peor diarrea, con todo y quejidos, y la conectas a la bocina de la ceremonia.
+- **Pasa:** La directora abre la boca y suena el borbotón. Sigue hablando, y suena peor. Alguien lanza a escena un rollo de papel. Como remate, la máquina de humo saca el olor.
+- **Remate:** El humo se condensa y empieza a gotear, tibio y café, sobre la gente. Alguien pensó que era chocolate caliente y ya había puesto su taza.
+- **Te sale mal:** Al final se oye tu voz diciendo «ay, qué rico descansar».
+
+**47 · Marea café** (Lluvias)
+- **Haces:** Tapas las coladeras en pleno aguacero. Antes repartiste por el kinder todo lo que juntaste en el mes.
+- **Pasa:** El agua sube y arrastra la colección completa por los pasillos hasta la oficina de la directora, que abre la puerta. Le llega a las rodillas. Hay cosas flotando que nadie quiere nombrar.
+- **Remate:** Cuando baja el agua queda una nata con pelos, papel y gusanos hasta media pared. A la directora se le metió en las botas, y camina todo el día haciendo «chuic, chuic».
+- **Te sale mal:** También flota tu bolsa, con tu credencial.
+
+**48 · El agua milagrosa** (Fiesta patronal)
+- **Haces:** Conectas una manguera del drenaje a la estatua para que «sude». Embotellas el sudor y lo vendes.
+- **Pasa:** La gente se lo unta en la cara, en las rodillas y en la calva. En la procesión van todos brillosos, cafés y seguidos por una nube de moscas. Los de adelante caen desmayados por el olor.
+- **Remate:** A los tres días les brotan hongos donde se lo untaron. Se los rascan, se los comparan, y uno los echa en su quesadilla porque «son de la santa».
+- **Te sale mal:** Un señor se cura de verdad, y ahora te exigen litros.
+
+**49 · Lluvia de septiembre** (Fiestas patrias)
+- **Haces:** Amarras a un cohetón tres bolsas llenas y añejadas un mes. Lo prendes en pleno grito.
+- **Pasa:** Truena arriba del kiosco y llueve en pedazos sobre el presidente, la banda y los elotes. La tuba escupe lo que le cayó adentro. La gente cree que es mole hasta que lo prueba.
+- **Remate:** El trompetista tomó aire justo al caer. La nota sale con grumos, le pega en la frente al presidente, y él se lame el bigote antes de entender qué es.
+- **Te sale mal:** Cambia el viento y te cae a ti.
+
+**50 · La ofrenda cambiada** (Día de Muertos)
+- **Haces:** Cambias el mole de la ofrenda por uno tuyo y rellenas el pan de muerto.
+- **Pasa:** Al amanecer la familia reparte la ofrenda y se la come. De noche regresa el difunto, verde, vomitando hacia arriba, a buscar a quien le hizo eso.
+- **Remate:** El difunto trae la panza abierta de tanto año y se le sale lo que comió. Lo recoge del piso, lo vuelve a servir en el plato y se queda parado hasta que la culpable se lo acabe.
+- **Te sale mal:** Te encuentra dormida, y vomita en tu cama.
+
+**51 · La piñata rellena** (Posadas)
+- **Haces:** Cambias los dulces por bolsas llenas y una cubeta de caldo de trapeador.
+- **Pasa:** La maestra que pega más fuerte la parte en dos y le cae todo en la cabeza. Las demás ya se habían aventado al piso a juntar dulces, con las manos abiertas.
+- **Remate:** El caldo de trapeador llevaba un mes con larvas. Le bajan por el cuello de la blusa mientras las demás descubren que lo que tienen en la mano está tibio y se mueve. Una ya lo había mordido.
+- **Te sale mal:** Te toca pegar a ti, y todas gritan «¡dale, dale!».
+
+**52 · La rosca con sorpresa** (Reyes)
+- **Haces:** Metes en la masa, en lugar de muñecos, bolitas que no son de chocolate. Las tapas con acitrón.
+- **Pasa:** A la primera le truena algo entre los dientes. Mastica despacio, se le llenan los ojos de agua y traga, para no pagar los tamales. Luego le toca a la segunda. Ninguna avisa.
+- **Remate:** La que tragó eructa, y el olor delata todo. Vomitan en ronda sobre la misma mesa, encima de la rosca. Llega la directora tarde, cree que es el relleno y se sirve doble.
+- **Te sale mal:** Te guardaron tu rebanada, y todas te están viendo.
+
+**53 · Carta con aroma** (Febrero)
+- **Haces:** Escribes una carta de amor con la letra de otra y la «perfumas» frotándola con lo peor del alijo.
+- **Pasa:** El enamorado cierra los ojos, se la pega a la nariz y aspira hondo. Le queda el bigote café y sigue oliéndola todo el día. Da serenata con la mancha puesta.
+- **Remate:** Se la guarda en la almohada. En la mañana la trae pegada al cachete, seca, y se la despega con todo y costra. Luego la enmarca.
+- **Te sale mal:** Le gustó. Quiere conocer a la del perfume.
+
+**Cuatro niveles de asco,** según cuánto se añejó lo que usaste:
+
+| Nivel | Qué provoca |
+|---|---|
+| **Fuchi** | Se tapan la nariz y abren ventanas |
+| **Guácala** | Arcadas, manchas que no salen en días y moscas |
+| **Evacúen** | Vómito en cadena: el que ve vomitar, vomita. Se vacía el edificio y el olor dura una semana |
+| **Leyenda** | Un mes añejando. Sale el remate completo, se cierra la calle, llegan los fumigadores y el pueblo le pone nombre al día |
+
+- **Lo que sí se ve:** la explosión, los pedazos, las manchas, las moscas, el vómito y las caras. **Lo que no:** el cuerpo de quien va al baño; ahí la cámara se queda afuera y se oye.
+- Las víctimas son siempre adultos, sin niños presentes.
+- **Se combinan:** la grabación de la 46 adentro de la 51 da una piñata que se queja cuando le pegan.
+- **La víctima aprende:** si repites, ya va prevenida y tienes que cambiar de lugar o de método.
 
 **Las jugadas se combinan.** Con seis meses encima se puede disfrazar una de repartidora, meter una grabación en una piñata y salir por la coladera. Ahí está el enganche a largo plazo: cada mes hace más divertidos los anteriores.
 

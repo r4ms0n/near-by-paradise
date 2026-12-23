@@ -317,6 +317,8 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 40. **Las llaves perdidas:** caen en una taza sin jalar y la dueña decide si mete la mano.
 41. **La venganza:** a la tercera maldad contra la misma maestra, ella te hace una de la lista a ti.
 
+**Una por mes** (42 a 53): nacen con las entregas del pueblo, de la contracorriente a la carta con aroma. Están en [juego-pueblo.md](juego-pueblo.md#la-travesura-de-cada-mes).
+
 **Humor negro y romance: aprobados el 22 de diciembre.** El romance es entre adultos y ya puede incluir a las maestras, Juana, Ivette y la directora, porque todo el personal es inventado: coqueteo, cartas, citas, celos y besos. Nada sexual, y nunca frente a los niños:
 - Cartas de un **admirador secreto** en el casillero 5. Seguir la letra lleva a descubrir quién es.
 - Una telenovela que Juana ve en la cafetería. Cada día pasa un capítulo y esconde una clave.
