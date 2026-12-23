@@ -30,6 +30,7 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 | **Mugre en el espejo** | Las manos sucias se ven en primera persona, pero todavía no en el cuerpo del espejo. |
 | **Zapatos de la maestra** | Se oyen tacones, pero en el espejo trae zapato bajo: el paquete gratuito no incluye tacones. |
 | **Llaves de agua** | Si te alejas mucho, el edificio se descarga y la llave aparece cerrada al volver. |
+| **¿Quién eres?** | El reloj del juego sigue corriendo mientras escoges maestra: si te tardas, entras con las clases empezadas. |
 | **Arranque** | Unos 3 s con la imagen congelada: falta una pantalla de carga. |
 
 ## 2. Entregas
@@ -62,8 +63,8 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 
 **Quedó para después:** comprar las toallas con doña Teófila y avisarle al grupo antes de salir van en J3, porque son un lugar y personas nuevas. Mientras tanto hay toallas en el casillero 1 y en el primer gabinete de dirección. Lo que se esconde se pierde al cerrar la app hasta que exista el guardado en el servidor.
 
-### J3 · Personas y espacios (primera parte hecha)
-- [ ] **Tienda de doña Teófila**, afuera, cruzando la calle: vende toallas sanitarias, papel, jabón y dulces. Doña Teófila es un personaje inventado.
+### J3 · Personas y espacios (primera parte y baños hechos)
+- [ ] **Tienda de doña Teófila** (*es lo que sigue*), afuera, cruzando la calle: vende toallas sanitarias, papel, jabón y dulces. Doña Teófila es un personaje inventado.
 - [x] **Avisar al grupo antes de salir**, desde el pizarrón. Avisados aguantan casi una hora del juego; si no, un cuarto, y luego hacen un escándalo y la directora va a ver.
 - [x] **Entregar al grupo de verdad:** desde las 12:45 se forma la fila en el pizarrón y te siguen hasta la reja.
 - [x] **Medir cuántas personas aguanta el OPPO.** Con copias de la intendenta (33 mil triángulos cada una) caminando a la vista en la explanada, sin el tope de 30 fps:
@@ -94,15 +95,15 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 - [x] **Cuarto salón**, pegado al 3, hacia la entrada.
 - [ ] Más lugares: enfermería, salón de música, ludoteca, huerto, lavandería y salón de usos múltiples con escenario.
 - [x] A las 11 **Diana desayuna** en la cafetería y su grupo se va con Ivette a la biblioteca: su salón queda libre.
-- [ ] **Baños: cinco cubículos por baño, uno descompuesto, y uno aparte para personas con discapacidad** (hoy son tres, y dos en el de maestras). *Es lo que sigue.* Medidas propuestas:
+- [x] **Baños: cinco cubículos por baño, uno descompuesto, y uno aparte para personas con discapacidad.** Antes eran tres, y dos en el de maestras.
 
-  | Baño | Hoy | Nuevo | Dónde queda (x) |
-  |---|---|---|---|
-  | Niños | 4 m | 6.0 m | 7.4 a 13.4 |
-  | Niñas | 4 m | 6.0 m | 13.4 a 19.4 |
-  | Maestras | 4 m | 7.2 m | 19.4 a 26.6 |
+  | Baño | Antes | Ahora | Dónde queda (x) | Descompuesto |
+  |---|---|---|---|---|
+  | Niños | 4 m | 6.0 m | 7.4 a 13.4 | el 3, con la puerta vencida |
+  | Niñas | 4 m | 6.0 m | 13.4 a 19.4 | el 3 |
+  | Maestras | 4 m | 7.2 m | 19.4 a 26.6 | el 4 |
 
-  El edificio crece hacia el poniente y conserva su orilla oriente. Los anchos son múltiplos de 1.2 m para no partir el azulejo. El cubículo accesible mide 1.6 m, con puerta de 95 cm que abre hacia afuera, barras y taza más alta. Hay que quitar la jacaranda de (7, 20.5) y la mata de (13.4, 24).
+  El edificio creció hacia el poniente y conservó su orilla oriente. El cubículo accesible mide 1.6 m y está al fondo, junto a los lavabos: puerta de 95 cm que abre hacia afuera y da al espacio libre junto a la taza, taza más alta (asiento a 43 cm en los de niños y a 48 cm en el de maestras), barras en los dos muros y su letrero. Se quitaron la jacaranda de (7, 20.5) y la mata de (13.4, 24). La intendenta limpia los 18 cubículos. Probado en el OPPO a 30 fps; falta el visto bueno de las capturas.
 - [ ] Bodega surtida: rollos de papel de repuesto, jabón y cloro. Que los rollos y el jabón se puedan tomar para rellenar los baños.
 - [ ] Alberca de pelotas y alberca de arena.
 
