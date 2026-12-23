@@ -232,6 +232,35 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 **Pedido el 22 de diciembre, por hacer:**
 
 21. **La bolsa de la maestra:** cada una deja su bolsa en su salón. Solo con el salón vacío, se puede hacer pipí o popó adentro (la cámara voltea y solo se oye; gasta la barra que toque), echarle papel sucio o esconderle algo. Si alguien viene entrando, se interrumpe. La dueña lo descubre al meter la mano por el celular, ya sin niños en el salón: grito, asco, pista y acusación. Popó da más puntos, huele más y se descubre antes.
+22. **Los zapatos bajo el escritorio:** se los pone sin fijarse y deja huellas por todo el salón.
+23. **El termo de la directora:** no es café. Da el trago en plena junta.
+24. **La silla:** se sienta, se para, y todas lo ven menos ella.
+25. **El suéter puesto:** la dueña se pone el suéter embarrado y anda así todo el día; las demás se tapan la nariz y nadie le dice.
+26. **El cajón del escritorio:** busca una pluma y mete la mano completa.
+
+**En la comida** (aprobadas). Solo comida de adultos, nunca la de los niños:
+
+27. **El lonche de otra:** se ensucia en el refrigerador de maestras; a las 11 le da la mordida y reacciona según quién sea.
+28. **La olla de Juana:** cae algo en los frijoles y Juana se da cuenta cuando ya sirvió tres platos.
+29. **El pastel de cumpleaños:** se embarra debajo del betún; el riesgo es que te toque tu propia rebanada.
+30. **El garrafón de la sala de maestras:** el agua sale amarilla y todas creen que es de limón.
+31. **La salsa:** a Diana le gusta y pide más.
+32. **Intoxicación en cadena:** quien comió corre al baño a la media hora; si los cubículos están ocupados, no llega.
+
+**Fuera de la comida** (aprobadas):
+
+33. **El teléfono de dirección:** se embarra la bocina y se llama desde otro lado para que conteste.
+34. **El ventilador:** se prende con algo encima de las aspas y salpica todo el salón vacío.
+35. **El perfume de Miranda:** se le cambia el contenido y se lo echa antes de una junta.
+36. **La foto grupal del personal:** alguien trae algo pegado en la espalda y la foto queda colgada en dirección todo el ciclo.
+
+**Últimas sugeridas** (falta el visto bueno):
+
+37. **El checador:** se embarra el botón donde todas marcan su entrada; se ensucian una tras otra.
+38. **El trapeador de la intendenta:** trapea con él y lo reparte por todo el pasillo.
+39. **El aire de dirección:** algo escondido en la rejilla; huele cada vez que lo prenden y nadie encuentra de dónde viene.
+40. **Las llaves perdidas:** caen en una taza sin jalar y la dueña decide si mete la mano.
+41. **La venganza:** a la tercera maldad contra la misma maestra, ella te hace una de la lista a ti.
 
 **Humor negro y romance: aprobados el 22 de diciembre.** El romance es entre adultos y ya puede incluir a las maestras, Juana, Ivette y la directora, porque todo el personal es inventado: coqueteo, cartas, citas, celos y besos. Nada sexual, y nunca frente a los niños:
 - Cartas de un **admirador secreto** en el casillero 5. Seguir la letra lleva a descubrir quién es.
