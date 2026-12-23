@@ -221,6 +221,46 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 - [ ] **Las pistas rotan cada mes:** solo versos, código y panel ([diseño](juego-secretos.md#la-rotación-de-cada-mes)).
 - [ ] **Alijo secreto** en la casona abandonada para guardar objetos cochinos, y uniforme de encubierta ([diseño](juego-alijo.md)).
 
+### Todas las zonas, con cochinada y mejoras (pedido el 23 de diciembre)
+- [ ] **Ninguna zona es decoración:** cada construcción tiene algo que tocar, una cochinada propia y algo que se mejora con dinero, rango o secretos. Lista completa, zona por zona, en [juego-zonas.md](juego-zonas.md).
+
+### Revisión del usuario jugando (23 de diciembre)
+**Bugs**
+- [x] Al lavarse las manos, el espejo no muestra que las mueva, y la ropa no es la misma en primera persona que en el espejo.
+- [x] Esquina de afuera de la cafetería: el tabique se asoma en medio de la pintura.
+- [x] Tanques de gas: contorno de partículas grises y mangueras mal hechas.
+- [x] El inodoro que no sirve tiene una cosa negra encima que no se entiende.
+- [x] El farol se apaga al salir del salón y se prende al entrar, y no da luz ni sombra.
+
+**Cambios**
+- [x] Quitar la torta olvidada del casillero y poner algo más útil.
+- [x] Salones con nombre de escuela mexicana, sin «»: 1A, 2B, 3C…
+- [x] Mochilas del perchero: una por niño del salón, y se van con ellos.
+- [ ] **Biblioteca:** libros y sillones con forma de verdad, y algo que separe el lugar de Ivette de la sala, como torniquetes.
+- [ ] Botes de basura del pasillo con más detalle.
+- [ ] **Intendencia:** sigue igual; se había quedado en cambiarla.
+- [ ] Lo de afuera de la tienda de doña Teófila, con identidad.
+- [x] **Botones** con estilo ranchero, grafiti o mexicano. El de correr se vacía por dentro, sin aro afuera.
+
+- [x] **Sin marcos negros en la pantalla:** el día, los medidores, el dinero, el nivel y los avisos («Te graba la cámara») van como letreros pintados, igual que los botones.
+- [ ] **Nada con letra estándar en ningún lado:** pendientes, avisos, menús y subtítulos con letra mexicana, cochina o de grafiti. Por ahora todo va con Ranchers. **Escogidas por el usuario el 23 de diciembre:**
+  - **Kalam** (negrita) para los diálogos, con **el nombre de quien habla en un color distinto por persona**. Colores propuestos: Selene verde, Miranda dorado, Yunina naranja, Diana rosa, Ivette azul claro, Directora rojo, intendenta celeste, Juana turquesa y doña Teófila amarillo.
+  - **Bahiana** para títulos, botones y travesuras. Es muy angosta: va más grande que Ranchers y con su sombra, y se revisa en el teléfono que lo chico se lea.
+- [x] **Herrería de las ventanas** rediseñada: las rejas simples no convencen.
+- [x] **Portón del kinder** más robusto y de lámina cerrada: no se ve hacia adentro.
+
+**Horarios**
+- [x] La luz de la tienda se apaga al cerrar.
+- [x] La reja y las puertas principales cierran a las 17:00.
+- [x] A las 19:30 la vigilanta apaga las luces y todo queda cerrado con llave, incluido el cuarto de máquinas.
+
+**Alberca**
+- [ ] El botón de emergencia no va a la vista: escondido y con llave. La llave se pide en dirección, y solo la tiene la maestra que está usando la alberca con su grupo.
+- [ ] **Semiolímpica** de 25 metros.
+- [ ] **Pozo de buceo en un cuarto aparte, con llave:** cilindro inquietante de 10 metros de hondo como mínimo, tipo Nemo 33 o Y-40. Se ve desde la alberca por un espejo, se vacía desde el cuarto de máquinas y de noche tiene sonidos ([diseño](juego-zonas.md#la-alberca-semiolímpica-y-su-pozo-diseño-por-construir)).
+
+**Visto al probar:** junto al ciprés de la esquina de la cafetería baja a 22-25 fps; en todo lo demás son 30. Falta aligerar ese árbol.
+
 ### N1 · Exterior y cómo entrar
 - [x] **Dos calles cerradas y dos callejones**, sin mundo infinito: todo el borde son fachadas y tapias. Hay tortillería, papelería, pollería, taller, capilla y casas; por ahora solo abre la tienda.
 - [x] Callejón al oriente del kinder. El tramo de barda roto se quitó: al usuario no le gustó.
