@@ -103,7 +103,7 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
   | Niñas | 4 m | 6.0 m | 13.4 a 19.4 | el 3 |
   | Maestras | 4 m | 7.2 m | 19.4 a 26.6 | el 4 |
 
-  El edificio creció hacia el poniente y conservó su orilla oriente. El cubículo accesible mide 1.6 m y está al fondo, junto a los lavabos: puerta de 95 cm que abre hacia afuera y da al espacio libre junto a la taza, taza más alta (asiento a 43 cm en los de niños y a 48 cm en el de maestras), barras en los dos muros y su letrero. Se quitaron la jacaranda de (7, 20.5) y la mata de (13.4, 24). La intendenta limpia los 18 cubículos. Probado en el OPPO a 30 fps; falta el visto bueno de las capturas.
+  El edificio creció hacia el poniente y conservó su orilla oriente. El cubículo accesible mide 1.6 m y está al fondo, junto a los lavabos: puerta de 95 cm que abre hacia afuera y da al espacio libre junto a la taza, taza más alta (asiento a 43 cm en los de niños y a 48 cm en el de maestras), barras en los dos muros y su letrero. Se quitaron la jacaranda de (7, 20.5) y la mata de (13.4, 24). La intendenta limpia los 18 cubículos. Las puertas de los cubículos llevan un tope por dentro para que no se vea por las orillas. Probado en el OPPO a 30 fps.
 - [ ] Bodega surtida: rollos de papel de repuesto, jabón y cloro. Que los rollos y el jabón se puedan tomar para rellenar los baños.
 - [ ] Alberca de pelotas y alberca de arena.
 

@@ -873,17 +873,24 @@ def barra_apoyo(n, puntos, cara):
         cylinder(f"{n}_r{k}", .036, .008, sale(q, .008) if cara in ("-x", "z") else q, M("cromo"), verts=18, axis=eje)
 
 
+def topes(n, xi, xd, zf, hc, ancho):
+    """Tiras por dentro de la puerta de un cubículo, pegadas a sus dos postes (xi, xd = sus caras): sin ellas se ve para adentro por las orillas."""
+    for k, x in (("i", xi + ancho / 2), ("d", xd - ancho / 2)):
+        box(f"cub_{n}_tope_{k}", (ancho, hc, .012), (x, .15 + hc / 2, zf - .020), M("metal_crema"))
+
+
 def cubiculo_accesible(sid, xa, x1, z0, D, hc, e, color):
     """Para personas con discapacidad: puerta de 95 cm hacia afuera que da al espacio libre junto a la taza, taza más alta, barras en los dos muros
     y su letrero. xa = división con el último cubículo; x1 = muro oriente. e = escala de la taza (el agua de Unity la toma de su altura)."""
     n, zf, ap = f"{sid}_accesible", z0 + D, .95
     box(f"cub_{n}", (.03, hc, D), (xa, .15 + hc / 2, z0 + D / 2), M("metal_crema"))
-    xp = xa + .06 + ap / 2
-    xf = xp + ap / 2 + .03                                   # donde empieza el tramo fijo del frente
+    xp = xa + .03 + ap / 2                                   # la hoja queda a 5 mm de cada poste, como en los demás
+    xf = xp + ap / 2 + .01                                   # donde empieza el tramo fijo del frente
     for k, x in enumerate((xa, xf)):
         box(f"cub_{n}_poste{k}", (.09 if k == 0 else .05, hc + .15, .035), (x, (hc + .15) / 2, zf), M("metal_crema"))
     box(f"cub_{n}_fijo", (x1 - xf, hc, .025), ((xf + x1) / 2, .15 + hc / 2, zf), M("metal_crema"))
     puerta(f"puerta_cubiculo_{n}", "x", zf, xp, ap, hc - .1, color, (xp, 0, zf + .6), y0=.2, grosor=.025, jaladera=M("cromo"))
+    topes(n, xa + .045, xf - .025, zf, hc, .03)
     xt = x1 - .48
     inodoro(n, xt, z0, e)
     y = .43 * e + .28
@@ -1534,10 +1541,12 @@ def banos():
                 girar(o, (cx - wp / 2, 1.4, zf), rz=-7, ry=-84)     # abierta de par en par: que se vea el «NO SIRVE» y se pueda entrar a limpiar
             else:
                 puerta(f"puerta_cubiculo_{sid}_{i}", "x", zf, cx, wp, hc - .1, lamina_, (cx, 0, zf + .6), y0=.2, grosor=.025, jaladera=M("cromo"))
+                topes(f"{sid}_{i}", cx - W / 2 + .045, cx + W / 2 - .045, zf, hc, .015)
             inodoro(f"{sid}_{i}", cx, z0, e, roto=i == mala, sin_asiento=(sid, i) == ("ninos", mala))
             portarrollo(f"{sid}_{i}", cx + W / 2 - .015, .62 * e + .1, z0 + .75, -1, papel=(sid, i) != ("ninos", 0))   # en ese nunca hay papel
             loft(f"bote_wc_{sid}_{i}", [(cx - W / 2 + .13, .03, z0 + .22, .08, .08), (cx - W / 2 + .13, .28, z0 + .22, .10, .10)], M(f"plas_{JUGUETES[i]}"), 18, grueso=.005)
             empty(f"basura_wc_{sid}_{i}", (cx - W / 2 + .13, .28, z0 + .22))
+        box(f"cub_{sid}_{n}_poste", (.09, hc + .15, .035), (xa, (hc + .15) / 2, zf), M("metal_crema"))      # el del último, contra el accesible
         cubiculo_accesible(sid, xa, x1, z0, D + .25, hc, 1.0 if ninos else 1.12, lamina_)
         # lavabos
         y = .58 if ninos else .82

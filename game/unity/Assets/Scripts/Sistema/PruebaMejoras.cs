@@ -130,6 +130,14 @@ namespace Nbp
                 var suya = Buscar<Puerta>($"puerta_cubiculo_{b}_accesible");
                 Maestra.Teleportar(new Vector3(acc.transform.position.x - 0.55f, 0.05f, suya.transform.position.z - 0.95f), acc.transform.position + Vector3.up * 0.25f);
                 yield return Captura("accesible_" + b);
+                suya.Cerrar();
+                yield return new WaitForSeconds(0.8f);
+                float poste = suya.transform.position.x;
+                foreach (var (lado, ojo, mira) in new[] { ("bisagra", -0.35f, 0.03f), ("jaladera", 0.55f, 0.95f) })      // de cerca: no se debe ver para adentro
+                {
+                    Maestra.Teleportar(new Vector3(poste + ojo, 0.05f, suya.transform.position.z - 0.75f), new Vector3(poste + mira, 1f, suya.transform.position.z));
+                    yield return Captura($"orilla_{b}_{lado}");
+                }
                 bool abierta = b == "ninas";
                 if (abierta) suya.Abrir(); else suya.Cerrar();
                 yield return new WaitForSeconds(0.8f);
