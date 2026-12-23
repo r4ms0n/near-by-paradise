@@ -40,6 +40,13 @@ namespace Nbp
         /// Lo que entra por las ventanas con la lámpara apagada (luzDeDia de 0 a 1).
         public static float Penumbra(float luzDeDia) => Mathf.Lerp(0.07f, 0.40f, Mathf.Clamp01(luzDeDia));
 
+        /// ¿Está ese punto en un cuarto sin ventanas? Ahí el sol no puede dibujar ninguna mancha de luz.
+        public static bool SinVentanas(Vector3 p)
+        {
+            foreach (var a in todos) if (a.sala == "bano_biblioteca" && a.rect.Contiene(new Vector2(p.x, p.z))) return true;
+            return false;
+        }
+
         /// Luz del cuarto donde cae ese punto (para lo que se mueve: personas, pelotas, la mano). Gana el cuarto más chico.
         public static float NivelEn(Vector3 p)
         {

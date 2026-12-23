@@ -5,6 +5,8 @@
 #   escena   arma el kinder: escena principal y una escena por zona (después de exportar desde Blender);
 #            con nombres, rehace solo esas zonas: escena banos,salones   (o patio: solo la principal)
 #   previa   renderiza las vistas del recorrido en la Mac, sin teléfono (Builds/previa/); acepta nombres: previa banos,salon
+#   pasos    una hoja por persona con su caminata y sus ademanes (Builds/previa/paso_*.jpg)
+#   desfile  video de todos caminando, cada quien a su paso (Builds/previa/desfile.mp4)
 #   puertas  abre todas las puertas en la Mac y avisa si alguna choca con un mueble o un muro
 #   voces    convierte las grabaciones de Assets/Audio/Voces/fuente (cualquier formato del celular) para el juego
 #   sonidos  corta las grabaciones de Assets/Audio/Cuerpo/fuente (tacones, pedos, clavados) en sonidos sueltos
@@ -19,7 +21,7 @@
 #              nbp.sh prueba recorrido   (guarda una captura por parada en Builds/recorrido/)
 #              nbp.sh prueba muebles | papel | cuerpo | embarrar | intendenta | asco | correcciones | dianoche | travesura | tv | objetos | alberca | apagadores | toalla | manos | taza
 #                              vida | diarrea | dinero | guardado (con --es nbpSigue 1) | sentarse
-#                              catastrofe | juana | timbre | camaras | caseta | apertura | direccion
+#                              calidad | catastrofe | juana | timbre | camaras | caseta | apertura | direccion
 #            se le pueden pasar extras: nbp.sh prueba travesura --es nbpSens 2
 set -euo pipefail
 
@@ -44,6 +46,9 @@ case "${1:-}" in
   setup)   unity setup -executeMethod Nbp.EditorTools.NbpSetup.ConfigureAll -quit ;;
   escena)  shift; GRAFICOS=1 unity escena -executeMethod Nbp.EditorTools.NbpKinder.Crear -nbpZonas "${1:-}" -quit ;;   # hornear la luz usa la GPU
   previa)  shift; GRAFICOS=1 unity previa -executeMethod Nbp.EditorTools.NbpDiagnostico.Previa -nbpVistas "${1:-}" -quit; echo "$HERE/Builds/previa" ;;
+  pasos)   GRAFICOS=1 unity pasos -executeMethod Nbp.EditorTools.NbpDiagnostico.Pasos -quit; echo "$HERE/Builds/previa" ;;
+  desfile) GRAFICOS=1 unity desfile -executeMethod Nbp.EditorTools.NbpDiagnostico.Desfile -quit
+           ffmpeg -v error -y -framerate 30 -i "$HERE/Builds/previa/desfile/%03d.jpg" -c:v libx264 -pix_fmt yuv420p -crf 21 "$HERE/Builds/previa/desfile.mp4"; echo "$HERE/Builds/previa/desfile.mp4" ;;
   puertas) unity puertas -executeMethod Nbp.EditorTools.NbpDiagnostico.Puertas -quit ;;
   voces)   v="$HERE/Assets/Audio/Voces"; shopt -s nullglob
            for f in "$v"/fuente/*; do
@@ -91,5 +96,5 @@ EOF
              esac
            done
            [[ "$esc" == recorrido ]] && echo "Capturas en $caps" || true ;;
-  *)       sed -n '2,23p' "$0"; exit 1 ;;
+  *)       sed -n '2,25p' "$0"; exit 1 ;;
 esac

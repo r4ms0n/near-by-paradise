@@ -23,6 +23,7 @@ namespace Nbp
                 case "banos_maestras": return p == Periodo.Receso ? Gente.SoloMaestros : Gente.Nadie;
                 case "biblioteca": return p == Periodo.Receso ? Gente.SoloNinos : Ocupacion.HayNinos(Agenda.En(sala, hora, finDeSemana)) ? Gente.MaestrosYNinos : Gente.SoloMaestros;      // Ivette siempre está
                 case "direccion": return Gente.SoloMaestros;
+                case "tienda" or "calle_1" or "calle_2" or "callejon_1" or "callejon_2" or "callejon_2b" or "casona": return Gente.Nadie;      // en la tienda está doña Teófila en persona
                 case "sentencias" or "intendencia" or "maquinas" or "vestidor_ninas" or "vestidor_ninos" or "vestidor_maestras": return Gente.Nadie;
                 default: return clases || p == Periodo.Salida && hora >= Agenda.SeFueron ? Gente.Nadie : Gente.MaestrosYNinos;      // patio, jardín, pasillo y explanada
             }

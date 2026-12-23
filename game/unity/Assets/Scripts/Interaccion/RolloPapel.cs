@@ -77,10 +77,12 @@ namespace Nbp
             if (malla != null) Destroy(malla);
         }
 
-        public override bool Disponible => jalando == null && (estado.metros > 0.01f || estado.fuera > 0.01f);
+        public override bool Disponible => jalando == null && (estado.metros > 0.01f || estado.fuera > 0.01f || PuedePoner);
+        /// Se acabó (o casi) y ella trae un rollo de la tienda.
+        bool PuedePoner => estado.fuera < 0.01f && estado.metros < RegistroRollo.Lleno * 0.1f && VidaMaestra.I != null && VidaMaestra.I.Mandado.rollos > 0;
         public override string Accion => estado.metros > 0.01f ? (estado.fuera > 0.01f ? "Jalar más papel" : "Desenrollar el papel") : "Ya no hay papel";
         public override Gesto Gesto => Gesto.Desenrollar;
-        public override string Accion2 => jalando == null && estado.fuera > 0.2f ? "Cortar" : null;
+        public override string Accion2 => jalando == null && estado.fuera > 0.2f ? "Cortar" : jalando == null && PuedePoner ? "Poner el rollo nuevo" : null;
         public override Gesto Gesto2 => Gesto.Cortar;
 
         public override void Usar(Manos manos)
@@ -129,6 +131,16 @@ namespace Nbp
         public override void Usar2(Manos manos)
         {
             if (Accion2 == null) return;
+            if (PuedePoner)
+            {
+                VidaMaestra.I.Mandado.rollos--;
+                Reponer();
+                sonido.PlayOneShot(Sonidos.Palanca(), 0.4f);
+                Hud.I?.Aviso("Rollo nuevo. ¡Qué detalle, maestra!");
+                Debug.Log($"[NBP] papel: {name} repuesto por ella · le quedan {VidaMaestra.I.Mandado.rollos}");
+                VidaMaestra.I.Guardar();
+                return;
+            }
             float largo = estado.fuera;
             estado.fuera = mostrado = 0;
             estado.cuando = MemoriaPapel.Ahora;

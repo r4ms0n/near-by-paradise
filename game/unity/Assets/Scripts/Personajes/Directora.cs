@@ -43,6 +43,9 @@ namespace Nbp
         protected override string SituacionManos => "directora-manos";
         protected override bool Sentada => !dePie;
         protected override bool SinPose => !seVe;
+        /// Pesada y mandona: pasos cortos, se carga de un lado al otro y nunca corre.
+        static readonly Andares Modo = new() { zancada = 0.82f, braceo = 0.85f, codo = 7f, inclina = 0f, barbilla = 2f, hombros = 7f, levanta = 0.8f, peso = 0.030f, prisa = 0.94f, mira = 20f, ademanes = new[] { Ademan.Reloj } };
+        protected override Andares Paso => Modo;
         protected override float BrazoOcupado => presionando ? 62f : 0f;
 
         protected override void Awake()

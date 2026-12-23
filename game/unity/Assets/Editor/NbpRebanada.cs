@@ -57,6 +57,7 @@ namespace Nbp.EditorTools
 
             // el inodoro, el papel y el bote del baño de la biblioteca también se usan
             NbpKinder.PapelDeZona("biblioteca", pasaLaIntendenta: false);
+            NbpKinder.Reflejar(T("bespejo"), Vector3.right);
             NbpKinder.Wc(T("inodoro_biblioteca_0"), grifo.materialAgua, "biblioteca");
             NbpKinder.Papel(T("papel_biblioteca_0"), "biblioteca", Vector3.right, new Vector3(1f, 0, -0.1f), 1.5f);
             NbpKinder.Bote(T("basura_biblioteca"), 0.125f, 0.38f);

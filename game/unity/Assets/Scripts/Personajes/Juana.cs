@@ -17,6 +17,8 @@ namespace Nbp
         float cobrando;
 
         protected override string Nombre => "Juana";
+        static readonly Andares Modo = new() { inquieta = 1.3f, peso = 0.018f, ademanes = new Ademan[0] };
+        protected override Andares Paso => Modo;
         protected override string SituacionPedo => "juana-pedo";
         protected override string SituacionManos => "juana-manos";
         /// Estira la mano al cobrar.

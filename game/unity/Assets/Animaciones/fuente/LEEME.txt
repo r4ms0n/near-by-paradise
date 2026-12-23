@@ -1,0 +1,2 @@
+Aqui van los FBX de Mixamo (FBX for Unity, Without Skin, 30 fps, In Place).
+La lista y los nombres estan en docs/juego-animaciones.md

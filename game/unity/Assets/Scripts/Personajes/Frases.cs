@@ -351,6 +351,79 @@ namespace Nbp
                 "¡Lo vi todo, maestra! ¡Qué cochinada!",
                 "Yo aquí sirvo comida, ¿cómo se atreve?",
             },
+            ["teofila-saludo"] = new[]
+            {
+                "Pásele, maestra. ¿Qué va a llevar?",
+                "Buenas, buenas. Cuidado con el gato, que es delicado.",
+                "¡Dichosos los ojos! ¿Ya se le acabó el papel otra vez?",
+                "Pase, pase. Aquí hay de todo, menos paciencia.",
+            },
+            ["teofila-clase"] = new[]
+            {
+                "¿Y sus niños, maestra? ¿Se cuidan solos?",
+                "A esta hora debería andar en su salón, digo yo.",
+                "Yo no la vi. Pero que sea rápido.",
+            },
+            ["teofila-dulce"] = new[]
+            {
+                "Ese es de los buenos. Coma despacito.",
+                "Uno para usted y ninguno para los niños, ¿verdad?",
+                "Dulce para el coraje. Yo también los uso.",
+            },
+            ["teofila-toallas"] = new[]
+            {
+                "Se las pongo en bolsita negra, como debe ser.",
+                "De esas nunca sobran, maestra. Llévese las que quiera.",
+                "En mis tiempos era con trapitos. No se queje.",
+            },
+            ["teofila-papel"] = new[]
+            {
+                "¿Otro rollo? ¿Pues qué hacen en esa escuela?",
+                "Doble hoja, maestra. No cualquier cosa.",
+                "Con este papel, hasta gusto da.",
+            },
+            ["teofila-jabon"] = new[]
+            {
+                "Huele a rosas. A ver si así.",
+                "Con ese se le quita hasta el pecado.",
+                "Talle bien, que el jabón no hace milagros.",
+            },
+            ["teofila-fia"] = new[]
+            {
+                "Hoy no se fía, mañana sí. ¿No leyó el letrero?",
+                "Le falta, maestra. Y yo no soy banco.",
+                "Junte y regresa. Aquí la espero, no me muevo.",
+            },
+            ["teofila-manos"] = new[]
+            {
+                "¡Ni se le ocurra tocar mi mostrador!",
+                "¿Eso es chocolate? No me conteste.",
+                "Primero se lava y luego me compra.",
+            },
+            ["teofila-pedo"] = new[]
+            {
+                "¡Ave María! Ya despertó al gato.",
+                "A mi edad una ya no se espanta… pero sí huele.",
+                "Eso no lo vendo, eso lo trajo usted.",
+            },
+            ["teofila-vio"] = new[]
+            {
+                "¡En mi banqueta no! ¡Ahorita mismo cruzo a decirle a la directora!",
+                "Tengo setenta y tantos años y nunca había visto eso.",
+                "¡Qué cochina, maestra! ¡Y con esa cara de seria!",
+            },
+            ["teofila-olor"] = new[]
+            {
+                "Ay, maestra… ¿le vendo un jaboncito?",
+                "Algo se echó a perder. Y no es el queso.",
+                "Póngase tantito para allá, que me marea al gato.",
+            },
+            ["teofila-puerta"] = new[]
+            {
+                "¡Santo Dios! ¡Cierre esa puerta!",
+                "¡Ay, mis ojos! Y yo que ya ni veo bien.",
+                "¡Muchacha cochina! ¡La puerta!",
+            },
             ["ivette-olor"] = new[]
             {
                 "Maestra, no es por nada, pero… huele. A usted.",

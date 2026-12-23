@@ -181,6 +181,19 @@ namespace Nbp
             Abrir($"Cafetería · traes ${dinero}", filas, columnas: 2);
         }
 
+        /// Lo de doña Teófila: primero lo que se va a la bolsa y luego los dulces.
+        public void AbrirTienda(Tiendita t)
+        {
+            var v = VidaMaestra.I;
+            int dinero = v.Expediente.dinero;
+            var filas = new System.Collections.Generic.List<PanelLista.Renglon>();
+            foreach (var a in Surtido.EnVenta)
+                filas.Add(new PanelLista.Renglon { titulo = $"{a.nombre} · ${a.precio}", detalle = a.detalle, boton = "Comprar", alTocar = () => { if (t.Comprar(a)) CerrarPaneles(); } });
+            foreach (var p in Menu.Dulces)
+                filas.Add(new PanelLista.Renglon { titulo = $"{p.nombre} · ${p.precio}", detalle = p.Efecto, boton = "Comprar", alTocar = () => { if (t.Comprar(p)) CerrarPaneles(); } });
+            Abrir($"Doña Teófila · traes ${dinero}", filas, columnas: 2);
+        }
+
         /// Al entrar: cuál de las cuatro es. La contraseña llega con el servidor.
         public void EscogerMaestra()
         {

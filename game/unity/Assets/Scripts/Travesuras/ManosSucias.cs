@@ -119,7 +119,14 @@ namespace Nbp
             calma = 0f;
             if (!delatada) VidaMaestra.I?.Expediente.ManosLavadas();
             delatada = false;
-            Hud.I?.Aviso("Manos limpias.", 1.8f);
+            var bolsa = VidaMaestra.I?.Mandado;
+            if (bolsa != null && bolsa.jabon > 0)
+            {
+                bolsa.jabon--;
+                VidaMaestra.I.Higiene.perfume = MemoriaPapel.Ahora;      // tapa el olor un rato, como el perfume
+                Hud.I?.Aviso($"Manos limpias y con olor a rosas. Jabón para {bolsa.jabon} más.", 2.4f);
+            }
+            else Hud.I?.Aviso("Manos limpias.", 1.8f);
             Debug.Log("[NBP] manos: limpias");
             if (Consecuencias.Cumplir(Consecuencias.Manos)) Hud.I?.Aviso("Manos limpias. Consecuencia cumplida.");
         }

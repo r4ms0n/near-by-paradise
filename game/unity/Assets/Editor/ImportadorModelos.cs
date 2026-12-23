@@ -29,6 +29,7 @@ namespace Nbp.EditorTools
             ("azpiso", "AzulejoPiso", Color.white, 1f / 1.2f, 0.9f, 0.8f),
             ("azalberca", "AzulejoAlberca", Color.white, 1f / 1.2f, 1f, 0.8f),
             ("concreto", "Concreto", Color.white, 0.5f, 1f, 1f),
+            ("asfalto", "Concreto", new Color(0.36f, 0.36f, 0.38f), 0.35f, 0.8f, 0.8f),
             ("metal_", "MetalViejo", null, 0.8f, 1f, 0.7f),
             ("pasto_tierra", "PastoTierra", Color.white, 1f / 3f, 1f, 1f),
             ("terreno", "PastoTierra", Color.white, 1f / 3f, 1f, 1f),
@@ -38,6 +39,11 @@ namespace Nbp.EditorTools
             ("seto", "Seto", Color.white, 1f, 1f, 1f),
             ("dibujo", "Dibujos", Color.white, 1f, 0.15f, 0f),
             ("calca", "Calcas", Color.white, 1f, 0.1f, 0f),
+            // empaques, carteles y pantallas (etiquetas.py): mate = cartón, brillo = lata y bolsa metalizada, luz = pantalla prendida
+            ("etiquetas_brillo", "Etiquetas", Color.white, 1f, 1.45f, 0f),
+            ("etiquetas_", "Etiquetas", Color.white, 1f, 0.45f, 0f),
+            ("carteles_brillo", "Carteles", Color.white, 1f, 1.3f, 0f),
+            ("carteles_", "Carteles", Color.white, 1f, 0.35f, 0f),
         };
 
         void OnPreprocessModel()
@@ -102,6 +108,7 @@ namespace Nbp.EditorTools
             if (nombre == "garrafon") { Transparente(material, 0.62f); material.SetFloat("_Smoothness", 0.85f); return; }
             if (nombre == "ceramica") { material.SetFloat("_Smoothness", 0.72f); return; }
             if (nombre == "cromo") { material.SetFloat("_Smoothness", 0.6f); material.SetFloat("_Metallic", 0.75f); return; }
+            if (nombre == "bolsa") { material.SetFloat("_Smoothness", 0.58f); return; }      // plástico negro: las arrugas se leen por su brillo
             if (nombre == "espejo") { material.SetFloat("_Smoothness", 0.9f); material.SetFloat("_Metallic", 0.25f); return; }
             foreach (var r in Reglas)
             {
@@ -181,6 +188,13 @@ namespace Nbp.EditorTools
                 m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
             }
             else if (nombre.StartsWith("calca")) Transparente(m, 1f);
+            else if (nombre.EndsWith("_luz"))
+            {
+                m.SetTexture("_EmissionMap", m.GetTexture("_BaseMap"));
+                m.SetColor("_EmissionColor", Color.white * 0.85f);
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            }
         }
 
         static void Transparente(Material m, float alfa)
@@ -251,10 +265,10 @@ namespace Nbp.EditorTools
             }
             if (!assetPath.StartsWith(Texturas + "/")) return;
             var t = (TextureImporter)assetImporter;
-            t.maxTextureSize = 1024;
+            t.maxTextureSize = assetPath.Contains("/Etiquetas/") || assetPath.Contains("/Carteles/") ? 2048 : 1024;      // las letras de los empaques se leen de cerca
             t.mipmapEnabled = true;
             t.anisoLevel = 4;
-            t.wrapMode = assetPath.Contains("/Lomos/") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Dibujos/") || assetPath.Contains("/tela_") || assetPath.Contains("/salpica_") || assetPath.Contains("/Follaje") || assetPath.Contains("/PastoHoja/") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+            t.wrapMode = assetPath.Contains("/Lomos/") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Dibujos/") || assetPath.Contains("/Etiquetas/") || assetPath.Contains("/Carteles/") || assetPath.Contains("/tela_") || assetPath.Contains("/salpica_") || assetPath.Contains("/Follaje") || assetPath.Contains("/PastoHoja/") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
             t.alphaIsTransparency = assetPath.Contains("/rastro_") || assetPath.Contains("/salpica_") || assetPath.Contains("/tela_") || assetPath.Contains("/charquito") || assetPath.Contains("/Calcas/") || assetPath.Contains("/Follaje");
             if (assetPath.Contains("/Follaje")) { t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = 0.5f; }
             if (assetPath.Contains("_normal.")) t.textureType = TextureImporterType.NormalMap;

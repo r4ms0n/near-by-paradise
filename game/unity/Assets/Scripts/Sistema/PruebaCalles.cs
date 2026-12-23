@@ -1,0 +1,258 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace Nbp
+{
+    /// <summary>
+    /// Escenarios de afuera (ver PruebaAutomatica):
+    ///   tienda     cruzar, entrar, saludar, comprar de todo, comerse un dulce, poner el rollo nuevo, lavarse con jabón, y encontrarla cerrada
+    ///   calles     una foto y los fps en cada parada de las dos calles, los callejones y la casona
+    ///   movimiento cada quien camina frente a la cámara: cuánto patinan los pies, y luego qué hacen parados
+    ///   calidad    de cerca, una foto y los fps de cada falla de docs/juego-calidad.md, y los espejos de los baños
+    ///   borde      caminar contra todo el borde del mapa: nadie se sale
+    /// </summary>
+    public partial class PruebaAutomatica
+    {
+        static Mandado Mandado => VidaMaestra.I.Mandado;
+
+        /// Camina de verdad (con choques) en línea recta. Devuelve qué tan cerca quedó.
+        IEnumerator Andar(Vector3 meta, float velocidad = 3.2f)
+        {
+            var cc = Maestra.GetComponent<CharacterController>();
+            float antes = float.MaxValue, atorada = 0f;
+            while (atorada < 0.35f)
+            {
+                var d = meta - Maestra.transform.position;
+                d.y = 0;
+                if (d.magnitude < 0.15f) break;
+                atorada = d.magnitude > antes - 0.002f ? atorada + Time.deltaTime : 0f;
+                antes = Mathf.Min(antes, d.magnitude);
+                cc.Move((Vector3.ClampMagnitude(d, 1f).normalized * velocidad + Vector3.down * 2f) * Time.deltaTime);
+                yield return null;
+            }
+        }
+
+        IEnumerator ProbarTienda()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(9f);
+            Expediente.dinero = 200;
+            Maestra.Teleportar(new Vector3(0, 0.05f, -27f), new Vector3(-2.8f, 1.6f, -40f));
+            yield return EsperarZonas();
+            yield return Andar(new Vector3(-2.8f, 0, -39.6f));
+            yield return EsperarZonas();
+            var puerta = Buscar<Puerta>("puerta_tienda");
+            Log($"cruzó la calle: en {Maestra.transform.position:F1} · «{GestorZonas.I.SalaActual?.nombre}» · tienda cargada {GestorZonas.I.Cargada("tienda")}");
+            yield return Captura("tienda_fachada");
+            yield return Usar(puerta, desdeAfuera: true);
+            yield return new WaitForSeconds(1f);
+            Maestra.Teleportar(new Vector3(-2.8f, 0.05f, -39.9f), new Vector3(-2.8f, 1.5f, -45f));
+            yield return Andar(new Vector3(-2.8f, 0, -42.4f));
+            yield return new WaitForSeconds(0.6f);
+            Log($"adentro: en {Maestra.transform.position:F1} · «{GestorZonas.I.SalaActual?.nombre}» · {MedidorFps.Fps:F1} fps");
+            Maestra.Teleportar(new Vector3(-0.6f, 0.05f, -41.7f), Teofila.I.transform.position + Vector3.up * 1.2f);
+            yield return Captura("teofila");
+            Maestra.Teleportar(new Vector3(0.9f, 0.05f, -43.0f), Teofila.I.transform.position + Vector3.up * 1.3f);
+            yield return Captura("teofila_cerca");
+            var mostrador = Buscar<Tiendita>("mostrador_tienda");
+            yield return Usar(mostrador);
+            yield return new WaitForSeconds(0.6f);
+            Log($"lista abierta {Hud.I.PanelAbierto}");
+            yield return Captura("tienda_lista");
+            Hud.I.CerrarPaneles();
+            int toallas = Higiene.bolso, dinero = Expediente.dinero;
+            foreach (var a in Surtido.EnVenta) { Log($"compró {a.id}: {mostrador.Comprar(a)}"); yield return new WaitForSeconds(1.2f); }
+            Log($"toallas {toallas} → {Higiene.bolso} · rollos {Mandado.rollos} · jabón {Mandado.jabon} · ${dinero} → ${Expediente.dinero}");
+            foreach (var p in Menu.Dulces)
+            {
+                bool si = mostrador.Comprar(p);
+                yield return new WaitForSeconds(0.5f);
+                Log($"dulce {p.id}: {si} · en la mano «{Manos.Cargando?.nombre}» · «{Manos.TextoAccion2}»");
+                if (p == Menu.Dulces[0]) yield return Captura("tienda_dulce");
+                if (Manos.Cargando) { var g = Manos.Cargando.gameObject; Manos.Soltar(); Destroy(g); }
+                yield return null;
+            }
+            Expediente.dinero = 3;
+            Log($"sin dinero: {mostrador.Comprar(Surtido.Toallas)} (debe ser False)");
+            yield return new WaitForSeconds(1f);
+
+            // el rollo nuevo y el jabón, en el baño
+            CicloDiaNoche.I.PonerHora(15f);
+            yield return IrA("banos_ninas");
+            var rollo = Buscar<RolloPapel>("papel_ninas_0");
+            rollo.Tomar(20f);
+            yield return Apuntar(rollo.transform, _ => Manos.Objetivo == rollo);
+            Log($"rollo acabado: «{Manos.TextoAccion}» y «{Manos.TextoAccion2}»");
+            Manos.Accion2();
+            yield return new WaitForSeconds(0.6f);
+            Log($"repuesto: {rollo.Metros:F1} m · le quedan {Mandado.rollos}");
+            ManosSucias.Ensuciar(EstadoPapel.Popo, 0.4f);
+            var lav = Buscar<Lavabo>("lavabo_ninas_0");
+            yield return Usar(lav);
+            yield return new WaitForSeconds(0.4f);
+            Manos.Accion2();
+            yield return new WaitForSeconds(3.2f);
+            Log($"lavada con jabón: sucias {ManosSucias.Hay} · jabón {Mandado.jabon} · perfumada {Higiene.Perfumada(MemoriaPapel.Ahora)}");
+
+            // de noche
+            CicloDiaNoche.I.PonerHora(20.5f);
+            Maestra.Teleportar(new Vector3(-2.8f, 0.05f, -39.6f), new Vector3(-2.8f, 1.2f, -40.6f));
+            yield return EsperarZonas();
+            yield return new WaitForSeconds(1.2f);
+            if (puerta.Abierta) { puerta.Cerrar(); yield return new WaitForSeconds(1f); }
+            yield return Usar(puerta, desdeAfuera: true);
+            yield return new WaitForSeconds(0.5f);
+            Log($"a las 20:30: abierta {puerta.Abierta} · Teófila presente {Teofila.I != null && Teofila.I.Presente} (deben ser False)");
+            yield return Captura("calle_noche");
+        }
+
+        IEnumerator ProbarCalles()
+        {
+            CicloDiaNoche.I.PonerHora(15f);
+            GestorTravesuras.I.sensibilidad = 0f;
+            var fps = new List<float>();
+            foreach (var n in new[] { "calle_1", "calle_1_este", "tienda_afuera", "calle_2", "callejon_1", "callejon_2", "casona", "entrada", "jardin" })
+            {
+                yield return IrA("_" + n);
+                yield return new WaitForSeconds(2f);
+                Log($"{n} · «{GestorZonas.I.SalaActual?.nombre}» · {MedidorFps.Fps:F1} fps (peor {MedidorFps.PeorMs:F0} ms)");
+                fps.Add(MedidorFps.Fps);
+                yield return Captura("afuera_" + n);
+            }
+            Log($"afuera: {fps.Average():F1} fps de promedio · mínimo {fps.Min():F1}");
+        }
+
+        static Espejo EspejoCerca() => FindObjectsByType<Espejo>().OrderBy(e => Vector3.Distance(e.transform.position, Maestra.transform.position)).First();
+
+        /// Parada en (x, z) y viendo a (vx, vy, vz), en coordenadas de kinder.py.
+        IEnumerator VerDeCerca(string n, float x, float z, float vx, float vy, float vz, List<float> fps)
+        {
+            Maestra.Teleportar(new Vector3(x, 0.05f, -z), new Vector3(vx, vy, -vz));
+            yield return EsperarZonas();
+            Maestra.Teleportar(new Vector3(x, 0.05f, -z), new Vector3(vx, vy, -vz));       // ya con el piso cargado
+            yield return new WaitForSeconds(2f);
+            Log($"{n} · «{GestorZonas.I.SalaActual?.nombre}» · {MedidorFps.Fps:F1} fps (peor {MedidorFps.PeorMs:F0} ms)");
+            fps.Add(MedidorFps.Fps);
+            yield return Captura("calidad_" + n);
+        }
+
+        IEnumerator ProbarCalidad()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(9f);
+            var fps = new List<float>();
+            foreach (var vista in new[] { "banos_ninas", "biblioteca" })
+            {
+                yield return IrA(vista);
+                if (vista == "biblioteca") { Maestra.Teleportar(new Vector3(-24.6f, 0.05f, 3.0f), new Vector3(-25.9f, 1.4f, 3.0f)); yield return EsperarZonas(); }
+                var e = EspejoCerca();
+                var c = e.GetComponent<Renderer>().bounds.center;
+                var pie = c + e.frente * 0.95f;
+                yield return VerDeCerca("espejo_" + vista, pie.x, -pie.z, c.x, c.y, -c.z, fps);
+                Log($"espejo «{e.name}» trabajando: {e.Activo}");
+            }
+            foreach (var (n, x, z, vx, vy, vz) in new[]
+            {
+                ("coladera", 16.9f, 23.2f, 16.4f, 0f, 22.2f),
+                ("mostrador", 1.3f, 43.0f, 2.0f, 1.0f, 44.0f),
+                ("anaquel", 2.2f, 45.9f, 2.0f, 1.15f, 47.4f),
+                ("clientes", -3.0f, 45.9f, -3.0f, 1.0f, 47.4f),
+                ("lamina", 31.5f, 9.9f, 30.1f, 1.55f, 9.2f),
+                ("bolsas", 24.2f, 3.6f, 25.4f, 0.1f, 2.6f),
+                ("gas", 25.0f, 18.6f, 26.0f, 0.6f, 17.4f),
+                ("teclado", -28.5f, 21.98f, -27.7f, 1.3f, 21.98f),
+                ("esquina_salon", -0.8f, 3.2f, -3.0f, 1.0f, 6.0f),
+                ("lampara_verde", 22.6f, 3.4f, 24.6f, 2.8f, 5.7f),
+                ("placa_vestidor", 13.9f, -15.5f, 12.5f, 1.62f, -15.8f),
+                ("regadera", 11.3f, -18.3f, 9.6f, 0.2f, -19.4f),
+                ("audiovisual", 18.0f, 9.8f, 14.2f, 1.2f, 9.8f),
+                ("computadora", 12.3f, 11.0f, 11.8f, 0.92f, 10.1f),
+                ("caja_fuerte", 10.75f, 10.4f, 10.75f, 0.35f, 11.7f),
+                ("caja_juana", 23.9f, 12.4f, 25.0f, 1.1f, 12.0f),
+            }) yield return VerDeCerca(n, x, z, vx, vy, vz, fps);
+            for (int k = 1; k <= 3; k++)
+            {
+                // se abren desde lejos: solo importa lo que hay adentro
+                var hoja = Buscar<PuertaMueble>("casillero_" + k);
+                if (hoja == null) continue;
+                if (!hoja.Abierta) hoja.Usar(Manos);
+                yield return VerDeCerca("casillero_" + k, 22.05f, 11.5f + (k - 0.5f) * 0.44f, 21.25f, k == 3 ? 0.7f : 1.25f, 11.5f + (k - 0.5f) * 0.44f, fps);
+                if (hoja.Abierta) hoja.Usar(Manos);
+            }
+            Log($"calidad: {fps.Average():F1} fps de promedio · mínimo {fps.Min():F1}");
+            CicloDiaNoche.I.PonerHora(20.5f);
+            yield return VerDeCerca("noche_lamina", 31.5f, 9.9f, 30.1f, 1.55f, 9.2f, fps);
+            yield return VerDeCerca("noche_bolsas", 24.2f, 3.6f, 25.4f, 0.1f, 2.6f, fps);
+            yield return VerDeCerca("noche_audiovisual", 18.0f, 9.8f, 14.2f, 1.2f, 9.8f, fps);
+        }
+
+        /// En el recreo: pasan de lado frente a la cámara, de ida y vuelta. El pie que pisa no debería moverse respecto al piso.
+        IEnumerator ProbarMovimiento()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(10.6f);
+            yield return IrA("explanada");
+            yield return new WaitForSeconds(1.5f);
+            var quienes = Companera.Todas.Where(c => c.Presente).Cast<Personaje>().ToList();
+            Vector3 a = new(13.2f, 0.03f, 4.2f), b = new(18.6f, 0.03f, 4.2f);
+            Maestra.Teleportar(new Vector3(15.9f, 0.05f, 0.6f), new Vector3(15.9f, 0.9f, 4.2f));
+            foreach (var p in quienes)
+            {
+                p.transform.position = a;
+                p.Ensayar(new[] { b, a }, 1.3f);
+                yield return new WaitForSeconds(0.8f);
+                var pies = p.GetComponentsInChildren<Transform>().Where(t => t.name is "ball_l" or "ball_r").ToArray();
+                var antes = pies.Select(t => t.position).ToArray();
+                var cuerpo = p.transform.position;
+                float patina = 0f, avanza = 0f, hunde = 1f, limite = Time.time + 16f;
+                while (p.Ocupada && Time.time < limite)
+                {
+                    yield return new WaitForEndOfFrame();
+                    int pisa = pies[0].position.y < pies[1].position.y ? 0 : 1;
+                    Vector2 Plano(Vector3 v) => new(v.x, v.z);
+                    patina += Vector2.Distance(Plano(pies[pisa].position), Plano(antes[pisa]));
+                    avanza += Vector2.Distance(Plano(p.transform.position), Plano(cuerpo));
+                    hunde = Mathf.Min(hunde, pies[pisa].position.y - p.transform.position.y);
+                    antes = pies.Select(t => t.position).ToArray();
+                    cuerpo = p.transform.position;
+                }
+                Log($"{p.name}: caminó {avanza:F1} m · el pie que pisa patinó {patina / Mathf.Max(0.1f, avanza) * 100f:F0} % · planta más baja {hunde * 100f:F0} cm · {MedidorFps.Fps:F1} fps");
+                p.transform.position = new Vector3(a.x + quienes.IndexOf(p) * 1.4f, 0.03f, 5.6f);
+            }
+            Log("parados y jugando");
+            Maestra.Teleportar(new Vector3(12.6f, 0.05f, -0.4f), new Vector3(17f, 0.7f, 5f));
+            yield return new WaitForSeconds(9f);
+            Log($"recreo: {MedidorFps.Fps:F1} fps (peor {MedidorFps.PeorMs:F0} ms)");
+        }
+
+        /// Avienta a la maestra contra el borde desde cada tramo de calle y callejón.
+        IEnumerator ProbarBorde()
+        {
+            CicloDiaNoche.I.PonerHora(15f);
+            var limite = FindAnyObjectByType<LimiteMapa>();
+            int salidas = 0, empujes = 0;
+            Time.timeScale = 8f;
+            var puntos = new List<Vector3>();
+            for (float x = -38; x <= 38; x += 6f) puntos.Add(new Vector3(x, 0.1f, -34.4f));
+            for (float z = 26; z >= -26; z -= 6f) puntos.Add(new Vector3(-36, 0.1f, z));
+            puntos.AddRange(new[] { new Vector3(31.5f, 0.1f, -24), new Vector3(31.5f, 0.1f, -9.2f), new Vector3(10.8f, 0.1f, -45), new Vector3(10.8f, 0.1f, -49.2f), new Vector3(-6, 0.1f, -49.2f), new Vector3(-17, 0.1f, -49.2f), new Vector3(-10.5f, 0.1f, -45.5f), new Vector3(-16, 0.1f, -43) });
+            foreach (var p in puntos)
+                for (int k = 0; k < 8; k++)
+                {
+                    Maestra.Teleportar(p, p + Vector3.forward);
+                    yield return null;
+                    var dir = Quaternion.Euler(0, k * 45f, 0) * Vector3.forward;
+                    yield return Andar(p + dir * 14f, 6f);
+                    empujes++;
+                    var q = Maestra.transform.position;
+                    if (LimiteMapa.Adentro(limite.mapa, q) && q.y > -0.4f && q.y < 0.9f) continue;
+                    salidas++;
+                    Log($"SE SALIÓ desde {p:F0} hacia {k * 45}°: quedó en {q:F1}");
+                }
+            Time.timeScale = 1f;
+            Log($"borde: {empujes} empujes · {salidas} salidas · regresos {limite.Regresos}");
+        }
+    }
+}

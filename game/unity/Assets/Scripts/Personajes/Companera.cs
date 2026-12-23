@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Nbp
 {
     /// <summary>
-    /// Una de las cuatro maestras (personas reales, con su consentimiento) cuando la mueve el juego: da clase, cuida el recreo, lleva a su
+    /// Una de las cuatro maestras (personajes inventados) cuando la mueve el juego: da clase, cuida el recreo, lleva a su
     /// grupo y desayuna, según la Agenda. La que escogió quien juega no aparece. Vive en la escena principal; si nadie la ve, no camina: llega.
     /// </summary>
     public class Companera : Personaje
@@ -36,6 +36,17 @@ namespace Nbp
         protected override string SituacionManos => "companera-manos";
         protected override bool Sentada => sentada;
         protected override bool SinPose => !seVe;
+        /// Cada una camina a su modo: Selene con prisa, Miranda derechita, Yunina firme y mirando todo, Diana sin apuro.
+        static readonly Andares[] Modos =
+        {
+            new() { zancada = 1.06f, braceo = 1.25f, codo = 9f, inclina = 5f, hombros = 6f, prisa = 1.22f, mira = 5f, inquieta = 1.5f, ademanes = new[] { Ademan.Reloj } },
+            new() { zancada = 0.92f, braceo = 0.75f, codo = 5f, inclina = -1.5f, barbilla = 4f, hombros = 3.5f, levanta = 1.05f, peso = 0.010f, mira = 3f, inquieta = 0.8f, ademanes = new[] { Ademan.Pelo } },
+            new() { zancada = 1.04f, braceo = 0.9f, codo = 6f, inclina = 0f, barbilla = 1f, hombros = 4f, levanta = 1.1f, mira = 32f, inquieta = 0.7f, ademanes = new Ademan[0] },
+            new() { zancada = 0.80f, braceo = 0.70f, codo = 5f, inclina = 3f, hombros = 5f, levanta = 0.65f, peso = 0.020f, prisa = 0.86f, mira = 9f, inquieta = 0.6f, ademanes = new Ademan[0] },
+        };
+        /// Después de desayunar, Diana arrastra los pies.
+        static readonly Andares Llena = new() { zancada = 0.66f, braceo = 0.50f, codo = 4f, inclina = -1f, hombros = 6f, levanta = 0.30f, peso = 0.026f, prisa = 0.72f, mira = 9f, inquieta = 0.4f, ademanes = new Ademan[0] };
+        protected override Andares Paso => grupo == 4 && CicloDiaNoche.I != null && Reloj.Hora is >= 11.4f and < 13f ? Llena : Modos[Mathf.Clamp(grupo - 1, 0, 3)];
         protected override float BrazoOcupado => sentada ? 40f : senala ? 74f : 0f;
 
         protected override void Awake()

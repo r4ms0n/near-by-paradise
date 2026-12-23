@@ -95,6 +95,53 @@ namespace Nbp.EditorTools
             ("d_salon_4", new(-3.6f, 1.6f, 7.0f), new(-8.6f, .8f, 11.0f)),
             ("d_salon_4_afuera", new(-1.0f, 1.62f, 19.5f), new(-5.5f, 1.4f, 10f)),
             ("d_salon_4_puerta_afuera", new(-4.6f, 1.62f, 3.0f), new(-8.0f, 1.4f, 6f)),
+            ("d_teofila", new(0.9f, 1.5f, 43.2f), new(1.25f, 1.25f, 44.8f)),
+            ("d_teofila_cara", new(1.15f, 1.40f, 44.1f), new(1.25f, 1.34f, 44.77f)),
+            ("d_tienda_mostrador", new(0.2f, 1.55f, 43.1f), new(.6f, 1.02f, 43.9f)),
+            ("d_tienda_estante", new(-2.9f, 1.5f, 45.6f), new(-3.0f, 1.2f, 47.4f)),
+            ("d_tienda_refri", new(-2.2f, 1.5f, 43.4f), new(-4.1f, 1.0f, 44.6f)),
+            ("d_danada_afuera", new(32.6f, 1.6f, 11.6f), new(30.1f, 1.4f, 9.1f)),
+            ("d_capilla_afuera", new(-33.4f, 1.6f, -4.0f), new(-41f, 3.8f, -9.5f)),
+            ("d_embrujada_afuera", new(-33.4f, 1.6f, 13.5f), new(-41f, 2.8f, 9f)),
+            ("d_reja_afuera", new(0f, 1.62f, 26.0f), new(0f, 1.6f, 40f)),
+            ("d_casona_atras_afuera", new(-9.4f, 1.62f, 50.0f), new(-12.4f, 1.0f, 46.5f)),
+            ("q_esquina_salon", new(-23.5f, 1.5f, 9.8f), new(-26.9f, 1.0f, 13.9f)),
+            ("q_esquina_salon_2", new(-23.5f, 1.5f, 10.5f), new(-21.1f, 1.0f, 6.1f)),
+            ("q_esquina_salon_afuera", new(-0.8f, 1.6f, 3.2f), new(-3.0f, 1.0f, 6.0f)),
+            ("q_esquina_salon_atras_afuera", new(-0.6f, 1.6f, 16.6f), new(-3.0f, 1.0f, 14.0f)),
+            ("q_lampara_verde_afuera", new(22.6f, 1.6f, 3.4f), new(24.6f, 2.8f, 5.7f)),
+            ("q_vestidores_let", new(14.9f, 1.62f, -13.0f), new(12.5f, 2.3f, -13.4f)),
+            ("q_caja_juana", new(23.9f, 1.55f, 12.4f), new(25.0f, 1.1f, 12.0f)),
+            ("q_audiovisual", new(17.6f, 1.55f, 9.8f), new(14.2f, 1.2f, 9.8f)),
+            ("q_audiovisual_2", new(14.6f, 1.6f, 11.4f), new(20.5f, 1.1f, 8.0f)),
+            ("q_pc_directora", new(11.98f, 1.42f, 10.86f), new(11.82f, 0.92f, 10.15f)),
+            ("q_pc_atras", new(11.2f, 1.5f, 9.0f), new(11.8f, 0.95f, 10.05f)),
+            ("q_palomitera", new(19.1f, 1.45f, 7.5f), new(20.4f, 0.95f, 6.75f)),
+            ("q_carteles", new(16.9f, 1.55f, 9.4f), new(17.0f, 1.5f, 11.9f)),
+            ("q_registradora_juana", new(25.75f, 1.55f, 12.05f), new(24.9f, 1.05f, 12.02f)),
+            ("q_botanas", new(2.9f, 1.55f, 42.4f), new(4.3f, 1.45f, 42.95f)),
+            ("q_anaquel", new(2.2f, 1.5f, 45.9f), new(2.0f, 1.15f, 47.4f)),
+            ("q_dulces", new(0.35f, 1.42f, 43.25f), new(0.35f, 1.0f, 43.85f)),
+            ("q_gato", new(1.75f, 1.42f, 43.25f), new(2.1f, 1.03f, 44.0f)),
+            ("q_caja_teofila", new(3.35f, 1.5f, 44.85f), new(3.75f, 1.15f, 43.95f)),
+            ("q_clientes", new(-3.0f, 1.5f, 45.9f), new(-3.0f, 1.0f, 47.4f)),
+            ("q_lamina_afuera", new(31.5f, 1.65f, 9.9f), new(30.1f, 1.55f, 9.2f)),
+            ("q_placa_vestidor", new(13.5f, 1.62f, -15.6f), new(12.5f, 1.62f, -15.9f)),
+            ("q_casillero_tenis", new(21.75f, 0.50f, 12.66f), new(21.24f, 0.10f, 12.60f)),
+            ("q_espejo_bano", new(17.6f, 1.55f, 22.4f), new(19.3f, 1.3f, 22.55f)),
+            ("q_callejon_afuera", new(31.6f, 1.6f, 11.5f), new(31.6f, 1.4f, 6.0f)),
+            ("q_caja_fuerte", new(10.75f, 0.95f, 10.8f), new(10.75f, 0.35f, 11.7f)),
+            ("q_gas_afuera", new(25.0f, 1.25f, 18.6f), new(26.0f, 0.6f, 17.4f)),
+            ("q_teclado_afuera", new(-28.5f, 1.45f, 21.98f), new(-27.7f, 1.3f, 21.98f)),
+            ("q_regadera", new(11.3f, 1.5f, -18.3f), new(9.6f, 0.2f, -19.4f)),
+            ("q_coladera_bano", new(16.9f, 1.3f, 23.2f), new(16.4f, 0.0f, 22.2f)),
+            ("q_bolsas_afuera", new(24.2f, 1.2f, 3.6f), new(25.4f, 0.1f, 2.6f)),
+            ("q_casillero_1", new(22.0f, 1.5f, 11.70f), new(21.25f, 1.28f, 11.74f)),
+            ("q_casillero_2", new(22.0f, 1.4f, 12.1f), new(21.25f, 1.15f, 12.16f)),
+            ("q_casillero_3", new(22.25f, 1.45f, 12.62f), new(21.25f, 0.85f, 12.60f)),
+            ("q_bano_biblioteca", new(-23.95f, 1.5f, -2.6f), new(-25.9f, 1.0f, -3.4f)),
+            ("q_puerta_vestidor", new(13.6f, 1.5f, -15.0f), new(12.45f, 0.9f, -15.2f)),
+            ("q_manija", new(-26.05f, 1.35f, 5.2f), new(-25.6f, 1.0f, 6.0f)),
             ("d_estantes", new(-21.4f, 1.62f, -9.2f), new(-19.4f, 1.3f, -13.5f)),
         };
 
@@ -125,6 +172,7 @@ namespace Nbp.EditorTools
                 ciclo.sol.transform.rotation = luz > 0.1f ? Quaternion.Euler(Sol.Elevacion(h), Sol.Azimut(h), 0) : Quaternion.Euler(55, 35, 0);
                 ciclo.sol.intensity = luz > 0.1f ? 1.25f : 0.22f;
                 CicloDiaNoche.Ambiente(luz, 0f, dentro);
+                foreach (var q in Object.FindObjectsByType<Personaje>()) foreach (var d in q.GetComponentsInChildren<Renderer>()) d.enabled = !n.StartsWith("q_") || n == "q_caja_juana";
                 cam.transform.position = ojo;
                 cam.transform.LookAt(mira);
                 Actuar(n, mano);
@@ -173,7 +221,7 @@ namespace Nbp.EditorTools
             Camera.main.cullingMask = n == "a_maestra" ? ~0 : ~(1 << Capas.SoloEspejo);
             if (n == "a_maestra") foreach (var c in Object.FindObjectsByType<CuerpoMaestra>()) c.Posar(0f);
             if (n.StartsWith("d_juana")) Object.FindAnyObjectByType<Juana>().Posar(0f);
-            if (n is "d_casillero_1" or "d_gabinetes" or "d_cafe_casilleros") foreach (var p in Object.FindObjectsByType<PuertaMueble>()) if (n != "d_cafe_casilleros" ? !p.conCandado : p.empiezaAbierta) p.transform.localRotation = Quaternion.Euler(0, p.anguloAbierta, 0);
+            if (n.StartsWith("q_casillero") || n is "d_casillero_1" or "d_gabinetes" or "d_cafe_casilleros") foreach (var p in Object.FindObjectsByType<PuertaMueble>()) if (n != "d_cafe_casilleros" ? !p.conCandado : p.empiezaAbierta) p.transform.localRotation = Quaternion.Euler(0, p.anguloAbierta, 0);
             if (n == "a_asco_ivette") Object.FindAnyObjectByType<Ivette>().Posar(1f);
             if (n == "a_asco_intendenta") Object.FindAnyObjectByType<Intendenta>().Posar(1f);
             if (n == "a_limpiar_intendenta") Object.FindAnyObjectByType<Intendenta>().Posar(0.4f, 1f);
@@ -208,6 +256,112 @@ namespace Nbp.EditorTools
 
         /// De coordenadas de kinder.py a Unity (el sur de Blender es -z en Unity).
         static Vector3 Unity(Vector3 p) => new(p.x, p.y, -p.z);
+
+        /// Todas cruzan la explanada, cada quien a su paso: cuadros para un video. game/unity/nbp.sh desfile
+        public static void Desfile()
+        {
+            string carpeta = Salida + "/desfile";
+            if (Directory.Exists(carpeta)) Directory.Delete(carpeta, true);
+            Directory.CreateDirectory(carpeta);
+            EditorSceneManager.OpenScene(NbpKinder.Principal, OpenSceneMode.Single);
+            var ciclo = Object.FindAnyObjectByType<CicloDiaNoche>();
+            var cam = ciclo.camara;
+            cam.transform.SetParent(null);
+            cam.GetComponentInChildren<ManoMaestra>(true).gameObject.SetActive(false);
+            cam.cullingMask = ~(1 << Capas.SoloEspejo);
+            cam.fieldOfView = 56f;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            ciclo.sol.transform.rotation = Quaternion.Euler(Sol.Elevacion(10f), Sol.Azimut(10f), 0);
+            CicloDiaNoche.Ambiente(Sol.Luz(10f), 0f, false);
+            var rt = new RenderTexture(1200, 540, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2 };
+            var quienes = Object.FindObjectsByType<Companera>().OrderBy(c => c.grupo).Select(c => (Personaje)c).ToList();
+            quienes.Add(Object.FindAnyObjectByType<Directora>());
+            quienes.Add(Object.FindAnyObjectByType<Intendenta>());
+            var ninos = Object.FindObjectsByType<Nino>().OrderBy(x => x.numero).Take(3).ToArray();
+            quienes.AddRange(ninos);
+            var centro = Unity(new(15f, 0.02f, -3.4f));
+            var copias = quienes.Select(p =>
+            {
+                var c = Object.Instantiate(p.gameObject);
+                c.SetActive(true);
+                foreach (var r in c.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
+                return c.GetComponent<Personaje>();
+            }).ToArray();
+            var x = quienes.Select((p, i) => -5.2f + (i * 7 % 9) * 0.62f).ToArray();
+            var fase = new float[copias.Length];
+            const float dt = 1f / 30f;
+            for (int k = -6; k < 190; k++)          // los primeros solo calientan los materiales
+            {
+                for (int i = 0; i < copias.Length; i++)
+                {
+                    float v = quienes[i] is Nino ? (i % 2 == 0 ? 2.3f : 1.1f) : 1.25f * copias[i].Prisa;
+                    x[i] += v * dt;
+                    if (x[i] > 5.4f) x[i] = -5.4f;
+                    copias[i].transform.SetPositionAndRotation(centro + new Vector3(x[i], 0, 2.4f - i * 0.45f), Quaternion.Euler(0, -90f, 0));
+                    fase[i] += dt * Mathf.PI * 2f * v / copias[i].PosarPaso(v, fase[i]);
+                }
+                cam.transform.position = centro + new Vector3(0, 1.30f, -4.5f);
+                cam.transform.LookAt(centro + Vector3.up * 0.75f);
+                RenderPipeline.SubmitRenderRequest(cam, new UniversalRenderPipeline.SingleCameraRequest { destination = rt });
+                RenderTexture.active = rt;
+                var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+                if (k >= 0) File.WriteAllBytes($"{carpeta}/{k:000}.jpg", tex.EncodeToJPG(90));
+                Object.DestroyImmediate(tex);
+            }
+            Debug.Log("[NBP] desfile listo");
+        }
+
+        /// Una hoja por persona, para revisar la caminata sin compilar: seis momentos del paso vistos de lado y sus ademanes de frente.
+        /// game/unity/nbp.sh pasos
+        public static void Pasos()
+        {
+            Directory.CreateDirectory(Salida);
+            EditorSceneManager.OpenScene(NbpKinder.Principal, OpenSceneMode.Single);
+            foreach (var s in EditorBuildSettings.scenes.Skip(1)) EditorSceneManager.OpenScene(s.path, OpenSceneMode.Additive);
+            var ciclo = Object.FindAnyObjectByType<CicloDiaNoche>();
+            var cam = ciclo.camara;
+            cam.transform.SetParent(null);
+            cam.GetComponentInChildren<ManoMaestra>(true).gameObject.SetActive(false);
+            cam.cullingMask = ~(1 << Capas.SoloEspejo);
+            cam.fieldOfView = 46f;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            ciclo.sol.transform.rotation = Quaternion.Euler(Sol.Elevacion(10f), Sol.Azimut(10f), 0);
+            CicloDiaNoche.Ambiente(Sol.Luz(10f), 0f, false);
+            var rt = new RenderTexture(1500, 460, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2 };
+            var personas = new System.Collections.Generic.List<(string n, Personaje p, float v)> { ("directora", Object.FindAnyObjectByType<Directora>(), 1.1f), ("intendenta", Object.FindAnyObjectByType<Intendenta>(), 1.25f), ("ivette", Object.FindAnyObjectByType<Ivette>(), 1.2f), ("teofila", Object.FindAnyObjectByType<Teofila>(), 0.6f) };
+            personas.AddRange(Object.FindObjectsByType<Companera>().OrderBy(c => c.grupo).Select(c => (Cuenta.Ids[c.grupo - 1], (Personaje)c, 1.3f)));
+            var nino = Object.FindObjectsByType<Nino>().OrderBy(x => x.numero).First();
+            personas.Add(("nino", nino, 1.1f));
+            personas.Add(("nino_corre", nino, 2.4f));
+            var centro = Unity(new(15f, 0.02f, -3.4f));
+            foreach (var (n, p, v) in personas)
+            {
+                var copias = new System.Collections.Generic.List<GameObject>();
+                for (int i = 0; i < 10; i++)
+                {
+                    bool gesto = i >= 6;
+                    var c = Object.Instantiate(p.gameObject);
+                    foreach (var r in c.GetComponentsInChildren<Renderer>(true)) r.enabled = true;
+                    c.SetActive(true);
+                    c.transform.SetPositionAndRotation(centro + Vector3.right * ((i - 4.5f) * 1.02f), Quaternion.Euler(0, gesto || i < 2 ? 0f : 90f, 0));
+                    c.GetComponent<Personaje>().PosarPaso(gesto ? 0f : v, i * Mathf.PI / 3f, gesto ? new[] { Ademan.Ninguno, Ademan.Hablar, Ademan.Reloj, Ademan.Pelo }[i - 6] : Ademan.Ninguno);
+                    copias.Add(c);
+                }
+                bool chico = n.StartsWith("nino");
+                cam.transform.position = centro + new Vector3(0, chico ? 0.8f : 1.1f, -4.3f);
+                cam.transform.LookAt(centro + Vector3.up * (chico ? 0.55f : 0.82f));
+                var pedido = new UniversalRenderPipeline.SingleCameraRequest { destination = rt };
+                RenderPipeline.SubmitRenderRequest(cam, pedido);
+                RenderPipeline.SubmitRenderRequest(cam, pedido);
+                RenderTexture.active = rt;
+                var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+                File.WriteAllBytes($"{Salida}/paso_{n}.jpg", tex.EncodeToJPG(88));
+                foreach (var c in copias) Object.DestroyImmediate(c);
+                Debug.Log($"[NBP] pasos {n}");
+            }
+        }
 
         /// Abre cada puerta poco a poco y reporta contra qué mueble o muro choca: game/unity/nbp.sh puertas
         public static void Puertas()

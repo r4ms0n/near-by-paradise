@@ -222,6 +222,8 @@ Todo pasa por [`nbp.sh`](nbp.sh). El teléfono debe estar conectado por USB con 
 ```bash
 python3 game/blender/build_all.py   # exporta modelos (GLB para la web, FBX para Unity)
 game/unity/nbp.sh escena             # arma el kinder: escena principal y una escena por zona
+game/unity/nbp.sh pasos              # una hoja por persona con su caminata (Builds/previa/paso_*.jpg)
+game/unity/nbp.sh desfile            # video de todos caminando (Builds/previa/desfile.mp4)
 game/unity/nbp.sh escena banos       # rehace solo esa zona (varias: banos,salones; solo la principal: patio)
 game/unity/nbp.sh voces              # convierte las grabaciones de Assets/Audio/Voces/fuente
 game/unity/nbp.sh sonidos            # corta las grabaciones de Assets/Audio/Cuerpo/fuente
@@ -245,7 +247,7 @@ game/unity/nbp.sh prueba travesura --es nbpSens 2
 
 | Escenario | Qué recorre |
 |---|---|
-| `recorrido` | 29 paradas, entre ellas: entrada, patio, juegos, los tres baños, salón, alberca, dirección, audiovisual, cuarto de las sentencias, biblioteca y el patio de noche. Por parada reporta el lugar, las zonas cargadas, el ambiente y los fps, y toma una captura. |
+| `recorrido` | 37 paradas, entre ellas: entrada, patio, juegos, los tres baños, salón, alberca, dirección, audiovisual, cuarto de las sentencias, biblioteca y el patio de noche. Por parada reporta el lugar, las zonas cargadas, el ambiente y los fps, y toma una captura. |
 | `papel` | Desenrollar, cortar, ensuciar, embarrar, tapar la taza, descargar, bote y pegarlo en la pared. |
 | `cuerpo` | Pedo en la biblioteca, no se puede con niños, papel del bolso, queja, regaño y limpieza a las 12. |
 | `embarrar` | Lavabo, pizarrón, banca, manija y pared; y limpiarlo. |
@@ -265,6 +267,10 @@ game/unity/nbp.sh prueba travesura --es nbpSens 2
 | `ronda` | La directora no la encuentra, sí la encuentra y con permiso; y el pago con una falta. |
 | `guardar` | Casilleros y gabinetes: abrir, tomar, esconder y sacar, candado, perfume, remedio y libreta. |
 | `banos`, `banoslimpieza` | Los tres baños: contar cubículos, entrar caminando a cada uno y usar el accesible con la puerta cerrada y abierta; y la intendenta con un papel en cada cubículo y las tres tazas accesibles tapadas. |
+| `tienda` | Cruzar, entrar, comprar de todo, quedarse sin dinero, poner el rollo nuevo, lavarse con jabón y encontrarla cerrada de noche. |
+| `movimiento` | Cada maestra camina frente a la cámara: cuánto patina el pie que pisa, y los fps del recreo. |
+| `calles`, `borde` | Los fps en cada tramo de afuera; y 240 empujones contra el borde del mapa para comprobar que nadie se sale. |
+| `calidad` | De cerca, una foto y los fps de cada falla de [juego-calidad.md](../../docs/juego-calidad.md), con los espejos y tres paradas de noche. |
 | `gente`, `salida` | Niños y maestras en cada lugar, con fps; formar la fila, llevarla a la reja y entregarla. `--es nbpQuien diana` prueba con otra maestra. |
 | `culpa` | Pistas, acusar bien, acusar mal y cuando se la echan a ella. |
 | `costo` | Cuántos milisegundos cuesta cada cosa en un salón lleno. |
@@ -297,6 +303,9 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 | Tirones por shaders | El agua, los cuartos con luz horneada y la noche ya no dan tirón (antes, 265 a 546 ms): el precalentador prepara los 240 materiales en cada combinación de luz |
 | Muebles | Todos responden: cubículo (90°, abre hacia afuera), lavabo, inodoro, papel a la basura, timbre fuera de horario (reportado), columpio (hasta 20°), sube y baja (13°), puerta de salón, puerta con clave. |
 | Baños nuevos (J3) | Se entra caminando a los cubículos de los tres baños, a 30 fps. El accesible se usa con la puerta cerrada y abierta. La intendenta limpió los 18 cubículos y destapó las tres tazas accesibles sin meterse en ningún panel. Las 46 puertas abren sin chocar (22 dic 2026). |
+| Movimientos (J3) | El pie que pisa pasó de patinar 55 % a cerca de 20 %, contando arranques y vueltas, y cae al piso 65 % más despacio al caminar y 75 % al correr. 30.2 fps con el recreo lleno (22 dic 2026). |
+| Calles y tienda (J3) | **30.2 fps de promedio** afuera (mínimo 29.7), y el recreo lleno de niños sigue a 30. 240 empujones contra el borde: ninguna salida. Las 47 puertas abren sin chocar (22 dic 2026). |
+| Lista de calidad (J3) | **30.1 fps de promedio** en 21 paradas de cerca (mínimo 28.7, al cargar los baños), con los espejos de los baños reflejando. 47 puertas y 238 pruebas en verde (22 dic 2026). |
 | Escoger maestra (J3) | «Entrar» con Diana, su avance aparte, recordarla al reabrir y «Cambiar» para volver a escoger. Con Diana, el escenario `gente` completo a 30 fps. |
 | Correcciones (J1) | Las 27 puertas abren sin chocar. Dos pelotazos a 9 m/s: advertencia, consecuencia y disculpa. En 2 minutos sin travesuras Ivette no se movió; el timbre no la manda al baño y el agua sí. |
 | Día y noche | El sol de −68° a 68°, faroles prendidos de ~19:30 a ~6:45 y 4 timbres automáticos al día |
@@ -335,6 +344,8 @@ ffmpeg -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=20" -f lavfi -i "sin
 | [`PapelTests.cs`](Assets/Tests/EditMode/PapelTests.cs) | La tira mide lo desenrollado y no atraviesa el piso; el horario de limpieza, incluido el fin de semana; cuándo sospecha Ivette y cuándo se tapa la taza. |
 | [`RutasTests.cs`](Assets/Tests/EditMode/RutasTests.cs) | Los personajes rodean los muebles sin atravesarlos. |
 | [`FrasesTests.cs`](Assets/Tests/EditMode/FrasesTests.cs) | Las frases rotan sin repetirse y el guion las trae todas. |
+| [`TiendaTests.cs`](Assets/Tests/EditMode/TiendaTests.cs) | Horario de la tienda, lo que cabe en la bolsa, los dulces y el límite del mapa. |
+| [`MarchaTests.cs`](Assets/Tests/EditMode/MarchaTests.cs) | El paso crece con la velocidad, el pie que pisa no patina ni azota, y nadie arranca ni frena de golpe. |
 | [`AlbercaYRopaTests.cs`](Assets/Tests/EditMode/AlbercaYRopaTests.cs) | Profundidad y clavados, penumbra, discos, prendas anónimas, agua, y que los pasos y los sonidos del cuerpo salgan como deben. |
 | [`TazaYManosTests.cs`](Assets/Tests/EditMode/TazaYManosTests.cs) | El nivel del agua durante la descarga, y cuándo la delatan las manos sucias. |
 | [`VidaTests.cs`](Assets/Tests/EditMode/VidaTests.cs) | El menú acordado, cuándo llega cada cosa, que sin barra no salga nada y que mientras más había más salga, el riesgo de diarrea y las mezclas, el turno, el sueldo, la multa, los rangos, las medallas, y que se guarde y se lea igual. |

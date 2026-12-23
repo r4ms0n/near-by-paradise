@@ -121,6 +121,12 @@ namespace Nbp
                 float nivel = Apagador.NivelEn(camara.transform.position);
                 Atenuar(nivel);
                 if (elev <= 0f) sol.intensity *= nivel;        // la luna no lleva sombras: sin esto alumbraría un cuarto a oscuras
+                else if (sol.shadows != LightShadows.None && Apagador.SinVentanas(camara.transform.position))
+                {
+                    // el teléfono recorre la sombra más que el grueso del muro y dejaba una franja de sol en la esquina: aquí todo queda a la sombra, parejo
+                    sol.intensity *= (1f - sol.shadowStrength) * nivel;
+                    sol.shadows = LightShadows.None;
+                }
             }
 
             bool encender = luz < 0.35f && Energia.Hay(Energia.Faroles);

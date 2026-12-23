@@ -63,9 +63,19 @@ namespace Nbp
             new("licuado", "Licuado de papaya", 30, 30, 20, 35, 40, bebida: true, laxante: true),
         };
 
+        /// Los dulces de doña Teófila (calles.py, «comida_<id>»).
+        public static readonly Platillo[] Dulces =
+        {
+            new("mazapan", "Mazapán", 8, 8, 0, 8, 2, chatarra: true),
+            new("paleta", "Paleta de sandía con chile", 5, 4, 0, 4, 8, chatarra: true),
+            new("palanqueta", "Palanqueta de cacahuate", 10, 12, 0, 12, 5, chatarra: true),
+            new("chicharron", "Chicharrón preparado", 20, 20, 0, 20, 25, chatarra: true, gas: 10),
+            new("jugo", "Jugo de mango", 12, 6, 30, 0, 3, bebida: true),
+        };
+
         /// La que alguien dejó en su casillero: gratis, y se nota.
         public static readonly Platillo TortaOlvidada = new(Olvidada, "Torta olvidada", 0, 45, 0, 45, 85, gas: 30);
 
-        public static Platillo Por(string id) => id == Olvidada ? TortaOlvidada : System.Array.Find(EnVenta, p => p.id == id);
+        public static Platillo Por(string id) => id == Olvidada ? TortaOlvidada : System.Array.Find(EnVenta, p => p.id == id) ?? System.Array.Find(Dulces, p => p.id == id);
     }
 }

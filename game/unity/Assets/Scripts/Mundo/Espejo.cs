@@ -15,7 +15,8 @@ namespace Nbp
         public Vector3 frente = Vector3.forward;
         public float alcance = 3.6f;
 
-        const int Alto = 896;
+        /// Puntos del lado más largo: suficiente para verse la cara sin gastar de más.
+        const int Lado = 896;
         Camera reflejo;
         RenderTexture imagen;
         Material mat;
@@ -29,7 +30,8 @@ namespace Nbp
             derecha = Vector3.Cross(Vector3.up, frente);           // de la cámara del reflejo, que mira hacia el cuarto
             medio = new Vector2(Mathf.Abs(Vector3.Dot(b.extents, derecha)), b.extents.y);
             centro = b.center + frente * (Mathf.Abs(Vector3.Dot(b.extents, frente)) + 0.004f);
-            imagen = new RenderTexture(Mathf.RoundToInt(Alto * medio.x / medio.y), Alto, 16) { name = "Espejo", antiAliasing = 2 };
+            float mayor = Mathf.Max(medio.x, medio.y);
+            imagen = new RenderTexture(Mathf.RoundToInt(Lado * medio.x / mayor), Mathf.RoundToInt(Lado * medio.y / mayor), 16) { name = "Espejo", antiAliasing = 2 };
 
             var luna = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Destroy(luna.GetComponent<Collider>());

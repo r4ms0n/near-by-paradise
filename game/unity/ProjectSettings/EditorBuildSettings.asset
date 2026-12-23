@@ -29,4 +29,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Zonas/Maquinas.unity
     guid: 6a458c783a4a942d28324741ec98e1fd
+  - enabled: 1
+    path: Assets/Scenes/Zonas/Tienda.unity
+    guid: c1534c075e855491e87d4f238a48ed2e
   m_configObjects: {}

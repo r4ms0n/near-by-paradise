@@ -23,9 +23,20 @@ namespace Nbp
         // esqueleto «game_engine» de MPFB2
         Transform cabeza, columna, brazoIzq, brazoDer, antebrazoIzq, antebrazoDer, musloIzq, musloDer, pantorrillaIzq, pantorrillaDer, pieIzq, pieDer, cadera, manoDer;
         Vector3 caderaReposo;
+        float pierna = 0.8f, tobillo, rodillaDeFabrica;                       // largo de la pierna (en el mundo) y altura del tobillo de pie
+        // caminata y descanso
+        Vector3 antesPos;
+        float antesGiro, rapidez, andando, corre, apertura, girando, avanzaba, semilla, hablaHasta, proximoAdeman, ademanHasta, cuantoAdeman, brazoVisto, ajuste;
+        bool medido;
+        Ademan ademan;
+        static readonly Andares Comun = new();
+        /// Su manera de caminar.
+        protected virtual Andares Paso => Comun;
+        /// Patalea sin avanzar (nadando): ciclos por segundo, o 0 para que mande lo que se mueve.
+        protected virtual float Pataleo => 0f;
         readonly Dictionary<Transform, Quaternion> reposo = new();
         readonly List<(SkinnedMeshRenderer malla, int indice)> caras = new();
-        Quaternion bajarBrazoIzq, bajarBrazoDer;
+        Quaternion bajarBrazoIzq, bajarBrazoDer, rectoIzq, rectoDer, juntaIzq, juntaDer, puntaIzq, puntaDer;
         float fase, mirarHasta;
         Vector3 mirarA;
 
@@ -73,12 +84,20 @@ namespace Nbp
             pieIzq = Buscar("foot_l"); pieDer = Buscar("foot_r");
             cadera = Buscar("pelvis"); manoDer = Buscar("hand_r");
             caderaReposo = transform.InverseTransformPoint(cadera.position);
+            pierna = Mathf.Max(0.2f, musloIzq.position.y - pieIzq.position.y);
+            tobillo = pieIzq.position.y - transform.position.y;
+            (juntaIzq, puntaIzq) = Juntar(musloIzq, pieIzq, Buscar("ball_l"));
+            (juntaDer, puntaDer) = Juntar(musloDer, pieDer, Buscar("ball_r"));
+            rodillaDeFabrica = Mathf.Min(20f, Vector3.Angle(pantorrillaIzq.position - musloIzq.position, pieIzq.position - pantorrillaIzq.position));
+            semilla = Mathf.Abs(name.GetHashCode() % 997) * 0.37f;
             reposo.Clear();
             foreach (var h in new[] { columna, cabeza, brazoIzq, brazoDer, antebrazoIzq, antebrazoDer, musloIzq, musloDer, pantorrillaIzq, pantorrillaDer, pieIzq, pieDer })
                 reposo[h] = Quaternion.Inverse(transform.rotation) * h.rotation;   // relativo al cuerpo
             // el modelo viene en pose «A»: se calcula el giro que baja cada brazo junto al cuerpo
             bajarBrazoIzq = Bajar(brazoIzq, antebrazoIzq);
             bajarBrazoDer = Bajar(brazoDer, antebrazoDer);
+            rectoIzq = Enderezar(brazoIzq, antebrazoIzq, Buscar("hand_l"), bajarBrazoIzq);
+            rectoDer = Enderezar(brazoDer, antebrazoDer, manoDer, bajarBrazoDer);
             caras.Clear();
             foreach (var m in GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
@@ -92,6 +111,27 @@ namespace Nbp
             var dir = transform.InverseTransformDirection(antebrazo.position - brazo.position).normalized;
             var abajo = new Vector3(Mathf.Sign(dir.x) * 0.12f, -1f, 0.03f).normalized;
             return Quaternion.FromToRotation(dir, abajo);
+        }
+
+        /// El modelo trae las piernas abiertas y las puntas hacia afuera: cuánto hay que girar el muslo para que el pie quede casi debajo de la
+        /// cadera, y el pie para que apunte al frente (se le dejan 5 grados, lo natural).
+        (Quaternion junta, Quaternion punta) Juntar(Transform muslo, Transform pie, Transform dedos)
+        {
+            Vector3 a = transform.InverseTransformPoint(muslo.position), b = transform.InverseTransformPoint(pie.position);
+            float quiere = a.x * 0.80f;
+            var junta = Quaternion.FromToRotation(new Vector3(b.x - a.x, b.y - a.y, 0f), new Vector3(quiere - a.x, b.y - a.y, 0f));
+            if (dedos == null) return (junta, Quaternion.identity);
+            var d = transform.InverseTransformDirection(dedos.position - pie.position);
+            float abre = Vector3.SignedAngle(Vector3.back, new Vector3(d.x, 0f, d.z), Vector3.up);
+            return (junta, Quaternion.AngleAxis(Mathf.Sign(abre) * Mathf.Min(5f, Mathf.Abs(abre)) - abre, Vector3.up));
+        }
+
+        /// El modelo trae los codos doblados: cuánto hay que girar el antebrazo para que cuelgue casi derecho (se le deja un poco, lo natural).
+        Quaternion Enderezar(Transform brazo, Transform antebrazo, Transform mano, Quaternion bajar)
+        {
+            var arriba = bajar * transform.InverseTransformDirection(antebrazo.position - brazo.position).normalized;
+            var abajo = bajar * transform.InverseTransformDirection(mano.position - antebrazo.position).normalized;
+            return Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(abajo, arriba), 0.85f);
         }
 
         Transform Buscar(string n)
@@ -135,9 +175,11 @@ namespace Nbp
             dir.y = 0;
             if (dir.sqrMagnitude < 0.01f) yield break;
             var meta = Quaternion.LookRotation(-dir.normalized);          // el modelo mira hacia su -z
-            while (Quaternion.Angle(transform.rotation, meta) > 2f)
+            float falta, gira = 0f;
+            while ((falta = Quaternion.Angle(transform.rotation, meta)) > 2f)
             {
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, meta, 300f * Time.deltaTime);
+                gira = Mathf.MoveTowards(gira, Mathf.Clamp(falta * 4.5f, 35f, 260f), Time.deltaTime * 900f);      // arranca y termina suave
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, meta, gira * Time.deltaTime);
                 yield return null;
             }
         }
@@ -162,20 +204,27 @@ namespace Nbp
         {
             caminando = true;
             float revisar = 0;
-            foreach (var punto in puntos)
+            velocidad *= Paso.prisa;
+            var ruta = new List<Vector3>(puntos);
+            for (int i = 0; i < ruta.Count; i++)
             {
+                var punto = ruta[i];
                 var destino = new Vector3(punto.x, transform.position.y, punto.z);
                 while (Vector3.Distance(transform.position, destino) > 0.05f)
                 {
                     var dir = destino - transform.position;
-                    transform.position = Vector3.MoveTowards(transform.position, destino, velocidad * Time.deltaTime);
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(-dir.normalized), 360f * Time.deltaTime);
+                    var hacia = Quaternion.LookRotation(-dir.normalized);
+                    float desvio = Quaternion.Angle(transform.rotation, hacia);
+                    avanzaba = Marcha.Velocidad(avanzaba, velocidad, i == ruta.Count - 1 ? dir.magnitude : float.MaxValue, desvio, Time.deltaTime);
+                    transform.position = Vector3.MoveTowards(transform.position, destino, avanzaba * Time.deltaTime);
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, hacia, Mathf.Clamp(desvio * 6f, 40f, 420f) * Time.deltaTime);
 
                     // si hay una puerta cerrada enfrente, se detiene, la abre y espera a que gire
                     var puerta = PuertaEnfrente(dir);
                     if (puerta != null && !puerta.Abierta)
                     {
                         caminando = false;
+                        avanzaba = 0f;
                         puerta.Abrir();
                         Debug.Log($"[NBP] {Nombre} abre {puerta.name}");
                         if (!abiertasPorElla.Contains(puerta)) abiertasPorElla.Add(puerta);
@@ -191,6 +240,7 @@ namespace Nbp
                 }
             }
             caminando = false;
+            avanzaba = 0f;
             CerrarLasQueDejoAtras(cerrarAlFinal);
         }
 
@@ -247,7 +297,7 @@ namespace Nbp
         {
             if (SinPose) return;
             float t = Time.time, k = 1f - Mathf.Exp(-Time.deltaTime * 10f);
-            fase += Time.deltaTime * (caminando ? 6.5f : 0f);
+            Medir();
 
             // la cabeza sigue a la maestra si está cerca y no está ocupada; si oyó algo, voltea hacia allá
             bool oyoAlgo = t < mirarHasta;
@@ -258,11 +308,15 @@ namespace Nbp
                 giroCabeza = Mathf.Lerp(giroCabeza, oyoAlgo || local.magnitude < 9f ? Mathf.Clamp(yaw, -70f, 70f) : 0f, k);
             }
             else if (!Ocupada || asco > 0 || agachada > 0) giroCabeza = Mathf.Lerp(giroCabeza, 0f, k);
+            else      // ocupada en lo suyo: la vista se le va a los lados, más o menos según quién sea
+                giroCabeza = Mathf.Lerp(giroCabeza, (Mathf.PerlinNoise(t * 0.45f, semilla) - 0.5f) * 2.4f * (caminando ? Paso.mira : 11f), 1f - Mathf.Exp(-Time.deltaTime * 1.8f));
 
             ascoVisto = Mathf.MoveTowards(ascoVisto, asco, Time.deltaTime * 4f);
             agachadaVista = Mathf.MoveTowards(agachadaVista, agachada, Time.deltaTime * 2.5f);
             float susto = Mathf.Sin(Mathf.Clamp01((golpeHasta - t) / 0.7f) * Mathf.PI);
-            Pintar(caminando ? Mathf.Sin(fase) : 0f, susto, ascoVisto, agachadaVista, t);
+            ElegirAdeman(t);
+            brazoVisto = Mathf.MoveTowards(brazoVisto, caminando || asco > 0.1f || agachada > 0.1f || cuantoAdeman > 0.3f ? 0f : BrazoOcupado, Time.deltaTime * 170f);      // sube y baja sin brincar
+            Pintar(susto, ascoVisto, agachadaVista, t);
             float meta = Sentada && !caminando ? 1f : 0f;
             sentadaVista = sentadaVista < 0f ? meta : Mathf.MoveTowards(sentadaVista, meta, Time.deltaTime * 1.8f);      // se levanta y se sienta sin brincar
             if (sentadaVista > 0f) Sentar(Mathf.SmoothStep(0f, 1f, sentadaVista));
@@ -274,11 +328,11 @@ namespace Nbp
             var x = Vector3.right;
             float baja = Mathf.Max(0, caderaReposo.y - AlturaCadera);
             cadera.position = transform.TransformPoint(caderaReposo + Vector3.down * (baja * k));
-            foreach (var (muslo, pierna, pie) in new[] { (musloIzq, pantorrillaIzq, pieIzq), (musloDer, pantorrillaDer, pieDer) })
+            foreach (var (muslo, pierna, pie, junta, punta) in new[] { (musloIzq, pantorrillaIzq, pieIzq, juntaIzq, puntaIzq), (musloDer, pantorrillaDer, pieDer, juntaDer, puntaDer) })
             {
-                Poner(muslo, Quaternion.AngleAxis(84f * k, x));
+                Poner(muslo, Quaternion.AngleAxis(84f * k, x) * junta);
                 Poner(pierna, Quaternion.AngleAxis(-80f * k, x), muslo);
-                Poner(pie, Quaternion.identity);
+                Poner(pie, punta);
             }
         }
 
@@ -287,43 +341,154 @@ namespace Nbp
         {
             Preparar();
             foreach (var m in GetComponentsInChildren<SkinnedMeshRenderer>(true)) { m.updateWhenOffscreen = true; m.forceMatrixRecalculationPerRender = true; }
-            Pintar(0, 0, cuantoAsco, cuantoAgachada, 0);
+            andando = 0f;
+            brazoVisto = 0f;
+            Pintar(0, cuantoAsco, cuantoAgachada, 0);
             if (Sentada) Sentar();
         }
 
-        void Pintar(float paso, float susto, float a, float g, float t)
+        /// Para las imágenes de prueba: congelada a medio paso, o haciendo un ademán. Devuelve cuánto avanza en un ciclo.
+        public float PosarPaso(float velocidad, float enFase, Ademan gesto = Ademan.Ninguno)
+        {
+            if (reposo.Count == 0) Preparar();                              // la pose de reposo se lee una sola vez
+            foreach (var m in GetComponentsInChildren<SkinnedMeshRenderer>(true)) { m.updateWhenOffscreen = true; m.forceMatrixRecalculationPerRender = true; }
+            andando = velocidad > 0f ? 1f : 0f;
+            brazoVisto = 0f;
+            apertura = Marcha.Apertura(velocidad, pierna, Paso.zancada, out corre);
+            fase = enFase;
+            ademan = gesto;
+            cuantoAdeman = gesto == Ademan.Ninguno ? 0f : 1f;
+            Pintar(0, 0, 0, 1f);
+            return Marcha.Ciclo(apertura, pierna, corre);
+        }
+        /// Su prisa, para que en el desfile cada quien vaya a su velocidad.
+        public float Prisa => Paso.prisa;
+
+        /// Para las pruebas: que camine por esos puntos, deje lo que estaba haciendo.
+        public void Ensayar(IEnumerable<Vector3> puntos, float velocidad)
+        {
+            if (rutina != null) StopCoroutine(rutina);
+            asco = agachada = 0f;
+            rutina = StartCoroutine(Ensayo(puntos, velocidad));
+        }
+
+        IEnumerator Ensayo(IEnumerable<Vector3> puntos, float velocidad) { yield return Caminar(puntos, velocidad); rutina = null; }
+
+        /// Qué tan rápido se movió de verdad en este cuadro: de ahí salen el largo del paso y el ritmo.
+        void Medir()
+        {
+            float dt = Mathf.Max(1e-4f, Time.deltaTime);
+            var p = transform.position;
+            float g = transform.eulerAngles.y;
+            if (!medido) { medido = true; antesPos = p; antesGiro = g; }
+            float v = new Vector2(p.x - antesPos.x, p.z - antesPos.z).magnitude / dt, w = Mathf.Abs(Mathf.DeltaAngle(antesGiro, g)) / dt;
+            antesPos = p; antesGiro = g;
+            if (v > 7f) v = 0f;                                              // la cambiaron de lugar: no son pasos
+            float suave = 1f - Mathf.Exp(-dt * 9f);
+            rapidez = Mathf.Lerp(rapidez, caminando ? v : 0f, suave);
+            girando = Mathf.Lerp(girando, caminando || w > 900f ? 0f : w, suave);
+            bool pasitos = !caminando && girando > 35f;                       // al dar la vuelta parada mueve los pies
+            andando = Mathf.MoveTowards(andando, caminando ? 1f : pasitos ? 0.55f : 0f, dt * 4.5f);
+            if (Pataleo > 0f) { corre = 0f; apertura = 20f; fase += dt * Pataleo * Mathf.PI * 2f; return; }
+            if (pasitos) { corre = 0f; apertura = 9f; fase += dt * 7.5f; return; }
+            apertura = Marcha.Apertura(rapidez, pierna, Paso.zancada, out corre);
+            fase += dt * Mathf.PI * 2f * rapidez / Marcha.Ciclo(apertura, pierna, corre);
+        }
+
+        /// Parada y sin nada en las manos: platica con ellas mientras habla y, si no, de vez en cuando hace algo suyo.
+        void ElegirAdeman(float t)
+        {
+            bool platica = !caminando && asco < 0.05f && agachada < 0.05f && girando < 35f, libre = platica && !Sentada && BrazoOcupado == 0f;
+            if (platica && t < hablaHasta) { if (cuantoAdeman < 0.05f || ademan == Ademan.Hablar) ademan = Ademan.Hablar; else ademanHasta = 0f; }
+            else if (libre && t > proximoAdeman && Paso.ademanes.Length > 0 && cuantoAdeman < 0.02f)
+            {
+                ademan = Paso.ademanes[Random.Range(0, Paso.ademanes.Length)];
+                ademanHasta = t + Random.Range(2.2f, 4.5f);
+                proximoAdeman = ademanHasta + Random.Range(22f, 50f) / Mathf.Max(0.2f, Paso.inquieta);
+            }
+            bool sigue = ademan == Ademan.Hablar ? platica && t < hablaHasta : libre && t < ademanHasta;
+            cuantoAdeman = Mathf.MoveTowards(cuantoAdeman, sigue ? 1f : 0f, Time.deltaTime * 2.4f);
+        }
+
+        void Pintar(float susto, float a, float g, float t)
         {
             foreach (var (malla, i) in caras) malla.SetBlendShapeWeight(i, a * 100f);
-            var x = Vector3.right;
-            cadera.position = transform.TransformPoint(caderaReposo + Vector3.down * (g * 0.085f));   // al doblar las rodillas baja el cuerpo
+            var e = Paso;
+            Vector3 x = Vector3.right, y = Vector3.up, z = Vector3.forward;
+            float w = andando * (1f - g), quieta = (1f - andando) * (1f - g), sen = Mathf.Sin(fase), cos = Mathf.Cos(fase);
+            // lados del cuerpo: el modelo mira a -z, así que no se da por hecho cuál es cuál
+            float izq = Mathf.Sign(transform.InverseTransformPoint(brazoIzq.position).x), der = -izq;
+
+            // de pie carga el peso en una pierna y luego en la otra; al caminar, en la que pisa
+            float ti = t * 0.16f * e.inquieta + semilla;
+            float carga = Mathf.Clamp((Mathf.PerlinNoise(ti, semilla) - 0.5f) * 4f, -1f, 1f) * quieta;
+            float lado = izq * (-cos * e.peso * w + carga * 0.020f), respira = Mathf.Sin(t * 1.55f + semilla) * quieta;
+            // al doblar las rodillas baja el cuerpo
+            cadera.position = transform.TransformPoint(caderaReposo + new Vector3(lado / transform.lossyScale.x, -g * 0.085f, 0f));
+
             // como mira hacia -z, un giro positivo en x lleva brazos y muslos al frente, y la cabeza hacia atrás
             // agacharse: el tronco se dobla al frente y las rodillas ceden
-            Poner(columna, Quaternion.AngleAxis(-g * 48f + a * 7f, x));
+            float adelante = Mathf.Lerp(e.inclina * 0.5f, e.inclina + corre * 9f, w), tuerce = izq * sen * e.hombros * (1f + corre) * w;
+            float ladeo = izq * (carga * 2.2f - cos * e.peso * 70f * w);
+            Poner(columna, Quaternion.AngleAxis(ladeo, z) * Quaternion.AngleAxis(tuerce, y) * Quaternion.AngleAxis(-g * 48f + a * 7f - adelante * (1f - g) + respira * 0.8f, x));
             var tronco = columna;
-            // con el asco la cabeza se va hacia atrás y se ladea; con el pelotazo, solo hacia atrás
-            Poner(cabeza, Quaternion.AngleAxis(giroCabeza - a * 10f, Vector3.up) * Quaternion.AngleAxis(susto * 18f + a * 13f + g * 14f, x), tronco);
+            float q = Mathf.SmoothStep(0f, 1f, cuantoAdeman), habla = ademan == Ademan.Hablar ? q : 0f, reloj = ademan == Ademan.Reloj ? q : 0f;
+            // la cabeza deshace lo que gira y se inclina el tronco: la vista va al frente
+            float cabeceo = susto * 18f + a * 13f + g * 14f + (adelante + e.barbilla) * (1f - g) - reloj * 24f + habla * Mathf.Sin(t * 4.3f) * 3.5f + (Mathf.PerlinNoise(semilla, t * 0.3f) - 0.5f) * 7f * quieta;
+            Poner(cabeza, Quaternion.AngleAxis(-ladeo * 0.8f, z) * Quaternion.AngleAxis(giroCabeza - a * 10f - tuerce * 0.9f - izq * reloj * 20f, y) * Quaternion.AngleAxis(cabeceo, x), tronco);
 
-            float escribir = caminando || a > 0.1f || g > 0.1f ? 0f : BrazoOcupado + (BrazoOcupado != 0 ? Mathf.Sin(t * 8f) * 3f : 0f);
-            float tallar = g * Mathf.Sin(t * 9f) * 14f;
-            Poner(brazoIzq, Quaternion.AngleAxis(-paso * 22f + g * 70f, x) * bajarBrazoIzq, tronco);
+            // brazos: al revés de las piernas, con el codo cediendo al ir al frente
+            float hace = Mathf.Clamp01(brazoVisto / 24f), escribir = brazoVisto + hace * Mathf.Sin(t * 8f) * 3f;
+            float tallar = g * Mathf.Sin(t * 9f) * 14f, brazo = Mathf.Lerp(apertura * 0.85f, 34f, corre) * e.braceo * w;
+            // los codos van casi derechos: solo se doblan al correr, al estar sentada o para hacer algo
+            float vaIzq = -Mathf.Sin(fase - 0.18f), vaDer = -vaIzq, regazo = Mathf.SmoothStep(0f, 1f, sentadaVista);
+            float codo = Mathf.Lerp(4f, Mathf.Lerp(e.codo, 52f, corre), w) + regazo * 62f;
+            float suelta = Mathf.Sin(t * 1.1f + semilla) * 1.6f * quieta;
+            // platicar, en desorden para que no se note el ciclo
+            float ha = habla * (0.55f + 0.45f * Mathf.PerlinNoise(t * 1.3f, semilla)), hb = habla * (0.35f + 0.65f * Mathf.PerlinNoise(semilla, t * 1.1f));
+            float juntas = ademan == Ademan.ManosJuntas ? q : 0f, cintura = ademan == Ademan.Cintura ? q : 0f, pelo = ademan == Ademan.Pelo ? q : 0f;
+
+            Poner(brazoIzq, Quaternion.AngleAxis(izq * 3f, z) * Quaternion.AngleAxis(vaIzq * brazo + regazo * 14f + g * 70f + suelta + hb * (5f + 4f * Mathf.Sin(t * 2.7f)) + juntas * 15f + reloj * 24f, x) * bajarBrazoIzq, tronco);
             // la mano derecha sube a taparse la nariz
-            Poner(brazoDer, Quaternion.AngleAxis(paso * 22f + escribir + a * 56f + g * 84f + tallar, x) * bajarBrazoDer, tronco);
-            Poner(antebrazoIzq, Quaternion.AngleAxis((caminando ? 14f : 6f) + susto * 95f + g * 8f, x), brazoIzq);
-            Poner(antebrazoDer, Quaternion.AngleAxis((caminando ? 14f : BrazoOcupado != 0 && g < 0.1f ? 35f * (1f - a) : 6f) + susto * 95f + g * 6f, x), brazoDer);
-            if (a > 0.01f)                                       // el antebrazo apunta a la nariz, esté como esté la cabeza
+            Poner(brazoDer, Quaternion.AngleAxis(der * (3f + cintura * 36f), z) * Quaternion.AngleAxis(vaDer * brazo + regazo * 14f * (1f - hace) + escribir + a * 56f + g * 84f + tallar - suelta + ha * (10f + 6f * Mathf.Sin(t * 2.2f + 1f)) + juntas * 15f - cintura * 14f + pelo * 62f, x) * bajarBrazoDer, tronco);
+            Codo(antebrazoIzq, bajarBrazoIzq, rectoIzq, Quaternion.AngleAxis(izq * (hb * 4f + regazo * 16f + juntas * 40f + reloj * 48f), y) * Quaternion.AngleAxis(codo + 5f * Mathf.Max(0f, vaIzq) * w + susto * 95f + g * 8f + hb * (26f + 12f * Mathf.Sin(t * 3.4f)) + juntas * 50f + reloj * 80f, x), brazoIzq);
+            Codo(antebrazoDer, bajarBrazoDer, rectoDer, Quaternion.AngleAxis(-der * cintura * 92f, z) * Quaternion.AngleAxis(der * (ha * 8f + regazo * 16f + juntas * 40f), y) *
+                Quaternion.AngleAxis(Mathf.Lerp(codo, 58f, hace) + 5f * Mathf.Max(0f, vaDer) * w + susto * 95f + g * 6f + ha * (44f + 18f * Mathf.Sin(t * 2.9f + 2f)) + juntas * 50f + cintura * 12f, x), brazoDer);
+            if (a > 0.01f || pelo > 0.01f)                       // el antebrazo apunta a la nariz (o al pelo), esté como esté la cabeza
             {
-                var nariz = cabeza.position + transform.up * 0.055f - transform.forward * 0.13f;
-                var giroNariz = Quaternion.FromToRotation(manoDer.position - antebrazoDer.position, nariz - antebrazoDer.position);
-                antebrazoDer.rotation = Quaternion.Slerp(Quaternion.identity, giroNariz, a) * antebrazoDer.rotation;
+                var punto = a > 0.01f ? cabeza.position + transform.up * 0.055f - transform.forward * 0.13f : cabeza.position + transform.up * 0.13f + transform.right * (der * 0.10f) - transform.forward * 0.02f;
+                var hacia = Quaternion.FromToRotation(manoDer.position - antebrazoDer.position, punto - antebrazoDer.position);
+                antebrazoDer.rotation = Quaternion.Slerp(Quaternion.identity, hacia, Mathf.Max(a, pelo)) * antebrazoDer.rotation;
             }
-            // piernas: zancada y rodilla
-            Poner(musloIzq, Quaternion.AngleAxis(paso * 26f + g * 30f, x));
-            Poner(musloDer, Quaternion.AngleAxis(-paso * 26f + g * 30f, x));
-            Poner(pantorrillaIzq, Quaternion.AngleAxis(-Mathf.Max(0, -paso) * 35f - g * 52f, x), musloIzq);
-            Poner(pantorrillaDer, Quaternion.AngleAxis(-Mathf.Max(0, paso) * 35f - g * 52f, x), musloDer);
-            if (g > 0.01f) { Poner(pieIzq, Quaternion.identity); Poner(pieDer, Quaternion.identity); }      // las suelas, planas en el piso
-            else { Poner(pieIzq, Quaternion.identity, pantorrillaIzq); Poner(pieDer, Quaternion.identity, pantorrillaDer); }
+
+            Pierna(musloIzq, pantorrillaIzq, pieIzq, juntaIzq, puntaIzq, fase, w, g, Mathf.Max(0f, -carga), e.levanta);
+            Pierna(musloDer, pantorrillaDer, pieDer, juntaDer, puntaDer, fase + Mathf.PI, w, g, Mathf.Max(0f, carga), e.levanta);
+            if (g > 0.99f || Pataleo > 0f) return;
+            // la cadera sigue su propia curva; lo que falte para tocar el piso (cada modelo es distinto) se corrige despacio, sin saltos
+            float curva = (Marcha.Cadera(fase, apertura * w, corre) - 1f) * pierna * w;
+            cadera.position += Vector3.up * curva;
+            float sobra = Mathf.Min(Suela(pieIzq, fase, w, e.levanta), Suela(pieDer, fase + Mathf.PI, w, e.levanta)) - transform.position.y - tobillo;
+            ajuste = Mathf.Lerp(ajuste, Mathf.Clamp(-sobra, -0.08f, 0.08f), t > 0f && Application.isPlaying ? 1f - Mathf.Exp(-Time.deltaTime * 3f) : 1f);
+            cadera.position += Vector3.up * (ajuste * (1f - g));
         }
+
+        /// El codo dobla hacia el frente con el brazo ya abajo (el modelo viene con los brazos abiertos: si no, doblaba hacia afuera).
+        void Codo(Transform antebrazo, Quaternion bajar, Quaternion recto, Quaternion giro, Transform brazo) => Poner(antebrazo, Quaternion.Inverse(bajar) * giro * recto * bajar, brazo);
+
+        /// floja = la pierna que no carga el peso cuando está parada: se dobla tantito.
+        void Pierna(Transform muslo, Transform pantorrilla, Transform pie, Quaternion junta, Quaternion punta, float f, float w, float g, float floja, float levanta)
+        {
+            var x = Vector3.right;
+            var (m, r, p) = Marcha.Pierna(f, apertura * w, corre, levanta);
+            m -= rodillaDeFabrica * 0.5f; r -= rodillaDeFabrica;        // el modelo ya la trae un poco doblada
+            Poner(muslo, Quaternion.AngleAxis(m * w + floja * 7f + g * 30f, x) * Quaternion.Slerp(junta, Quaternion.identity, g));
+            Poner(pantorrilla, Quaternion.AngleAxis(-r * w - floja * 13f - g * 52f, x), muslo);
+            Poner(pie, Quaternion.AngleAxis(p * w, x) * punta);          // la suela va respecto al piso, no a la pierna
+        }
+
+        /// Altura a la que quedaría el tobillo si apoyara la punta.
+        float Suela(Transform pie, float f, float w, float levanta) =>
+            pie.position.y - Mathf.Sin(Mathf.Max(0f, -Marcha.Pie(f, apertura * w, corre, levanta).suela * w) * Mathf.Deg2Rad) * 0.17f * pierna;
 
         /// Gira un hueso desde su pose de reposo. El giro va en ejes del cuerpo (x = derecha, y = arriba).
         /// Si se da el padre, el giro del padre se arrastra (los antebrazos siguen a los brazos).
@@ -440,6 +605,7 @@ namespace Nbp
             if (clip == null) clip = siNoHay;
             Debug.Log($"[NBP] {Nombre} [{id}{(grabada ? " · voz" : "")}{(SeOye ? "" : " · lejos")}]: {texto}");
             if (clip != null) Hablar(clip);
+            hablaHasta = Time.time + (grabada ? clip.length : Mathf.Clamp(texto.Length * 0.06f, 1.4f, 5f));      // mueve las manos mientras lo dice
             // con grabación se oye solo la voz; el subtítulo es para las que faltan
             if (SeOye && !grabada) Hud.I?.Subtitulo(Nombre, texto, Mathf.Max(3.2f, texto.Length * 0.07f));
             return grabada ? clip.length : 0f;

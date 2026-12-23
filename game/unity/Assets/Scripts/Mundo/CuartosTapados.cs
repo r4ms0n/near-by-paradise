@@ -21,7 +21,7 @@ namespace Nbp
         /// ¿Se puede ver ese cuarto estando en esta sala? null = al aire libre.
         public static bool SeVe(string cuarto, string sala)
         {
-            if (sala == null || cuarto == sala) return true;
+            if (sala == null || cuarto == sala || cuarto.StartsWith("calle_")) return true;      // las casas de afuera se asoman sobre la barda
             foreach (var c in Comunicados) if (System.Array.IndexOf(c, cuarto) >= 0 && System.Array.IndexOf(c, sala) >= 0) return true;
             return false;
         }

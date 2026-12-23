@@ -31,6 +31,14 @@ namespace Nbp
         Vector3 meta, base_;
 
         protected override string Nombre => Nombres[numero % Nombres.Length];
+        /// Cada niño a su modo: unos brincan más, otros mueven más los brazos o se distraen. Ninguno se está quieto.
+        Andares modo;
+        protected override Andares Paso => modo ??= new Andares
+        {
+            zancada = 0.92f + 0.05f * (numero * 7 % 5), braceo = 1.05f + 0.12f * (numero * 3 % 5), codo = 5f + numero * 5 % 6, hombros = 6f + numero * 11 % 5, inclina = 2f + numero % 4,
+            levanta = 1f + 0.06f * (numero * 13 % 5), mira = 12f + 5f * (numero * 17 % 5), peso = 0.012f, inquieta = 1.8f + 0.3f * (numero % 4), ademanes = new Ademan[0],
+        };
+        protected override float Pataleo => Estado == Modo.Nadando ? 1.05f : 0f;
         protected override string Raiz => "ninos";
         protected override string SituacionPedo => "ninos-pedo";
         protected override string SituacionManos => "ninos-manos";
@@ -38,7 +46,7 @@ namespace Nbp
         /// Sentados casi no se mueven: les toca un cuadro sí y uno no.
         protected override bool SinPose => !cuerpo.enabled || !cuerpo.isVisible && Time.time > nuevo || Estado == Modo.Sentado && Time.time > nuevo && (Time.frameCount + numero) % 2 == 0;
         protected override float AlturaCadera => asiento / transform.localScale.y;
-        protected override float BrazoOcupado => Estado == Modo.Sentado ? 34f : 0f;
+        protected override float BrazoOcupado => 0f;
 
         protected override void Awake()
         {

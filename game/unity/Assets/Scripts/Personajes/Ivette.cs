@@ -23,9 +23,12 @@ namespace Nbp
         readonly System.Random azar = new System.Random(System.Environment.TickCount + 7);
 
         protected override string Nombre => "Ivette";
+        /// Es biblioteca: camina quedito, con pasos cortos.
+        static readonly Andares Modo = new() { zancada = 0.90f, braceo = 0.60f, codo = 6f, inclina = 2f, hombros = 3.5f, levanta = 0.95f, mira = 16f };
+        protected override Andares Paso => Modo;
         protected override string SituacionPedo => "ivette-pedo";
         protected override string SituacionManos => "ivette-manos";
-        protected override float BrazoOcupado => 24f;
+        protected override float BrazoOcupado => !Ocupada && Time.time % 24f < 7f ? 24f : 0f;      // apunta algo un ratito y suelta la pluma
         public int Golpes { get; private set; }
         Vector3 Bano => ruta[ruta.Length - 1].position;
 

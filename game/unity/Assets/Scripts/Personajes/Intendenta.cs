@@ -33,11 +33,16 @@ namespace Nbp
             public RectZona sala;
         }
         public Bano[] banos;
+        [Tooltip("Lo que quede en la calle no le toca")]
+        public RectZona campus;
 
         Renderer[] cuerpo;
         Collider bulto;
 
         protected override string Nombre => "Intendenta";
+        /// Práctica: paso parejo, brazos sueltos y la vista en el piso buscando qué limpiar.
+        static readonly Andares Modo = new() { zancada = 1.02f, braceo = 1.1f, codo = 7f, inclina = 4f, barbilla = -7f, hombros = 6f, peso = 0.016f, mira = 24f, inquieta = 1.2f, ademanes = new[] { Ademan.Pelo } };
+        protected override Andares Paso => Modo;
         protected override string SituacionPedo => "intendenta-pedo";
         protected override string SituacionManos => "intendenta-manos";
         public bool EnTurno => rutina != null;
@@ -143,7 +148,7 @@ namespace Nbp
             // el resto del kinder: lo que nadie encontró (o sí, pero sigue ahí)
             for (int k = 0; k < 25; k++)
             {
-                var e = Evidencias.TodasALaVista.Where(x => x.Zona != Zona && !inalcanzables.Contains(x))
+                var e = Evidencias.TodasALaVista.Where(x => x.Zona != Zona && !inalcanzables.Contains(x) && campus.Contiene(new Vector2(x.Punto.x, x.Punto.z)))
                     .OrderBy(x => Vector3.Distance(x.Punto, transform.position)).FirstOrDefault();
                 if (e == null) break;
                 System.Collections.Generic.List<Vector3> camino = null;

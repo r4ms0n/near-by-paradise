@@ -103,6 +103,7 @@ namespace Nbp.EditorTools
             asset.msaaSampleCount = msaa;
             asset.supportsHDR = false;
             asset.shadowDistance = shadowDistance;
+            asset.shadowNormalBias = 0.3f;          // con 1, el sol se cuela por las esquinas de los cuartos
             asset.shadowCascadeCount = 1;
 
             var so = new SerializedObject(asset);

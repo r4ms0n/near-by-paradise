@@ -95,6 +95,11 @@ namespace Nbp
                 case "salida": yield return ProbarSalida(); break;
                 case "multitud": yield return Multitud(); break;
                 case "banos": yield return ProbarBanos(); break;
+                case "tienda": yield return ProbarTienda(); break;
+                case "movimiento": yield return ProbarMovimiento(); break;
+                case "calles": yield return ProbarCalles(); break;
+                case "calidad": yield return ProbarCalidad(); break;
+                case "borde": yield return ProbarBorde(); break;
                 case "banoslimpieza": yield return ProbarLimpiezaDeBanos(); break;
                 case "ivette": yield return IrABiblioteca(); yield return VerIvette(); break;
                 default: Log("escenario desconocido"); break;
@@ -993,8 +998,8 @@ namespace Nbp
             yield return new WaitForSeconds(1.2f);
             Log("captura cambiandose");
             while (Disimulo.I.Activo) yield return null;
-            Log($"con traje {Vestuario.ConTraje} · el espejo trabaja {FindAnyObjectByType<Espejo>().Activo} · {MedidorFps.Fps:F1} fps");
-            var luna = FindAnyObjectByType<Espejo>().transform.position;
+            Log($"con traje {Vestuario.ConTraje} · el espejo trabaja {EspejoCerca().Activo} · {MedidorFps.Fps:F1} fps");
+            var luna = EspejoCerca().transform.position;
             Maestra.Teleportar(new Vector3(luna.x + 0.15f, 0.05f, luna.z + 1.25f), luna);
             yield return new WaitForSeconds(2.5f);
             Log($"frente al espejo · {MedidorFps.Fps:F1} fps (peor {MedidorFps.PeorMs:F0} ms)");
@@ -1644,7 +1649,7 @@ namespace Nbp
                     if (nombre.Contains("ves_maestras_0"))
                     {
                         // de paso, que en el espejo también se vea sentada
-                        var luna = FindAnyObjectByType<Espejo>().GetComponent<Renderer>().bounds.center - Camera.main.transform.position;
+                        var luna = EspejoCerca().GetComponent<Renderer>().bounds.center - Camera.main.transform.position;
                         Maestra.Orientar(Mathf.Atan2(luna.x, luna.z) * Mathf.Rad2Deg, 4f);
                         yield return new WaitForSeconds(0.6f);
                         Log("captura sentada_espejo");

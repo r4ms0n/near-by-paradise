@@ -14,11 +14,12 @@ namespace Nbp
         public static VidaMaestra I { get; private set; }
 
         [Serializable]
-        class Guardado { public int version = 1, dia = 1; public float hora; public Digestion digestion = new(); public Higiene higiene = new(); public Expediente expediente = new(); public Tinacos tinacos = new(); public Caldera caldera = new(); public Grabadora cinta = new(); public List<string> cortados = new() { Energia.Bomba }; public int llave; }
+        class Guardado { public int version = 1, dia = 1; public float hora; public Digestion digestion = new(); public Higiene higiene = new(); public Mandado mandado = new(); public Expediente expediente = new(); public Tinacos tinacos = new(); public Caldera caldera = new(); public Grabadora cinta = new(); public List<string> cortados = new() { Energia.Bomba }; public int llave; }
 
         public Digestion Digestion { get; private set; } = new();
         public Expediente Expediente { get; private set; } = new();
         public Higiene Higiene { get; private set; } = new();
+        public Mandado Mandado { get; private set; } = new();
 
         readonly System.Random azar = new(Environment.TickCount + 53);
         readonly Queue<string> avisos = new();
@@ -177,11 +178,22 @@ namespace Nbp
         /// La intendenta recogió algo que nadie descubrió.
         public void Impune(bool enorme) => Expediente.Impune(enorme);
 
-        public bool Comprar(Platillo p)
+        public bool Comprar(Platillo p) => Pagar(p.id, p.precio);
+
+        public bool Comprar(Articulo a)
         {
-            if (!Expediente.Pagar(p.precio)) { Hud.I?.Aviso($"No te alcanza: cuesta ${p.precio} y traes ${Expediente.dinero}."); return false; }
+            if (!Pagar(a.id, a.precio)) return false;
+            Surtido.Dar(a, Higiene, Mandado);
+            Hud.I?.Aviso(a == Surtido.Toallas ? $"Al bolso: ya traes {Higiene.bolso} de repuesto." : a == Surtido.Papel ? "A la bolsa. Ponlo donde se haya acabado el papel." : "A la bolsa. Úsalo al lavarte las manos.", 3f);
+            Guardar();
+            return true;
+        }
+
+        bool Pagar(string que, int precio)
+        {
+            if (!Expediente.Pagar(precio)) { Hud.I?.Aviso($"No te alcanza: cuesta ${precio} y traes ${Expediente.dinero}."); return false; }
             sonido.PlayOneShot(Sonidos.Caja(), 0.5f);
-            Debug.Log($"[NBP] vida: compró {p.id} por ${p.precio} · tiene ${Expediente.dinero}");
+            Debug.Log($"[NBP] vida: compró {que} por ${precio} · tiene ${Expediente.dinero}");
             Guardar();
             return true;
         }
@@ -206,7 +218,7 @@ namespace Nbp
             {
                 // primero a un archivo aparte: si la app se cierra a la mitad, el bueno sigue entero
                 string nuevo = Archivo + ".nuevo";
-                File.WriteAllText(nuevo, JsonUtility.ToJson(new Guardado { dia = r.Dia, hora = r.Hora, digestion = Digestion, higiene = Higiene, expediente = Expediente, tinacos = CuartoDeMaquinas.I.Tinacos, caldera = CuartoDeMaquinas.I.Caldera, cinta = SistemaCamaras.I.Cinta, cortados = Energia.Cortados, llave = PuertaCaseta.LlaveDelDia }));
+                File.WriteAllText(nuevo, JsonUtility.ToJson(new Guardado { dia = r.Dia, hora = r.Hora, digestion = Digestion, higiene = Higiene, mandado = Mandado, expediente = Expediente, tinacos = CuartoDeMaquinas.I.Tinacos, caldera = CuartoDeMaquinas.I.Caldera, cinta = SistemaCamaras.I.Cinta, cortados = Energia.Cortados, llave = PuertaCaseta.LlaveDelDia }));
                 if (File.Exists(Archivo)) File.Delete(Archivo);
                 File.Move(nuevo, Archivo);
             }
@@ -224,6 +236,7 @@ namespace Nbp
             Digestion = g.digestion;
             Expediente = g.expediente;
             Higiene = g.higiene;
+            Mandado = g.mandado;
             CuartoDeMaquinas.I.Restaurar(g.tinacos, g.caldera);
             SistemaCamaras.I.Restaurar(g.cinta);
             Energia.Restaurar(g.cortados);
