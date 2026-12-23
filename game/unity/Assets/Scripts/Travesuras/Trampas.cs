@@ -1,0 +1,245 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace Nbp
+{
+    /// <summary>
+    /// Lleva las maldades puestas (ver Jugadas): espera a su hora, hace que la víctima se la encuentre, reparte la culpa, junta a quienes comieron
+    /// de lo que no debían y le avisa a cada una cuándo le toca vengarse. Se guardan con el expediente, así que siguen ahí al otro día.
+    /// </summary>
+    public class Trampas : MonoBehaviour
+    {
+        public static Trampas I { get; private set; }
+
+        /// De quién son las llaves que trae en la bolsa (0 = ninguna).
+        public static int LlavesDe { get; private set; }
+        /// Quién anda hoy con el suéter embarrado.
+        public static int SueterDe { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Olvidar() { LlavesDe = SueterDe = 0; }
+
+        readonly System.Random azar = new(System.Environment.TickCount + 101);
+        float revisar;
+        public int Descubiertas { get; private set; }
+        public int Culpadas { get; private set; }
+
+        void Awake() => I = this;
+
+        static Expediente E => VidaMaestra.I != null ? VidaMaestra.I.Expediente : null;
+        static float Ahora => MemoriaPapel.Ahora;
+        static Trampa Buscar(string id, int de) => E?.trampas.Find(t => t.id == id && t.autor == "" && t.grupo == Jugadas.Grupo(Jugadas.Por(id), de));
+        public static bool Hay(string id, int de = 0) => Buscar(id, de) != null;
+
+        public void Poner(Jugadas.Jugada j, int de, EstadoPapel que, bool papel)
+        {
+            var t = new Trampa { id = j.id, grupo = Jugadas.Grupo(j, de), que = que, papel = papel, cuando = Jugadas.Proxima(j, Ahora, que) };
+            E.trampas.Add(t);
+            Hud.I?.Aviso(papel ? "Adentro. Ahora, a hacerte la occisa." : j.puesta, 4f);
+            Debug.Log($"[NBP] travesura {j.numero} {t.Clave}: puesta ({que}) · la descubren el día {Mathf.FloorToInt(t.cuando / 24f)} a las {t.cuando % 24f:F2}");
+            VidaMaestra.I.Guardar();
+        }
+
+        void Update()
+        {
+            if ((revisar -= Time.deltaTime) > 0f) return;
+            revisar = 0.4f;
+            if (!Cuenta.Elegida || E == null) return;
+            if (SueterDe > 0 && !Agenda.HayMaestras(CicloDiaNoche.I.Reloj.Hora, CicloDiaNoche.I.Reloj.FinDeSemana)) SueterDe = 0;
+            if (E.enfermas > 0 && Ahora >= E.corren) Correr();
+            // de una en una: así se alcanza a oír cada grito. La del trapeador la reparte la intendenta en su turno
+            var toca = E.trampas.Where(t => t.id != Jugadas.Trapeador && Ahora >= t.cuando).OrderBy(t => t.cuando).FirstOrDefault();
+            if (toca != null) Descubrir(toca);
+        }
+
+        // ------------------------------------------------------------ la descubren
+
+        static Vector3 Donde(Trampa t, Personaje quien)
+        {
+            foreach (var x in FindObjectsByType<Travesura>()) if (x.id == t.id && (x.grupo == t.grupo || x.grupo == 0)) return x.transform.position;
+            return quien != null ? quien.transform.position - quien.transform.forward : Vector3.zero;
+        }
+
+        static Personaje Quien(Jugadas.Jugada j, Trampa t) => j.quien switch
+        {
+            Jugadas.Victima.Directora => Directora.I,
+            Jugadas.Victima.Juana => Juana.I,
+            Jugadas.Victima.Intendenta => Intendenta.I,
+            Jugadas.Victima.Todas => Companera.Todas.Where(c => c != null && c.PuedeNotar).OrderBy(c => Vector3.Distance(c.transform.position, ControladorPrimeraPersona.I.transform.position)).FirstOrDefault(),
+            _ => De(t.grupo),
+        };
+
+        static Personaje De(int grupo) => Companera.Todas.Find(c => c != null && c.grupo == grupo);
+
+        public void Descubrir(Trampa t)
+        {
+            var j = Jugadas.Por(t.id);
+            if (t.autor != "") { E.trampas.Remove(t); Vengarse(t); return; }
+            var quien = Quien(j, t);
+            var donde = Donde(t, quien);
+            Descubiertas++;
+            Debug.Log($"[NBP] travesura {j.numero} {t.Clave}: la descubren · {CicloDiaNoche.I.Reloj.Texto}");
+            Reaccionar(quien, donde, t.que == EstadoPapel.Limpio ? "companera-escondido" : j.frase, Lugar(j, t));
+
+            // el aire no lo encuentran: apesta varios días, cada vez que lo prenden
+            if (t.id == Jugadas.Aire && ++t.probaron < Jugadas.DiasDeAire) t.cuando = Jugadas.Proxima(j, Ahora, t.que);
+            else E.trampas.Remove(t);
+            if (t.id == Jugadas.Aire && t.probaron > 1) return;
+
+            if (j.comida) { if (E.enfermas == 0) E.corren = Ahora + Jugadas.MediaHora; E.enfermas += Jugadas.Comensales(j); }
+            switch (t.id)
+            {
+                case Jugadas.Zapatos: Pisadas(donde, t.que); break;
+                case Jugadas.Sueter: SueterDe = t.grupo; break;
+                case Jugadas.Ventilador: Salpicar(donde); break;
+                case Jugadas.Foto: E.foto = t.grupo; break;
+                case Jugadas.Pastel when GestorZonas.I.SalaActual?.id == "junta" && azar.NextDouble() < 0.2f:
+                    VidaMaestra.I.Digestion.riesgo = Mathf.Min(Digestion.Lleno, VidaMaestra.I.Digestion.riesgo + 45f);
+                    Hud.I?.Aviso("Todas te miran: tuviste que comerte tu rebanada. Y era ESA rebanada.", 4.5f);
+                    Invoke(nameof(LeGana), 5f);
+                    break;
+            }
+            Repartir(j, t);
+            Nauseas.I?.Quiza(quien, t.que, j.comida);
+        }
+
+        /// «su salón» no dice de quién.
+        static string Lugar(Jugadas.Jugada j, Trampa t) => j.lugar == "su salón" && t.grupo > 0 ? $"el salón de {Cuenta.NombreDe(t.grupo)}" : j.lugar;
+
+        void LeGana() => Nauseas.I?.Vomitar();
+
+        void Reaccionar(Personaje quien, Vector3 donde, string frase, string lugar)
+        {
+            if (quien != null && quien.PuedeNotar && quien.SeOye) { quien.Sorprenderse(donde, frase); return; }
+            VidaMaestra.I.Avisar($"Se oyó un grito en {lugar}: ya encontraron tu sorpresa.");
+        }
+
+        /// ¿Le atinan a quién fue? Si no, suma puntos de cochina.
+        void Repartir(Jugadas.Jugada j, Trampa t)
+        {
+            int antes = E.Contra(t.grupo);
+            bool culpada = Jugadas.LaCulpan(azar.NextDouble(), ManosSucias.Hay, antes, GestorTravesuras.I.sensibilidad);
+            if (culpada) { Culpadas++; Quejas.Levantar(Motivo.Maldad, Lugar(j, t), ""); Hud.I?.Aviso("Todas voltearon a verte. Te echaron la culpa… y sí fuiste.", 4f); }
+            else
+            {
+                int puntos = Jugadas.Puntos(j, t.que, t.papel);
+                bool nueva = E.Cometer(j.id, puntos);
+                VidaMaestra.I.Avisar($"{j.titulo}: +{puntos} de cochina{(nueva ? ", y es de las que no habías hecho" : "")}. Nadie sabe quién fue.");
+            }
+            Debug.Log($"[NBP] travesura {j.numero}: culpada {culpada} · {E.cochina} de cochina");
+            if (t.grupo > 0 && E.Molestar(t.grupo) % Jugadas.Paciencia == 0 && !E.trampas.Exists(x => x.id == Jugadas.Venganza && x.grupo == t.grupo))
+            {
+                E.trampas.Add(new Trampa { id = Jugadas.Venganza, grupo = t.grupo, autor = Cuenta.Ids[t.grupo - 1], que = EstadoPapel.Popo, cuando = Jugadas.Proxima(Jugadas.Por(Jugadas.Venganza), Ahora, EstadoPapel.Limpio) });
+                Debug.Log($"[NBP] travesura 41: {Cuenta.NombreDe(t.grupo)} se va a vengar");
+            }
+            VidaMaestra.I.Guardar();
+        }
+
+        /// Llega temprano y mete la mano en su propia bolsa, su cajón…
+        void Vengarse(Trampa t)
+        {
+            string[] como = { "Metiste la mano a tu bolsa por el celular y… no era el celular.", "Abriste tu cajón por una pluma. Metiste la mano completa.", "Te pusiste tu suéter. Tibio. Demasiado tibio.", "Te sentaste en tu silla. Hizo un ruido que las sillas no hacen." };
+            ManosSucias.Ensuciar(EstadoPapel.Popo, 0.35f);
+            VidaMaestra.I.Avisar($"{como[azar.Next(como.Length)]} Huele a venganza de {Cuenta.NombreDe(t.grupo)}.");
+            var ella = De(t.grupo);
+            if (ella != null && ella.PuedeNotar && ella.SeOye) ella.Sorprenderse(ControladorPrimeraPersona.I.transform.position, "companera-venganza", asco: 0f);
+            E.Cometer(Jugadas.Venganza, 0);
+            Debug.Log($"[NBP] travesura 41: se vengó {Cuenta.NombreDe(t.grupo)}");
+            VidaMaestra.I.Guardar();
+        }
+
+        // ------------------------------------------------------------ lo que dejan
+
+        /// Del escritorio hacia el pizarrón, un pie y luego el otro.
+        static void Pisadas(Vector3 desde, EstadoPapel que)
+        {
+            if (!GestorZonas.I.Cargada("salones")) return;
+            for (int k = 0; k < 8; k++)
+            {
+                var p = desde + new Vector3(0.35f + (k % 2) * 0.16f, 0.6f, 0.5f + k * 0.42f);
+                Mancha.Trazo(que, Cuerpo.I.materiales, p, p + Vector3.forward * 0.20f, Vector3.down);
+            }
+        }
+
+        static void Salpicar(Vector3 aspas)
+        {
+            if (!GestorZonas.I.Cargada("salones")) return;
+            int n = Salpicado.Reventar(aspas + Vector3.down * 1.5f, Cuerpo.I.materiales, Random.Range(1, 1 << 20));
+            AudioSource.PlayClipAtPoint(Sonidos.Chapuzon(), aspas, 1f);
+            Debug.Log($"[NBP] travesura 34: salpicó {n} superficies");
+        }
+
+        /// La prendió quien juega. Con niños adentro no gira: devuelve false.
+        public bool PrenderVentilador(string sala)
+        {
+            if (E == null || !sala.StartsWith("salon_") || Buscar(Jugadas.Ventilador, sala[^1] - '0') is not { } t) return true;
+            if (Ocupacion.HayNinos(Ocupacion.Ahora(sala)) || Ocupacion.HayNinosAqui) { Hud.I?.Aviso("Con niños aquí, ni de broma. Espera a que el salón esté vacío.", 3.5f); return false; }
+            Descubrir(t);
+            return true;
+        }
+
+        /// Contestó con la bocina embarrada. Devuelve si había trampa.
+        public bool Llamar()
+        {
+            if (Buscar(Jugadas.Telefono, 0) is not { } t) return false;
+            Descubrir(t);
+            return true;
+        }
+
+        // ------------------------------------------------------------ las llaves
+
+        public static void TomarLlaves(int de)
+        {
+            LlavesDe = de;
+            AudioSource.PlayClipAtPoint(Sonidos.Tecla(), ControladorPrimeraPersona.I.transform.position + Vector3.up, 0.4f);
+            Hud.I?.Aviso($"Traes las llaves de {Cuenta.NombreDe(de)}. Van en una taza… sin jalarle antes.", 4f);
+        }
+
+        /// En una taza que alguien usó y no jaló.
+        public void EcharLlaves()
+        {
+            int de = LlavesDe;
+            LlavesDe = 0;
+            Poner(Jugadas.Por(Jugadas.Llaves), de, EstadoPapel.Popo, papel: false);
+        }
+
+        // ------------------------------------------------------------ intoxicación en cadena
+
+        /// Media hora después: todas al baño a la vez. Las que no alcanzan cubículo, no llegan.
+        void Correr()
+        {
+            int corren = E.enfermas, afuera = Jugadas.NoLlegan(corren);
+            E.enfermas = 0;
+            var j = Jugadas.Por(Jugadas.Tanda);
+            var puerta = Intendenta.I != null ? Intendenta.I.banos.FirstOrDefault(b => b.nombre.Contains("aestras"))?.afuera : null;
+            Debug.Log($"[NBP] travesura 32: corren {corren} · no llegan {afuera}");
+            if (corren < 2) return;
+            foreach (var c in Companera.Todas) if (c != null && c.PuedeNotar && c.SeOye) { c.Sorprenderse(c.transform.position - c.transform.forward, j.frase); break; }
+            if (puerta == null || afuera == 0 || Nino.Cerca(puerta.position, Ocupacion.LejosDeUnNino) || Ocupacion.HayNinos(Ocupacion.Ahora("patio")))
+            {
+                VidaMaestra.I.Avisar($"{corren} personas corrieron al baño al mismo tiempo. Alcanzaron lugar… apenas.");
+                return;
+            }
+            AudioSource.PlayClipAtPoint(Sonidos.De(Escena.Diarrea), puerta.position + Vector3.up, 1f);
+            for (int k = 0; k < Mathf.Min(afuera, 3); k++)
+            {
+                var n = Necesidad.Crear(EstadoPapel.Popo, Cuerpo.I.materiales, puerta.position + new Vector3(-0.9f + k * 0.9f, 0f, -0.5f - (k % 2) * 0.5f), 1f, enorme: true);
+                n.Autor = Cuenta.Ids.Where(x => x != Cuenta.Quien).ElementAt(k % 3);
+            }
+            E.Cometer(Jugadas.Tanda, j.puntos);
+            VidaMaestra.I.Avisar($"Intoxicación en cadena: corrieron {corren} y {afuera} no llegaron. +{j.puntos} de cochina.");
+        }
+
+        // ------------------------------------------------------------ el trapeador
+
+        /// La intendenta empieza a trapear: ¿lo trae sucio?
+        public static bool TrapeadorSucio => Hay(Jugadas.Trapeador) && Ahora >= Buscar(Jugadas.Trapeador, 0).cuando;
+        public void RepartioTrapeador(Personaje ella, Vector3 donde)
+        {
+            if (Buscar(Jugadas.Trapeador, 0) is not { } t) return;
+            Descubrir(t);
+        }
+    }
+}

@@ -236,6 +236,7 @@ namespace Nbp
             Escena.Cafe => Grabado("pujido") ?? Clip("pujido", Pujido, false),
             Escena.Diarrea => Clip("diarrea", Suelta, false),
             Escena.Catastrofe => Clip("catastrofe", Todo, false),
+            Escena.Vomito => Vomito(),
             Escena.Cambio => Grabado("cierre") ?? Clip("cambio", CambioDeRopa, false),
             Escena.Toalla => Clip("quitar_toalla", () =>
             {
@@ -421,6 +422,25 @@ namespace Nbp
                 float t = Mathf.Repeat(i / (float)F, 0.2f), cruje = azar.NextDouble() < 0.10 ? 1f : 0.16f;
                 d[i] = boca.Paso((float)(azar.NextDouble() * 2 - 1) * cruje) * Mathf.Clamp01(t / 0.012f) * Mathf.Exp(-t * 17f);
             }
+            return d;
+        }, false);
+
+        /// Dos arcadas, y lo que cae.
+        public static AudioClip Vomito() => Clip("vomito", () =>
+        {
+            var d = Soplo(2.6f, 620f, 141, t => t < 1.25f ? 0f : Mathf.Clamp01((t - 1.25f) / 0.05f) * Mathf.Exp(-(t - 1.25f) * 2.6f) * 0.9f);
+            var azar = new System.Random(142);
+            var boca = new Pasabanda(); boca.Ajustar(520f, 2.2f);
+            float fase = 0f;
+            foreach (var (t0, dura, f0, f1) in new[] { (0.05f, 0.38f, 150f, 96f), (0.62f, 0.52f, 172f, 84f), (1.22f, 0.70f, 190f, 70f) })
+                for (int i = 0, o = (int)(t0 * F); i < dura * F && o + i < d.Length; i++)
+                {
+                    float u = i / (dura * F);
+                    fase = Mathf.Repeat(fase + Mathf.Lerp(f0, f1, u) * (1f + 0.10f * Mathf.Sin(u * 90f)) / F, 1f);
+                    float cruda = (fase * 2f - 1f) * 0.7f + (float)(azar.NextDouble() * 2 - 1) * 0.45f;      // garganta rasposa
+                    d[o + i] += boca.Paso(cruda) * Mathf.Sin(u * Mathf.PI) * 1.3f;
+                }
+            Burbujas(d, new System.Random(143), 1.30f, 1.0f, 70, 140f, 620f, 0.30f);
             return d;
         }, false);
 

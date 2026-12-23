@@ -36,6 +36,7 @@ namespace Nbp.EditorTools
             ["alberca"] = ("Alberca semiolímpica", "alberca"),
             ["alberca_entrada"] = ("Alberca", "alberca"),
             ["pozo"] = ("Pozo de buceo", "alberca"),
+            ["junta"] = ("Sala de maestras", "administracion"),
             ["direccion"] = ("Dirección", "administracion"),
             ["audiovisual"] = ("Sala audiovisual", "administracion"),
             ["sentencias"] = ("Cuarto de las sentencias", "sentencias"),
@@ -187,8 +188,11 @@ namespace Nbp.EditorTools
             sistema.AddComponent<Vigilancia>();
             sistema.AddComponent<Comentarios>();
             sistema.AddComponent<Ajenas>();
+            sistema.AddComponent<Trampas>();
+            sistema.AddComponent<Nauseas>();
             CrearMaquinas(sistema);
             EsconderCredencial();
+            Hojas();
             sistema.AddComponent<SistemaCamaras>();
             sistema.AddComponent<VidaMaestra>();
             maestra.AddComponent<Nbp.Cuerpo>().materiales = MaterialesDePapel();
@@ -305,6 +309,15 @@ namespace Nbp.EditorTools
             foreach (var t in Todos("aviso_salon_")) Marcar<AvisarGrupo>(t, new Vector3(0.05f, 0, 0), new Vector3(0.10f, 1.10f, 2.80f)).grupo = int.Parse(t.name.Substring("aviso_salon_".Length));
             Dvds();
             Ropa("forma_sueter");
+            foreach (var t in Todos("cajon_maestra_"))
+            {
+                // se toca por el frente: lo demás queda bajo la cubierta del escritorio
+                var b = t.GetComponent<Renderer>().bounds;
+                foreach (var viejo in t.GetComponents<Collider>()) Object.DestroyImmediate(viejo);
+                Vector3 centro = t.InverseTransformPoint(new Vector3(b.center.x, b.center.y + 0.02f, b.min.z)), tam = t.InverseTransformVector(new Vector3(0.36f, 0.24f, 0.10f));
+                Marcar<Cajon>(t, centro, new Vector3(Mathf.Abs(tam.x), Mathf.Abs(tam.y), Mathf.Abs(tam.z))).sale = new Vector3(0f, 0f, -0.24f);
+            }
+            CrearTravesuras();
             var rebote = NbpRebanada.Rebote();
             foreach (var t in Todos("juguetes_salon_"))
             {
@@ -482,6 +495,8 @@ namespace Nbp.EditorTools
             Tele(T("tv_audiovisual"));
             Dvds();
             CrearOficina();
+            PuertaDeMueble("refri_maestras", "el refrigerador", 105f);
+            CrearTravesuras();
             CrearCafeteria();
             Marcar<BotonTimbre>(T("boton_timbre"), Vector3.zero, new Vector3(0.12f, 0.2f, 0.16f));
             var cubeta = T("objeto_cubeta").gameObject;
@@ -543,6 +558,40 @@ namespace Nbp.EditorTools
             for (int k = 1; k <= 3; k++) Rincon($"esconde_casillero_{k}", k == 1 ? "tu casillero" : $"el casillero {k}", new Vector3(0.34f, 0.86f, 0.36f));
             Marcar<CosaGuardada>(T("guarda_toallas"), Vector3.zero, new Vector3(0.24f, 0.28f, 0.24f)).tipo = TipoGuardado.MisToallas;
             Marcar<CosaGuardada>(T("guarda_perfume"), Vector3.zero, new Vector3(0.16f, 0.22f, 0.20f)).tipo = TipoGuardado.Perfume;
+        }
+
+        /// Los puntos «travesura_<id>» o «travesura_<id>_<grupo>», y las hojas arrancadas del manual (docs/juego-secretos.md).
+        static void CrearTravesuras()
+        {
+            foreach (var t in Todos("travesura_"))
+            {
+                var p = t.name.Split('_');
+                int grupo = p.Length > 2 ? int.Parse(p[2]) : 0;
+                if (p[1] == "foto") { Marcar<FotoPersonal>(t, new Vector3(-0.01f, 0.1f, 0f), new Vector3(0.06f, 0.62f, 0.86f)); continue; }
+                if (p[1] == "llamar") { Marcar<TelefonoSala>(t, Vector3.zero, new Vector3(0.28f, 0.16f, 0.30f)); continue; }
+                if (Jugadas.Por(p[1]) == null) throw new System.Exception($"No conozco la travesura «{p[1]}»");
+                if (p[1] == Jugadas.Ventilador) t.position += Vector3.down * 0.02f;
+                var m = Marcar<Travesura>(t, Vector3.zero, p[1] switch
+                {
+                    Jugadas.Bolsa => new Vector3(0.24f, 0.40f, 0.40f), Jugadas.Zapatos => new Vector3(0.32f, 0.16f, 0.30f), Jugadas.Silla => new Vector3(0.40f, 0.26f, 0.44f), Jugadas.Sueter => new Vector3(0.20f, 0.40f, 0.52f),
+                    Jugadas.Cajon => new Vector3(0.30f, 0.14f, 0.16f), Jugadas.Lonche => new Vector3(0.44f, 0.60f, 0.56f), Jugadas.Garrafon => new Vector3(0.44f, 0.80f, 0.40f), Jugadas.Pastel => new Vector3(0.36f, 0.22f, 0.36f),
+                    Jugadas.Olla => new Vector3(0.34f, 0.30f, 0.34f), Jugadas.Ventilador => new Vector3(1.20f, 0.30f, 1.20f), Jugadas.Llaves => new Vector3(0.46f, 0.26f, 0.12f), Jugadas.Aire => new Vector3(0.20f, 0.34f, 0.84f),
+                    Jugadas.Checador => new Vector3(0.24f, 0.34f, 0.14f), Jugadas.Trapeador => new Vector3(0.30f, 0.50f, 0.24f), Jugadas.Termo => new Vector3(0.16f, 0.30f, 0.16f), _ => new Vector3(0.20f, 0.20f, 0.20f),
+                });
+                m.id = p[1];
+                m.grupo = grupo;
+                if (p[1] == Jugadas.Cajon) { m.cajon = T($"cajon_maestra_{grupo}").GetComponent<Cajon>(); t.SetParent(m.cajon.transform, true); }      // sale con él
+            }
+            Hojas();
+        }
+
+        static void Hojas()
+        {
+            foreach (var t in Todos("pagina_manual_"))
+            {
+                foreach (var c in t.GetComponents<Collider>()) Object.DestroyImmediate(c);
+                Marcar<PaginaManual>(t, new Vector3(0, 0.05f, 0), new Vector3(0.28f, 0.14f, 0.32f)).numero = t.name[^1] - '0';
+            }
         }
 
         static void Rincon(string punto, string donde, Vector3 tam)
@@ -852,6 +901,7 @@ namespace Nbp.EditorTools
             d.salida = Enumerable.Range(0, 4).Select(i => T($"directora_ruta_{i}")).ToArray();
             d.salones = new[] { 1, 2, 3, 4 }.Select(n => T($"salon_{n}_afuera")).ToArray();
             d.puertas = new[] { 1, 2, 3, 4 }.Select(n => T($"puerta_salon_{n}")).ToArray();
+            d.junta = Ruta(Agenda.Junta, "juntadir").puntos;
             go.AddComponent<PedirPermiso>();
         }
 
@@ -870,8 +920,9 @@ namespace Nbp.EditorTools
                 var c = go.AddComponent<Companera>();
                 c.grupo = g;
                 c.voces = Voces("companera", id);
+                go.AddComponent<Espalda>();
                 c.caminos = Enumerable.Range(1, Agenda.Grupos).Select(n => "salon_" + n).Where(s => s == "salon_" + g).Concat(new[] { "alberca", "biblioteca", "audiovisual", "comedor" })
-                    .Select(s => Ruta(s, s)).Append(Ruta(Agenda.Patio, "patio_" + g)).Append(Ruta(Agenda.Reja, "jardin_" + g)).ToArray();
+                    .Select(s => Ruta(s, s)).Append(Ruta(Agenda.Patio, "patio_" + g)).Append(Ruta(Agenda.Reja, "jardin_" + g)).Append(Ruta(Agenda.Junta, "junta" + g)).ToArray();
                 go.transform.position = c.caminos[0].puntos[^1].position;
                 Debug.Log($"[NBP] maestra {go.name}: {alto:F2} m");
             }

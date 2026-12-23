@@ -112,6 +112,11 @@ namespace Nbp
                 case "natacion": yield return ProbarNatacion(); break;
                 case "alarma": yield return ProbarAlarma(); break;
                 case "cristal": yield return ProbarCristal(); break;
+                case "trapeador": yield return ProbarTrapeador(); break;
+                case "vomito": yield return ProbarVomito(); break;
+                case "escritorio": yield return ProbarEscritorio(); break;
+                case "travesuras2": yield return ProbarTravesuras2(); break;
+                case "travesuras": yield return ProbarTravesuras(); break;
                 case "rescate": yield return ProbarRescate(); break;
                 case "credencial": yield return ProbarCredencial(); break;
                 case "hondo": yield return ProbarHondo(); break;

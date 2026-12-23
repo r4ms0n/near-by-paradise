@@ -189,8 +189,12 @@ namespace Nbp
         public override void Usar(Manos manos) => Cambiar(sinLuz, "luz", Luz);
         public override void Usar2(Manos manos) { if (HayVentilador) Cambiar(sinAire, "ventilador", Aire); }
 
+        /// ¿Está prendido el ventilador de ese cuarto?
+        public static bool AireDe(string sala) => !sinAire.Contains(sala);
+
         void Cambiar(HashSet<string> apagados, string que, bool estaba)
         {
+            if (que == "ventilador" && !estaba && habia && Trampas.I != null && !Trampas.I.PrenderVentilador(sala)) return;
             if (!apagados.Remove(sala)) apagados.Add(sala);
             Aplicar();
             if (!habia) Hud.I?.Aviso("No hay corriente: la cortaron en el tablero.");

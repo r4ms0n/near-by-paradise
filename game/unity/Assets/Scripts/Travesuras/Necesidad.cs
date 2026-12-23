@@ -86,7 +86,7 @@ namespace Nbp
         Mesh charco;
 
         /// Pedazos sueltos e irregulares, unos junto a otros: nada de espiral. Cada vez salen distintos.
-        static void Pedazos(Mesh m, int semilla, bool enorme)
+        internal static void Pedazos(Mesh m, int semilla, bool enorme)
         {
             const int anillos = 8, gajos = 10;
             var azar = new System.Random(semilla);
@@ -120,7 +120,7 @@ namespace Nbp
             m.RecalculateBounds();
         }
 
-        static void Charquito(Mesh m)
+        internal static void Charquito(Mesh m)
         {
             const float r = 0.3f;
             m.vertices = new[] { new Vector3(-r, 0, -r), new Vector3(-r, 0, r), new Vector3(r, 0, r), new Vector3(r, 0, -r) };

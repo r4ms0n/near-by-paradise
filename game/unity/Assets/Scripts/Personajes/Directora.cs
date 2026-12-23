@@ -28,7 +28,12 @@ namespace Nbp
         public bool DeRonda { get; private set; }
         public int RondasHechas { get; private set; }
         /// Está ahí de verdad: en su horario y sin andar de ronda.
-        public bool EnSuOficina => presente && !DeRonda;
+        public bool EnSuOficina => presente && !DeRonda && !EnJunta;
+        /// En la cabecera de la sala de maestras.
+        public bool EnJunta { get; private set; }
+        static int ultimaJunta = -1;
+        [Tooltip("De la puerta de la sala de maestras a su silla")]
+        public Transform[] junta;
         /// Ya le dijo que tome una toalla de su gabinete.
         public bool PrestaSuGabinete { get; private set; }
         /// A las demás pruebas no les conviene que ande caminando.
@@ -36,9 +41,11 @@ namespace Nbp
         static int ultimaRonda = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Olvidar() { ultimaRonda = -1; RondaEnPruebas = false; }
+        static void Olvidar() { ultimaRonda = ultimaJunta = -1; RondaEnPruebas = false; }
 
         protected override string Nombre => "Directora";
+        /// Es la autoridad: se aguanta.
+        protected override bool SePuedeVoltear => false;
         protected override string SituacionPedo => "directora-pedo";
         protected override string SituacionManos => "directora-manos";
         protected override bool Sentada => !dePie;
@@ -60,17 +67,19 @@ namespace Nbp
         protected override void Update()
         {
             base.Update();
-            bool toca = Ocupacion.Ahora("direccion") == Gente.SoloMaestros;
+            var reloj = CicloDiaNoche.I.Reloj;
+            bool toca = Ocupacion.Ahora("direccion") == Gente.SoloMaestros || EnJunta || Agenda.EnJunta(reloj.Hora, reloj.FinDeSemana);
             if (toca != presente)
             {
                 presente = toca;
                 bulto.enabled = testigo.enabled = toca;
             }
             // sentada en una oficina que no está cargada no hay nada que dibujar
-            bool ver = presente && (DeRonda || GestorZonas.I.Cargada("administracion"));
+            bool ver = presente && (DeRonda || EnJunta || GestorZonas.I.Cargada("administracion"));
             if (ver != seVe) { seVe = ver; foreach (var r in cuerpo) r.enabled = ver; }
             if (!VidaMaestra.I.Expediente.ConPermiso(MemoriaPapel.Ahora)) PrestaSuGabinete = false;
             if (!presente || Ocupada) return;
+            if (Agenda.EnJunta(reloj.Hora, reloj.FinDeSemana) && ultimaJunta != reloj.Dia && junta != null && junta.Length > 0) { ultimaJunta = reloj.Dia; rutina = StartCoroutine(IrALaJunta()); return; }
             if (TocaRonda()) { rutina = StartCoroutine(Ronda()); return; }
             if (porTocar) { porTocar = false; rutina = StartCoroutine(TocarElTimbre()); return; }
             if (jugador == null) return;
@@ -109,6 +118,34 @@ namespace Nbp
             yield return Girar(frente);
             dePie = false;
             yield return new WaitForSeconds(0.6f);
+            rutina = null;
+        }
+
+        // ------------------------------------------------------------ la junta
+
+        /// Se sienta en la cabecera, habla de más y se regresa cuando acaba.
+        IEnumerator IrALaJunta()
+        {
+            var silla = transform.position;
+            var frente = transform.rotation;
+            EnJunta = dePie = true;
+            Debug.Log($"[NBP] Directora: va a la junta · {CicloDiaNoche.I.Reloj.Texto}");
+            yield return new WaitForSeconds(0.6f);
+            yield return Caminar(salida.Select(t => t.position).ToArray(), 1.4f, cerrarAlFinal: true);
+            yield return IrPorElPatio(junta[0].position, 1.5f);
+            yield return Caminar(junta.Skip(1).Select(t => t.position).ToArray(), 1.3f);
+            yield return Encarar(junta[^1].position + junta[^1].forward * 2f);
+            while (Agenda.EnJunta(CicloDiaNoche.I.Reloj.Hora, CicloDiaNoche.I.Reloj.FinDeSemana))
+            {
+                if (SeOye) Decir("directora-junta");
+                for (float t = Random.Range(9f, 14f); t > 0f && Agenda.EnJunta(CicloDiaNoche.I.Reloj.Hora, CicloDiaNoche.I.Reloj.FinDeSemana); t -= Time.deltaTime) yield return null;
+            }
+            yield return Caminar(junta.Reverse().Skip(1).Select(t => t.position).ToArray(), 1.3f, cerrarAlFinal: true);
+            yield return IrPorElPatio(salida[^1].position, 1.5f);
+            yield return Caminar(salida.Reverse().Skip(1).Select(t => t.position).Append(silla).ToArray(), 1.3f, cerrarAlFinal: true);
+            yield return Girar(frente);
+            EnJunta = dePie = false;
+            Debug.Log($"[NBP] Directora: termina la junta · {CicloDiaNoche.I.Reloj.Texto}");
             rutina = null;
         }
 

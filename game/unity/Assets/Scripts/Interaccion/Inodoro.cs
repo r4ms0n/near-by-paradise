@@ -66,7 +66,8 @@ namespace Nbp
         public override string Accion => Urge ? "¡Siéntate ya!" : DeUna ? "Ir al baño" : "Jalar la palanca";
         public override Gesto Gesto => Urge || DeUna ? Gesto.Ninguno : Gesto.JalarPalanca;
         public override Vector3? PuntoGesto => palanca != null ? palanca.position : null;
-        public override string Accion2 => Descargando ? null : Manual.Escondido(this) ? "Meter la mano" : DeUna ? null : papeles.Count > 0 ? "Sacar el papel" : SePuedeUsar ? "Usar la taza" : !descompuesto && Cuerpo.I != null && Cuerpo.I.Sucia ? "Limpiarte" : null;
+        bool CabenLlaves => Trampas.LlavesDe > 0 && PorDescargar > 0 && !descompuesto && !Tapado;
+        public override string Accion2 => Descargando ? null : CabenLlaves ? $"Echar las llaves de {Cuenta.NombreDe(Trampas.LlavesDe)}" : Manual.Escondido(this) ? "Meter la mano" : DeUna ? null : papeles.Count > 0 ? "Sacar el papel" : SePuedeUsar ? "Usar la taza" : !descompuesto && Cuerpo.I != null && Cuerpo.I.Sucia ? "Limpiarte" : null;
         bool SePuedeUsar => !descompuesto && !Tapado && PorDescargar == 0 && VidaMaestra.I != null && (VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Pipi) || VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Popo));
         public override Gesto Gesto2 => papeles.Count > 0 || Manual.Escondido(this) ? Gesto.Tomar : Gesto.Ninguno;
         public string AccionPapel => descompuesto ? null : "Echarlo a la taza";
@@ -85,6 +86,7 @@ namespace Nbp
         /// Mete la mano y saca el último papel, ya mojado.
         public override void Usar2(Manos manos)
         {
+            if (CabenLlaves) { sonido.PlayOneShot(Sonidos.Chapuzon(), 0.7f); Trampas.I.EcharLlaves(); return; }
             if (Manual.Escondido(this))
             {
                 if (Ocupacion.HayNinosAqui) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }

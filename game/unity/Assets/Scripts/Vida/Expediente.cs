@@ -29,7 +29,7 @@ namespace Nbp
 
     public static class Medallas
     {
-        public const string Mes = "mes", Semana = "semana", Manos = "manos", Salvavidas = "salvavidas", Fantasma = "fantasma", Perfecto = "perfecto", Desastre = "desastre", Fresca = "fresca", Puntual = "puntual", Rescate = "rescate";
+        public const string Mes = "mes", Semana = "semana", Manos = "manos", Salvavidas = "salvavidas", Fantasma = "fantasma", Perfecto = "perfecto", Desastre = "desastre", Fresca = "fresca", Puntual = "puntual", Rescate = "rescate", Mayor = "mayor", Cadena = "cadena";
 
         public static readonly Medalla[] Todas =
         {
@@ -40,6 +40,8 @@ namespace Nbp
             new(Fresca, "Fresca como lechuga", "5 días trabajados seguidos sin que nadie note un olor"),
             new(Puntual, "Nunca falta", "10 rondas de la directora con tu grupo"),
             new(Rescate, "Guardavidas", "Aviéntale el salvavidas a un niño que se cansó de nadar"),
+            new(Mayor, "La Cochina Mayor", "Todas las travesuras del manual, sin faltar una", secreta: true),
+            new(Cadena, "Nadie se salva", "4 vomitaron una tras otra", secreta: true),
             new(Fantasma, "La fantasma", "3 maldades que nadie descubrió", secreta: true),
             new(Perfecto, "Crimen perfecto", "10 maldades que nadie descubrió", secreta: true),
             new(Desastre, "Desastre anónimo", "Un accidente enorme del que nadie supo", secreta: true),
@@ -114,6 +116,35 @@ namespace Nbp
         /// Último día que tomó toallitas del casillero 4.
         public int diaToallitas;
         public List<string> medallas = new();
+        /// Páginas del manual que encontró (1 a 4), maldades puestas, y cuáles ya le salieron (ver Jugadas).
+        public List<int> paginas = new();
+        public List<Trampa> trampas = new();
+        public List<string> jugadas = new();
+        /// Puntos de cochina: no suben de rango, son otra fama.
+        public int cochina;
+        /// Cuántas le ha hecho a cada maestra, por grupo.
+        public int[] contra = new int[5];
+        /// Quién salió con algo pegado en la foto del ciclo (0 = nadie).
+        public int foto;
+        /// Cuántas comieron de lo que no debían y a qué hora les hace efecto.
+        public int enfermas;
+        public float corren;
+
+        public bool SabeLa(int pagina) => malicia >= Manual.Cochina && paginas.Contains(pagina);
+        public int Contra(int grupo) => grupo > 0 && contra != null && grupo < contra.Length ? contra[grupo] : 0;
+        public int Molestar(int grupo) { if (contra == null || contra.Length < 5) contra = new int[5]; return ++contra[grupo]; }
+        /// Le salió una. Devuelve si es la primera vez que la hace.
+        public bool Cometer(string id, int cuantos)
+        {
+            cochina += cuantos;
+            if (jugadas.Contains(id)) return false;
+            jugadas.Add(id);
+            if (Array.TrueForAll(Jugadas.Todas, j => jugadas.Contains(j.id))) Ganar(Medallas.Mayor);
+            return true;
+        }
+
+        /// Cuatro vomitaron una tras otra.
+        public void CadenaCompleta() => Ganar(Medallas.Cadena);
 
         public Rango Rango => Rangos.De(puntos);
         public bool Tiene(string medalla) => medallas.Contains(medalla);

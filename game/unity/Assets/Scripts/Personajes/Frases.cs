@@ -888,6 +888,193 @@ namespace Nbp
                 "A mí no me da miedo… poquito.",
                 "¿Por qué hace burbujas si no hay nadie?",
             },
+            ["companera-bolsa"] = new[]
+            {
+                "Mi celular… ¿por qué está tibio? ¡¿POR QUÉ ESTÁ TIBIO?!",
+                "¡Mi bolsa! ¡Mi bolsa de los domingos! ¡Hijos de su…!",
+                "No, no, no… ¡ahí traía mi torta!",
+            },
+            ["companera-escondido"] = new[]
+            {
+                "¿Y esto? Yo no metí esto aquí.",
+                "¿Quién anda de graciosa con mis cosas?",
+                "No sé qué es, pero mío no es.",
+            },
+            ["companera-zapatos"] = new[]
+            {
+                "¿Por qué rechina? ¿Por qué RESBALA?",
+                "¡Mis zapatos cómodos! ¡Ya no son cómodos!",
+                "Voy dejando huella… y no de la buena.",
+            },
+            ["companera-silla"] = new[]
+            {
+                "¿Qué me ven? ¿Traigo algo?",
+                "Esta silla está rara. Está… blandita.",
+                "¿Por qué se ríen? ¿Qué tengo atrás?",
+            },
+            ["companera-sueter"] = new[]
+            {
+                "Qué calientito está hoy mi suéter.",
+                "¿Huele a algo o soy yo? No, no soy yo.",
+                "Me queda como que más pesado.",
+            },
+            ["companera-nariz"] = new[]
+            {
+                "¿Tú le dices o le digo yo?",
+                "Respira por la boca. Por la boca, te digo.",
+                "Yo no le digo nada. Se ve tan contenta…",
+            },
+            ["companera-cajon"] = new[]
+            {
+                "Una pluma, una pluma… ¡esto no es una pluma!",
+                "¡Hasta la muñeca! ¡Metí la mano hasta la muñeca!",
+                "Voy a necesitar otra mano.",
+            },
+            ["companera-lonche"] = new[]
+            {
+                "Yo no le puse mole a esto.",
+                "Mmm… ¿siempre supo así? No. No, no, no.",
+                "¡El que hizo esto va a pagar mi lonche y mi terapia!",
+            },
+            ["companera-pastel"] = new[]
+            {
+                "¿Es de chocolate? Decía que era de fresa…",
+                "Tiene grumos. ¿Por qué tiene grumos?",
+                "¡Escúpanlo! ¡Todas, escúpanlo!",
+            },
+            ["companera-garrafon"] = new[]
+            {
+                "¡Ay, qué rico! Pusieron de limón.",
+                "Le falta azúcar… y le sobra otra cosa.",
+                "¿Está tibia? ¿Por qué está tibia el agua?",
+            },
+            ["companera-salsa"] = new[]
+            {
+                "Esta salsa está buenísima. ¿Quién la hizo?",
+                "Tiene un no sé qué… ¡Pásenme otra tortilla!",
+                "Pica, pero luego como que te abraza.",
+            },
+            ["companera-tanda"] = new[]
+            {
+                "¡Permiso, permiso, PERMISO!",
+                "¡¿Quién está en el baño?! ¡Que se salga!",
+                "No llego. No llego. Ya no llegué.",
+            },
+            ["companera-ventilador"] = new[]
+            {
+                "¡Apáguenlo! ¡APÁGUENLO!",
+                "Llovió. Adentro. Y no era agua.",
+                "¡Me cayó en la boca, carajo!",
+            },
+            ["companera-perfume"] = new[]
+            {
+                "¿Cambiaron la fórmula? Huele a… estación de camiones.",
+                "Es francés. En Francia así huele. Creo.",
+                "¿Por qué me lloran los ojos?",
+            },
+            ["companera-checador"] = new[]
+            {
+                "El botón está pegajoso. ¿Por qué está pegajoso?",
+                "¡No checo! ¡Hoy no checo! ¡Que me descuenten!",
+                "Ya me embarré. Ahora tú, para que sea parejo.",
+            },
+            ["companera-llaves"] = new[]
+            {
+                "¡Mis llaves! No. No voy a meter la mano. …Voy a meter la mano.",
+                "Me voy a pie. Que se quede con el coche la taza.",
+                "¡Son las de mi casa! ¡Alguien traiga una cuchara!",
+            },
+            ["companera-venganza"] = new[]
+            {
+                "¿Le gustó su sorpresa, maestra? A mí tampoco me gustó la mía.",
+                "Tres me hizo. Una le hice. Todavía me debe dos.",
+                "Se ve usted muy bonita hoy. Lávese.",
+            },
+            ["companera-junta"] = new[]
+            {
+                "Esto pudo ser un recado.",
+                "¿Ya mero? Tengo el arroz en la lumbre.",
+                "Yo secundo lo que haya dicho.",
+                "¿Quién trajo el pastel? Que lo parta.",
+            },
+            ["directora-junta"] = new[]
+            {
+                "Punto uno: el baño. Ya saben quién fue. Yo no, pero ustedes sí.",
+                "Seré breve. Saquen una silla, que va para largo.",
+                "Se les recuerda que el pasillo no es… lo que alguien cree que es.",
+                "¿Dudas? ¿No? Qué bueno, porque no iba a contestar.",
+            },
+            ["directora-termo"] = new[]
+            {
+                "¿Quién me hizo este café? Está… salado.",
+                "¡Esto no es de olla! ¡¿De qué es?!",
+                "Me lo tomé completo. Nadie. Diga. Nada.",
+            },
+            ["directora-telefono"] = new[]
+            {
+                "¿Bueno? ¿Buen…? ¡MI OREJA!",
+                "¡Se me quedó pegada la bocina, y no por la plática!",
+                "¿Quién habla? ¡¿Y qué es este olor?!",
+            },
+            ["directora-aire"] = new[]
+            {
+                "Otra vez ese olor. Ya revisé hasta mi conciencia.",
+                "Vino el técnico. Se fue llorando.",
+                "Es la tubería. Tiene que ser la tubería. Dígame que es la tubería.",
+            },
+            ["directora-foto"] = new[]
+            {
+                "Salió muy bien la… ¿qué trae esa mujer en la espalda?",
+                "Ya la mandé enmarcar. Ahí se queda todo el ciclo.",
+                "Digan «whisky»… ¡No se volteen!",
+            },
+            ["directora-maldad"] = new[]
+            {
+                "Hay cosas que ni en mis tiempos, maestra. Y mis tiempos fueron feos.",
+                "No sé cómo escribir esto en su expediente sin que me clausuren.",
+                "¡En las cosas ajenas no, carajo! ¡Eso ya es personal!",
+                "¿Usted sabe cuánto cuesta una junta con intoxicadas? Yo ya sé.",
+                "La supervisora me preguntó si aquí hay plaga. Le dije que una, y que da clases.",
+            },
+            ["juana-olla"] = new[]
+            {
+                "Estos frijoles no son los míos… ¡y ya serví tres!",
+                "¡En mi olla no! ¡Con mi olla nadie se mete!",
+                "Yo decía que les faltaba epazote…",
+            },
+            ["intendenta-trapeador"] = new[]
+            {
+                "Entre más trapeo, peor queda… ¡Ah, qué la…!",
+                "¡El trapeador no se presta! ¡Y menos para eso!",
+                "Todo el pasillo. Lo unté en todo el pasillo.",
+            },
+            ["companera-vomito"] = new[]
+            {
+                "Perdón. Perdón. No me vean.",
+                "Era mi desayuno. Era.",
+                "¡Tú empezaste! ¡Yo venía muy bien!",
+                "Ya, ya pasó… no, no ha pasado.",
+            },
+            ["companera-arcada"] = new[]
+            {
+                "¡Hug…! No. No. Me lo pasé.",
+                "No me hablen. Si abro la boca, sale.",
+            },
+            ["directora-arcada"] = new[]
+            {
+                "Una directora no… ¡hug!… no vomita.",
+                "¡Al baño! ¡Todas! ¡Yo no, yo estoy bien! ¡Hug!",
+            },
+            ["juana-arcada"] = new[]
+            {
+                "¡Hug! ¡En mi cocina no, por el amor de Dios!",
+                "Ay, no… y yo que hice pancita.",
+            },
+            ["intendenta-arcada"] = new[]
+            {
+                "Veinte años limpiando y nunca… ¡hug!",
+                "¡A mí no me pagan por esto! ¡Hug!",
+            },
         };
 
         static readonly Dictionary<string, Queue<int>> pendientes = new();

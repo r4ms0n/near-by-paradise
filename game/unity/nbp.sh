@@ -22,7 +22,7 @@
 #              nbp.sh prueba recorrido   (guarda una captura por parada en Builds/recorrido/)
 #              nbp.sh prueba muebles | papel | cuerpo | embarrar | intendenta | asco | correcciones | dianoche | travesura | tv | objetos | alberca | apagadores | toalla | manos | taza
 #                              vida | diarrea | dinero | guardado (con --es nbpSigue 1) | sentarse
-#                              calidad | revision | revision2 | pozo | oscuridad | noche | natacion | alarma | cristal | hondo | credencial | rescate | pantalla | pantalla0 | descubrir | catastrofe | juana | timbre | camaras | caseta | apertura | direccion
+#                              calidad | revision | revision2 | pozo | oscuridad | noche | natacion | alarma | cristal | hondo | credencial | rescate | travesuras | travesuras2 | escritorio | vomito | trapeador | pantalla | pantalla0 | descubrir | catastrofe | juana | timbre | camaras | caseta | apertura | direccion
 #            se le pueden pasar extras: nbp.sh prueba travesura --es nbpSens 2
 set -euo pipefail
 
@@ -87,7 +87,7 @@ EOF
            "$ADB" shell input keyevent KEYCODE_WAKEUP; "$ADB" shell wm dismiss-keyguard   # pantalla prendida y sin bloqueo
            "$ADB" shell am force-stop "$APP"; "$ADB" logcat -c
            "$ADB" logcat -s Unity:I > "$log" & lc=$!
-           trap 'kill $lc 2>/dev/null' EXIT
+           trap 'kill $lc 2>/dev/null; "$ADB" shell am force-stop "$APP" 2>/dev/null' EXIT   # también si la prueba falla o se corta
            "$ADB" shell am start -n "$APP/com.unity3d.player.UnityPlayerGameActivity" --es nbpPrueba "$esc" "$@" >/dev/null
            tail -f "$log" | while true; do
              if ! IFS= read -r -t 120 l; then echo "El teléfono dejó de responder (¿se bloqueó la pantalla?)."; pkill -PIPE -P $$ -x tail; break; fi

@@ -139,6 +139,15 @@ namespace Nbp
             gases = 0f;
         }
 
+        /// Vomitó: se va lo que traía en la panza, y con eso el malestar.
+        public void Devolver()
+        {
+            comida = Mathf.Max(0f, comida - 35f);
+            riesgo = Mathf.Max(0f, riesgo - 60f);
+            gases = 0f;
+            enCamino.Clear();
+        }
+
         /// Salió la diarrea: se lleva todo lo café, casi todo lo amarillo y lo que venía en camino.
         public void Soltar()
         {

@@ -167,6 +167,32 @@ namespace Nbp
             rutina = null;
         }
 
+        Vector3 ultimoTrapazo;
+        int trapazos;
+        const int Trapazos = 16;
+        /// Si le ensuciaron el trapeador, va dejando el rastro por donde pasa hasta que se da cuenta.
+        protected override void AlCaminar()
+        {
+            if (Abriendo || !Trampas.TrapeadorSucio || Plano(transform.position, ultimoTrapazo) < 1.2f) return;
+            Vector3 desde = ultimoTrapazo, hasta = transform.position;
+            ultimoTrapazo = hasta;
+            if (GestorZonas.I.SalaEn(transform.position)?.id == "intendencia") return;
+            if (Plano(desde, hasta) > 2.4f) return;                          // apenas empieza: todavía no hay de dónde venir
+            // de lado a lado, como se trapea: una sola pasada ancha que sigue donde acabó la anterior
+            var lado = Vector3.Cross(Vector3.up, (hasta - desde).normalized) * 0.30f;
+            Mancha m = null;
+            for (int i = 0; i <= 14; i++)
+            {
+                float u = i / 14f;
+                if (!Mancha.Superficie(new Ray(Vector3.Lerp(desde, hasta, u) + lado * Mathf.Sin(u * Mathf.PI * 2f) + Vector3.up * 0.6f, Vector3.down), 1.5f, out var h)) continue;
+                if (m == null) m = Mancha.Empezar(EstadoPapel.Popo, Cuerpo.I.materiales, h, 0.24f); else m.Extender(h);
+            }
+            if (m != null) m.Terminar();
+            if (++trapazos < Trapazos) return;
+            trapazos = 0;
+            Trampas.I.RepartioTrapeador(this, transform.position);
+        }
+
         readonly System.Collections.Generic.HashSet<IEvidencia> inalcanzables = new();
         static float Plano(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
 

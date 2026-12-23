@@ -58,7 +58,7 @@ namespace Nbp
             {
                 if (File.Exists(Archivo)) File.Delete(Archivo);
                 Digestion.amarillo = Digestion.cafe = Digestion.Lleno;      // los escenarios de travesuras necesitan con qué
-                if (!PruebaAutomatica.DesdeCero) Expediente.malicia = Manual.Cochina;
+                if (!PruebaAutomatica.DesdeCero) { Expediente.malicia = Manual.Cochina; Expediente.paginas = new List<int> { 1, 2, 3, 4 }; }
             }
             else if (!Cargar()) Energia.CerrarEdificios();          // el primer día empieza temprano: la intendenta todavía no prende
             if (Expediente.semilla == 0) Expediente.semilla = azar.Next(1, 1 << 20);

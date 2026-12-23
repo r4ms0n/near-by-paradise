@@ -17,7 +17,7 @@ namespace Nbp
         public static bool RejaAhora => RejaCerrada(Hora);
         public static bool LlaveAhora => ConLlave(Hora);
 
-        static readonly string[] Principales = { "puerta_salon_", "puerta_entrada_", "puerta_direccion", "puerta_audiovisual", "puerta_intendencia", "puerta_cafeteria", "puerta_alberca", "puerta_ninos", "puerta_ninas", "puerta_maestras", "puerta_banos_", "puerta_maquinas" };
+        static readonly string[] Principales = { "puerta_salon_", "puerta_entrada_", "puerta_direccion", "puerta_junta", "puerta_audiovisual", "puerta_intendencia", "puerta_cafeteria", "puerta_alberca", "puerta_ninos", "puerta_ninas", "puerta_maestras", "puerta_banos_", "puerta_maquinas" };
         public static bool Principal(string nombre) { foreach (var p in Principales) if (nombre.StartsWith(p)) return true; return false; }
     }
 

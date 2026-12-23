@@ -11,6 +11,12 @@ namespace Nbp
         public static string Salon(int g) => $"{UnityEngine.Mathf.Min(g, 3)}{(char)('A' + g - 1)}";
         /// A qué hora ya se fueron todos los niños.
         public const float SeFueron = 13.5f;
+        /// La junta en la sala de maestras: ya sin niños en el kinder.
+        public const string Junta = "junta";
+        public const float JuntaDesde = 14f, JuntaHasta = 14.9f;
+        public static bool EnJunta(float hora, bool finDeSemana) => !finDeSemana && hora >= JuntaDesde && hora < JuntaHasta;
+        /// ¿Queda alguna maestra en el kinder?
+        public static bool HayMaestras(float hora, bool finDeSemana) => !finDeSemana && hora >= 7.5f && hora < JuntaHasta;
         public const string Patio = "patio", Reja = "jardin";
 
         /// Sala donde está el grupo; null si no hay niños en el kinder.
@@ -32,6 +38,7 @@ namespace Nbp
         /// Sala donde está su maestra; null si no ha llegado o ya se fue.
         public static string Maestra(int g, float hora, bool finDeSemana)
         {
+            if (EnJunta(hora, finDeSemana)) return Junta;
             var p = HorarioEscolar.En(hora, finDeSemana);
             if (!HorarioEscolar.HayNinos(p)) return null;
             if (p == Periodo.Entrada || p == Periodo.Salida && hora >= SeFueron) return "salon_" + g;

@@ -31,6 +31,7 @@ namespace Nbp
         public override string Accion2 => cosa switch
         {
             Cosa.Microfono => "Un pedo por el altavoz",
+            Cosa.Telefono when Expediente.SabeLa(3) && !Trampas.Hay(Jugadas.Telefono) => "Embarrar la bocina",
             Cosa.Expedientes when !SeQueda && Expediente.quejasMes > 0 => "Arrancar una queja",
             Cosa.Llavero => LlaveEmergencia.Trae ? "Devolver la de emergencia" : "Pedir la de emergencia",
             _ => null,
@@ -90,6 +91,7 @@ namespace Nbp
                 GestorTravesuras.I.Reportar(new EventoTravesura { nombre = "un pedo por el altavoz", posicion = transform.position, ruido = 1f, visibilidad = 0.6f });
                 Debug.Log("[NBP] dirección: pedo por el altavoz");
             }
+            else if (cosa == Cosa.Telefono && Accion2 != null) Travesura.En(transform, Jugadas.Telefono).Usar(manos);
             else if (cosa == Cosa.Llavero) PedirEmergencia();
             else if (cosa == Cosa.Expedientes && Accion2 != null)
             {

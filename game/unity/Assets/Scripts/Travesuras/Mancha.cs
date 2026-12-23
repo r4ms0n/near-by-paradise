@@ -149,6 +149,8 @@ namespace Nbp
             int n = cortes.Count;
             var v = new Vector3[n * Ancho]; var nor = new Vector3[n * Ancho]; var uv = new Vector2[n * Ancho];
             var tri = new List<int>(n * Ancho * 6);
+            float salto = Mathf.Max(0.06f, grueso * 0.45f);                // en una franja ancha los cuadros son más grandes
+            salto *= salto;
             for (int i = 0; i < n; i++)
             {
                 var c = cortes[i];
@@ -163,7 +165,7 @@ namespace Nbp
                     if (i == n - 1 || k == Ancho - 1) continue;
                     var q = cortes[i + 1];
                     if (!c.bien[k] || !c.bien[k + 1] || !q.bien[k] || !q.bien[k + 1]) continue;
-                    if ((c.p[k] - q.p[k + 1]).sqrMagnitude > 0.0036f || (c.p[k + 1] - q.p[k]).sqrMagnitude > 0.0036f) continue;   // un escalón: ahí no se estira
+                    if ((c.p[k] - q.p[k + 1]).sqrMagnitude > salto || (c.p[k + 1] - q.p[k]).sqrMagnitude > salto) continue;   // un escalón: ahí no se estira
                     int a = j, b = j + 1, d = j + Ancho, e = d + 1;
                     // la cara siempre hacia afuera de la superficie
                     bool alReves = Vector3.Dot(Vector3.Cross(q.p[k] - c.p[k], c.p[k + 1] - c.p[k]), c.n[k]) < 0;

@@ -568,6 +568,51 @@ namespace Nbp
             Decir(Raiz + "-olor");
         }
 
+        /// Se encontró una de las maldades del manual.
+        public void Sorprenderse(Vector3 donde, string frase, float asco = 1f)
+        {
+            Voltear(donde, 4.5f);
+            this.asco = asco;
+            sorprendida = true;
+            CancelInvoke(nameof(YaPaso));
+            Invoke(nameof(YaPaso), 4f);
+            Decir(frase);
+        }
+
+        /// ¿Puede soltar lo que hace y voltearse? Si va caminando o regañando, solo le da la arcada.
+        protected virtual bool SePuedeVoltear => rutina == null;
+
+        /// Le ganó el asco: se voltea a donde no la vean, se tapa la boca y se agacha. No se ve salir nada; se oye, y luego está el charco.
+        public void Vomitar()
+        {
+            if (!SePuedeVoltear) { asco = 1f; sorprendida = true; CancelInvoke(nameof(YaPaso)); Invoke(nameof(YaPaso), 2.6f); Sonar(0.6f); if (Tiene("arcada")) Decir($"{Raiz}-arcada"); return; }
+            if (rutina != null) StopCoroutine(rutina);
+            rutina = StartCoroutine(Vomitando());
+        }
+
+        void Sonar(float volumen) { if (SeOye) AudioSource.PlayClipAtPoint(Sonidos.Vomito(), transform.position + Vector3.up * 1.3f, volumen); }
+
+        IEnumerator Vomitando()
+        {
+            caminando = false;
+            var antes = transform.rotation;
+            var lejos = jugador != null ? transform.position - jugador.position : -transform.forward;
+            lejos.y = 0f;
+            asco = 1f;
+            Sonar(1f);
+            yield return Encarar(transform.position + lejos.normalized * 2f);
+            agachada = 0.55f;
+            yield return new WaitForSeconds(1.1f);
+            Vomitada.Crear(transform.position + lejos.normalized * 0.55f);
+            yield return new WaitForSeconds(1.0f);
+            agachada = 0f;
+            if (Tiene("vomito")) Decir($"{Raiz}-vomito");
+            asco = 0.4f;
+            for (float t = 0; t < 0.8f; t += Time.deltaTime) { transform.rotation = Quaternion.RotateTowards(transform.rotation, antes, 240f * Time.deltaTime); yield return null; }
+            asco = 0f;
+            rutina = null;
+        }
+
         /// La encontró en la taza con la puerta abierta: grita y voltea a otro lado.
         public void CacharEnLaTaza(Vector3 donde)
         {
@@ -596,6 +641,7 @@ namespace Nbp
             Voltear(donde, 4f);
             Decir(situacion);
             Quejas.Levantar(e.Queja.Value, GestorZonas.I.SalaEn(donde)?.nombre ?? "el patio", e.Zona);
+            Nauseas.I?.Quiza(this, e.Queja == Motivo.Cafe ? EstadoPapel.Popo : EstadoPapel.Pipi, loProbo: false);
         }
 
         protected IEnumerator IrPorElPatio(Vector3 meta, float velocidad)
@@ -606,7 +652,8 @@ namespace Nbp
             yield return Caminar(camino, velocidad);
         }
 
-        void YaPaso() { if (!Ocupada) asco = 0f; }
+        bool sorprendida;
+        void YaPaso() { if (!Ocupada || sorprendida) asco = 0f; sorprendida = false; }
         protected abstract string SituacionPedo { get; }
 
         // ------------------------------------------------------------ diálogo

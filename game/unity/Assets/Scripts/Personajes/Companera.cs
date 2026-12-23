@@ -31,6 +31,7 @@ namespace Nbp
         /// Ya llegó a donde le toca (no va caminando).
         public bool EnSuLugar => rutina == null || quieta;
         bool quieta;
+        protected override bool SePuedeVoltear => EnSuLugar && !Cambiada;
         /// Se está cambiando: la que da natación es MaestraNadadora, con su traje.
         bool Cambiada => MaestraNadadora.I != null && grupo == 1 && MaestraNadadora.I.Dando;
 
@@ -143,6 +144,14 @@ namespace Nbp
                     yield return MirarAlrededor(2.2f);
                     yield return Caminar(new[] { lugar.position }, 0.9f);
                 }
+            }
+            else if (En == Agenda.Junta)
+            {
+                yield return Encarar(lugar.position + lugar.forward * 2f);
+                senala = Random.value < 0.3f;
+                Platicar(Trampas.SueterDe > 0 && Trampas.SueterDe != grupo ? "companera-nariz" : "companera-junta");
+                yield return new WaitForSeconds(Random.Range(3f, 5f));
+                senala = false;
             }
             else if (En == "comedor")
             {

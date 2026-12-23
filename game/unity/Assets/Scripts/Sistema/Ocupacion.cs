@@ -11,6 +11,7 @@ namespace Nbp
         /// <param name="sala">Id de la sala (salon_1, banos_ninas, alberca…); vacío o patio = al aire libre.</param>
         public static Gente En(string sala, float hora, bool finDeSemana)
         {
+            if (sala == Agenda.Junta) return Agenda.En(sala, hora, finDeSemana);
             var p = HorarioEscolar.En(hora, finDeSemana);
             if (p is Periodo.Noche or Periodo.FinDeSemana or Periodo.Tarde) return Gente.Nadie;
             float minuto = (hora - (int)hora) * 60f;
