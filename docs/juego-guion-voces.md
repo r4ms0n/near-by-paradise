@@ -1,6 +1,6 @@
 # Guion de voces
 
-Frases de todos los personajes, con voces generadas. Son **457** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
+Frases de todos los personajes, con voces generadas. Son **551** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
 
 **Cómo entregarlas**
 1. Un archivo por frase, con el nombre exacto de la primera columna (por ejemplo `ivette-sucio-1`). Sirve cualquier formato del celular.
@@ -1300,3 +1300,260 @@ Uno de cada tres días un niño se cansa a media clase. Siempre acaba bien.
 | `companera-nado-bravo-1` | ¡Eso! ¡Qué buen tiro, maestra! |
 | `companera-nado-bravo-2` | ¡Bien aventado! Me salvó el día. |
 | `companera-nado-bravo-3` | Gracias. Yo ya iba, pero gracias. |
+
+## Maestras: les tocó una travesura
+
+### Mete la mano a su bolsa
+
+| Archivo | Frase |
+|---|---|
+| `companera-bolsa-1` | Mi celular… ¿por qué está tibio? ¡¿POR QUÉ ESTÁ TIBIO?! |
+| `companera-bolsa-2` | ¡Mi bolsa! ¡Mi bolsa de los domingos! ¡Hijos de su…! |
+| `companera-bolsa-3` | No, no, no… ¡ahí traía mi torta! |
+
+### Encuentra algo que no es suyo
+
+| Archivo | Frase |
+|---|---|
+| `companera-escondido-1` | ¿Y esto? Yo no metí esto aquí. |
+| `companera-escondido-2` | ¿Quién anda de graciosa con mis cosas? |
+| `companera-escondido-3` | No sé qué es, pero mío no es. |
+
+### Se pone los zapatos
+
+| Archivo | Frase |
+|---|---|
+| `companera-zapatos-1` | ¿Por qué rechina? ¿Por qué RESBALA? |
+| `companera-zapatos-2` | ¡Mis zapatos cómodos! ¡Ya no son cómodos! |
+| `companera-zapatos-3` | Voy dejando huella… y no de la buena. |
+
+### Se sienta
+
+| Archivo | Frase |
+|---|---|
+| `companera-silla-1` | ¿Qué me ven? ¿Traigo algo? |
+| `companera-silla-2` | Esta silla está rara. Está… blandita. |
+| `companera-silla-3` | ¿Por qué se ríen? ¿Qué tengo atrás? |
+
+### Se pone el suéter
+
+| Archivo | Frase |
+|---|---|
+| `companera-sueter-1` | Qué calientito está hoy mi suéter. |
+| `companera-sueter-2` | ¿Huele a algo o soy yo? No, no soy yo. |
+| `companera-sueter-3` | Me queda como que más pesado. |
+
+### Otra trae el suéter embarrado y nadie le dice
+
+| Archivo | Frase |
+|---|---|
+| `companera-nariz-1` | ¿Tú le dices o le digo yo? |
+| `companera-nariz-2` | Respira por la boca. Por la boca, te digo. |
+| `companera-nariz-3` | Yo no le digo nada. Se ve tan contenta… |
+
+### Mete la mano al cajón
+
+| Archivo | Frase |
+|---|---|
+| `companera-cajon-1` | Una pluma, una pluma… ¡esto no es una pluma! |
+| `companera-cajon-2` | ¡Hasta la muñeca! ¡Metí la mano hasta la muñeca! |
+| `companera-cajon-3` | Voy a necesitar otra mano. |
+
+### Prueba su lonche
+
+| Archivo | Frase |
+|---|---|
+| `companera-lonche-1` | Yo no le puse mole a esto. |
+| `companera-lonche-2` | Mmm… ¿siempre supo así? No. No, no, no. |
+| `companera-lonche-3` | ¡El que hizo esto va a pagar mi lonche y mi terapia! |
+
+### Prueba el pastel
+
+| Archivo | Frase |
+|---|---|
+| `companera-pastel-1` | ¿Es de chocolate? Decía que era de fresa… |
+| `companera-pastel-2` | Tiene grumos. ¿Por qué tiene grumos? |
+| `companera-pastel-3` | ¡Escúpanlo! ¡Todas, escúpanlo! |
+
+### Toma agua del garrafón
+
+| Archivo | Frase |
+|---|---|
+| `companera-garrafon-1` | ¡Ay, qué rico! Pusieron de limón. |
+| `companera-garrafon-2` | Le falta azúcar… y le sobra otra cosa. |
+| `companera-garrafon-3` | ¿Está tibia? ¿Por qué está tibia el agua? |
+
+### Diana prueba la salsa
+
+| Archivo | Frase |
+|---|---|
+| `companera-salsa-1` | Esta salsa está buenísima. ¿Quién la hizo? |
+| `companera-salsa-2` | Tiene un no sé qué… ¡Pásenme otra tortilla! |
+| `companera-salsa-3` | Pica, pero luego como que te abraza. |
+
+### Le hace efecto lo que comió
+
+| Archivo | Frase |
+|---|---|
+| `companera-tanda-1` | ¡Permiso, permiso, PERMISO! |
+| `companera-tanda-2` | ¡¿Quién está en el baño?! ¡Que se salga! |
+| `companera-tanda-3` | No llego. No llego. Ya no llegué. |
+
+### Prende el ventilador
+
+| Archivo | Frase |
+|---|---|
+| `companera-ventilador-1` | ¡Apáguenlo! ¡APÁGUENLO! |
+| `companera-ventilador-2` | Llovió. Adentro. Y no era agua. |
+| `companera-ventilador-3` | ¡Me cayó en la boca, carajo! |
+
+### Miranda se echa perfume
+
+| Archivo | Frase |
+|---|---|
+| `companera-perfume-1` | ¿Cambiaron la fórmula? Huele a… estación de camiones. |
+| `companera-perfume-2` | Es francés. En Francia así huele. Creo. |
+| `companera-perfume-3` | ¿Por qué me lloran los ojos? |
+
+### Marca su entrada
+
+| Archivo | Frase |
+|---|---|
+| `companera-checador-1` | El botón está pegajoso. ¿Por qué está pegajoso? |
+| `companera-checador-2` | ¡No checo! ¡Hoy no checo! ¡Que me descuenten! |
+| `companera-checador-3` | Ya me embarré. Ahora tú, para que sea parejo. |
+
+### Encuentra sus llaves en la taza
+
+| Archivo | Frase |
+|---|---|
+| `companera-llaves-1` | ¡Mis llaves! No. No voy a meter la mano. …Voy a meter la mano. |
+| `companera-llaves-2` | Me voy a pie. Que se quede con el coche la taza. |
+| `companera-llaves-3` | ¡Son las de mi casa! ¡Alguien traiga una cuchara! |
+
+### Se vengó de la maestra
+
+| Archivo | Frase |
+|---|---|
+| `companera-venganza-1` | ¿Le gustó su sorpresa, maestra? A mí tampoco me gustó la mía. |
+| `companera-venganza-2` | Tres me hizo. Una le hice. Todavía me debe dos. |
+| `companera-venganza-3` | Se ve usted muy bonita hoy. Lávese. |
+
+### En la junta
+
+| Archivo | Frase |
+|---|---|
+| `companera-junta-1` | Esto pudo ser un recado. |
+| `companera-junta-2` | ¿Ya mero? Tengo el arroz en la lumbre. |
+| `companera-junta-3` | Yo secundo lo que haya dicho. |
+| `companera-junta-4` | ¿Quién trajo el pastel? Que lo parta. |
+
+## Directora: junta y travesuras
+
+### Dirige la junta
+
+| Archivo | Frase |
+|---|---|
+| `directora-junta-1` | Punto uno: el baño. Ya saben quién fue. Yo no, pero ustedes sí. |
+| `directora-junta-2` | Seré breve. Saquen una silla, que va para largo. |
+| `directora-junta-3` | Se les recuerda que el pasillo no es… lo que alguien cree que es. |
+| `directora-junta-4` | ¿Dudas? ¿No? Qué bueno, porque no iba a contestar. |
+
+### Da el trago a su termo
+
+| Archivo | Frase |
+|---|---|
+| `directora-termo-1` | ¿Quién me hizo este café? Está… salado. |
+| `directora-termo-2` | ¡Esto no es de olla! ¡¿De qué es?! |
+| `directora-termo-3` | Me lo tomé completo. Nadie. Diga. Nada. |
+
+### Contesta con la bocina embarrada
+
+| Archivo | Frase |
+|---|---|
+| `directora-telefono-1` | ¿Bueno? ¿Buen…? ¡MI OREJA! |
+| `directora-telefono-2` | ¡Se me quedó pegada la bocina, y no por la plática! |
+| `directora-telefono-3` | ¿Quién habla? ¡¿Y qué es este olor?! |
+
+### Prende el aire y apesta
+
+| Archivo | Frase |
+|---|---|
+| `directora-aire-1` | Otra vez ese olor. Ya revisé hasta mi conciencia. |
+| `directora-aire-2` | Vino el técnico. Se fue llorando. |
+| `directora-aire-3` | Es la tubería. Tiene que ser la tubería. Dígame que es la tubería. |
+
+### Ve la foto del personal
+
+| Archivo | Frase |
+|---|---|
+| `directora-foto-1` | Salió muy bien la… ¿qué trae esa mujer en la espalda? |
+| `directora-foto-2` | Ya la mandé enmarcar. Ahí se queda todo el ciclo. |
+| `directora-foto-3` | Digan «whisky»… ¡No se volteen! |
+
+### Queja por una travesura del manual
+
+| Archivo | Frase |
+|---|---|
+| `directora-maldad-1` | Hay cosas que ni en mis tiempos, maestra. Y mis tiempos fueron feos. |
+| `directora-maldad-2` | No sé cómo escribir esto en su expediente sin que me clausuren. |
+| `directora-maldad-3` | ¡En las cosas ajenas no, carajo! ¡Eso ya es personal! |
+| `directora-maldad-4` | ¿Usted sabe cuánto cuesta una junta con intoxicadas? Yo ya sé. |
+| `directora-maldad-5` | La supervisora me preguntó si aquí hay plaga. Le dije que una, y que da clases. |
+
+## Juana e intendenta: travesuras
+
+### Prueba sus frijoles después de servir tres platos
+
+| Archivo | Frase |
+|---|---|
+| `juana-olla-1` | Estos frijoles no son los míos… ¡y ya serví tres! |
+| `juana-olla-2` | ¡En mi olla no! ¡Con mi olla nadie se mete! |
+| `juana-olla-3` | Yo decía que les faltaba epazote… |
+
+### Se da cuenta de lo que trae el trapeador
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-trapeador-1` | Entre más trapeo, peor queda… ¡Ah, qué la…! |
+| `intendenta-trapeador-2` | ¡El trapeador no se presta! ¡Y menos para eso! |
+| `intendenta-trapeador-3` | Todo el pasillo. Lo unté en todo el pasillo. |
+
+## Vómito individual y en cadena
+
+### Maestras: después de vomitar
+
+| Archivo | Frase |
+|---|---|
+| `companera-vomito-1` | Perdón. Perdón. No me vean. |
+| `companera-vomito-2` | Era mi desayuno. Era. |
+| `companera-vomito-3` | ¡Tú empezaste! ¡Yo venía muy bien! |
+| `companera-vomito-4` | Ya, ya pasó… no, no ha pasado. |
+
+### Maestras: le da una arcada y se aguanta
+
+| Archivo | Frase |
+|---|---|
+| `companera-arcada-1` | ¡Hug…! No. No. Me lo pasé. |
+| `companera-arcada-2` | No me hablen. Si abro la boca, sale. |
+
+### Directora: le da una arcada y se aguanta
+
+| Archivo | Frase |
+|---|---|
+| `directora-arcada-1` | Una directora no… ¡hug!… no vomita. |
+| `directora-arcada-2` | ¡Al baño! ¡Todas! ¡Yo no, yo estoy bien! ¡Hug! |
+
+### Juana: le da una arcada y se aguanta
+
+| Archivo | Frase |
+|---|---|
+| `juana-arcada-1` | ¡Hug! ¡En mi cocina no, por el amor de Dios! |
+| `juana-arcada-2` | Ay, no… y yo que hice pancita. |
+
+### Intendenta: le da una arcada y se aguanta
+
+| Archivo | Frase |
+|---|---|
+| `intendenta-arcada-1` | Veinte años limpiando y nunca… ¡hug! |
+| `intendenta-arcada-2` | ¡A mí no me pagan por esto! ¡Hug! |

@@ -21,8 +21,8 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 | **Poca gente a la vez** | Hay veinte niños para cuatro grupos: siempre están donde andas tú. De un cuarto a otro no se ve que falten. |
 | **La calle** | Es de día y no pasa nadie: faltan vecinos y ruido de calle. |
 | **De noche** | Se oscurece y se prenden los faroles, pero todo sigue abierto y nadie vigila. |
-| **Voces** | Van 27 de 457, todas de la directora; las demás salen como subtítulo ([guion](juego-guion-voces.md)). |
-| **Sonidos** | Ya son grabaciones 58 de 63. Los que faltan están en [juego-sonidos.md](juego-sonidos.md). |
+| **Voces** | Van 27 de 551, todas de la directora; las demás salen como subtítulo ([guion](juego-guion-voces.md)). |
+| **Sonidos** | Ya son grabaciones 58 de 64. Los que faltan están en [juego-sonidos.md](juego-sonidos.md). |
 | **Animaciones** | Todos caminan y gesticulan por código, cada quien a su modo. Para bailar, trapear o sentarse mejor hacen falta las de Mixamo: [lista](juego-animaciones.md). |
 | **Videos** | Los DVD solo traen el video de prueba. Los reales llegan con la plataforma. |
 | **Computadora de la biblioteca** | Muestra la búsqueda, pero no se puede usar. |
@@ -192,7 +192,7 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 - [x] Tienda de doña Teófila: una señora grande que solo atiende la tienda, **sin romance** (J3).
 - [x] Afuera limitado a dos calles como máximo, con callejones y casas abandonadas para infiltrarse después (N1).
 - [x] **Regla de calidad y 20 fallas reportadas** jugando en el teléfono ([lista](juego-calidad.md)). Van antes que las travesuras.
-- [ ] Travesuras 21 a 41 (sección 3), todas aprobadas.
+- [x] Travesuras 21 a 41 (sección 3), todas aprobadas.
 - [ ] Humor negro y romance entre adultos (sección 3).
 - [x] Movimientos naturales y una caminada propia por maestra (arriba).
 - [ ] Animaciones de Mixamo que baje el usuario ([lista](juego-animaciones.md)).
@@ -216,7 +216,7 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 - [ ] **Varias maneras de colarse de noche**, no solo una ([diseño](juego-fase3-noche.md#3-siete-maneras-de-entrar)).
 - [ ] **60 secretos**, difíciles porque el premio es enorme: 24 ya descritos y 36 nuevos ([lista](juego-secretos.md)).
 - [ ] **Entregas mensuales** con cinco secretos y una jugada nueva que se queda para siempre ([diseño](juego-pueblo.md#entregas-por-mes)).
-- [ ] **Groserías** en las frases de los adultos: revisar las 457 del guion antes de generar las voces.
+- [ ] **Groserías** en las frases de los adultos: revisar las 551 del guion antes de generar las voces.
 - [ ] **Las pistas rotan cada mes:** solo versos, código y panel ([diseño](juego-secretos.md#la-rotación-de-cada-mes)).
 - [ ] **Alijo secreto** en la casona abandonada para guardar objetos cochinos, y uniforme de encubierta ([diseño](juego-alijo.md)).
 
@@ -322,7 +322,22 @@ Pedido del usuario el 23 de diciembre: dejar esta parte bien pulida, sin cosas p
 - Si las frases con voz grabada también llevan subtítulo (hoy no).
 - Si los huecos se llenan, mientras tanto, con las voces mexicanas de la Mac.
 
-**Falta que entregue el usuario:** cinco sonidos (`casillero`, `bomba_arranca`, `oficina`, `maestras`, `emergencia_alberca`), `extractor` y `radio` más largos, y 430 frases con voz.
+**Falta que entregue el usuario:** cinco sonidos (`casillero`, `bomba_arranca`, `oficina`, `maestras`, `emergencia_alberca`), `extractor` y `radio` más largos, y 524 frases con voz.
+
+### Sala de maestras y travesuras 21 a 41 (23 de diciembre)
+- [x] **Sala de maestras**, pegada a dirección del lado de la entrada (6.6 × 6 m): mesa de juntas, cocineta, refrigerador que abre con los lonches de cada una, garrafón, checador, casilleros, llavero, tocador, teléfono y sillones. Se recorrieron un laurel, una banca y una mata.
+- [x] **Junta de 14:00 a 14:54**, ya sin niños en el kinder, con las maestras y la directora en la cabecera. De 13:30 a 14:00 cada maestra pasa a su salón.
+- [x] **Cómo se hacen:** se encuentra la hoja arrancada del manual (son cuatro), se espera a que el cuarto esté vacío y se escoge qué. Si alguien entra a la mitad, se interrumpe. Las víctimas las descubren a su hora; pueden echarle la culpa, y con las manos sucias es más fácil.
+- [x] **Puntos de cochina**, aparte de los de maestra ejemplar, y una medalla secreta por hacerlas todas.
+- [x] 94 frases nuevas (551 en total).
+- [x] **Vómito individual y en cadena** (idea 11, aprobado el 23 de diciembre): a quien le gana el asco se voltea, se tapa la boca y queda el charco; la que la ve puede caer también, cada vez con menos probabilidad. A quien juega le toca si no se voltea a tiempo. Solo adultas, fuera de cuadro y nunca con niños cerca. La directora, Juana y la intendenta solo tienen arcadas. No levanta queja, y limpiarlo se paga.
+
+### Primeros pasos de una partida nueva (pedido el 23 de diciembre)
+*Orden:* el usuario pidió primero las travesuras y dejar esto casi para el final. Las travesuras 21 a 41
+
+- [ ] **Quien no conoce el juego no sabe cómo empezar.** Una partida nueva debe abrir con unas pocas misiones guiadas (por ejemplo, conocer a su grupo) antes de poder moverse libre por el mapa.
+- [ ] Al terminarlas, que quede una pista clara de qué hacer primero y por dónde.
+- [ ] Separar a la vista las misiones principales de las secundarias.
 
 ### N1 · Exterior y cómo entrar
 - [x] **Dos calles cerradas y dos callejones**, sin mundo infinito: todo el borde son fachadas y tapias. Hay tortillería, papelería, pollería, taller, capilla y casas; por ahora solo abre la tienda.
@@ -373,7 +388,7 @@ Pedido del usuario el 23 de diciembre: dejar esta parte bien pulida, sin cosas p
 8. **La cisterna:** dentro del tinaco hay algo que tapa la tubería. Averiguar qué es toma varios días.
 9. **Chicle bajo la banca:** cada banca del ex salón tiene uno, y uno de ellos no es chicle.
 10. **La vigilanta también tiene secretos:** come lo que encuentra en el refrigerador y luego corre al baño. Es tu momento para pasar.
-11. **Vómito en cadena:** si alguien vomita del asco, el siguiente que lo ve también, y así hasta vaciar el pasillo.
+11. ~~**Vómito en cadena**~~ (hecho)**:** si alguien vomita del asco, el siguiente que lo ve también, y así hasta vaciar el pasillo.
 12. **El baño clausurado contesta:** a las 3:00, si jalas la palanca, alguien la jala del otro lado.
 
 **Más ideas** (22 de diciembre):

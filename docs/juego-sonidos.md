@@ -1,6 +1,6 @@
 # Juego · Sonidos
 
-**Al 23 de diciembre ya son grabaciones 58 de los 63 de esta lista.** Lo que falta suena con una versión generada por código, y **se cambia con solo poner el archivo**.
+**Al 23 de diciembre ya son grabaciones 58 de los 64 de esta lista.** Lo que falta suena con una versión generada por código, y **se cambia con solo poner el archivo**.
 
 | Falta | Por qué |
 |---|---|
@@ -85,6 +85,7 @@ El primero corta los silencios, empareja el volumen, separa los sonidos que veng
 | `pujido` | El esfuerzo, de caricatura | 1 a 3 s | Se graba con el celular |
 | `diarrea` | Lo líquido | 3 a 5 s | *cartoon diarrhea* |
 | `catastrofe` | Todo junto, con eco | 4 a 6 s | *explosive diarrhea cartoon* |
+| `vomito` | Dos arcadas y lo que cae | 2 a 3 s | *vomit*, *gag puke cartoon* |
 | `tripas` | Tripas que gruñen | 1 a 2 s | *stomach growl* |
 | `toalla` | Despegar la toalla sanitaria | 1 a 2 s | *adhesive tape peel* |
 | `papel_jala` | Desenrollar el papel | Corto | *toilet paper roll* |

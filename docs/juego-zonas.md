@@ -68,7 +68,7 @@ Pedido el 23 de diciembre de 2026: *«Tiene que ser un kínder con muchas zonas 
 
 1. Bugs y cambios de la revisión del 23 de diciembre ([pendientes](juego-pendientes.md)).
 2. ~~Alberca semiolímpica con pozo.~~ Hecha.
-3. Sala de maestras con las travesuras 21 a 41, si se aprueba.
+3. ~~Sala de maestras con las travesuras 21 a 41.~~ Hecha.
 4. Bodega, lavandería y enfermería, que usan lo que ya hay (papel, jabón, ropa, remedios).
 5. Huerto, música, ludoteca, usos múltiples y las dos albercas chicas.
 6. El sistema de mejoras (S1), que se aplica a todas de una vez.
