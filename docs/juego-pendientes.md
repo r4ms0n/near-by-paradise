@@ -91,7 +91,7 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
   | 4 (rosa) | **Diana** | Es la que se va a desayunar a las 11 y deja libre su salón |
 
 - [x] **Las maestras también hacen maldades.** Un día de cada tres, a su hora y en su lugar. Solo queda la evidencia, con una pista; se puede buscar y acusar en dirección. Acertar paga y quita la queja si te la habían echado; acusar mal es queja para ti, y la acusada se queda enojada tres días.
-  *Lo pedido:* Cada una tiene su estilo y su horario; dejan evidencia y las pueden descubrir igual que a ti. Te pueden echar la culpa, y tú a ellas si las cachas. Mismos límites: fuera de cuadro y nunca con niños.
+  *Lo pedido:* Cada una tiene su estilo y su horario; dejan evidencia y las pueden descubrir igual que a ti. Te pueden echar la culpa, y tú a ellas si las cachas. Mismos límites: a cuadro y nunca con niños.
 - [x] Al entrar se escoge quién eres, sin contraseña hasta que haya servidor. Cada una guarda su propio avance.
   *Lo pedido:* La que inicia sesión es la que se controla; las otras tres las mueve el juego. Con esto desaparece el nombre provisional «Ana», y en el espejo se ve la maestra que entró.
 - [x] **Cuarto salón**, pegado al 3, hacia la entrada.
@@ -470,7 +470,7 @@ Se repite con `nbp.sh prueba rev_salon`, `rev_junta`, `rev_resto`, `rev_no`, `re
 
 **Pedido el 22 de diciembre, por hacer:**
 
-21. **La bolsa de la maestra:** cada una deja su bolsa en su salón. Solo con el salón vacío, se puede hacer pipí o popó adentro (la cámara voltea y solo se oye; gasta la barra que toque), echarle papel sucio o esconderle algo. Si alguien viene entrando, se interrumpe. La dueña lo descubre al meter la mano por el celular, ya sin niños en el salón: grito, asco, pista y acusación. Popó da más puntos, huele más y se descubre antes.
+21. **La bolsa de la maestra:** cada una deja su bolsa en su salón. Solo con el salón vacío, se puede hacer pipí o popó adentro (la cámara las muestra en tercera persona; gasta la barra que toque), echarle papel sucio o esconderle algo. Si alguien viene entrando, se interrumpe. La dueña lo descubre al meter la mano por el celular, ya sin niños en el salón: grito, asco, pista y acusación. Popó da más puntos, huele más y se descubre antes.
 22. **Los zapatos bajo el escritorio:** se los pone sin fijarse y deja huellas por todo el salón.
 23. **El termo de la directora:** no es café. Da el trago en plena junta.
 24. **La silla:** se sienta, se para, y todas lo ven menos ella.

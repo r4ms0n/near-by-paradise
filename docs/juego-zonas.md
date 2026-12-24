@@ -2,7 +2,7 @@
 
 Pedido el 23 de diciembre de 2026: *«Tiene que ser un kínder con muchas zonas interactivas; podríamos hacer cochinadas en todas las construcciones, o cosas que se pueden mejorar con dinero o nivel. Todo anótalo, porque no quiero que pases nada por alto.»*
 
-**La regla:** ninguna zona es decoración. Cada una tiene tres cosas: algo que se toca, una cochinada propia y algo que se mejora. Las cochinadas son contra adultos y sin niños presentes; lo del cuerpo va fuera de cuadro.
+**La regla:** ninguna zona es decoración. Cada una tiene tres cosas: algo que se toca, una cochinada propia y algo que se mejora. Las cochinadas son contra adultos y sin niños presentes; lo del cuerpo va a cuadro.
 
 ✅ ya está en el juego · 🔨 pedido, falta hacerlo · 💡 propuesta de Claude, falta tu visto bueno
 
