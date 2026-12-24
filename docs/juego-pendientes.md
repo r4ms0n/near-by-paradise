@@ -21,7 +21,7 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 | **Poca gente a la vez** | Hay veinte niños para cuatro grupos: siempre están donde andas tú. De un cuarto a otro no se ve que falten. |
 | **La calle** | Es de día y no pasa nadie: faltan vecinos y ruido de calle. |
 | **De noche** | Se oscurece y se prenden los faroles, pero todo sigue abierto y nadie vigila. |
-| **Voces** | Van 27 de 551, todas de la directora; las demás salen como subtítulo ([guion](juego-guion-voces.md)). |
+| **Voces** | Van 27 de 558, todas de la directora; las demás salen como subtítulo ([guion](juego-guion-voces.md)). |
 | **Sonidos** | Ya son grabaciones 58 de 64. Los que faltan están en [juego-sonidos.md](juego-sonidos.md). |
 | **Animaciones** | Todos caminan y gesticulan por código, cada quien a su modo. Para bailar, trapear o sentarse mejor hacen falta las de Mixamo: [lista](juego-animaciones.md). |
 | **Videos** | Los DVD solo traen el video de prueba. Los reales llegan con la plataforma. |
@@ -216,7 +216,7 @@ Para que no se pierda nada. Lo marcado ya está hecho; lo demás tiene su lugar 
 - [ ] **Varias maneras de colarse de noche**, no solo una ([diseño](juego-fase3-noche.md#3-siete-maneras-de-entrar)).
 - [ ] **60 secretos**, difíciles porque el premio es enorme: 24 ya descritos y 36 nuevos ([lista](juego-secretos.md)).
 - [ ] **Entregas mensuales** con cinco secretos y una jugada nueva que se queda para siempre ([diseño](juego-pueblo.md#entregas-por-mes)).
-- [ ] **Groserías** en las frases de los adultos: revisar las 551 del guion antes de generar las voces.
+- [ ] **Groserías** en las frases de los adultos: revisar las 558 del guion antes de generar las voces.
 - [ ] **Las pistas rotan cada mes:** solo versos, código y panel ([diseño](juego-secretos.md#la-rotación-de-cada-mes)).
 - [ ] **Alijo secreto** en la casona abandonada para guardar objetos cochinos, y uniforme de encubierta ([diseño](juego-alijo.md)).
 
@@ -322,14 +322,19 @@ Pedido del usuario el 23 de diciembre: dejar esta parte bien pulida, sin cosas p
 - Si las frases con voz grabada también llevan subtítulo (hoy no).
 - Si los huecos se llenan, mientras tanto, con las voces mexicanas de la Mac.
 
-**Falta que entregue el usuario:** cinco sonidos (`casillero`, `bomba_arranca`, `oficina`, `maestras`, `emergencia_alberca`), `extractor` y `radio` más largos, y 524 frases con voz.
+**Falta que entregue el usuario:** cinco sonidos (`casillero`, `bomba_arranca`, `oficina`, `maestras`, `emergencia_alberca`), `extractor` y `radio` más largos, y 531 frases con voz.
 
 ### Sala de maestras y travesuras 21 a 41 (23 de diciembre)
 - [x] **Sala de maestras**, pegada a dirección del lado de la entrada (6.6 × 6 m): mesa de juntas, cocineta, refrigerador que abre con los lonches de cada una, garrafón, checador, casilleros, llavero, tocador, teléfono y sillones. Se recorrieron un laurel, una banca y una mata.
 - [x] **Junta de 14:00 a 14:54**, ya sin niños en el kinder, con las maestras y la directora en la cabecera. De 13:30 a 14:00 cada maestra pasa a su salón.
 - [x] **Cómo se hacen:** se encuentra la hoja arrancada del manual (son cuatro), se espera a que el cuarto esté vacío y se escoge qué. Si alguien entra a la mitad, se interrumpe. Las víctimas las descubren a su hora; pueden echarle la culpa, y con las manos sucias es más fácil.
+- [x] **Se ve lo que hacen:** la víctima camina hasta la cosa y mete la mano, se sienta, bebe, se agacha a ponerse los zapatos, abre el refrigerador o prende el ventilador. En la foto hay destello. Juana y la directora solo mueven la mano, sin dejar su lugar.
+- [x] **Suéter de verdad** (pedido el 23 de diciembre: el de Miranda «parece chaleco salvavidas»): cada maestra tiene un cárdigan de punto cosido a su medida y de un color que va con su ropa.
+- [x] **Partes invisibles de la ropa.** *Era:* al coser el vestido, la cadera ancha se confundía con el brazo y quedaba un hueco. A la directora, además, el calcetín le atravesaba el leggin. Ahora `personas.py` cuenta las orillas de cada prenda y avisa si sobra una.
+- [x] **Pista:** cuatro de cada diez veces se te cae algo tuyo (según la maestra: liga, labial, botón o servilleta) y se oye un «tic». Si no lo recoges, casi seguro te acusan. Sin pista y con las manos limpias, rara vez.
+- [x] **Llaves:** su dueña las busca al irse, camina al baño y decide si mete la mano. Si alguien le jala antes, se pierden y no hay puntos. La intendenta no le jala a esa taza.
 - [x] **Puntos de cochina**, aparte de los de maestra ejemplar, y una medalla secreta por hacerlas todas.
-- [x] 94 frases nuevas (551 en total).
+- [x] 101 frases nuevas (558 en total).
 - [x] **Vómito individual y en cadena** (idea 11, aprobado el 23 de diciembre): a quien le gana el asco se voltea, se tapa la boca y queda el charco; la que la ve puede caer también, cada vez con menos probabilidad. A quien juega le toca si no se voltea a tiempo. Solo adultas, fuera de cuadro y nunca con niños cerca. La directora, Juana y la intendenta solo tienen arcadas. No levanta queja, y limpiarlo se paga.
 
 ### Primeros pasos de una partida nueva (pedido el 23 de diciembre)

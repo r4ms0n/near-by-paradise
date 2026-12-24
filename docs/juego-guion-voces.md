@@ -1,6 +1,6 @@
 # Guion de voces
 
-Frases de todos los personajes, con voces generadas. Son **551** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
+Frases de todos los personajes, con voces generadas. Son **558** y se pueden grabar por partes: mientras falte una grabación, el juego muestra solo el subtítulo.
 
 **Cómo entregarlas**
 1. Un archivo por frase, con el nombre exacto de la primera columna (por ejemplo `ivette-sucio-1`). Sirve cualquier formato del celular.
@@ -1557,3 +1557,27 @@ Uno de cada tres días un niño se cansa a media clase. Siempre acaba bien.
 |---|---|
 | `intendenta-arcada-1` | Veinte años limpiando y nunca… ¡hug! |
 | `intendenta-arcada-2` | ¡A mí no me pagan por esto! ¡Hug! |
+
+## Travesuras: pistas y llaves
+
+### No encuentra sus llaves
+
+| Archivo | Frase |
+|---|---|
+| `companera-sinllaves-1` | ¿Y mis llaves? Aquí las dejé. Aquí las dejé, ¿verdad? |
+| `companera-sinllaves-2` | Sin llaves no me voy. ¿Quién agarró mis llaves? |
+
+### Las saca de la taza
+
+| Archivo | Frase |
+|---|---|
+| `companera-rescatallaves-1` | ¡Las tengo! ¡Las tengo! …Nadie me hable en una semana. |
+| `companera-rescatallaves-2` | Ya. Ya estuvo. Hoy abro la puerta con el codo. |
+
+### Encuentra algo de la culpable
+
+| Archivo | Frase |
+|---|---|
+| `companera-pista-1` | ¿Y esto? Yo sé perfectamente de quién es esto. |
+| `companera-pista-2` | Se le cayó algo, maestra. Junto a su cochinada. |
+| `companera-pista-3` | La próxima vez, recoja sus cosas. ¡Todas sus cosas! |
