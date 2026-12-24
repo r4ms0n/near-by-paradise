@@ -130,6 +130,7 @@ PERSONAS = {
         "color_cabello": (0.10, 0.075, 0.07),
         "clothes": ["shoes03/shoes03.mhclo"],
         "vestido": {"escote": (0.090, 0.100, 0.085), "manga": 0.60, "cintura": 0.60, "bajo": 0.29, "fraccion": True, "tela": "cuadros", "color": (0.36, 0.60, 0.44)},
+        "sueter": {"bajo": .53, "holgura": .015, "color": (0.84, 0.78, 0.66)},
     },
     "miranda": {
         # Alta y delgada, de curvas naturales, piel clara, rubia, siempre maquillada, ojos verdes. Traje sastre.
@@ -148,6 +149,7 @@ PERSONAS = {
         "hair": "long01/long01.mhclo",
         "color_cabello": (0.86, 0.70, 0.46),
         "clothes": ["female_elegantsuit01/female_elegantsuit01.mhclo", "shoes03/shoes03.mhclo"],
+        "sueter": {"bajo": .53, "holgura": .020, "color": (0.44, 0.17, 0.23)},
     },
     "yunina": {
         # 1.67 m, piel negra, complexión media a robusta, cabello negro, ojos cafés.
@@ -165,6 +167,7 @@ PERSONAS = {
         "color_cabello": (0.09, 0.07, 0.065),
         "clothes": ["shoes03/shoes03.mhclo"],
         "vestido": {"escote": (0.090, 0.100, 0.085), "manga": 0.55, "cintura": 0.60, "bajo": 0.29, "fraccion": True, "tela": "cuadros", "color": (0.88, 0.52, 0.22)},
+        "sueter": {"bajo": .53, "holgura": .015, "color": (0.14, 0.21, 0.32)},
     },
     "diana": {
         # 1.55 m, complexión robusta, cabello café claro, ojos cafés.
@@ -183,6 +186,7 @@ PERSONAS = {
         "color_cabello": (0.54, 0.39, 0.25),
         "clothes": ["shoes03/shoes03.mhclo"],
         "vestido": {"escote": (0.090, 0.100, 0.085), "manga": 0.60, "cintura": 0.60, "bajo": 0.29, "fraccion": True, "tela": "cuadros", "color": (0.80, 0.42, 0.52)},
+        "sueter": {"bajo": .53, "holgura": .016, "color": (0.90, 0.88, 0.84)},
     },
     "maestra": {
         # La maestra que se controla (personaje ficticio): se ve completa solo en el espejo. Misma piel que su mano.
@@ -207,7 +211,7 @@ PERSONAS = {
         "traje": {"escote": (0.105, 0.105, 0.100), "hombro": 0.02, "bajo": 0.405},
     },
     # Las cuatro con el mismo traje deportivo, cada una con su cuerpo: para el espejo, y para la que se mete a dar la clase de natación.
-    **{f"{q}_traje": {"igual_que": q, "clothes": [], "vestido": None, "traje": {"escote": (0.100, 0.100, 0.095), "hombro": 0.02, "bajo": 0.405}, **({"hair": "ponytail01/ponytail01.mhclo"} if q in ("selene", "miranda") else {})}
+    **{f"{q}_traje": {"igual_que": q, "clothes": [], "vestido": None, "sueter": None, "traje": {"escote": (0.100, 0.100, 0.095), "hombro": 0.02, "bajo": 0.405}, **({"hair": "ponytail01/ponytail01.mhclo"} if q in ("selene", "miranda") else {})}
        for q in ("selene", "miranda", "yunina", "diana")},
     # Niños de unos cinco años, inventados. Siempre con el uniforme puesto: playera blanca, pantalón marino y tenis.
     "nina_1": {"nino": True, "phenotype": {"gender": 0.0, "age": 0.095, "muscle": 0.5, "weight": 0.5, "proportions": 0.5, "height": 0.5, "cupsize": 0.0, "firmness": 0.5, "race": {"asian": 0.25, "caucasian": 0.65, "african": 0.1}},
@@ -744,6 +748,8 @@ def crear(nombre, datos):
             datos["vestido"] = {**v, "cintura": v["cintura"] * alto, "bajo": v["bajo"] * alto}
             print(f"[nbp] {nombre}: {alto:.2f} m")
         coser_vestido(nombre, cuerpo, datos["vestido"])
+    if "sueter" in datos:
+        coser_sueter(nombre, cuerpo, datos["sueter"])
     if "mandil" in datos:
         coser_mandil(nombre, datos["vestido"], datos["mandil"])
     if "trenzas" in datos:
@@ -872,6 +878,15 @@ def quitar_blusa(cuerpo, prenda):
         bm = bmesh.new()
         bm.from_mesh(o.data)
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if (o.matrix_world @ f.calc_center_median()).z > corte], context="FACES")
+        bm.normal_update()
+        for q in bm.verts:                                    # el tobillo, más holgado: el calcetín lo atravesaba
+            q.co += q.normal * .009 * max(0.0, min(1.0, (.27 - (o.matrix_world @ q.co).z) / .06))
+        bm.to_mesh(o.data)
+        bm.free()
+    for o in [o for o in bpy.data.objects if o.type == "MESH" and "shoes" in o.name.lower()]:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if (o.matrix_world @ f.calc_center_median()).z > .135], context="FACES")
         bm.to_mesh(o.data)
         bm.free()
 
@@ -1235,6 +1250,122 @@ def tela_estampada(ruta, n=512):
     return im
 
 
+def es_brazo(c, hueso):
+    """Lo que cae junto a la línea del brazo es brazo o mano, aunque cuelgue: así la cadera ancha no se confunde con él."""
+    lado = "l" if c[0] > 0 else "r"
+    h, mano = hueso[f"upperarm_{lado}"], hueso[f"hand_{lado}"]
+    baja = min(1.35, max(0.0, (h[2] - c[2]) / (h[2] - mano[2])))
+    return c[2] > mano[2] - .22 and abs(c[0]) > max(abs(h[0]) * .72, abs(h[0]) + (abs(mano[0]) - abs(h[0])) * baja - .085)
+
+
+def contar_orillas(bm):
+    """Cuántas orillas abiertas tiene una prenda. Un hueco de más se ve como una parte invisible."""
+    faltan = {e for e in bm.edges if e.is_boundary}
+    vueltas = []
+    while faltan:
+        pila, n = [faltan.pop()], 1
+        centro = [(pila[0].verts[0].co + pila[0].verts[1].co) / 2]
+        while pila:
+            e = pila.pop()
+            for q in e.verts:
+                for otra in q.link_edges:
+                    if otra in faltan:
+                        faltan.remove(otra)
+                        pila.append(otra)
+                        centro.append((otra.verts[0].co + otra.verts[1].co) / 2)
+                        n += 1
+        vueltas.append((n, tuple(round(sum(c[k] for c in centro) / len(centro), 2) for k in range(3))))
+    return sorted(vueltas, reverse=True)
+
+
+def coser_sueter(nombre, cuerpo, v):
+    """Cárdigan de punto a la medida, abierto al frente y de manga larga. Sale de la misma malla que el vestido y va por encima; Unity lo enseña
+    solo cuando se lo pone. bajo = altura de la orilla (fracción de la estatura); holgura = cuánto se despega de la ropa."""
+    import bmesh
+    alto = max((cuerpo.matrix_world @ q.co).z for q in cuerpo.data.vertices if q.groups)
+    arm = cuerpo.find_armature()
+    hueso = {b.name: np.array(arm.matrix_world @ b.head_local) for b in arm.data.bones}
+    cuello = hueso["neck_01"] + np.array([0, -0.030, 0.010])
+    bajo, talle, pecho = v["bajo"] * alto, .60 * alto, hueso["spine_03"][2]
+
+    ob = cuerpo.copy()
+    ob.data = cuerpo.data.copy()
+    ob.name = f"{nombre}.sueter"
+    bpy.context.scene.collection.objects.link(ob)
+    for m in list(ob.modifiers):
+        if m.type == "MASK":
+            ob.modifiers.remove(m)
+    gr = {g.name: g.index for g in ob.vertex_groups}
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    capa = bm.verts.layers.deform.verify()
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if not all(gr["helper-tights"] in q[capa] for q in f.verts)], context="FACES")
+    espalda = np.mean([q.co.y for q in bm.verts if abs(q.co.z - pecho) < .05 and abs(q.co.x) < .12])
+
+    def dentro(co):
+        c = np.array(co)
+        lado = "l" if c[0] > 0 else "r"
+        if es_brazo(c, hueso):
+            codo, mano = hueso[f"lowerarm_{lado}"], hueso[f"hand_{lado}"]
+            return (.93 - np.dot(c - codo, mano - codo) / np.dot(mano - codo, mano - codo)) * .25
+        escote = (np.linalg.norm((c - cuello) / np.array((.088, .100, .085))) - 1) * .1
+        # al frente se abre: angosto en la cintura y en «V» hacia el cuello
+        abre = abs(c[0]) - (.030 + .055 * max(0.0, min(1.0, (c[2] - talle) / (cuello[2] - talle)))) if c[1] < espalda - .01 else 1.0
+        return min(escote, abre, c[2] - bajo, cuello[2] + .035 - c[2])
+    valor = {q: dentro(q.co) for q in bm.verts}
+    for e in list(bm.edges):
+        a, b = e.verts
+        if valor[a] * valor[b] < 0:
+            _, nuevo = bmesh.utils.edge_split(e, a, valor[a] / (valor[a] - valor[b]))
+            valor[nuevo] = 0.0
+    for f in list(bm.faces):
+        corte = [q for q in f.verts if valor[q] == 0.0]
+        if len(corte) == 2 and not any(corte[0] in e.verts and corte[1] in e.verts for e in f.edges):
+            bmesh.utils.face_split(f, corte[0], corte[1])
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if min(valor[q] for q in f.verts) < 0], context="FACES")
+    bm.normal_update()
+    for q in bm.verts:
+        baja = max(0.0, min(1.0, (talle + .02 - q.co.z) / .10)) if not es_brazo(np.array(q.co), hueso) else 0
+        q.co += q.normal * (v["holgura"] + baja * v.get("vuelo", .020))
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=1, use_grid_fill=True, smooth=0.3)
+    bm.normal_update()
+    print(f"[nbp] {nombre}: suéter, orillas {contar_orillas(bm)}")
+    # grueso de la tela: se ve en las orillas
+    orilla = [e for e in bm.edges if e.is_boundary]
+    vuelta = bmesh.ops.extrude_edge_only(bm, edges=orilla)["geom"]
+    for q in [g for g in vuelta if isinstance(g, bmesh.types.BMVert)]:
+        vecinas = [e.other_vert(q) for e in q.link_edges]
+        n = sum((w.normal for w in vecinas), vecinas[0].normal * 0)
+        q.co -= n.normalized() * .008
+    bm.normal_update()
+    for uv in list(bm.loops.layers.uv.values()):
+        bm.loops.layers.uv.remove(uv)
+    uv = bm.loops.layers.uv.new("UVMap")
+    for f in bm.faces:
+        f.smooth = True
+        frente = abs(f.normal.y) >= abs(f.normal.x)
+        for lp in f.loops:
+            c = lp.vert.co
+            lp[uv].uv = ((c.x if frente else c.y) * 5, c.z * 5)
+    bm.to_mesh(ob.data)
+    bm.free()
+    mat = bpy.data.materials.new(f"{nombre}.sueter")
+    mat.use_nodes = True
+    tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
+    os.makedirs(os.path.join(SALIDA, f"{nombre}_texturas"), exist_ok=True)
+    n = 512                                                  # punto: hileras de «v»
+    y, x = np.mgrid[0:n, 0:n].astype(float)
+    k = 26
+    columna, hilera = (x * k / n) % 1, ((y * k / n) + .55 * np.abs((x * k / n) % 1 - .5)) % 1
+    luz = .80 + .20 * np.sin(columna * np.pi) ** .6 * (.55 + .45 * np.sin(hilera * np.pi)) + np.random.default_rng(4).normal(0, .012, (n, n))
+    tex.image = guardar_imagen(os.path.join(SALIDA, f"{nombre}_texturas", "sueter_diffuse.png"), np.array(v["color"]) * luz[..., None])
+    mat.node_tree.links.new(tex.outputs[0], mat.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+    ob.data.materials.clear()
+    ob.data.materials.append(mat)
+    for p in ob.data.polygons:
+        p.material_index = 0
+
+
 def coser_vestido(nombre, cuerpo, v):
     """Vestido a la medida: el torso sale de la malla auxiliar «tights» y la falda de «skirt», que MakeHuman trae
     para confeccionar ropa y ya siguen al esqueleto. Se despega unos milímetros del cuerpo y se le da vuelo."""
@@ -1260,7 +1391,7 @@ def coser_vestido(nombre, cuerpo, v):
         escote = np.linalg.norm((c - cuello) / np.array(v["escote"])) - 1
         lado = "l" if c[0] > 0 else "r"
         h, codo = hueso[f"upperarm_{lado}"], hueso[f"lowerarm_{lado}"]
-        manga = v["manga"] - np.dot(c - h, codo - h) / np.dot(codo - h, codo - h) if abs(c[0]) > 0.22 or (abs(c[0]) > 0.13 and c[2] > 1.0) else 1.0
+        manga = v["manga"] - np.dot(c - h, codo - h) / np.dot(codo - h, codo - h) if es_brazo(c, hueso) else 1.0
         return min(escote, manga, (c[2] - v["cintura"] + 0.06) * 8)
 
     torso = lambda f: all(gr["helper-tights"] in q[capa] for q in f.verts)
@@ -1287,6 +1418,8 @@ def coser_vestido(nombre, cuerpo, v):
             a = np.arctan2(q.co.y, q.co.x)
             f = 1 + t * (0.10 + 0.045 * np.sin(a * 11))
             q.co.x, q.co.y = q.co.x * f, q.co.y * f
+    orillas = contar_orillas(bm)
+    print(f"[nbp] {nombre}: vestido, orillas {orillas}{'' if len(orillas) == 6 else ' · REVISAR: deben ser 6 (cuello, dos mangas, talle, y la falda por arriba y por abajo)'}")
     bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=1, use_grid_fill=True, smooth=0.3)
     bm.normal_update()
     for uv in list(bm.loops.layers.uv.values()):

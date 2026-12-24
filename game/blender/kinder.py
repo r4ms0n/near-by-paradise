@@ -1710,7 +1710,7 @@ def salones():
         tubo(f"lista_{n}p", [(x0 + .84, ey + .017, 12.27), (x0 + .93, ey + .017, 12.37)], .0045, "plas_azul", 6)
         loft(f"manzana_{n}", [(x0 + 1.08, ey, 12.45, .012, .012), (x0 + 1.08, ey + .010, 12.45, .027, .027), (x0 + 1.08, ey + .038, 12.45, .038, .038), (x0 + 1.08, ey + .060, 12.45, .031, .031), (x0 + 1.08, ey + .066, 12.45, .014, .014), (x0 + 1.08, ey + .058, 12.45, .004, .004)], M("plas_rojo"), 18)
         tubo(f"manzana_{n}r", [(x0 + 1.08, ey + .058, 12.45), (x0 + 1.086, ey + .082, 12.45)], .002, "madera_osc", 5)
-        sueter(f"sueter_{n}", x0 + .245, .853, 12.4, ["guinda", "marino", "verde", "crema"][n - 1])       # lo olvidó un maestro
+        sueter(f"sueter_{n}", x0 + .245, .853, 12.4, ["crema", "guinda", "marino", "blanca"][n - 1])       # del color del que se ponen (personas.py)
         MAESTRAS.escritorio(K, n, x0, z1)
         # mesas de trabajo y sillitas (una está rota y arrumbada)
         for i, (mx, mz) in enumerate(((x0 + 2.35, 8.2), (x0 + 4.2, 8.2), (x0 + 2.35, 10.4), (x0 + 4.2, 10.4))):
