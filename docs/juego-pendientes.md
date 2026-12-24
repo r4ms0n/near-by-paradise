@@ -337,6 +337,51 @@ Pedido del usuario el 23 de diciembre: dejar esta parte bien pulida, sin cosas p
 - [x] 101 frases nuevas (558 en total).
 - [x] **Vómito individual y en cadena** (idea 11, aprobado el 23 de diciembre): a quien le gana el asco se voltea, se tapa la boca y queda el charco; la que la ve puede caer también, cada vez con menos probabilidad. A quien juega le toca si no se voltea a tiempo. Solo adultas, fuera de cuadro y nunca con niños cerca. La directora, Juana y la intendenta solo tienen arcadas. No levanta queja, y limpiarlo se paga.
 
+### Prueba final de las travesuras (pedida el 24 de diciembre para el día siguiente)
+Pedido del usuario: ir **travesura por travesura** y asegurarse de que cada una funcione al 100. Las pruebas anteriores usaban atajos.
+
+**Primero, arreglar**
+- [ ] Papel sucio y objeto escondido en la bolsa y el cajón: con algo en la mano no se les puede apuntar (`Manos.cs`), así que la opción nunca sale. El objeto, además, se borra: ella debe sacarlo y dejarlo ahí.
+
+**Cada una se palomea solo si pasa todo esto, sin atajos y viendo las capturas**
+1. Se llega caminando, se apunta y se escoge con los botones.
+2. Con alguien presente o con niños no deja, y si alguien entra a la mitad se interrumpe.
+3. Gasta la barra, ensucia las manos y queda puesta. Con pipí y con popó, si acepta las dos.
+4. La víctima la descubre a su hora: se le ve hacerlo si uno está cerca, y avisa la campanita si está lejos.
+5. Deja lo que debe dejar (pisadas, salpicadura, franja, charco, foto, suéter puesto).
+6. Da los puntos; con la culpa, no los da y hay queja en dirección.
+7. Sigue puesta al cerrar y volver a abrir el juego.
+
+- [ ] 21 Bolsa
+- [ ] 22 Zapatos
+- [ ] 23 Termo
+- [ ] 24 Silla
+- [ ] 25 Suéter
+- [ ] 26 Cajón
+- [ ] 27 Lonche
+- [ ] 28 Olla de Juana
+- [ ] 29 Pastel
+- [ ] 30 Garrafón
+- [ ] 31 Salsa
+- [ ] 32 Intoxicación en cadena
+- [ ] 33 Teléfono
+- [ ] 34 Ventilador
+- [ ] 35 Perfume
+- [ ] 36 Foto
+- [ ] 37 Checador
+- [ ] 38 Trapeador
+- [ ] 39 Aire
+- [ ] 40 Llaves
+- [ ] 41 Venganza
+- [ ] Vómito individual y en cadena
+
+**De todo el sistema**
+- [ ] Encontrar y recoger las cuatro hojas desde una partida sin ellas.
+- [ ] Que se caiga la pista, recogerla, y que te acusen por ella si se queda.
+- [ ] De un día a otro: la venganza y los tres días del aire.
+- [ ] Jugando con Miranda, Yunina y Diana, no solo con Selene.
+- [ ] Que el usuario oiga los sonidos nuevos.
+
 ### Primeros pasos de una partida nueva (pedido el 23 de diciembre)
 *Orden:* el usuario pidió primero las travesuras y dejar esto casi para el final. Las travesuras 21 a 41
 
