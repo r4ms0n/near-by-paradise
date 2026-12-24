@@ -87,7 +87,7 @@ Solo llega si suena una alarma, por ejemplo al romper un vidrio o tocar el timbr
 
 - **Sin violencia contra personas:** ni armas, ni golpes, ni persecuciones con daño.
 - **Destrozos de caricatura.** Las pintas son garabatos y formas; el jugador no escribe texto libre.
-- Humor negro y terror, sí. Desnudez, ropa interior o ropa de niños, no.
+- Humor negro y terror, sí. Ropa de niños, no, desnudez y ropa interior, si.
 - **Nada de la escuela real:** ni planos, ni cerraduras, ni horarios, ni cámaras.
 
 ## 6. Orden para construirla

@@ -367,7 +367,7 @@ Pedido del usuario el 23 de diciembre: dejar esta parte bien pulida, sin cosas p
 ### N4 · Sala secreta de la directora
 - [ ] Bajo tierra, con elevador y cinco subniveles. Cada uno se abre con cierto número de secretos encontrados; la lista está en [juego-secretos.md](juego-secretos.md).
 - [ ] Cantina, videos y álbumes guardados, explorables por categoría.
-- [ ] **Quinto subnivel:** entra la cuenta del directivo, y también la maestra que descubra **todos** los secretos. Humor negro y terror. Sin desnudez.
+- [ ] **Quinto subnivel:** entra la cuenta del directivo, y también la maestra que descubra **todos** los secretos. Humor negro y terror.
 
 ### S1 · Socia de la directora
 - [ ] Rangos nuevos después de Senior: **Coordinadora**, **Subdirectora** y **Socia**, el más difícil.
@@ -442,7 +442,7 @@ Pedido del usuario el 23 de diciembre: dejar esta parte bien pulida, sin cosas p
 
 **Una por mes** (42 a 53): nacen con las entregas del pueblo, de la contracorriente a la carta con aroma. Están en [juego-pueblo.md](juego-pueblo.md#la-travesura-de-cada-mes).
 
-**Humor negro y romance: aprobados el 22 de diciembre.** El romance es entre adultos y ya puede incluir a las maestras, Juana, Ivette y la directora, porque todo el personal es inventado: coqueteo, cartas, citas, celos y besos. Nada sexual, y nunca frente a los niños:
+**Humor negro y romance: aprobados el 22 de diciembre.** El romance es entre adultos y ya puede incluir a las maestras, Juana, Ivette y la directora, porque todo el personal es inventado: coqueteo, cartas, citas, celos y besos. Nunca frente a los niños:
 - Cartas de un **admirador secreto** en el casillero 5. Seguir la letra lleva a descubrir quién es.
 - Una telenovela que Juana ve en la cafetería. Cada día pasa un capítulo y esconde una clave.
 
