@@ -36,10 +36,44 @@ namespace Nbp
         public void Poner(Jugadas.Jugada j, int de, EstadoPapel que, bool papel)
         {
             var t = new Trampa { id = j.id, grupo = Jugadas.Grupo(j, de), que = que, papel = papel, cuando = Jugadas.Proxima(j, Ahora, que) };
+            if (j.id == Jugadas.Llaves) t.taza = enTaza;
             E.trampas.Add(t);
+            if (SeCae ?? azar.NextDouble() < Jugadas.SeCaeAlgo) StartCoroutine(Caerse(t));
             Hud.I?.Aviso(papel ? "Adentro. Ahora, a hacerte la occisa." : j.puesta, 4f);
             Debug.Log($"[NBP] travesura {j.numero} {t.Clave}: puesta ({que}) · la descubren el día {Mathf.FloorToInt(t.cuando / 24f)} a las {t.cuando % 24f:F2}");
             VidaMaestra.I.Guardar();
+        }
+
+        /// Para las pruebas: siempre o nunca se le cae algo. null = al azar.
+        public static bool? SeCae { get; set; }
+        string enTaza = "";
+
+        /// No se le dice qué ni dónde: nada más que lo oyó.
+        IEnumerator Caerse(Trampa t)
+        {
+            var yo = ControladorPrimeraPersona.I.transform;
+            var desde = yo.position + yo.right * (Random.value < 0.5f ? -0.38f : 0.38f) + yo.forward * 0.12f + Vector3.up;
+            if (!Mancha.Superficie(new Ray(desde, Vector3.down), 2f, out var h) || h.normal.y < 0.7f || h.point.y > yo.position.y + 0.15f) yield break;
+            t.pista = true;
+            t.cayo = h.point;
+            yield return new WaitForSeconds(3.4f);
+            AudioSource.PlayClipAtPoint(Sonidos.Tecla(), t.cayo, 0.35f);
+            Hud.I?.Aviso("Tic… Como que se te cayó algo.", 2.6f);
+            Debug.Log($"[NBP] pista: se le cayó algo en {t.cayo:F1} ({t.Clave})");
+        }
+
+        readonly Dictionary<Trampa, PistaCaida> caidas = new();
+
+        void PonerPistas()
+        {
+            foreach (var k in caidas.Keys.Where(k => !k.pista || !E.trampas.Contains(k)).ToArray()) { if (caidas[k] != null) Destroy(caidas[k].gameObject); caidas.Remove(k); }
+            foreach (var t in E.trampas)
+            {
+                if (!t.pista) continue;
+                if (!caidas.TryGetValue(t, out var p) || p == null) p = caidas[t] = PistaCaida.Crear(t);
+                string zona = GestorZonas.I.ZonaEn(t.cayo);
+                p.gameObject.SetActive(zona == "" || GestorZonas.I.Cargada(zona));
+            }
         }
 
         void Update()
@@ -47,11 +81,38 @@ namespace Nbp
             if ((revisar -= Time.deltaTime) > 0f) return;
             revisar = 0.4f;
             if (!Cuenta.Elegida || E == null) return;
-            if (SueterDe > 0 && !Agenda.HayMaestras(CicloDiaNoche.I.Reloj.Hora, CicloDiaNoche.I.Reloj.FinDeSemana)) SueterDe = 0;
+            if (SueterDe > 0 && !Agenda.HayMaestras(CicloDiaNoche.I.Reloj.Hora, CicloDiaNoche.I.Reloj.FinDeSemana)) { De(SueterDe)?.QuitarseSueter(); SueterDe = 0; }
             if (E.enfermas > 0 && Ahora >= E.corren) Correr();
-            // de una en una: así se alcanza a oír cada grito. La del trapeador la reparte la intendenta en su turno
-            var toca = E.trampas.Where(t => t.id != Jugadas.Trapeador && Ahora >= t.cuando).OrderBy(t => t.cuando).FirstOrDefault();
-            if (toca != null) Descubrir(toca);
+            PonerPistas();
+            // cada quien de una en una: así se alcanza a ver y a oír. La del trapeador la reparte la intendenta en su turno
+            foreach (var t in E.trampas.Where(t => t.id != Jugadas.Trapeador && Ahora >= t.cuando).OrderBy(t => t.cuando).ToArray()) if (Intentar(t)) break;
+        }
+
+        /// ¿Le queda algo por encontrarse ahí donde está? Entonces todavía no se va.
+        public bool LeFalta(Companera c) => E != null && c.LaVen && E.trampas.Exists(t => t.autor == "" && t.grupo == c.grupo && Jugadas.Por(t.id).quien is not Jugadas.Victima.Todas && Ahora >= t.cuando - 0.06f && Ahora < t.cuando + Paciencia);
+        /// Horas que se espera a que llegue a su lugar; después, se la encuentra sin que se vea.
+        const float Paciencia = 0.6f;
+
+        /// Devuelve si con eso basta por ahora.
+        bool Intentar(Trampa t)
+        {
+            var j = Jugadas.Por(t.id);
+            if (t.autor != "" || t.id == Jugadas.Aire || t.id == Jugadas.Foto) { Descubrir(t); return true; }
+            var quien = Quien(j, t);
+            if (quien != null && quien.Actuando) return false;
+            bool seVe = quien != null && quien.LaVen;
+            if (seVe && !quien.PuedeActuar && quien is Companera && Ahora < t.cuando + Paciencia) return false;      // va llegando: que llegue
+            if (!seVe || quien is Companera && !quien.PuedeActuar) { Descubrir(t); return true; }
+            var punto = t.id == Jugadas.Ventilador ? DondeElApagador(t.grupo) : t.id == Jugadas.Llaves ? DondeLaTaza(t) : Donde(t, quien);
+            if (t.id == Jugadas.Llaves && t.taza == SeFueron) { Perdidas(t, quien); return true; }
+            Debug.Log($"[NBP] travesura {j.numero} {t.Clave}: {quien.name} va a caer · {CicloDiaNoche.I.Reloj.Texto}");
+            return quien.Representar(t.id, punto, () => { if (E.trampas.Contains(t)) Descubrir(t, quien); });
+        }
+
+        static Vector3 DondeElApagador(int g)
+        {
+            foreach (var a in FindObjectsByType<Apagador>()) if (a.sala == "salon_" + g) return a.transform.position;
+            return Vector3.zero;
         }
 
         // ------------------------------------------------------------ la descubren
@@ -73,11 +134,15 @@ namespace Nbp
 
         static Personaje De(int grupo) => Companera.Todas.Find(c => c != null && c.grupo == grupo);
 
-        public void Descubrir(Trampa t)
+        public void Descubrir(Trampa t) => Descubrir(t, null);
+
+        /// actuo = a quién se le vio hacerlo.
+        void Descubrir(Trampa t, Personaje actuo)
         {
             var j = Jugadas.Por(t.id);
             if (t.autor != "") { E.trampas.Remove(t); Vengarse(t); return; }
-            var quien = Quien(j, t);
+            var quien = actuo != null ? actuo : Quien(j, t);
+            if (t.id == Jugadas.Llaves && t.taza == SeFueron) { Perdidas(t, quien); return; }
             var donde = Donde(t, quien);
             Descubiertas++;
             Debug.Log($"[NBP] travesura {j.numero} {t.Clave}: la descubren · {CicloDiaNoche.I.Reloj.Texto}");
@@ -92,9 +157,9 @@ namespace Nbp
             switch (t.id)
             {
                 case Jugadas.Zapatos: Pisadas(donde, t.que); break;
-                case Jugadas.Sueter: SueterDe = t.grupo; break;
-                case Jugadas.Ventilador: Salpicar(donde); break;
-                case Jugadas.Foto: E.foto = t.grupo; break;
+                case Jugadas.Sueter: SueterDe = t.grupo; De(t.grupo)?.PonerseSueter("sueter_" + t.grupo); break;
+                case Jugadas.Ventilador: Apagador.Prender("salon_" + t.grupo); Salpicar(donde); break;
+                case Jugadas.Foto: E.foto = t.grupo; StartCoroutine(Destello()); break;
                 case Jugadas.Pastel when GestorZonas.I.SalaActual?.id == "junta" && azar.NextDouble() < 0.2f:
                     VidaMaestra.I.Digestion.riesgo = Mathf.Min(Digestion.Lleno, VidaMaestra.I.Digestion.riesgo + 45f);
                     Hud.I?.Aviso("Todas te miran: tuviste que comerte tu rebanada. Y era ESA rebanada.", 4.5f);
@@ -120,15 +185,21 @@ namespace Nbp
         void Repartir(Jugadas.Jugada j, Trampa t)
         {
             int antes = E.Contra(t.grupo);
-            bool culpada = Jugadas.LaCulpan(azar.NextDouble(), ManosSucias.Hay, antes, GestorTravesuras.I.sensibilidad);
-            if (culpada) { Culpadas++; Quejas.Levantar(Motivo.Maldad, Lugar(j, t), ""); Hud.I?.Aviso("Todas voltearon a verte. Te echaron la culpa… y sí fuiste.", 4f); }
+            bool culpada = Jugadas.LaCulpan(azar.NextDouble(), ManosSucias.Hay, antes, GestorTravesuras.I.sensibilidad, t.pista);
+            if (culpada)
+            {
+                Culpadas++;
+                Quejas.Levantar(Motivo.Maldad, Lugar(j, t), "");
+                Hud.I?.Aviso(t.pista ? $"Encontraron {PistaCaida.Cosa(Cuenta.Quien)} ahí mismo. Ya saben quién fue." : "Todas voltearon a verte. Te echaron la culpa… y sí fuiste.", 4.5f);
+                if (t.pista) StartCoroutine(Mostrarla(t.grupo));
+            }
             else
             {
                 int puntos = Jugadas.Puntos(j, t.que, t.papel);
                 bool nueva = E.Cometer(j.id, puntos);
                 VidaMaestra.I.Avisar($"{j.titulo}: +{puntos} de cochina{(nueva ? ", y es de las que no habías hecho" : "")}. Nadie sabe quién fue.");
             }
-            Debug.Log($"[NBP] travesura {j.numero}: culpada {culpada} · {E.cochina} de cochina");
+            Debug.Log($"[NBP] travesura {j.numero}: culpada {culpada} · con pista {t.pista} · {E.cochina} de cochina");
             if (t.grupo > 0 && E.Molestar(t.grupo) % Jugadas.Paciencia == 0 && !E.trampas.Exists(x => x.id == Jugadas.Venganza && x.grupo == t.grupo))
             {
                 E.trampas.Add(new Trampa { id = Jugadas.Venganza, grupo = t.grupo, autor = Cuenta.Ids[t.grupo - 1], que = EstadoPapel.Popo, cuando = Jugadas.Proxima(Jugadas.Por(Jugadas.Venganza), Ahora, EstadoPapel.Limpio) });
@@ -188,7 +259,67 @@ namespace Nbp
             return true;
         }
 
+        /// La enseña y dice de quién es.
+        IEnumerator Mostrarla(int grupo)
+        {
+            yield return new WaitForSeconds(3.6f);
+            var ella = De(grupo);
+            if (ella != null && ella.PuedeNotar && ella.SeOye) ella.Sorprenderse(ControladorPrimeraPersona.I.transform.position, "companera-pista", asco: 0f);
+        }
+
+        /// «¡Digan whisky!»
+        IEnumerator Destello()
+        {
+            if (GestorZonas.I.SalaActual?.id != Agenda.Junta || Directora.I == null) yield break;
+            var luz = new GameObject("flash").AddComponent<Light>();
+            luz.type = LightType.Point;
+            luz.range = 9f;
+            luz.transform.position = Directora.I.transform.position + Vector3.up * 1.7f;
+            AudioSource.PlayClipAtPoint(Sonidos.Interruptor(), luz.transform.position, 0.7f);
+            for (float t = 0.25f; t > 0f; t -= Time.deltaTime) { luz.intensity = 26f * t / 0.25f; yield return null; }
+            Destroy(luz.gameObject);
+        }
+
         // ------------------------------------------------------------ las llaves
+
+        const string SeFueron = "se fueron";
+        public static bool TieneLlaves(string taza) => E != null && E.trampas.Exists(t => t.id == Jugadas.Llaves && t.taza == taza);
+
+        /// Alguien le jaló a esa taza.
+        public static void Jalaron(string taza)
+        {
+            var t = E?.trampas.Find(x => x.id == Jugadas.Llaves && x.taza == taza);
+            if (t == null) return;
+            t.taza = SeFueron;
+            Hud.I?.Aviso($"Clin, clin, glup… Se fueron las llaves de {Cuenta.NombreDe(t.grupo)} por el caño.", 3.5f);
+            Debug.Log($"[NBP] llaves: se fueron las de {t.grupo}");
+        }
+
+        /// Dónde está la suya, si el baño ya está cargado.
+        public static Vector3? TazaConLlaves(Personaje quien)
+        {
+            var t = quien is Companera c ? E?.trampas.Find(x => x.id == Jugadas.Llaves && x.grupo == c.grupo) : null;
+            if (t == null) return null;
+            foreach (var w in FindObjectsByType<Inodoro>()) if (w.name == t.taza) return w.transform.position;
+            return null;
+        }
+
+        static Vector3 DondeLaTaza(Trampa t)
+        {
+            foreach (var w in FindObjectsByType<Inodoro>()) if (w.name == t.taza) return w.transform.position;
+            var b = Intendenta.I != null ? Intendenta.I.banos.FirstOrDefault(x => x.nombre == "maestras") : null;
+            return b != null ? b.dentro.position : Vector3.zero;             // el baño no está cargado: hasta la puerta
+        }
+
+        /// Ya no hay nada que encontrar: se queda sin llaves, y no cuenta.
+        void Perdidas(Trampa t, Personaje quien)
+        {
+            E.trampas.Remove(t);
+            if (quien != null && quien.PuedeNotar && quien.SeOye) quien.Sorprenderse(ControladorPrimeraPersona.I.transform.position, "companera-sinllaves", asco: 0f);
+            VidaMaestra.I.Avisar($"{Cuenta.NombreDe(t.grupo)} se fue a pie: nunca encontró sus llaves. Sin sorpresa no hay puntos.");
+            Debug.Log("[NBP] travesura 40: se perdieron, no cuenta");
+            VidaMaestra.I.Guardar();
+        }
 
         public static void TomarLlaves(int de)
         {
@@ -198,8 +329,9 @@ namespace Nbp
         }
 
         /// En una taza que alguien usó y no jaló.
-        public void EcharLlaves()
+        public void EcharLlaves(string taza)
         {
+            enTaza = taza;
             int de = LlavesDe;
             LlavesDe = 0;
             Poner(Jugadas.Por(Jugadas.Llaves), de, EstadoPapel.Popo, papel: false);

@@ -20,6 +20,11 @@ namespace Nbp
         public bool papel;
         /// Cuántos la probaron ya (la olla sirve tres platos antes de que Juana se dé cuenta).
         public int probaron;
+        /// En qué taza están las llaves; «se fueron» si alguien le jaló.
+        public string taza = "";
+        /// Se le cayó algo a quien juega, y dónde.
+        public bool pista;
+        public Vector3 cayo;
         public string Clave => id + grupo;
     }
 
@@ -67,7 +72,7 @@ namespace Nbp
             new() { numero = 37, pagina = 4, id = Checador, titulo = "El checador", lugar = "la sala de maestras", hora = 7.70f, puntos = 20, quien = Victima.Todas, solo = EstadoPapel.Popo, frase = "companera-checador", puesta = "El botón quedó embarrado. Mañana todas marcan entrada." },
             new() { numero = 38, pagina = 4, id = Trapeador, titulo = "El trapeador", lugar = "el pasillo", hora = 12f, puntos = 24, quien = Victima.Intendenta, solo = EstadoPapel.Popo, frase = "intendenta-trapeador", puesta = "Listo para su próximo turno. Lo va a repartir por todo el pasillo." },
             new() { numero = 39, pagina = 4, id = Aire, titulo = "El aire de dirección", lugar = "dirección", hora = 10f, puntos = 24, quien = Victima.Directora, solo = EstadoPapel.Popo, frase = "directora-aire", puesta = "Atrás de la rejilla. Va a oler cada vez que lo prendan." },
-            new() { numero = 40, pagina = 4, id = Llaves, titulo = "Las llaves perdidas", lugar = "el baño", hora = 13.88f, puntos = 24, frase = "companera-llaves", puesta = "Al fondo de la taza, y sin jalarle. A ver si se anima a meter la mano." },
+            new() { numero = 40, pagina = 4, id = Llaves, titulo = "Las llaves perdidas", lugar = "el baño", hora = 14.86f, puntos = 24, frase = "companera-llaves", puesta = "Al fondo de la taza. Que nadie le jale: las va a buscar cuando ya se vaya." },
             new() { numero = 41, pagina = 4, id = Venganza, titulo = "La venganza", lugar = "tu salón", puntos = 0, frase = "companera-venganza" },
         };
 
@@ -100,8 +105,11 @@ namespace Nbp
         public static int Puntos(Jugada j, EstadoPapel que, bool papel) => Mathf.RoundToInt(j.puntos * (papel ? 0.5f : que == EstadoPapel.Popo ? 1.5f : 1f));
 
         /// ¿Le atinan a que fue ella? Con las manos sucias se delata sola; si ya les hizo varias, la traen en la mira.
-        public static bool LaCulpan(double dado, bool manosSucias, int maldadesContraElla, float sensibilidad) =>
-            dado < (0.25f + (manosSucias ? 0.45f : 0f) + Mathf.Min(3, maldadesContraElla) * 0.08f) * sensibilidad;
+        public static bool LaCulpan(double dado, bool manosSucias, int maldadesContraElla, float sensibilidad, bool pista = false) =>
+            dado < (pista ? 0.95f : 0.15f + (manosSucias ? 0.45f : 0f) + Mathf.Min(3, maldadesContraElla) * 0.08f) * sensibilidad;
+
+        /// Qué tan seguido se le cae algo al hacerla.
+        public const float SeCaeAlgo = 0.4f;
 
         /// Cuántas no alcanzaron cubículo.
         public static int NoLlegan(int corren, int descompuestos = 0) => Mathf.Max(0, corren - (Cubiculos - descompuestos));

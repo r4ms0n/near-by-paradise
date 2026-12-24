@@ -153,6 +153,9 @@ namespace Nbp
             if (agua.color != c) agua.color = c;
         }
 
+        /// Hay un aviso al centro: la campanita espera, porque se encimaban.
+        public bool Avisando => Time.time < avisoHasta || veloAviso.alpha > 0.05f;
+
         public void Aviso(string texto, float segundos = 3.5f)
         {
             textoAviso.text = texto;

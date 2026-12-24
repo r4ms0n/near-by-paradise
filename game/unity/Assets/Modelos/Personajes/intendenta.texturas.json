@@ -1,9 +1,10 @@
 {
- "intendenta.eyebrow010": {
-  "color": "eyebrow010.png"
- },
  "intendenta.low-poly": {
   "color": "brown_eye.png"
+ },
+ "intendenta.shoes01": {
+  "color": "shoes01_diffuse.png",
+  "normal": "shoes01_normal.png"
  },
  "intendenta.male_worksuit01": {
   "color": "male_worksuit01_diffuse.png",
@@ -18,8 +19,7 @@
  "intendenta.eyelashes01": {
   "color": "eyelashes01.png"
  },
- "intendenta.shoes01": {
-  "color": "shoes01_diffuse.png",
-  "normal": "shoes01_normal.png"
+ "intendenta.eyebrow010": {
+  "color": "eyebrow010.png"
  }
 }

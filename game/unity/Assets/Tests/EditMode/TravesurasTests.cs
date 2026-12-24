@@ -87,8 +87,11 @@ namespace Nbp.Tests
         {
             Assert.IsFalse(Jugadas.LaCulpan(0.4, false, 0, 1f));
             Assert.IsTrue(Jugadas.LaCulpan(0.4, true, 0, 1f));
-            Assert.IsTrue(Jugadas.LaCulpan(0.4, false, 3, 1f));
+            Assert.IsTrue(Jugadas.LaCulpan(0.35, false, 3, 1f));
+            Assert.IsFalse(Jugadas.LaCulpan(0.35, false, 0, 1f));
             Assert.IsFalse(Jugadas.LaCulpan(0.0, true, 3, 0f));
+            Assert.IsTrue(Jugadas.LaCulpan(0.9, false, 0, 1f, pista: true), "con su labial ahí tirado, casi seguro");
+            Assert.IsFalse(Jugadas.LaCulpan(0.2, false, 0, 1f), "sin pista y con las manos limpias, rara vez");
         }
 
         [Test]
@@ -97,12 +100,15 @@ namespace Nbp.Tests
             var e = new Expediente { cochina = 40, foto = 3, enfermas = 5 };
             e.paginas.Add(2);
             e.Molestar(4);
-            e.trampas.Add(new Trampa { id = Jugadas.Olla, que = EstadoPapel.Popo, cuando = 35.1f });
+            e.trampas.Add(new Trampa { id = Jugadas.Olla, que = EstadoPapel.Popo, cuando = 35.1f, pista = true, cayo = new UnityEngine.Vector3(1f, 2f, 3f), taza = "x" });
             var otra = UnityEngine.JsonUtility.FromJson<Expediente>(UnityEngine.JsonUtility.ToJson(e));
             Assert.AreEqual(1, otra.trampas.Count);
             Assert.AreEqual(Jugadas.Olla, otra.trampas[0].id);
             Assert.AreEqual(35.1f, otra.trampas[0].cuando, 0.001f);
             Assert.AreEqual("", otra.trampas[0].autor);
+            Assert.IsTrue(otra.trampas[0].pista);
+            Assert.AreEqual(3f, otra.trampas[0].cayo.z);
+            Assert.AreEqual("x", otra.trampas[0].taza);
             Assert.AreEqual((40, 3, 5, 1), (otra.cochina, otra.foto, otra.enfermas, otra.Contra(4)));
             // una partida guardada antes de que existieran
             var vieja = UnityEngine.JsonUtility.FromJson<Expediente>("{\"dinero\":70}");

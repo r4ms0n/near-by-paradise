@@ -31,7 +31,7 @@ namespace Nbp
         /// Ya llegó a donde le toca (no va caminando).
         public bool EnSuLugar => rutina == null || quieta;
         bool quieta;
-        protected override bool SePuedeVoltear => EnSuLugar && !Cambiada;
+        protected override bool SePuedeVoltear => EnSuLugar && !Cambiada && !Actuando;
         /// Se está cambiando: la que da natación es MaestraNadadora, con su traje.
         bool Cambiada => MaestraNadadora.I != null && grupo == 1 && MaestraNadadora.I.Dando;
 
@@ -79,7 +79,8 @@ namespace Nbp
             Mostrar();
             if (rutina != null || jugador == null || !Cuenta.Elegida || Cambiada) return;
             string toca = Soy ? null : Agenda.Maestra(grupo, Reloj.Hora, Reloj.FinDeSemana);
-            if (toca != En) rutina = StartCoroutine(Mudarse(toca));
+            // no se va hasta acabar con lo que le espera ahí
+            if (toca != En && !(En != null && !Actuando && Trampas.I != null && Trampas.I.LeFalta(this))) rutina = StartCoroutine(Mudarse(toca));
             else if (En != null) rutina = StartCoroutine(Estar());
         }
 
@@ -130,6 +131,7 @@ namespace Nbp
             var p = Puntos(En);
             if (!seVe || p == null) { yield return new WaitForSeconds(1f); rutina = null; yield break; }
             var lugar = p[^1];
+            if (Vector2.Distance(new Vector2(transform.position.x, transform.position.z), new Vector2(lugar.position.x, lugar.position.z)) is > 0.6f and < 9f) { yield return IrPorElPatio(lugar.position, 1.3f); }
             if (En.StartsWith("salon_") || En == "audiovisual" || En == "biblioteca")
             {
                 // al frente, explicando; de vez en cuando se da una vuelta entre las mesas

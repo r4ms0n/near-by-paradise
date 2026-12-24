@@ -157,6 +157,7 @@ namespace Nbp.EditorTools
             if (nombre.EndsWith(".cristal")) { Transparente(m, 0.13f); m.SetFloat("_Smoothness", 0.93f); }
             if (nombre.EndsWith(".lentes")) m.SetFloat("_Smoothness", 0.75f);
             if (nombre.EndsWith(".dorado")) { m.SetFloat("_Metallic", 0.7f); m.SetFloat("_Smoothness", 0.7f); }
+            if (nombre.EndsWith(".vestido") || nombre.EndsWith(".sueter") || nombre.EndsWith(".mandil")) m.SetFloat("_Cull", 0);      // la tela se ve por los dos lados
             if (nombre.EndsWith(".liston")) m.SetFloat("_Smoothness", 0.55f);
         }
 

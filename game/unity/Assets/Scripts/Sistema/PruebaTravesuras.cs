@@ -53,7 +53,7 @@ namespace Nbp
             Trampas.I.Poner(Jugadas.Por(Jugadas.Trapeador), 0, popo, false);
             Trampas.I.Poner(Jugadas.Por(Jugadas.Foto), 4, popo, false);
             Trampas.TomarLlaves(3);
-            Trampas.I.EcharLlaves();
+            Trampas.I.EcharLlaves("inodoro_maestras_0");
             Log($"puestas {e.trampas.Count} de 18: {Puestas}");
             ManosSucias.I.Lavar();
 
@@ -243,11 +243,137 @@ namespace Nbp
             Log($"limpió uno: quedan {Vomitada.Vivas}");
             CicloDiaNoche.I.PonerHora(12.3f);
             yield return Toma("vom_ninos", new Vector3(-13.4f, 0.05f, -7.0f), new Vector3(-13.8f, 1.2f, -9.3f));
-            yield return new WaitForSeconds(5f);
+            for (float t = 0; t < 40f && !Companera.Todas.Exists(c => c.En == "salon_3" && c.EnSuLugar); t += Time.deltaTime) yield return null;
             var con = Companera.Todas.First(c => c.En == "salon_3");
             Nauseas.I.Quiza(con, EstadoPapel.Popo, true);
             yield return new WaitForSeconds(0.5f);
             Log($"con niños en el salón: {(Nauseas.I.Activa ? "LE GANÓ" : "nada")} (debe ser nada)");
+        }
+
+        IEnumerator Mirar(string nombre, Vector3 pie, Vector3 mira, float hasta, int cuantas, params Personaje[] quienes)
+        {
+            Maestra.Teleportar(pie, mira);
+            yield return EsperarZonas();
+            Maestra.Teleportar(pie, mira);
+            int k = 0;
+            float proxima = 0f;
+            while (CicloDiaNoche.I.Reloj.Hora < hasta && CicloDiaNoche.I.Reloj.Hora > 5f && k < cuantas)
+            {
+                var actua = quienes.FirstOrDefault(q => q.Actuando);
+                if (actua != null && Time.time > proxima)
+                {
+                    proxima = Time.time + 2.1f;
+                    Maestra.Teleportar(pie, actua.transform.position + Vector3.up * 1.1f);
+                    yield return null;
+                    Log($"{nombre}_{k}: {actua.name} actúa · {CicloDiaNoche.I.Reloj.Texto} · quedan [{Puestas}] · {MedidorFps.Fps:F1} fps");
+                    yield return Captura($"{nombre}_{k++}");
+                }
+                yield return null;
+            }
+        }
+
+        /// Que se le vea hacerlo: lo de su salón, y la pista que se cae.
+        IEnumerator ProbarActos()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            var e = VidaMaestra.I.Expediente;
+            CicloDiaNoche.I.PonerHora(6.2f);
+            Trampas.SeCae = true;
+            yield return PonerDe("salon_2", (Jugadas.Bolsa, 2, EstadoPapel.Pipi));
+            yield return new WaitForSeconds(4.2f);
+            var pista = FindObjectsByType<PistaCaida>().FirstOrDefault();
+            Log($"pista: {(pista != null ? $"cayó en {pista.transform.position:F2}" : "NO CAYÓ")}");
+            if (pista != null)
+            {
+                yield return Apuntar(pista.transform, _ => Manos.Objetivo == pista);
+                Log($"pista: {(Manos.Objetivo == pista ? "se apunta" : "NO SE APUNTA")} · «{Manos.TextoAccion}»");
+                yield return Captura("act_pista");
+                pista.Usar(Manos);
+                Log($"pista: quedó en la trampa {e.trampas[0].pista} (debe ser False)");
+            }
+            Trampas.SeCae = false;
+            foreach (var id in new[] { Jugadas.Zapatos, Jugadas.Cajon, Jugadas.Silla, Jugadas.Sueter, Jugadas.Ventilador }) Trampas.I.Poner(Jugadas.Por(id), 2, EstadoPapel.Popo, false);
+            FindObjectsByType<Apagador>().First(x => x.sala == "salon_2").Usar2(null);
+            e.trampas[1].pista = true;                                 // esta no la recogió
+            e.trampas[1].cayo = new Vector3(-18.9f, 0.04f, -11.4f);
+            CicloDiaNoche.I.PonerHora(13.5f);
+            yield return Mirar("act", new Vector3(-17.0f, 0.05f, -11.3f), new Vector3(-20f, 0.8f, -12.4f), 14.7f, 16, Companera.Todas.First(c => c.grupo == 2));
+            Log($"salón: descubiertas {Trampas.I.Descubiertas} de 6 · quedan [{Puestas}] · suéter de {Trampas.SueterDe} · Miranda en {Companera.Todas.First(c => c.grupo == 2).En}");
+        }
+
+        /// En la junta, el teléfono, y las llaves en la taza.
+        IEnumerator ProbarActos2()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            Trampas.SeCae = false;
+            var e = VidaMaestra.I.Expediente;
+            CicloDiaNoche.I.PonerHora(8.4f);
+            yield return IrA("direccion");
+            Trampas.I.Poner(Jugadas.Por(Jugadas.Telefono), 0, EstadoPapel.Popo, false);
+            yield return new WaitForSeconds(2f);
+            e.trampas[0].cuando = MemoriaPapel.Ahora;
+            yield return Mirar("act2_tel", new Vector3(10.6f, 0.05f, -8.6f), new Vector3(12.2f, 1f, -10.9f), 9.5f, 2, Directora.I);
+            foreach (var id in new[] { Jugadas.Termo, Jugadas.Garrafon, Jugadas.Lonche, Jugadas.Salsa, Jugadas.Perfume }) Trampas.I.Poner(Jugadas.Por(id), 3, id is Jugadas.Lonche or Jugadas.Salsa ? EstadoPapel.Popo : EstadoPapel.Pipi, false);
+            CicloDiaNoche.I.PonerHora(14.0f);
+            yield return Mirar("act2", new Vector3(6.3f, 0.05f, -7.3f), new Vector3(5f, 1f, -10f), 14.86f, 14, Companera.Todas.Cast<Personaje>().Append(Directora.I).ToArray());
+            // si alguien le jala
+            Trampas.TomarLlaves(4);
+            Trampas.I.EcharLlaves("inodoro_maestras_1");
+            int antes = e.cochina;
+            Trampas.Jalaron("inodoro_maestras_1");
+            Trampas.I.Descubrir(e.trampas.Find(x => x.id == Jugadas.Llaves));
+            Log($"jalada: puntos de más {e.cochina - antes} (debe ser 0) · quedan [{Puestas}]");
+        }
+
+        /// Cada quien de cerca, por el frente y por atrás; las cuatro maestras, además, con su suéter.
+        IEnumerator ProbarRopa()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            CicloDiaNoche.I.PonerHora(14.0f);
+            yield return IrA("junta_2");
+            for (float t = 0; t < 30f && (Companera.Todas.Count(c => c.En == "junta" && c.EnSuLugar) < 3 || Directora.I.transform.position.z > -8.9f); t += Time.deltaTime) yield return null;
+            foreach (var p in Companera.Todas.Where(c => c.Presente).Cast<Personaje>().Append(Directora.I).ToArray())
+                foreach (var (lado, dir) in new[] { ("frente", -1f), ("lado", 0f), ("atras", 1f) })
+                {
+                    if (lado == "lado" && p is Companera) p.PonerseSueter("nada");
+                    var d = dir != 0f ? p.transform.forward * dir : p.transform.right;
+                    Maestra.Teleportar(p.transform.position + d * 1.35f + Vector3.up * 0.05f, p.transform.position + Vector3.up * 0.95f);
+                    yield return new WaitForSeconds(0.35f);
+                    yield return Captura($"ropa_{p.name}_{lado}");
+                }
+            Log($"fps {MedidorFps.Fps:F1}");
+        }
+
+        /// La bolsa, el suéter, el ventilador, el refrigerador y el viaje por las llaves.
+        IEnumerator ProbarActos3()
+        {
+            GestorTravesuras.I.sensibilidad = 0f;
+            Trampas.SeCae = false;
+            var e = VidaMaestra.I.Expediente;
+            CicloDiaNoche.I.PonerHora(6.2f);
+            yield return IrA("salon_2");
+            FindObjectsByType<Apagador>().First(x => x.sala == "salon_2").Usar2(null);
+            foreach (var id in new[] { Jugadas.Bolsa, Jugadas.Sueter, Jugadas.Ventilador }) Trampas.I.Poner(Jugadas.Por(id), 2, EstadoPapel.Pipi, false);
+            CicloDiaNoche.I.PonerHora(13.55f);
+            yield return Mirar("act3", new Vector3(-16.6f, 0.05f, -10.0f), new Vector3(-20f, 0.8f, -12.4f), 14.6f, 14, Companera.Todas.First(c => c.grupo == 2));
+            Log($"salón: descubiertas {Trampas.I.Descubiertas} de 3 · suéter de {Trampas.SueterDe} · ventilador prendido {Apagador.AireDe("salon_2")}");
+            Trampas.I.Poner(Jugadas.Por(Jugadas.Lonche), 3, EstadoPapel.Pipi, false);
+            Trampas.TomarLlaves(3);
+            Trampas.I.EcharLlaves("inodoro_maestras_0");
+            e.trampas.Find(t => t.id == Jugadas.Lonche).cuando = MemoriaPapel.Ahora + 0.1f;
+            var yunina = Companera.Todas.First(c => c.grupo == 3);
+            yield return Mirar("act3_refri", new Vector3(7.7f, 0.05f, -11.2f), new Vector3(6f, 1f, -9f), 14.84f, 4, yunina);
+            while (CicloDiaNoche.I.Reloj.Hora < 14.8f && CicloDiaNoche.I.Reloj.Hora > 5f) yield return null;
+            for (float t = 0; t < 12f && !yunina.Actuando; t += Time.deltaTime) yield return null;
+            Log($"llaves: Yunina las busca {yunina.Actuando} · {CicloDiaNoche.I.Reloj.Texto}");
+            yield return Captura("act3_llaves_0");
+            yield return IrA("banos_maestras");
+            for (float t = 0; t < 70f && e.trampas.Exists(x => x.id == Jugadas.Llaves); t += Time.deltaTime) yield return null;
+            Log($"llaves: {(e.jugadas.Contains(Jugadas.Llaves) ? "las encontró" : "NO")} · Yunina en {yunina.transform.position:F1} · {CicloDiaNoche.I.Reloj.Texto}");
+            Maestra.Teleportar(yunina.transform.position + new Vector3(0.5f, 0.05f, -1.5f), yunina.transform.position + Vector3.up * 0.9f);
+            foreach (var n in new[] { "act3_llaves_1", "act3_llaves_2", "act3_llaves_3" }) { yield return new WaitForSeconds(0.4f); yield return Captura(n); yield return new WaitForSeconds(1.7f); }
+            for (float t = 0; t < 14f && yunina.Presente; t += Time.deltaTime) yield return null;
+            Log($"se fue a su casa {!yunina.Presente}");
         }
     }
 }

@@ -38,7 +38,8 @@ namespace Nbp
         public string Zona => zona;
         public bool Sucio => true;
         public Motivo? Queja => null;
-        public bool ALaVista => Tapado || PorDescargar > 0;
+        /// Con llaves adentro, la intendenta no le jala: que las saque su dueña.
+        public bool ALaVista => (Tapado || PorDescargar > 0) && !Trampas.TieneLlaves(name);
         /// Cuántas veces hay que jalarle para que se vaya lo que quedó.
         public int PorDescargar { get; private set; }
 
@@ -51,6 +52,7 @@ namespace Nbp
             sonido.playOnAwake = false;
             Evidencias.Agregar(this);
             if (!descompuesto) agua = AguaTaza.Crear(transform, superficie, corriente);
+            if (Trampas.TieneLlaves(name)) { PorDescargar = 1; agua.Tenir(new Color(0.45f, 0.32f, 0.16f, 0.85f)); }      // sigue como la dejó
         }
 
         void OnDestroy()
@@ -86,7 +88,7 @@ namespace Nbp
         /// Mete la mano y saca el último papel, ya mojado.
         public override void Usar2(Manos manos)
         {
-            if (CabenLlaves) { sonido.PlayOneShot(Sonidos.Chapuzon(), 0.7f); Trampas.I.EcharLlaves(); return; }
+            if (CabenLlaves) { sonido.PlayOneShot(Sonidos.Chapuzon(), 0.7f); Trampas.I.EcharLlaves(name); return; }
             if (Manual.Escondido(this))
             {
                 if (Ocupacion.HayNinosAqui) { Hud.I?.Aviso("Aquí hay niños. Espera a que no haya nadie."); return; }
@@ -197,6 +199,7 @@ namespace Nbp
         IEnumerator Descargar()
         {
             Descargando = true;
+            Trampas.Jalaron(name);
             Descargas++;
             CuartoDeMaquinas.Gastar(transform.position, Tinacos.Descarga);
             sonido.PlayOneShot(descarga, 1f);

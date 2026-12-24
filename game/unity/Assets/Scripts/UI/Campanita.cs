@@ -126,7 +126,9 @@ namespace Nbp
 
         void Asomar()
         {
-            bool libre = Time.time >= asomaHasta;
+            bool aviso = Hud.I != null && Hud.I.Avisando;
+            if (aviso && asoma.gameObject.activeSelf) asomaHasta += Time.deltaTime;      // se esconde y sigue después
+            bool libre = Time.time >= asomaHasta && !aviso;
             if (libre && porAsomar.Count > 0 && !Abierta)
             {
                 var (texto, icono, color) = porAsomar.Dequeue();
@@ -146,7 +148,7 @@ namespace Nbp
             }
             if (!asoma.gameObject.activeSelf) return;
             bool sigue = Time.time < asomaHasta;
-            asomaVelo.alpha = Mathf.MoveTowards(asomaVelo.alpha, sigue ? 1f : 0f, Time.unscaledDeltaTime * 6f);
+            asomaVelo.alpha = Mathf.MoveTowards(asomaVelo.alpha, sigue && !aviso ? 1f : 0f, Time.unscaledDeltaTime * 6f);
             if (!sigue && asomaVelo.alpha <= 0f) asoma.gameObject.SetActive(false);
         }
 

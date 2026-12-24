@@ -1,16 +1,4 @@
 {
- "maestra.low-poly": {
-  "color": "brown_eye.png"
- },
- "maestra.eyebrow010": {
-  "color": "eyebrow010.png"
- },
- "maestra.shoes03": {
-  "color": "shoes03_diffuse.png"
- },
- "maestra.body": {
-  "color": "young_lightskinned_female_diffuse.png"
- },
  "maestra.ponytail01": {
   "color": "ponytail01_diffuse.png"
  },
@@ -19,5 +7,17 @@
  },
  "maestra.vestido": {
   "color": "vestido_diffuse.png"
+ },
+ "maestra.eyebrow010": {
+  "color": "eyebrow010.png"
+ },
+ "maestra.low-poly": {
+  "color": "brown_eye.png"
+ },
+ "maestra.shoes03": {
+  "color": "shoes03_diffuse.png"
+ },
+ "maestra.body": {
+  "color": "young_lightskinned_female_diffuse.png"
  }
 }

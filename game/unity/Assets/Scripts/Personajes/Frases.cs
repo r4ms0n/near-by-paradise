@@ -1075,6 +1075,22 @@ namespace Nbp
                 "Veinte años limpiando y nunca… ¡hug!",
                 "¡A mí no me pagan por esto! ¡Hug!",
             },
+            ["companera-sinllaves"] = new[]
+            {
+                "¿Y mis llaves? Aquí las dejé. Aquí las dejé, ¿verdad?",
+                "Sin llaves no me voy. ¿Quién agarró mis llaves?",
+            },
+            ["companera-rescatallaves"] = new[]
+            {
+                "¡Las tengo! ¡Las tengo! …Nadie me hable en una semana.",
+                "Ya. Ya estuvo. Hoy abro la puerta con el codo.",
+            },
+            ["companera-pista"] = new[]
+            {
+                "¿Y esto? Yo sé perfectamente de quién es esto.",
+                "Se le cayó algo, maestra. Junto a su cochinada.",
+                "La próxima vez, recoja sus cosas. ¡Todas sus cosas!",
+            },
         };
 
         static readonly Dictionary<string, Queue<int>> pendientes = new();

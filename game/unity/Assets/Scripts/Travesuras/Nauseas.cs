@@ -29,6 +29,9 @@ namespace Nbp
         /// Para las pruebas: a todas les gana.
         public static bool Seguro { get; set; }
         public bool Activa { get; private set; }
+        /// Para que no sea a cada rato.
+        const float Descanso = 45f;
+        float calma;
         public int Ultima { get; private set; }
         public int PropiasVeces { get; private set; }
 
@@ -42,7 +45,7 @@ namespace Nbp
         /// Se topó con algo asqueroso: a lo mejor le gana.
         public void Quiza(Personaje quien, EstadoPapel que, bool loProbo)
         {
-            if (Activa || quien == null || !quien.PuedeNotar || !quien.SeOye || que == EstadoPapel.Limpio || HayNinos(quien.transform.position)) return;
+            if (Activa || !Seguro && Time.time < calma || quien == null || !quien.PuedeNotar || !quien.SeOye || que == EstadoPapel.Limpio || HayNinos(quien.transform.position)) return;
             if (!Seguro && azar.NextDouble() >= Asco.LeGana(que, loProbo)) return;
             StartCoroutine(Cadena(quien));
         }
@@ -68,6 +71,7 @@ namespace Nbp
             }
             Ultima = ya.Count;
             Activa = false;
+            calma = Time.time + Descanso;
             var e = VidaMaestra.I.Expediente;
             if (ya.Count > 1)
             {

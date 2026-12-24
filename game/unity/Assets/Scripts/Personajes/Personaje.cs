@@ -59,6 +59,7 @@ namespace Nbp
         protected virtual void Awake()
         {
             Preparar();
+            GuardarSueter();
             var ojos = new GameObject("Ojos").transform;                 // a la altura de los ojos, mirando a su frente
             ojos.SetParent(cabeza, false);
             ojos.SetPositionAndRotation(cabeza.position + transform.up * 0.09f, transform.rotation);
@@ -319,9 +320,10 @@ namespace Nbp
             ElegirAdeman(t);
             brazoVisto = Mathf.MoveTowards(brazoVisto, caminando || asco > 0.1f || agachada > 0.1f || cuantoAdeman > 0.3f ? 0f : BrazoOcupado, Time.deltaTime * 170f);      // sube y baja sin brincar
             Pintar(susto, ascoVisto, agachadaVista, t);
-            float meta = Sentada && !caminando ? 1f : 0f;
+            float meta = (Sentada || sentadaAqui) && !caminando ? 1f : 0f;
             sentadaVista = sentadaVista < 0f ? meta : Mathf.MoveTowards(sentadaVista, meta, Time.deltaTime * 1.8f);      // se levanta y se sienta sin brincar
             if (sentadaVista > 0f) Sentar(Mathf.SmoothStep(0f, 1f, sentadaVista));
+            AcomodarMano();
             DespuesDePosar();
         }
 
@@ -571,6 +573,7 @@ namespace Nbp
         /// Se encontró una de las maldades del manual.
         public void Sorprenderse(Vector3 donde, string frase, float asco = 1f)
         {
+            SoltarMano();
             Voltear(donde, 4.5f);
             this.asco = asco;
             sorprendida = true;
@@ -580,11 +583,12 @@ namespace Nbp
         }
 
         /// ¿Puede soltar lo que hace y voltearse? Si va caminando o regañando, solo le da la arcada.
-        protected virtual bool SePuedeVoltear => rutina == null;
+        protected virtual bool SePuedeVoltear => rutina == null && !Actuando;
 
         /// Le ganó el asco: se voltea a donde no la vean, se tapa la boca y se agacha. No se ve salir nada; se oye, y luego está el charco.
         public void Vomitar()
         {
+            SoltarMano();
             if (!SePuedeVoltear) { asco = 1f; sorprendida = true; CancelInvoke(nameof(YaPaso)); Invoke(nameof(YaPaso), 2.6f); Sonar(0.6f); if (Tiene("arcada")) Decir($"{Raiz}-arcada"); return; }
             if (rutina != null) StopCoroutine(rutina);
             rutina = StartCoroutine(Vomitando());
