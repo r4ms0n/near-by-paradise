@@ -1,4 +1,4 @@
-"""Biblioteca, planta baja: mostrador con computadora, registro, «Más pedidos»,
+"""Biblioteca de la demo web, planta baja (en Unity se usa la zona «biblioteca» de kinder.py): mostrador con computadora, registro, «Más pedidos»,
 seis pasillos de estantes por categoría, rincón de lectura y elevador.
 
 Los DVDs NO se modelan aquí: la web los coloca con instancias a partir de
@@ -24,8 +24,6 @@ X0, X1, Z0, Z1, WALL_H = -16, 16, -22, 22, 6.5
 
 # ---------------------------------------------------------------- cuarto
 box("piso", (X1 - X0, 0.2, Z1 - Z0), (0, -0.1, 0), mat("piso_bib", rough=0.7))
-for i, z in enumerate(range(Z0 + 2, Z1, 4)):   # tablones
-    box(f"tablon_{i}", (X1 - X0, 0.012, 0.05), (0, 0.006, z), mat("madera_clara"))
 box("muro_fondo", (X1 - X0, WALL_H, 0.4), (0, WALL_H / 2, Z0 - 0.2), mat("muro"))
 box("muro_izq", (0.4, WALL_H, Z1 - Z0), (X0 - 0.2, WALL_H / 2, 0), mat("muro"))
 box("muro_der", (0.4, WALL_H, Z1 - Z0), (X1 + 0.2, WALL_H / 2, 0), mat("muro"))
@@ -165,10 +163,10 @@ nbp.solid_rect(MX - 2.6, MZ - 0.7, MX + 2.6, MZ + 0.7)
 
 # ---------------------------------------------------------------- rincón de lectura
 RX, RZ = -10, 3
-cylinder("alfombra_lectura", 3.2, 0.03, (RX, 0, RZ), mat("lila"), verts=28)
-cylinder("alfombra_lectura_2", 2.2, 0.035, (RX, 0, RZ), mat("crema"), verts=28)
+cylinder("alfombra_lectura", 3.2, 0.03, (RX, 0, RZ), mat("alfombra_lila", "A78BFA"), verts=40)
+cylinder("alfombra_lectura_2", 2.2, 0.035, (RX, 0, RZ), mat("alfombra_crema", "FFF1DA"), verts=40)
 for i, (dx, dz, c) in enumerate(((-1.6, -0.8, "mango"), (1.4, -1.2, "fresa"), (0.2, 1.6, "cielo"))):
-    sphere(f"puff_{i}", 0.6, (RX + dx, 0.35, RZ + dz), mat(c), scale=(1.1, 0.65, 1.1), solid=True)
+    sphere(f"puff_{i}", 0.6, (RX + dx, 0.35, RZ + dz), mat(f"tela_{c}", nbp.PALETTE[c]), subdiv=3, scale=(1.1, 0.65, 1.1), solid=True)
 box("mesita_top", (1.2, 0.08, 1.2), (RX, 0.5, RZ), mat("sol"), bevel=0.04)
 cylinder("mesita_pie", 0.12, 0.5, (RX, 0, RZ), mat("madera"), verts=8)
 nbp.solid_circle(RX, RZ, 0.75)
@@ -244,46 +242,3 @@ nbp.export(OUT, "biblioteca_pb", {
     },
     "elevator": {"left": "elev_L", "right": "elev_R"},
 })
-
-# ---------------------------------------------------------------- solo para Unity
-# Lo que sigue no va al .glb de la demo web: puertas que se abren, grifo y puntos de
-# referencia con nombre (Unity los busca por nombre, así no hay que convertir coordenadas).
-for side, sx in (("L", -1), ("R", 1)):
-    hinge = (sx * 1.5, 1.65, Z1 + 0.02)
-    hoja = box(f"puerta_entrada_{side}_hoja", (1.48, 3.3, 0.08), (sx * 0.76, 1.65, Z1 + 0.02), mat("cielo"), pivot=hinge, dynamic=True)
-    vid = box(f"puerta_entrada_{side}_vidrio", (0.9, 1.5, 0.1), (sx * 0.76, 2.1, Z1 + 0.02), mat("vidrio", rough=0.1), pivot=hinge, dynamic=True)
-    jal = box(f"puerta_entrada_{side}_jaladera", (0.08, 0.5, 0.14), (sx * 0.2, 1.3, Z1 + 0.02), mat("sol"), pivot=hinge, dynamic=True)
-    join([hoja, vid, jal], f"puerta_entrada_{side}")
-
-bano_hinge = (BX1, 1.2, BANO_PUERTA_Z0)
-bano_hoja = box("puerta_bano_hoja", (0.06, 2.4, BANO_PUERTA_Z1 - BANO_PUERTA_Z0 - 0.04), (BX1, 1.2, (BANO_PUERTA_Z0 + BANO_PUERTA_Z1) / 2),
-                mat("menta"), pivot=bano_hinge, dynamic=True)
-bano_jal = sphere("puerta_bano_jaladera", 0.06, (BX1 + 0.06, 1.1, BANO_PUERTA_Z1 - 0.2), mat("sol"), pivot=bano_hinge, dynamic=True)
-join([bano_hoja, bano_jal], "puerta_bano")
-
-grifo = [cylinder("grifo_base", 0.035, 0.18, (LAV_X - 0.17, 0.97, LAV_Z), mat("gris", metal=0.6, rough=0.3), verts=10, dynamic=True),
-         box("grifo_tubo", (0.16, 0.04, 0.04), (LAV_X - 0.1, 1.14, LAV_Z), mat("gris", metal=0.6, rough=0.3), dynamic=True),
-         sphere("grifo_perilla", 0.035, (LAV_X - 0.17, 1.17, LAV_Z + 0.08), mat("fresa"), dynamic=True)]
-join(grifo, "grifo_bano")
-
-PUNTOS = {
-    "spawn_jugador": (0, 0, 19.2),
-    "npc_bibliotecaria": (ROSI_X, 0.28, CZ - 1.0),
-    "salida_agua": (LAV_X - 0.02, 1.12, LAV_Z),
-    "punto_charco": (LAV_X + 0.7, 0.03, LAV_Z),
-    "spawn_pelotas": (-9.0, 0.8, 6.0),
-    "spawn_libros": (-10.0, 0.75, 3.0),
-    "spawn_cojines": (-7.6, 0.6, 3.2),
-    "spawn_cubeta": (BX1 - 0.6, 0.3, BZ0 + 0.6),
-    # ruta de Rosi del mostrador al baño (rondas e investigaciones)
-    "ruta_rosi_0": (ROSI_X, 0, CZ - 1.0),
-    "ruta_rosi_1": (4.3, 0, CZ - 1.2),
-    "ruta_rosi_2": (4.3, 0, CZ + 2.0),
-    "ruta_rosi_3": (-8.5, 0, 18.6),
-    "ruta_rosi_4": (-10.3, 0, 18.65),
-    "ruta_rosi_5": (-13.0, 0, 19.0),
-}
-for nombre, pos in PUNTOS.items():
-    nbp.empty(nombre, pos)
-
-nbp.export_fbx(nbp.UNITY_MODELS, "biblioteca_pb")

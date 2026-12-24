@@ -12,23 +12,28 @@ namespace Nbp
             nombre = (nombre ?? "").ToLowerInvariant();
             if (nombre.Contains("agua") || nombre.Contains("charco")) return Superficie.Agua;
             if (nombre.Contains("pasto") || nombre.Contains("terreno")) return Superficie.Pasto;
-            if (nombre.Contains("arena")) return Superficie.Arena;
-            if (nombre.Contains("azulejo") || nombre.Contains("bano_piso")) return Superficie.Azulejo;
-            if (nombre.Contains("madera") || nombre.Contains("piso_bib") || nombre.Contains("piso_direccion") || nombre.Contains("tablon")) return Superficie.Madera;
+            if (nombre.Contains("arena") || nombre.EndsWith("tierra")) return Superficie.Arena;
+            if (nombre.Contains("azulejo") || nombre.Contains("azpiso") || nombre.Contains("azalberca") || nombre.Contains("azmuro")) return Superficie.Azulejo;
+            if (nombre.Contains("madera")) return Superficie.Madera;
             return Superficie.Piso;
         }
     }
 
-    /// <summary>Pasos de la maestra: suenan distinto en el pasto, la arena, la madera, el azulejo o el agua.</summary>
+    /// <summary>
+    /// Pasos de la maestra: trae tacones, y suenan distinto en el concreto, el azulejo, la madera, el pasto, la arena o el agua.
+    /// Con el traje de baño va descalza. La zancada va al compás del balanceo de la cámara.
+    /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class Pasos : MonoBehaviour
     {
-        public float zancada = 0.7f;
-        public float volumen = 0.35f;
+        public float zancada = 1.3f;
+        public float volumen = 0.42f;
 
         CharacterController cc;
         AudioSource fuente;
         float recorrido;
+        int ultima = -1;
+        public int Dados { get; private set; }
 
         public Superficie Ultima { get; private set; }
 
@@ -47,13 +52,18 @@ namespace Nbp
             float rapidez = new Vector2(v.x, v.z).magnitude;
             if (rapidez < 0.3f) { recorrido = zancada * 0.6f; return; }
             recorrido += rapidez * Time.deltaTime;
-            if (recorrido < zancada) return;
+            if (recorrido < zancada * (ControladorPrimeraPersona.I.Corriendo ? 1.4f : 1f)) return;
             recorrido = 0;
             Ultima = Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, out var hit, 1f, ~0, QueryTriggerInteraction.Ignore)
                 ? Superficies.Desde(hit.collider.name) : Superficie.Piso;
-            if (Huellas.I != null && Huellas.I.Mojada) Ultima = Superficie.Agua;
-            fuente.pitch = Random.Range(0.88f, 1.12f);
-            fuente.PlayOneShot(Sonidos.Paso(Ultima), volumen);
+            if (Nado.I != null && Nado.I.EnAgua) Ultima = Superficie.Agua;
+            // cada paso es otro, nunca el mismo dos veces seguidas
+            int cual = Random.Range(0, Sonidos.VariantesPaso);
+            if (cual == ultima) cual = (cual + 1) % Sonidos.VariantesPaso;
+            ultima = cual;
+            Dados++;
+            fuente.pitch = Random.Range(0.95f, 1.05f);
+            fuente.PlayOneShot(Sonidos.Paso(Ultima, cual, descalza: Vestuario.ConTraje), volumen * Random.Range(0.85f, 1f));
         }
     }
 }

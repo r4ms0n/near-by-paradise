@@ -13,13 +13,13 @@ namespace Nbp
 
         public Transform salidaAgua;
         public Transform puntoCharco;
-        public Material materialAgua;
+        public Material materialAgua, materialChorro;
         public float intervaloReporte = 6f;
 
         public bool Abierto { get; private set; }
         public Charco Charco { get; private set; }
 
-        GameObject chorro;
+        Chorro chorro;
         System.Func<EventoTravesura?> fuente;
         AudioSource sonido;
         float reloj;
@@ -28,17 +28,10 @@ namespace Nbp
 
         void Start()
         {
-            chorro = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Destroy(chorro.GetComponent<Collider>());
-            chorro.name = "chorro";
-            chorro.transform.position = salidaAgua.position + Vector3.down * 0.07f;
-            chorro.transform.localScale = new Vector3(0.025f, 0.07f, 0.025f);
-            chorro.GetComponent<Renderer>().sharedMaterial = materialAgua;
-            chorro.SetActive(false);
+            chorro = Chorro.Crear(transform, salidaAgua.position, 0.20f, 0.010f, false, materialChorro != null ? materialChorro : materialAgua, null);
 
             Charco = Charco.Crear(puntoCharco.position, materialAgua);
             // lo creado al vuelo va a la escena de la biblioteca, para que se vaya con ella al descargarse
-            SceneManager.MoveGameObjectToScene(chorro, gameObject.scene);
             SceneManager.MoveGameObjectToScene(Charco.gameObject, gameObject.scene);
 
             sonido = gameObject.AddComponent<AudioSource>();
@@ -61,16 +54,22 @@ namespace Nbp
 
         public override string Accion => Abierto ? "Cerrar el grifo" : "Abrir el grifo";
 
+        public override Gesto Gesto => Gesto.Girar;
+        public override string Accion2 => Abierto && ManosSucias.Hay && !ManosSucias.I.LavandoSe ? "Lavarte las manos" : null;
+        public override Gesto Gesto2 => Gesto.Frotar;
+        public override void Usar2(Manos manos) => ManosSucias.I.Lavar();
+
         public override void Usar(Manos manos)
         {
             if (Abierto) Cerrar();
+            else if (!CuartoDeMaquinas.HayAgua(transform.position)) Hud.I?.Aviso($"Solo sale aire: {CuartoDeMaquinas.PorQueNoHay(transform.position)}.");
             else Abrir();
         }
 
         void Abrir()
         {
             Abierto = true;
-            chorro.SetActive(true);
+            chorro.Abrir(true);
             sonido.Play();
             reloj = 0;
             Hud.I.Aviso("¡El agua se está desbordando!");
@@ -80,18 +79,20 @@ namespace Nbp
         public void Cerrar()
         {
             Abierto = false;
-            chorro.SetActive(false);
+            chorro.Abrir(false);
             sonido.Stop();
         }
 
         EventoTravesura Evento() => new EventoTravesura
         {
-            nombre = "agua en el baño", posicion = salidaAgua.position, ruido = 0.6f, visibilidad = 0.9f,
+            tipo = TipoTravesura.Agua, nombre = "agua en el baño", posicion = salidaAgua.position, ruido = 0.6f, visibilidad = 0.9f,
         };
 
         void Update()
         {
             if (!Abierto) return;
+            CuartoDeMaquinas.Gastar(transform.position, Tinacos.Llave * Time.deltaTime);
+            if (!CuartoDeMaquinas.HayAgua(transform.position)) { Cerrar(); return; }
             Charco.Crecer(Time.deltaTime * 0.045f);
             reloj += Time.deltaTime;
             if (reloj >= intervaloReporte)

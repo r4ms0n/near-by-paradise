@@ -38,14 +38,18 @@ namespace Nbp
         public Transform jugador;
         public Zona[] zonas;
         public Sala[] salas;
-        public float radioCarga = 10f;
-        public float radioDescarga = 16f;
+        public float radioCarga = 7f;
+        public float radioDescarga = 11f;
 
         public Sala SalaActual { get; private set; }
         /// Zona del edificio donde está la maestra; null si está al aire libre.
         public string ZonaActual => SalaActual?.zona is { Length: > 0 } z ? z : null;
         public bool EnInterior => ZonaActual != null;
         public bool Ocupado => zonas.Any(z => z.ocupada);
+
+        readonly System.Collections.Generic.HashSet<string> retenidas = new();
+        /// Mantiene cargada una zona aunque la maestra esté lejos (se ve por las cámaras).
+        public void Retener(string id, bool si) { if (si) retenidas.Add(id); else retenidas.Remove(id); }
 
         RectZona[] rectsSalas;
         float revisar;
@@ -79,7 +83,7 @@ namespace Nbp
             foreach (var z in zonas)
             {
                 if (z.ocupada) continue;
-                switch (Zonas.Decidir(z.rect.Distancia(p), z.cargada, radioCarga, radioDescarga))
+                switch (Zonas.Decidir(retenidas.Contains(z.id) ? 0f : z.rect.Distancia(p), z.cargada, radioCarga, radioDescarga))
                 {
                     case AccionZona.Cargar: StartCoroutine(Cargar(z)); break;
                     case AccionZona.Descargar: StartCoroutine(Descargar(z)); break;
@@ -93,6 +97,21 @@ namespace Nbp
                 SalaActual = sala;
                 if (sala != null) Hud.I?.Lugar(sala.nombre);
             }
+        }
+
+        /// Sala donde cae un punto; null si es afuera de todas.
+        public Sala SalaEn(Vector3 p)
+        {
+            int i = Zonas.SalaEn(rectsSalas, new Vector2(p.x, p.z));
+            return i >= 0 ? salas[i] : null;
+        }
+
+        /// Edificio donde cae un punto; vacío si es afuera.
+        public string ZonaEn(Vector3 p)
+        {
+            if (SalaEn(p) is { } s && string.IsNullOrEmpty(s.zona)) return "";       // la alberca está en escuadra: en el hueco hay patio
+            foreach (var z in zonas) if (z.rect.Distancia(new Vector2(p.x, p.z)) <= 0.001f) return z.id;
+            return "";
         }
 
         public bool Cargada(string id) => zonas.Any(z => z.id == id && z.cargada && !z.ocupada);

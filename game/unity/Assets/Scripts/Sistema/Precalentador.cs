@@ -6,7 +6,7 @@ namespace Nbp
 {
     /// <summary>
     /// Precalienta los shaders al arrancar: dibuja un cuadrito diminuto con cada material del juego frente
-    /// a la cámara durante dos cuadros. Así el teléfono compila todo al inicio y no hay tirones después
+    /// a la cámara durante unos cuadros, en cada combinación de luz (día, noche y luz horneada). Así el teléfono compila todo al inicio y no hay tirones después
     /// (por ejemplo, la primera vez que aparece el agua o al cargar una zona).
     /// </summary>
     public class Precalentador : MonoBehaviour
@@ -31,9 +31,27 @@ namespace Nbp
                 q.GetComponent<Renderer>().sharedMaterial = materiales[i];
                 piezas.Add(q);
             }
-            yield return null;
-            yield return null;
+            // cada combinación usa un shader distinto: de día (con sombras), de noche (sin sombras) y con luz horneada
+            var antes = LightmapSettings.lightmaps;
+            var blanco = new Texture2D(4, 4);
+            foreach (bool horneada in new[] { false, true })
+            {
+                if (horneada)
+                {
+                    LightmapSettings.lightmaps = new[] { new LightmapData { lightmapColor = blanco } };
+                    foreach (var q in piezas) q.GetComponent<Renderer>().lightmapIndex = 0;
+                }
+                foreach (bool sinSombra in new[] { false, true })
+                {
+                    CicloDiaNoche.SinSombras = sinSombra;
+                    yield return null;
+                    yield return new WaitForEndOfFrame();
+                }
+            }
+            CicloDiaNoche.SinSombras = false;
+            LightmapSettings.lightmaps = antes;
             foreach (var q in piezas) Destroy(q);
+            Destroy(blanco);
             Debug.Log($"[NBP] precalentados {piezas.Count} materiales en {(Time.realtimeSinceStartup - t) * 1000f:F0} ms");
         }
     }

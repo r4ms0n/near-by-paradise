@@ -2,7 +2,7 @@
 
 Requerimientos del directivo (retro del 21 de diciembre de 2026, tras ver la rebanada jugable) y propuesta de diseño para implementarlos en Unity (Android). Base técnica actual: [game/unity/README.md](../game/unity/README.md).
 
-**Propósito pedagógico:** que las maestras nuevas reconozcan las conductas reales del kinder (travesuras, accidentes, descuidos) mientras recorren el juego, sepan **a quién corresponde**, **levanten la queja en dirección**, **limpien** y **apliquen la sanción**. Los niños también juegan, así que todo debe ser apto para ellos.
+**Propósito pedagógico:** que las maestras nuevas reconozcan las conductas reales del kinder (travesuras, accidentes, descuidos) mientras recorren el juego, sepan **a quién corresponde**, **levanten la queja en dirección**, **limpien** y **apliquen la sanción**. *Cambió el 22 y 23 de diciembre:* los niños ya no juegan y el juego es solo para adultos, de uso personal.
 
 ## 1. Requerimientos (tal como los pidió el directivo)
 
@@ -41,9 +41,9 @@ El juego lo usan maestras y también niños. Además, la app se distribuye. Por 
   - La evidencia es estilizada (caricatura), nunca realista.
 - **Saber quién fue** se resuelve con **evidencia y testigos**, no mostrando el acto (ver sección 4). Como mecánica es mejor: la maestra aprende a observar.
 - **Trajes de baño** de los niños: modestos y propios de clases infantiles (licra o traje completo).
-- **Personas reales:** si los personajes llevan nombre real (Ivette, la directora…), se necesita su **consentimiento**. Lo mismo si su voz o imagen sirve de referencia.
+- **Personajes inventados:** todo el personal del juego es inventado y sus voces son generadas (precisado el 22 de diciembre de 2026). Si algún día alguien real prestara su nombre, voz o imagen, se necesita su **consentimiento**.
 - **Sin estereotipos:** las conductas se presentan como comunes en preescolar y se atienden con supervisión. No se atribuyen en el juego a la comunidad ni a su origen.
-- Clasificación objetivo: apto para todo público (equivalente a PEGI 3 / ESRB E).
+- **Para adultos** (cambió el 22 y 23 de diciembre de 2026): los niños ya no juegan, hay humor negro y se dicen groserías. Los límites de esta sección siguen igual.
 
 ## 3. Mundo
 
@@ -123,7 +123,37 @@ Cada evento guarda **quién estuvo, dónde y cuándo**: una bitácora interna de
 | F2.4 | Alberca: clase de natación, encargo a la biblioteca, accidente en pasillo, Ivette, libros y discos tirados o rayados, botón de pánico. |
 | F2.5 | Personajes realistas, easter eggs y lugares secretos, timbre, pulido de sonido. |
 
-## 9. Preguntas para el directivo
+## 9. Cierre del juego antes del backend (21 de diciembre de 2026)
+
+Después de probar el pase de realismo se decidió cerrar primero el juego, en cuatro entregas y con un corte. Las entregas F2.2 a F2.5 quedan repartidas aquí.
+
+| Entrega | Alcance |
+|---|---|
+| **J1 · Correcciones** ✅ | Marcos en todas las puertas, baño de la biblioteca, lavabos, inodoros y papel, computadora de consulta, estantes más altos que la maestra, piso de los salones, timbre, Ivette solo revisa si sospecha, pelotazos con disculpa y sonido de la descarga. |
+| **J2 · Baños y espacios** ✅ | Papel continuo que se desenrolla, se acaba y se riega sin cortarse hasta que la maestra lo decide; se puede mojar en el inodoro. Más muebles en la biblioteca. Vestidores de la alberca (siempre vacíos). **Explanada** para honores a la bandera, donde también se juega en el recreo. **Plano nuevo:** el cuarto con clave atrás de los salones y los baños en un lugar más apartado; árboles rehechos y matorrales a lo largo de las banquetas. También: mano de la maestra, intendenta, directora, sonido según quién está en cada espacio, pedos, lo amarillo y lo café en cualquier lugar, quejas y comedor de maestros. |
+| **J2.5 · Pendientes del usuario** ✅ | Setos, árboles y pasto con hojas de verdad; castillos dentados, tinacos, mochilas, dibujos y dispensadores en vez de cilindros; DVD y apagador en cada cuarto; dirección amueblada; asta al fondo de la explanada; alberca honda con trampolín, nado y clavados; trajes, toallas, suéter y toalla sanitaria que se ensucian y embarran; espejo que refleja; agua que cae; tacones. |
+| **J3 · Personas** | Niños, directora, cuatro maestras con su rutina, cuarto salón y comedor de maestros: a las 11 una maestra se va a desayunar y deja libre su salón. |
+| **J4 · Travesuras completas** | Eventos, evidencia, bitácora, cámaras de seguridad (ubicaciones inventadas), queja, limpieza y sanción. |
+| **N1 a N4 · Infiltración y noche** | Exterior, guardia, lo abandonado y la sala secreta. El 22 de diciembre se decidió hacerlo **antes** del backend ([desglose](juego-pendientes.md)). |
+| *Corte* | Backend y web de la Fase 1. |
+| **Después** | Sueldo, medallas y tienda conectados al servidor ([juego-fase3-noche.md](juego-fase3-noche.md)). |
+
+**Reglas que salieron de esta ronda:**
+- **Timbre:** se toca únicamente con el botón de **dirección**; la campana del pasillo solo suena. Para hacer esa travesura, un niño tiene que entrar ahí, y puede hacerlo cuando la directora deja la puerta abierta.
+- **Directora:** es descuidada. Deja la puerta abierta de vez en cuando y se le quedan pistas de la sala secreta. Las demás maestras reaccionan al tenerla cerca.
+- **Personal:** personajes inventados, con proporciones naturales y ropa de trabajo.
+- **Niños:** con uniforme. En natación, traje de baño completo o licra con short (sección 2).
+- **La maestra** también puede ensuciar donde no debe, con riesgo de que la descubran: fuera de cámara, solo se ve la evidencia, sin niños cerca y solo en sesión de maestro.
+- **Lo amarillo y lo café:** la maestra lo deja donde decida, nunca donde haya niños en ese momento. El riesgo es que alguien llegue antes que la intendenta: entonces hay queja y la directora la regaña con una frase distinta según lo que hizo.
+- **Intendenta:** limpia todo el kinder solo a las 12:00 y a las 16:00. Es un personaje ficticio.
+- **Nombre del kinder:** Jardín de Niños Anáhuac. «Near By Paradise» es la plataforma.
+- **Manos sucias:** embarrar, tallar o tocar algo sucio mancha las manos de la maestra (amarillo, café o rojo, según cuánto). Se ven y apestan: quien esté cerca la puede delatar, y ya no le sirve que la prenda sea anónima. Se lavan con la llave abierta o en la regadera.
+- **Asco:** los personajes caminan hasta donde está la cochinada y ahí reaccionan, con frases distintas cada uno ([guion de voces](juego-guion-voces.md)). La voz solo se oye de cerca.
+- **Manchas en los salones:** ya se pueden hacer; que las maestras te descubran llega en J3.
+- **Voces «¡Iuggg!» de pipí y popo:** son de Ivette, para cuando un niño haga la travesura en la biblioteca (J4).
+- **Sala secreta:** bajo tierra, con elevador, sin que se note desde afuera. Guarda los videos y álbumes de futuros ciclos escolares (más de 10 mil), explorables por categoría. Se llega reuniendo pistas repartidas por el kinder. El kinder debe confirmar que un maestro pueda ver ese material si la descubre.
+
+## 10. Preguntas para el directivo
 
 - ¿«Cuarto de las sentencias» y «sala audiovisual» son lugares distintos (el video se guarda en uno y se ve en el otro) o es el mismo cuarto?
 - La clave de 3 usos: ¿es por niño, por queja o por día?

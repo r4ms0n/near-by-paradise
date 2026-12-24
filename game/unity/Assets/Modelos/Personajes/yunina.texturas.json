@@ -1,0 +1,26 @@
+{
+ "yunina.afro01": {
+  "color": "afro_diffuse.png"
+ },
+ "yunina.low-poly": {
+  "color": "brown_eye.png"
+ },
+ "yunina.body": {
+  "color": "young_darkskinned_female_diffuse.png"
+ },
+ "yunina.shoes03": {
+  "color": "shoes03_diffuse.png"
+ },
+ "yunina.sueter": {
+  "color": "sueter_diffuse.png"
+ },
+ "yunina.eyebrow010": {
+  "color": "eyebrow010.png"
+ },
+ "yunina.vestido": {
+  "color": "vestido_diffuse.png"
+ },
+ "yunina.eyelashes02": {
+  "color": "eyelashes02.png"
+ }
+}

@@ -97,6 +97,15 @@ namespace Nbp.Tests
             Assert.IsFalse(HorarioEscolar.TimbreEntre(14f, 18f));
         }
 
+        [TestCase(8f, "empiezan las clases")]
+        [TestCase(10.5f, "receso")]
+        [TestCase(11f, "se acabó el receso")]
+        [TestCase(13f, "salida")]
+        public void ElTimbreDiceParaQueSuena(float hora, string esperado)
+        {
+            StringAssert.Contains(esperado, HorarioEscolar.AvisoDeTimbre(hora));
+        }
+
         [Test]
         public void ElTimbreNoSuenaElFinDeSemana()
         {
@@ -160,6 +169,20 @@ namespace Nbp.Tests
         {
             Assert.Greater(Sol.Crepusculo(19.3f), 0.5f);
             Assert.AreEqual(0f, Sol.Crepusculo(13f), 1e-4f);
+        }
+    }
+
+    public class RelojParedTests
+    {
+        [TestCase(3f, 90f, 0f)]
+        [TestCase(15.5f, 105f, 180f)]
+        [TestCase(0f, 0f, 0f)]
+        [TestCase(11.75f, 352.5f, 270f)]
+        public void LasManecillasMarcanLaHora(float hora, float gradosHora, float gradosMinuto)
+        {
+            var (h, m) = RelojPared.Angulos(hora);
+            Assert.AreEqual(gradosHora, h, 0.01f);
+            Assert.AreEqual(gradosMinuto, m, 0.01f);
         }
     }
 }

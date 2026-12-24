@@ -1,0 +1,28 @@
+{
+ "directora.low-poly": {
+  "color": "brown_eye.png"
+ },
+ "directora.shoes04": {
+  "color": "shoes04_diffuse.png",
+  "normal": "shoes04_normal.png"
+ },
+ "directora.eyebrow010": {
+  "color": "eyebrow010.png"
+ },
+ "directora.female_sportsuit01": {
+  "color": "female_sportsuit01_diffuse.png",
+  "normal": "female_sportsuit01_normal.png"
+ },
+ "directora.vestido": {
+  "color": "vestido_diffuse.png"
+ },
+ "directora.eyelashes01": {
+  "color": "eyelashes01.png"
+ },
+ "directora.body": {
+  "color": "middleage_lightskinned_female_diffuse.png"
+ },
+ "directora.bob02": {
+  "color": "bob02_diffuse.png"
+ }
+}

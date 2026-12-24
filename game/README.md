@@ -45,9 +45,20 @@ game/
 ├── blender/                 # todo el arte 3D, generado por código
 │   ├── lib/nbp.py           # paleta, primitivas, unión por material, exportación
 │   ├── exterior.py          # fachada, puertas, jardín, juegos, bandera, nubes, banqueta
-│   ├── biblioteca.py        # planta baja: estantes, mostrador, PC, registro, elevador, techo con lámparas
-│   ├── bibliotecaria.py     # Rosi (piezas con pivotes para animarla)
-│   ├── kinder.py            # kinder completo para Unity: patio, juegos, baños, salones, alberca, administración (un FBX por zona)
+│   ├── biblioteca.py        # planta baja de la demo web: estantes, mostrador, PC, registro, elevador
+│   ├── bibliotecaria.py     # Rosi, solo para la demo web (en Unity la reemplaza Ivette, de personas.py)
+│   ├── kinder.py            # kinder completo para Unity a escala real: patio, biblioteca, baños, salones, alberca, administración (un FBX por zona)
+│   ├── calles.py            # lo de afuera: dos calles, callejones, casas abandonadas y la tienda de doña Teófila (lo usa kinder.py)
+│   ├── fachada.py           # la tienda de doña Teófila por fuera, por la calle y por el callejón (lo usa calles.py)
+│   ├── agua.py              # la nave de la alberca semiolímpica y el pozo de buceo (lo usa kinder.py)
+│   ├── alberca_vida.py      # lo que le da vida: clase de natación, entrada y equipo de buceo
+│   ├── salas.py             # libros uno por uno, sillones, torniquetes, botes, intendencia y la caja de emergencia (lo usa kinder.py)
+│   ├── detalle.py           # objetos finos: empaques, bolsas, gas, caja fuerte, computadora, cortinas, el gato (lo usan kinder.py y calles.py)
+│   ├── etiquetas.py         # láminas de etiquetas, carteles y pantallas, con las marcas inventadas
+│   ├── rotulos.py           # qué letra lleva cada letrero: salones, dirección, biblioteca, cada negocio…
+│   ├── personas.py          # personas realistas con MPFB2 (Ivette)
+│   ├── texturas.py          # texturas de foto y atlas de lomos
+│   ├── texturas_kinder.py   # texturas de desgaste generadas por código
 │   └── build_all.py         # genera todo
 └── web/                     # Vite + React + React Three Fiber
     ├── public/models/*.glb  # modelos exportados por Blender

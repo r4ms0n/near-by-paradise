@@ -107,6 +107,16 @@ namespace Nbp
             return false;
         }
 
+        /// Qué anuncia el timbre que acaba de sonar, para que se sepa por qué sonó.
+        public static string AvisoDeTimbre(float hora) => En(hora) switch
+        {
+            Periodo.Receso => "Timbre: ¡es hora del receso!",
+            Periodo.Salida => "Timbre: hora de la salida.",
+            Periodo.Clases when hora < 10f => "Timbre: empiezan las clases.",
+            Periodo.Clases => "Timbre: se acabó el receso.",
+            _ => "Timbre.",
+        };
+
         public static string Nombre(Periodo p) => p switch
         {
             Periodo.Noche => "Noche",

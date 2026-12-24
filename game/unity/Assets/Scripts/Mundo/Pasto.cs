@@ -11,12 +11,13 @@ namespace Nbp
     /// </summary>
     public class Pasto : MonoBehaviour
     {
-        public Material materialClaro, materialOscuro;
+        [Tooltip("Con la textura PastoHoja: degradado de raíz a punta, una columna por tono")]
+        public Material materialClaro;
         public Vector2 campoMin, campoMax;
         [Tooltip("Hojitas por parche de 2 × 2 m en Bajo, Medio y Alto")]
-        public int[] hojasPorNivel = { 0, 90, 200 };
+        public int[] hojasPorNivel = { 0, 420, 800 };
         [Tooltip("Distancia de dibujo en Bajo, Medio y Alto")]
-        public float[] radioPorNivel = { 0f, 20f, 30f };
+        public float[] radioPorNivel = { 0f, 14f, 24f };
         const float Celda = 2f;
 
         Mesh malla;
@@ -60,22 +61,25 @@ namespace Nbp
         static Mesh CrearMalla(int hojas)
         {
             var azar = new System.Random(9);
-            var v = new List<Vector3>(); var n = new List<Vector3>(); var t = new List<int>();
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
             float R() => (float)azar.NextDouble();
             for (int i = 0; i < hojas; i++)
             {
                 var c = new Vector3((R() - 0.5f) * Celda, 0, (R() - 0.5f) * Celda);
-                float ang = R() * Mathf.PI * 2, ancho = 0.035f + R() * 0.03f, alto = 0.12f + R() * 0.16f;
+                float ang = R() * Mathf.PI * 2, ancho = 0.008f + R() * 0.008f, alto = 0.06f + R() * R() * 0.17f;
                 var lado = new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang)) * ancho;
-                var punta = c + new Vector3((R() - 0.5f) * 0.08f, alto, (R() - 0.5f) * 0.08f);
+                var punta = c + new Vector3((R() - 0.5f) * 0.13f, alto, (R() - 0.5f) * 0.13f);
                 int b = v.Count;
                 v.Add(c - lado); v.Add(c + lado); v.Add(punta);
                 // normales hacia arriba: las hojitas se iluminan como el piso y no parpadean por los dos lados
                 n.Add(Vector3.up); n.Add(Vector3.up); n.Add(Vector3.up);
+                // tono: casi todo verde, algunas hojas secas
+                float q = R(), u = ((q < 0.45f ? 0 : q < 0.8f ? 1 : q < 0.94f ? 2 : 3) + 0.5f) / 4f;
+                uv.Add(new Vector2(u, 0.05f)); uv.Add(new Vector2(u, 0.05f)); uv.Add(new Vector2(u, 0.95f));
                 t.Add(b); t.Add(b + 2); t.Add(b + 1);
             }
             var m = new Mesh { name = "hojas_pasto" };
-            m.SetVertices(v); m.SetNormals(n); m.SetTriangles(t, 0);
+            m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv); m.SetTriangles(t, 0);
             m.bounds = new Bounds(new Vector3(0, 0.15f, 0), new Vector3(Celda + 0.2f, 0.4f, Celda + 0.2f));
             m.UploadMeshData(true);
             return m;
@@ -86,7 +90,7 @@ namespace Nbp
             if (cam == null) return;
             GeometryUtility.CalculateFrustumPlanes(cam, planos);
             Dibujar(celdasA, materialClaro);
-            Dibujar(celdasB, materialOscuro);
+            Dibujar(celdasB, materialClaro);
         }
 
         void Dibujar(List<Matrix4x4> celdas, Material material)

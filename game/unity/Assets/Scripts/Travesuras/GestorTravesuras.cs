@@ -28,8 +28,10 @@ namespace Nbp
         /// Una travesura acaba de pasar: cada testigo tira su dado.
         public void Reportar(EventoTravesura e)
         {
+            SistemaCamaras.I?.Pasa(e);
             foreach (var t in FindObjectsByType<Testigo>())
             {
+                if (!t.enabled) continue;           // la intendenta fuera de su turno
                 var r = Evaluar(t, e);
                 if (r != Deteccion.Nada) t.Reaccionar(r, e);
             }
