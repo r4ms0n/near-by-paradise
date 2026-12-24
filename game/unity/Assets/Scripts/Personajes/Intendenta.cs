@@ -152,10 +152,11 @@ namespace Nbp
                     .OrderBy(x => Vector3.Distance(x.Punto, transform.position)).FirstOrDefault();
                 if (e == null) break;
                 System.Collections.Generic.List<Vector3> camino = null;
-                yield return Rutas.BuscarPorPartes(transform.position, e.Punto, Rutas.HayLugar, c => camino = c);
-                while (camino.Count > 1 && Plano(camino[^2], e.Punto) < 0.8f) camino.RemoveAt(camino.Count - 1);
+                var punto = e.Punto;
+                yield return Rutas.BuscarPorPartes(transform.position, punto, Rutas.HayLugar, c => camino = c);
+                while (camino.Count > 1 && Plano(camino[^2], punto) < 0.8f) camino.RemoveAt(camino.Count - 1);
                 yield return Caminar(camino, velocidadPrisa);
-                if (!e.ALaVista) continue;
+                if (!Sigue(e)) continue;                                      // se la ganaron en el camino
                 if (Plano(transform.position, e.Punto) > 2f) { inalcanzables.Add(e); continue; }
                 yield return AscoYLimpiar(e);
             }
@@ -169,14 +170,15 @@ namespace Nbp
 
         Vector3 ultimoTrapazo;
         int trapazos;
-        const int Trapazos = 16;
+        const int Trapazos = 12;
         /// Si le ensuciaron el trapeador, va dejando el rastro por donde pasa hasta que se da cuenta.
         protected override void AlCaminar()
         {
             if (Abriendo || !Trampas.TrapeadorSucio || Plano(transform.position, ultimoTrapazo) < 1.2f) return;
             Vector3 desde = ultimoTrapazo, hasta = transform.position;
             ultimoTrapazo = hasta;
-            if (GestorZonas.I.SalaEn(transform.position)?.id == "intendencia") return;
+            // por el pasillo y el patio: en los baños andan los niños
+            if (GestorZonas.I.SalaEn(transform.position)?.id is { } sala && (sala == "intendencia" || sala.StartsWith("banos_")) || Nino.Cerca(transform.position, 4f)) return;
             if (Plano(desde, hasta) > 2.4f) return;                          // apenas empieza: todavía no hay de dónde venir
             // de lado a lado, como se trapea: una sola pasada ancha que sigue donde acabó la anterior
             var lado = Vector3.Cross(Vector3.up, (hasta - desde).normalized) * 0.30f;
@@ -212,10 +214,10 @@ namespace Nbp
             var frente = new Vector3(x, 0, b.centro.position.z);
             float lado = Mathf.Sign(e.Punto.z - frente.z);
             var cerca = accesible ? new Vector3(x, 0, Mathf.Clamp(e.Punto.z, b.accesible.position.z - 0.35f, b.accesible.position.z + 0.35f)) : new Vector3(x, 0, e.Punto.z - lado * 0.75f);
-            yield return Caminar(new[] { frente }, velocidadCaminar);
             bool adentro = accesible || (lado > 0 && e.Punto.z - frente.z > 1.1f);          // detrás de la puerta de un cubículo
+            yield return Caminar(new[] { frente }, velocidadCaminar);
             if (adentro) yield return Caminar(new[] { cerca }, velocidadCaminar);
-            if (!e.ALaVista) yield break;                                    // la maestra se le adelantó
+            if (!Sigue(e)) yield break;                                      // la maestra se le adelantó
 
             yield return AscoYLimpiar(e, adentro ? null : cerca);
             yield return Caminar(new[] { frente }, velocidadCaminar);
@@ -223,19 +225,27 @@ namespace Nbp
 
         IEnumerator AscoYLimpiar(IEvidencia e, Vector3? cerca = null)
         {
+            if (!Sigue(e)) yield break;
             yield return PonerCaraDeAsco(e.Punto, Frase(e), 2.8f, e.Sucio ? 1f : 0.55f);
+            if (!Sigue(e)) { asco = 0f; yield break; }
             asco = e.Sucio ? 0.45f : 0f;                                     // lo limpia con la cara todavía torcida
             if (cerca != null && Vector3.Distance(cerca.Value, transform.position) > 0.3f) yield return Caminar(new[] { cerca.Value }, velocidadCaminar);
+            if (!Sigue(e)) { asco = 0f; yield break; }
             yield return Encarar(e.Punto);
+            if (!Sigue(e)) { asco = 0f; yield break; }
             Decir(e.Sucio ? "intendenta-ni-modo" : "intendenta-rutina");
             agachada = Mathf.InverseLerp(1.3f, 0.5f, e.Punto.y);             // en la pared talla de pie
             yield return new WaitForSeconds(e.Sucio ? 3f : 2f);
+            if (!Sigue(e)) { agachada = asco = 0f; yield break; }      // se la ganaron
             e.Limpiar();
             Limpiadas++;
             Debug.Log($"[NBP] Intendenta limpió ({Limpiadas})");
             agachada = asco = 0f;
             yield return new WaitForSeconds(0.6f);
         }
+
+        /// ¿Sigue ahí? Si alguien la limpió mientras ella iba, ya no existe, y preguntarle su lugar la dejaba congelada toda la partida.
+        static bool Sigue(IEvidencia e) => !(e is Object o && o == null) && e.ALaVista;
 
         static string Frase(IEvidencia e) => e is Inodoro ? "intendenta-tapada" : e is Mancha ? "intendenta-embarrada" : e.Sucio ? "intendenta-sucio" : "intendenta-papel";
 

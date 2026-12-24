@@ -81,7 +81,7 @@ Un **director de eventos** decide al azar qué pasa, según la hora y la zona, c
 | Libros o discos tirados o rayados | Cualquier visita infantil | El niño que estuvo ahí | Crayón del color del niño, registro de quién entró |
 | Rollo de papel gastado y mojado | Recreo, baños | Niño en el baño | Agua, papel; el niño sale con las manos mojadas |
 | Papeles sucios en el piso | Baños | Niño en el baño | Lo encuentra el intendente o la maestra |
-| Necesidades fuera del inodoro | Baños, salones | Niño que estuvo ahí | Fuera de cámara; huellas y testigos |
+| Necesidades fuera del inodoro | Baños, salones | Niño que estuvo ahí | A cuadro; huellas y testigos |
 | Timbre fuera de horario | Pasillos | Niño cerca del timbre | Testigos (sistema actual de testigos) |
 | Botón de pánico | Alberca | Niño cerca del botón | La alberca se vacía; testigos |
 
@@ -143,7 +143,7 @@ Después de probar el pase de realismo se decidió cerrar primero el juego, en c
 - **Directora:** es descuidada. Deja la puerta abierta de vez en cuando y se le quedan pistas de la sala secreta. Las demás maestras reaccionan al tenerla cerca.
 - **Personal:** personajes inventados, con proporciones naturales y ropa de trabajo.
 - **Niños:** con uniforme. En natación, traje de baño completo o licra con short (sección 2).
-- **La maestra** también puede ensuciar donde no debe, con riesgo de que la descubran: fuera de cámara, solo se ve la evidencia, sin niños cerca y solo en sesión de maestro.
+- **La maestra** también puede ensuciar donde no debe, con riesgo de que la descubran: a cuadro, se ve el chorro y la evidencia, sin niños cerca y solo en sesión de maestro.
 - **Lo amarillo y lo café:** la maestra lo deja donde decida, nunca donde haya niños en ese momento. El riesgo es que alguien llegue antes que la intendenta: entonces hay queja y la directora la regaña con una frase distinta según lo que hizo.
 - **Intendenta:** limpia todo el kinder solo a las 12:00 y a las 16:00. Es un personaje ficticio.
 - **Nombre del kinder:** Jardín de Niños Anáhuac. «Near By Paradise» es la plataforma.

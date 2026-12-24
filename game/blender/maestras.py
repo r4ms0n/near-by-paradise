@@ -334,7 +334,7 @@ def escritorio(k, n, x0, z1):
     """Lo personal de cada maestra en su salón: bolsa en su banquito, zapatos cómodos bajo la mesa y su cajón."""
     M = k.M
     color, vivo, zap = (("guinda", "negro", "plas_negro"), ("crema", "guinda", "plas_rojo"), ("marino", "crema", "plas_azul"), ("turquesa", "marino", "plas_rosa"))[n - 1]
-    bx, bz = x0 + 1.86, 13.52
+    bx, bz = x0 + 2.62, 13.56              # deja libre el paso al cajón: quien juega mide 60 cm
     box(f"ban_{n}", (.34, .028, .38), (bx, .40, bz), M("madera_clara"), bevel=.010)
     for sx in (-1, 1):
         for sz in (-1, 1):

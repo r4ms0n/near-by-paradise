@@ -2416,7 +2416,7 @@ def administracion():
     calca("int_h", "humedad", (22.4, 1.2, z1), 1.6, 1.8, "-z")
 
     cafeteria(s0)
-    MAESTRAS.pagina(K, 1, 2.72, .034, 11.42, 24)
+    MAESTRAS.pagina(K, 1, 8.68, .034, 11.66, 24)
     MAESTRAS.pagina(K, 2, 26.62, .034, 13.10, -31)
 
 
@@ -2692,7 +2692,7 @@ def cafeteria(cara):
     # mesas de cuatro, con servilletero y salsas
     for k, (mx, mz_) in enumerate(((23.35, 13.85), (25.65, 13.85), (23.35, 15.75), (25.65, 15.75))):
         mesa(f"com_mesa{k}", mx, mz_, 1.2, .75, .74, "madera_clara", "metal_negro")
-        for j, (dx, dz, g) in enumerate(((-.3, .60, 0), (.3, .60, 0), (-.3, -.60, 180), (.3, -.60, 180))):
+        for j, (dx, dz, g) in enumerate(((-.3, .60, 0), (.3, .60, 0), (-.3, -.60, 180), (.3, -.60, 180))[:2 if k == 1 else 4]):      # la que da a la barra, sin sillas de ese lado: por ahí se pasa atrás
             silla(f"com_s{k}{j}", mx + dx, mz_ + dz, ["azul", "rojo", "verde", "naranja"][(j + k) % 4], g + random.uniform(-9, 9), .45)
         box(f"com_serv{k}", (.05, .10, .12), (mx, .805, mz_), M("cromo"), bevel=.005)
         box(f"com_servp{k}", (.030, .11, .10), (mx, .815, mz_), M("cartulina"))

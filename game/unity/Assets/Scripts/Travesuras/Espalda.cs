@@ -28,7 +28,7 @@ namespace Nbp
         {
             var que = VidaMaestra.I.Digestion.Alcanza(EstadoPapel.Popo) ? EstadoPapel.Popo : EstadoPapel.Pipi;
             foreach (var p in FindObjectsByType<Personaje>())
-                if (p != ella && p.PuedeNotar && Vector3.Distance(p.transform.position, transform.position) < 9f && p.VeAlgo(transform.position + Vector3.up)) { Hud.I?.Aviso("Te están viendo. Espera a que volteen.", 2.5f); return; }
+                if (p != ella && p.PuedeNotar && Vector3.Distance(p.transform.position, transform.position) < 9f && p.VeAlgo(transform.position + Vector3.up)) { Hud.I?.Aviso("Te están viendo. Mejor cuando esté sola en su salón, al irse los niños.", 2.5f); return; }
             if (!VidaMaestra.Puede(que)) return;
             VidaMaestra.Gastar(que, Gasto.Papel);
             ManosSucias.Ensuciar(que, 0.06f);

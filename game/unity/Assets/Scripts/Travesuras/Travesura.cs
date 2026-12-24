@@ -19,7 +19,7 @@ namespace Nbp
         Jugadas.Jugada J => Jugadas.Por(id);
         static Expediente E => VidaMaestra.I != null ? VidaMaestra.I.Expediente : null;
         /// Las suyas no: sería ensuciarse sola.
-        bool Mia => grupo > 0 && grupo == Cuenta.Grupo && id != Jugadas.Ventilador;
+        bool Mia => grupo > 0 && grupo == Cuenta.Grupo;
         bool Puesta => id != Jugadas.Lonche && Trampas.Hay(id, grupo);
 
         /// Para lo que ya se usa de otro modo (el teléfono de dirección): la travesura va colgada, sin estorbar.
@@ -44,8 +44,12 @@ namespace Nbp
         public override string Accion2 => Sabe ? Normal : null;
         public override Gesto Gesto2 => Gesto.Presionar;
         public override void Usar2(Manos manos) => Usarla();
-        public override string Accion => !Sabe ? Normal : id == Jugadas.Llaves ? "Tomar unas llaves" : Puesta ? "Ya está lista…" : "Hacer la maldad";
-        public override Gesto Gesto => id == Jugadas.Llaves ? Gesto.Tomar : Gesto.Ninguno;
+        public override string Accion => !Sabe ? Normal : id == Jugadas.Llaves ? "Tomar unas llaves" : Trae != null && CabeLoQueTrae ? Trae.GetComponent<PedazoPapel>() is { Sucio: true } ? "Echarle el papel sucio" : $"Esconderle {Trae.nombre}" : Puesta ? "Ya está lista…" : "Hacer la maldad";
+        public override Gesto Gesto => id == Jugadas.Llaves ? Gesto.Tomar : Trae != null ? Gesto.Soltar : Gesto.Ninguno;
+
+        /// A la bolsa y al cajón les cabe lo que traiga en la mano: un papel usado o cualquier cosa.
+        public bool CabeLoQueTrae => id is Jugadas.Bolsa or Jugadas.Cajon && Sabe && !Puesta;
+        static Agarrable Trae => Manos.I != null ? Manos.I.Cargando : null;
 
         /// null = se puede.
         string PorQueNo()
@@ -84,6 +88,7 @@ namespace Nbp
             if (!Sabe) { Usarla(); return; }
             if (Puesta) { Hud.I?.Aviso("Ya está lista. Ahora, paciencia y cara de inocente."); return; }
             if (PorQueNo() is { } no) { if (no != "") Hud.I?.Aviso(no); return; }
+            if (Trae != null) { Meter(grupo, Trae); return; }
             if (id == Jugadas.Ventilador && Apagador.AireDe("salon_" + grupo)) { Hud.I?.Aviso("Está dando vueltas. Primero apaga el ventilador.", 3f); return; }
             if (id is Jugadas.Lonche or Jugadas.Llaves) { DeQuien(); return; }
             Escoger(grupo);
@@ -119,23 +124,17 @@ namespace Nbp
             }
             Opcion(EstadoPapel.Pipi, "Pipí");
             Opcion(EstadoPapel.Popo, "Popó");
-            // a la bolsa y al cajón también les cabe un papel usado o lo que traiga en la mano
-            var trae = Manos.I.Cargando;
-            if (trae != null && id is Jugadas.Bolsa or Jugadas.Cajon && trae != null)
-            {
-                var papel = trae.GetComponent<PedazoPapel>();
-                bool sucio = papel != null && papel.Sucio;
-                filas.Add(new PanelLista.Renglon { titulo = sucio ? "Echarle el papel sucio" : $"Esconderle {trae.nombre}", detalle = sucio ? $"{Jugadas.Puntos(J, papel.Registro.estado, true)} puntos de cochina" : "Va a preguntarse cómo llegó ahí", boton = "Echarlo", alTocar = () => { Hud.I.CerrarPaneles(); Meter(de, trae, sucio ? papel.Registro.estado : EstadoPapel.Limpio); } });
-            }
             Hud.I.AbrirLista($"{J.titulo}{(de > 0 ? $" · {Cuenta.NombreDe(de)}" : "")}", filas);
         }
 
-        void Meter(int de, Agarrable que, EstadoPapel estado)
+        void Meter(int de, Agarrable que)
         {
+            var papel = que.GetComponent<PedazoPapel>();
+            bool sucio = papel != null && papel.Sucio;
             Manos.I.Soltar();
-            Destroy(que.gameObject);
             if (cajon != null) cajon.Mover(false);
-            Trampas.I.Poner(J, de, estado, papel: true);
+            var t = Trampas.I.Poner(J, de, sucio ? papel.Registro.estado : EstadoPapel.Limpio, papel: true);
+            if (papel != null) papel.Desaparecer(porLaMaestra: false); else Trampas.I.Esconder(t, que);
         }
 
         public IEnumerator Hacer(int de, EstadoPapel que)

@@ -37,7 +37,7 @@ Cada objeto **se añeja**: mientras más días pasa guardado, más fuerte pega. 
 | 14 | Polvo de estornudar | Pimienta, gis y pelusa | En las hojas de asistencia |
 | 15 | Zapatos de la intendenta | Los que tiró por algo | En la rejilla del aire |
 
-Nada de ropa interior ni ropa de niños (límites acordados).
+Nada de ropa de niños (límites acordados).
 
 ## El uniforme de encubierta
 

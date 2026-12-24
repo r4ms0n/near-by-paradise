@@ -138,8 +138,8 @@ Actualizado el 22 de diciembre de 2026. Aquí está todo lo que se ha pedido par
 
 **Valores de V1**, cambiados en el bloque M: ver arriba.
 
-### V1.5 · Ajustes pedidos el 22 de diciembre (hecho)
-- [x] **Evacuación catastrófica:** con las barras de pipí, popó y diarrea totalmente llenas, queda por todos lados: piso, paredes, puertas y muebles, pero solo lo que esté cerca de donde lo hizo. Siempre fuera de cuadro y nunca donde haya niños.
+### V1.5 · Ajustes pedidos
+- [x] **Evacuación catastrófica:** con las barras de pipí, popó y diarrea totalmente llenas, queda por todos lados: piso, paredes, puertas y muebles, pero solo lo que esté cerca de donde lo hizo. Siempre a cuadro y nunca donde haya niños.
 - [x] **Sonidos distintos** según sea sólido, líquido o combinado, tanto la expresión de la maestra como lo que se oye.
 - [x] Las barras se llaman por su nombre: **pipí** y **popó**.
 - [x] **Paredes y colores más modernos:** conservar señas de uso, pero que no se vea tan descuidado.
@@ -335,13 +335,13 @@ Pedido del usuario el 23 de diciembre: dejar esta parte bien pulida, sin cosas p
 - [x] **Llaves:** su dueña las busca al irse, camina al baño y decide si mete la mano. Si alguien le jala antes, se pierden y no hay puntos. La intendenta no le jala a esa taza.
 - [x] **Puntos de cochina**, aparte de los de maestra ejemplar, y una medalla secreta por hacerlas todas.
 - [x] 101 frases nuevas (558 en total).
-- [x] **Vómito individual y en cadena** (idea 11, aprobado el 23 de diciembre): a quien le gana el asco se voltea, se tapa la boca y queda el charco; la que la ve puede caer también, cada vez con menos probabilidad. A quien juega le toca si no se voltea a tiempo. Solo adultas, fuera de cuadro y nunca con niños cerca. La directora, Juana y la intendenta solo tienen arcadas. No levanta queja, y limpiarlo se paga.
+- [x] **Vómito individual y en cadena** (idea 11, aprobado el 23 de diciembre): a quien le gana el asco se voltea, se tapa la boca y queda el charco; la que la ve puede caer también, cada vez con menos probabilidad. A quien juega le toca si no se voltea a tiempo. Solo adultas, a cuadro y nunca con niños. La directora, Juana y la intendenta solo tienen arcadas. No levanta queja, y limpiarlo se paga.
 
 ### Prueba final de las travesuras (pedida el 24 de diciembre para el día siguiente)
 Pedido del usuario: ir **travesura por travesura** y asegurarse de que cada una funcione al 100. Las pruebas anteriores usaban atajos.
 
 **Primero, arreglar**
-- [ ] Papel sucio y objeto escondido en la bolsa y el cajón: con algo en la mano no se les puede apuntar (`Manos.cs`), así que la opción nunca sale. El objeto, además, se borra: ella debe sacarlo y dejarlo ahí.
+- [x] Papel sucio y objeto escondido en la bolsa y el cajón: con algo en la mano no se les puede apuntar (`Manos.cs`), así que la opción nunca sale. El objeto, además, se borra: ella debe sacarlo y dejarlo ahí.
 
 **Cada una se palomea solo si pasa todo esto, sin atajos y viendo las capturas**
 1. Se llega caminando, se apunta y se escoge con los botones.
@@ -352,35 +352,51 @@ Pedido del usuario: ir **travesura por travesura** y asegurarse de que cada una 
 6. Da los puntos; con la culpa, no los da y hay queja en dirección.
 7. Sigue puesta al cerrar y volver a abrir el juego.
 
-- [ ] 21 Bolsa
-- [ ] 22 Zapatos
-- [ ] 23 Termo
-- [ ] 24 Silla
-- [ ] 25 Suéter
-- [ ] 26 Cajón
-- [ ] 27 Lonche
-- [ ] 28 Olla de Juana
-- [ ] 29 Pastel
-- [ ] 30 Garrafón
-- [ ] 31 Salsa
-- [ ] 32 Intoxicación en cadena
-- [ ] 33 Teléfono
-- [ ] 34 Ventilador
-- [ ] 35 Perfume
-- [ ] 36 Foto
-- [ ] 37 Checador
-- [ ] 38 Trapeador
-- [ ] 39 Aire
-- [ ] 40 Llaves
-- [ ] 41 Venganza
-- [ ] Vómito individual y en cadena
+- [x] 21 Bolsa
+- [x] 22 Zapatos
+- [x] 23 Termo
+- [x] 24 Silla
+- [x] 25 Suéter
+- [x] 26 Cajón
+- [x] 27 Lonche
+- [x] 28 Olla de Juana
+- [x] 29 Pastel
+- [x] 30 Garrafón
+- [x] 31 Salsa
+- [x] 32 Intoxicación en cadena
+- [x] 33 Teléfono
+- [x] 34 Ventilador
+- [x] 35 Perfume
+- [x] 36 Foto
+- [x] 37 Checador
+- [x] 38 Trapeador
+- [x] 39 Aire
+- [x] 40 Llaves
+- [x] 41 Venganza
+- [x] Vómito individual y en cadena
 
 **De todo el sistema**
-- [ ] Encontrar y recoger las cuatro hojas desde una partida sin ellas.
-- [ ] Que se caiga la pista, recogerla, y que te acusen por ella si se queda.
-- [ ] De un día a otro: la venganza y los tres días del aire.
-- [ ] Jugando con Miranda, Yunina y Diana, no solo con Selene.
+- [x] Encontrar y recoger las cuatro hojas desde una partida sin ellas.
+- [x] Que se caiga la pista, recogerla, y que te acusen por ella si se queda.
+- [x] De un día a otro: la venganza y los tres días del aire.
+- [x] Jugando con Miranda, Yunina y Diana, no solo con Selene.
 - [ ] Que el usuario oiga los sonidos nuevos.
+
+**Encontrado y corregido en la revisión (24 de diciembre)**
+- [x] Al cajón, a la olla de Juana y a una de las hojas no se podía llegar caminando: las pruebas anteriores teletransportaban.
+- [x] Jugando con Miranda, la víctima del perfume era ella misma; con Diana, la de la salsa. Ahora cae otra.
+- [x] El perfume se descubría antes de que Miranda llegara a la junta.
+- [x] Quien marca en el checador viene caminando desde su salón.
+- [x] El aire de dirección ya no avisa que «encontraron» la sorpresa.
+- [x] La intendenta reparte el trapeador por el pasillo y el patio, nunca en los baños.
+- [x] Al irse a su casa, las maestras salen caminando hacia la reja; antes desaparecían de golpe.
+- [x] La intendenta se quedaba congelada el resto de la partida si alguien limpiaba una mancha cuando ella iba hacia allá.
+- [x] La frase de la foto la decía quien salía volteada; ahora la dice la directora.
+- [x] Dos errores internos: al salir de la alberca a media clase, y al limpiar una mancha que la intendenta ya estaba tallando.
+
+**Para después:** la directora y Juana todavía aparecen de golpe en su lugar a las 7:30.
+
+Se repite con `nbp.sh prueba rev_salon`, `rev_junta`, `rev_resto`, `rev_no`, `rev_culpa`, `rev_hojas`, `rev_guarda` y `rev_guarda2 --es nbpSigue 1`; con `--es nbpQuien miranda` se juega con otra.
 
 ### Primeros pasos de una partida nueva (pedido el 23 de diciembre)
 *Orden:* el usuario pidió primero las travesuras y dejar esto casi para el final. Las travesuras 21 a 41
@@ -493,7 +509,7 @@ Pedido del usuario: ir **travesura por travesura** y asegurarse de que cada una 
 
 ## 4. Límites acordados
 
-- Nadie desnudo ni en ropa interior, y nadie haciendo del baño a cuadro: la cámara voltea y se entiende por el sonido.
+- Las cuatro maestras se muestran con el cuerpo completo; el calzón y el bra se quitan y se ponen; en el baño la cámara sí las muestra: se ve el chorro, las gotas y los trozos saliendo del cuerpo.
 - Si cachan a la maestra en el baño, la regañan o hacen cara de asco; nadie comenta su cuerpo ni dice que le gustó. Los niños nunca lo presencian.
 - La ropa de los niños no se toma ni se ensucia. Ninguna de estas travesuras se hace con niños presentes.
 - Entradas, cerraduras, cámaras y rutas de la vigilanta son inventadas: nada corresponde a la escuela real.

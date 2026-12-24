@@ -39,7 +39,7 @@ namespace Nbp
 
         static string pedido;
         /// Los escenarios que empiezan con la maestra sin saber nada de travesuras.
-        public static bool DesdeCero => pedido is "descubrir" or "pantalla0";
+        public static bool DesdeCero => pedido is "descubrir" or "pantalla0" or "rev_hojas";
         /// La app se abrió para una prueba (con «nbpSigue 1» conserva lo que guardó la prueba anterior).
         public static bool EnPrueba => (pedido ??= Leer("nbpPrueba") ?? "").Length > 0;
         /// Con cuál de las cuatro se prueba.
@@ -117,6 +117,15 @@ namespace Nbp
                 case "ropa": yield return ProbarRopa(); break;
                 case "actos3": yield return ProbarActos3(); break;
                 case "actos2": yield return ProbarActos2(); break;
+                case "rev_salon": yield return Revisar(RevSalon()); break;
+                case "rev_junta": yield return Revisar(RevJunta()); break;
+                case "rev_resto": yield return Revisar(RevResto()); break;
+                case "rev_destello": yield return Revisar(RevDestello()); break;
+                case "rev_no": yield return Revisar(RevNoSePuede()); break;
+                case "rev_culpa": yield return Revisar(RevCulpa()); break;
+                case "rev_hojas": yield return Revisar(RevHojas()); break;
+                case "rev_guarda": yield return Revisar(RevGuarda()); break;
+                case "rev_guarda2": yield return Revisar(RevGuarda2()); break;
                 case "vomito": yield return ProbarVomito(); break;
                 case "escritorio": yield return ProbarEscritorio(); break;
                 case "travesuras2": yield return ProbarTravesuras2(); break;

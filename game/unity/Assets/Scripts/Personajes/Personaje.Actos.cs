@@ -72,6 +72,11 @@ namespace Nbp
         IEnumerator Acto(string id, Vector3 punto, System.Action alMomento, bool camina)
         {
             caminando = false;
+            if (camina && id == Jugadas.Checador)                        // viene desde su salón, por el pasillo
+            {
+                yield return IrPorElPatio(new Vector3(6.325f, 0f, -4.95f), 1.9f);
+                yield return Caminar(new[] { new Vector3(6.325f, 0f, -6.9f) }, 1.4f, cerrarAlFinal: true);
+            }
             if (camina && id != Jugadas.Llaves) yield return Acercarse(punto);
             switch (id)
             {

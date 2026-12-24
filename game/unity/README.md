@@ -69,7 +69,7 @@ Diseño y reglas de contenido: [docs/juego-fase2.md](../../docs/juego-fase2.md).
 | **Que te descubran** | [`Ocupacion.cs`](Assets/Scripts/Sistema/Ocupacion.cs) dice quién está en cada espacio según la hora. Si llega gente antes que la intendenta, lo encuentran ([`Vigilancia.cs`](Assets/Scripts/Travesuras/Vigilancia.cs)) y casi siempre saben quién fue: queja en dirección. |
 | **Directora** | Está en su escritorio de 7:30 a 14:00. Te regaña con una frase según lo que hiciste y te manda a limpiar. |
 | **Mano** | [`ManoMaestra.cs`](Assets/Scripts/Jugador/ManoMaestra.cs): un gesto por acción (jalar la palanca, teclear, abrir, presionar, girar, desenrollar, cortar, embarrar, lanzar…). |
-| **Fuera de cuadro** | [`Disimulo.cs`](Assets/Scripts/Jugador/Disimulo.cs): en vez de pantalla negra, la cámara voltea a vigilar y se entiende por el sonido. |
+| **A cuadro** | [`Disimulo.cs`](Assets/Scripts/Jugador/Disimulo.cs): en vez de pantalla negra, la camara se pone en tercera persona y se ven las acciones. |
 | **Prendas** | [`Prenda.cs`](Assets/Scripts/Travesuras/Prenda.cs): trajes de maestra, toallas y un suéter olvidado se toman, se ensucian, embarran y se dejan donde sea. Son anónimas: solo hay culpable si alguien la vio. Los trajes de los niños no se tocan. |
 | **Manos sucias** | [`ManosSucias.cs`](Assets/Scripts/Travesuras/ManosSucias.cs): la mano se mancha según cuánto embarre y apesta. Ivette, la directora, la intendenta o la gente del lugar se dan cuenta por la vista o el olor, y hay queja. Se lavan en cualquier llave abierta. |
 | **Quedar sucia** | Después de una travesura la maestra queda sucia hasta usar una toalla (que se mancha) o la regadera. |

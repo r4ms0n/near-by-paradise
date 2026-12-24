@@ -68,7 +68,7 @@ namespace Nbp
             new() { numero = 33, pagina = 3, id = Telefono, titulo = "El teléfono de dirección", lugar = "dirección", hora = 9.20f, puntos = 20, quien = Victima.Directora, solo = EstadoPapel.Popo, frase = "directora-telefono", puesta = "La bocina quedó lista. Ahora háblale desde el teléfono de la sala de maestras." },
             new() { numero = 34, pagina = 3, id = Ventilador, titulo = "El ventilador", lugar = "su salón", hora = 13.82f, puntos = 22, solo = EstadoPapel.Popo, frase = "companera-ventilador", puesta = "Quedó arriba de las aspas. Que nadie lo prenda… o sí." },
             new() { numero = 35, pagina = 3, id = Perfume, titulo = "El perfume de Miranda", lugar = "la sala de maestras", hora = 14.06f, puntos = 18, quien = Victima.Miranda, solo = EstadoPapel.Pipi, frase = "companera-perfume", puesta = "Mismo color, otra fragancia. Se lo echa antes de cada junta." },
-            new() { numero = 36, pagina = 3, id = Foto, titulo = "La foto del personal", lugar = "la junta", hora = 14.65f, puntos = 26, frase = "directora-foto", puesta = "Lo trae pegado en la espalda y no se ha dado cuenta. ¡Y hoy es la foto!" },
+            new() { numero = 36, pagina = 3, id = Foto, titulo = "La foto del personal", lugar = "la junta", hora = 14.65f, puntos = 26, frase = "directora-foto", puesta = "Lo trae pegado en la espalda y no se ha dado cuenta. ¡Y en la junta toca foto!" },
             new() { numero = 37, pagina = 4, id = Checador, titulo = "El checador", lugar = "la sala de maestras", hora = 7.70f, puntos = 20, quien = Victima.Todas, solo = EstadoPapel.Popo, frase = "companera-checador", puesta = "El botón quedó embarrado. Mañana todas marcan entrada." },
             new() { numero = 38, pagina = 4, id = Trapeador, titulo = "El trapeador", lugar = "el pasillo", hora = 12f, puntos = 24, quien = Victima.Intendenta, solo = EstadoPapel.Popo, frase = "intendenta-trapeador", puesta = "Listo para su próximo turno. Lo va a repartir por todo el pasillo." },
             new() { numero = 39, pagina = 4, id = Aire, titulo = "El aire de dirección", lugar = "dirección", hora = 10f, puntos = 24, quien = Victima.Directora, solo = EstadoPapel.Popo, frase = "directora-aire", puesta = "Atrás de la rejilla. Va a oler cada vez que lo prendan." },
@@ -99,7 +99,8 @@ namespace Nbp
         }
 
         /// A quién le toca: el grupo de la maestra, o 0 si no es una de las cuatro.
-        public static int Grupo(Jugada j, int deQuien) => j.quien switch { Victima.Duena => deQuien, Victima.Miranda => 2, Victima.Diana => 4, _ => 0 };
+        /// Si quien juega es la que siempre cae, cae otra: Yunina también usa el perfume, y a Selene también le gusta la salsa.
+        public static int Grupo(Jugada j, int deQuien, int yo = 0) => j.quien switch { Victima.Duena => deQuien, Victima.Miranda => yo == 2 ? 3 : 2, Victima.Diana => yo == 4 ? 1 : 4, _ => 0 };
 
         /// Lo que vale: lo café, más; con papel o algo escondido, la mitad.
         public static int Puntos(Jugada j, EstadoPapel que, bool papel) => Mathf.RoundToInt(j.puntos * (papel ? 0.5f : que == EstadoPapel.Popo ? 1.5f : 1f));

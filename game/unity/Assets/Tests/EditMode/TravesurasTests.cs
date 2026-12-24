@@ -117,6 +117,12 @@ namespace Nbp.Tests
         }
 
         [Test]
+        public void NadieCaeEnSuPropiaTravesura()
+        {
+            foreach (var j in Jugadas.Todas) for (int yo = 1; yo <= 4; yo++) if (j.quien != Jugadas.Victima.Duena) Assert.AreNotEqual(yo, Jugadas.Grupo(j, 0, yo), $"{j.id} jugando con {yo}");
+        }
+
+        [Test]
         public void ElExpedienteLasRecuerda()
         {
             var e = new Expediente();

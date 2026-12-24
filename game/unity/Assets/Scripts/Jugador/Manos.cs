@@ -79,14 +79,14 @@ namespace Nbp
             {
                 Receptor = hit.collider.GetComponentInParent<IRecibePapel>();
                 if (Receptor?.AccionPapel == null) Receptor = null;
-                if (Receptor == null && hit.collider.GetComponentInParent<Interactuable>() is Escondite { Disponible: true } rincon) Objetivo = rincon;
+                if (Receptor == null && hit.collider.GetComponentInParent<Interactuable>() is { } rincon && (rincon is Escondite or Cajon && rincon.Disponible || rincon is Travesura { CabeLoQueTrae: true })) Objetivo = rincon;
                 return;
             }
             if (Cargando != null)
             {
                 // con las manos ocupadas solo se empujan puertas, se usa el vestidor y se sienta una
                 var paso = hit.collider.GetComponentInParent<Interactuable>();
-                if (paso is Puerta or Cambiador or Asiento or Escondite or GanchoSalvavidas && paso.Disponible) Objetivo = paso;
+                if (paso is Puerta or Cambiador or Asiento or Escondite or Cajon or GanchoSalvavidas && paso.Disponible || paso is Travesura { CabeLoQueTrae: true }) Objetivo = paso;
                 return;
             }
             var agarrable = hit.collider.GetComponentInParent<Agarrable>();

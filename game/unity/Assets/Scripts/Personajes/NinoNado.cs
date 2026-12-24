@@ -58,6 +58,7 @@ namespace Nbp
 
         void EnLaClase()
         {
+            if (Clase == null && rutina != null) { StopAllCoroutines(); rutina = null; mojado = caminando = false; estilo = Estilo.Ninguno; }      // se descargó la alberca a media salida
             if (Clase == null || rutina != null) return;
             var f = ClaseNatacion.Fase;
             if (!mojado)

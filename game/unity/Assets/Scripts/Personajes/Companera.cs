@@ -115,6 +115,13 @@ namespace Nbp
                 yield return IrPorElPatio(hacia[0].position, 1.5f);
                 yield return Caminar(hacia.Skip(1).Select(t => t.position).ToArray(), 1.3f, cerrarAlFinal: true);
             }
+            else if (hacia == null && antes != null && LaVen)
+            {
+                // se va a su casa: sale por la puerta y camina a la reja. No se esfuma enfrente de quien la está viendo
+                yield return Caminar(antes.Reverse().Skip(1).Select(t => t.position).ToArray(), 1.3f, cerrarAlFinal: true);
+                yield return IrPorElPatio(Puntos(Agenda.Reja)[0].position, 1.7f);
+                En = null;
+            }
             else
             {
                 En = sala;

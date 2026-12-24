@@ -25,23 +25,48 @@ namespace Nbp
         float revisar;
         public int Descubiertas { get; private set; }
         public int Culpadas { get; private set; }
+        /// Cómo acabó cada una: (cuál, si la culparon, cuántos puntos).
+        public System.Action<Trampa, bool, int> AlRepartir;
 
         void Awake() => I = this;
 
         static Expediente E => VidaMaestra.I != null ? VidaMaestra.I.Expediente : null;
         static float Ahora => MemoriaPapel.Ahora;
-        static Trampa Buscar(string id, int de) => E?.trampas.Find(t => t.id == id && t.autor == "" && t.grupo == Jugadas.Grupo(Jugadas.Por(id), de));
+        static Trampa Buscar(string id, int de) => E?.trampas.Find(t => t.id == id && t.autor == "" && t.grupo == Jugadas.Grupo(Jugadas.Por(id), de, Cuenta.Grupo));
         public static bool Hay(string id, int de = 0) => Buscar(id, de) != null;
 
-        public void Poner(Jugadas.Jugada j, int de, EstadoPapel que, bool papel)
+        public Trampa Poner(Jugadas.Jugada j, int de, EstadoPapel que, bool papel)
         {
-            var t = new Trampa { id = j.id, grupo = Jugadas.Grupo(j, de), que = que, papel = papel, cuando = Jugadas.Proxima(j, Ahora, que) };
+            var t = new Trampa { id = j.id, grupo = Jugadas.Grupo(j, de, Cuenta.Grupo), que = que, papel = papel, cuando = Jugadas.Proxima(j, Ahora, que) };
             if (j.id == Jugadas.Llaves) t.taza = enTaza;
             E.trampas.Add(t);
             if (SeCae ?? azar.NextDouble() < Jugadas.SeCaeAlgo) StartCoroutine(Caerse(t));
             Hud.I?.Aviso(papel ? "Adentro. Ahora, a hacerte la occisa." : j.puesta, 4f);
             Debug.Log($"[NBP] travesura {j.numero} {t.Clave}: puesta ({que}) · la descubren el día {Mathf.FloorToInt(t.cuando / 24f)} a las {t.cuando % 24f:F2}");
             VidaMaestra.I.Guardar();
+            return t;
+        }
+
+        readonly Dictionary<Trampa, Agarrable> escondidos = new();
+
+        /// Lo que se le metió a la bolsa o al cajón: espera ahí hasta que lo saque. (Si se cierra la app, el objeto vuelve a su lugar de siempre.)
+        public void Esconder(Trampa t, Agarrable que)
+        {
+            que.transform.SetParent(null);
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(que.gameObject, gameObject.scene);
+            que.gameObject.SetActive(false);
+            escondidos[t] = que;
+        }
+
+        /// Lo saca, lo ve y lo deja junto a ella.
+        void Sacar(Trampa t, Vector3 donde)
+        {
+            if (!escondidos.Remove(t, out var a) || a == null) return;
+            a.transform.position = donde + Vector3.up * 0.35f;
+            a.gameObject.SetActive(true);
+            a.Cuerpo.useGravity = true;
+            a.Cuerpo.linearVelocity = new Vector3(0.7f, 0.9f, 0.5f);
+            Debug.Log($"[NBP] travesura: sacó {a.nombre}");
         }
 
         /// Para las pruebas: siempre o nunca se le cae algo. null = al azar.
@@ -99,7 +124,19 @@ namespace Nbp
             var j = Jugadas.Por(t.id);
             if (t.autor != "" || t.id == Jugadas.Aire || t.id == Jugadas.Foto) { Descubrir(t); return true; }
             var quien = Quien(j, t);
+            // a marcar entrada llega la del salón más cercano; si no hay nadie viendo el reloj, no hace falta que venga
+            if (t.id == Jugadas.Checador)
+            {
+                if (GestorZonas.I.SalaActual?.id != Agenda.Junta) { Descubrir(t); return true; }
+                quien = Companera.Todas.Where(c => c != null && c.Presente && c.grupo != Cuenta.Grupo).OrderByDescending(c => c.transform.position.x).FirstOrDefault();
+                if (quien == null || quien.Actuando || !quien.PuedeActuar) { if (Ahora < t.cuando + Paciencia) return false; Descubrir(t); return true; }
+                Debug.Log($"[NBP] travesura 37: {quien.name} viene a marcar · {CicloDiaNoche.I.Reloj.Texto}");
+                return quien.Representar(t.id, Donde(t, quien), () => { if (E.trampas.Contains(t)) Descubrir(t, quien); });
+            }
             if (quien != null && quien.Actuando) return false;
+            // quien juega ya está ahí y la víctima todavía viene en camino: se le espera
+            var cuarto = GestorZonas.I.SalaEn(Donde(t, quien));
+            if (quien is Companera falta && t.id != Jugadas.Llaves && cuarto != null && cuarto == GestorZonas.I.SalaActual && GestorZonas.I.SalaEn(falta.transform.position) != cuarto && Ahora < t.cuando + Paciencia) return false;
             bool seVe = quien != null && quien.LaVen;
             if (seVe && !quien.PuedeActuar && quien is Companera && Ahora < t.cuando + Paciencia) return false;      // va llegando: que llegue
             if (!seVe || quien is Companera && !quien.PuedeActuar) { Descubrir(t); return true; }
@@ -146,8 +183,10 @@ namespace Nbp
             var donde = Donde(t, quien);
             Descubiertas++;
             Debug.Log($"[NBP] travesura {j.numero} {t.Clave}: la descubren · {CicloDiaNoche.I.Reloj.Texto}");
-            Reaccionar(quien, donde, t.que == EstadoPapel.Limpio ? "companera-escondido" : j.frase, Lugar(j, t));
+            // la foto la toma y la comenta la directora, no la que salió volteada
+            Reaccionar(t.id == Jugadas.Foto ? Directora.I : quien, donde, t.que == EstadoPapel.Limpio ? "companera-escondido" : j.frase, Lugar(j, t), t.id == Jugadas.Aire);
 
+            Sacar(t, donde);
             // el aire no lo encuentran: apesta varios días, cada vez que lo prenden
             if (t.id == Jugadas.Aire && ++t.probaron < Jugadas.DiasDeAire) t.cuando = Jugadas.Proxima(j, Ahora, t.que);
             else E.trampas.Remove(t);
@@ -175,10 +214,10 @@ namespace Nbp
 
         void LeGana() => Nauseas.I?.Vomitar();
 
-        void Reaccionar(Personaje quien, Vector3 donde, string frase, string lugar)
+        void Reaccionar(Personaje quien, Vector3 donde, string frase, string lugar, bool sinHallarlo)
         {
             if (quien != null && quien.PuedeNotar && quien.SeOye) { quien.Sorprenderse(donde, frase); return; }
-            VidaMaestra.I.Avisar($"Se oyó un grito en {lugar}: ya encontraron tu sorpresa.");
+            VidaMaestra.I.Avisar(sinHallarlo ? "Prendieron el aire de dirección. Apesta… y nadie sabe de dónde sale." : $"Se oyó un grito en {lugar}: ya encontraron tu sorpresa.");
         }
 
         /// ¿Le atinan a quién fue? Si no, suma puntos de cochina.
@@ -199,6 +238,7 @@ namespace Nbp
                 bool nueva = E.Cometer(j.id, puntos);
                 VidaMaestra.I.Avisar($"{j.titulo}: +{puntos} de cochina{(nueva ? ", y es de las que no habías hecho" : "")}. Nadie sabe quién fue.");
             }
+            AlRepartir?.Invoke(t, culpada, culpada ? 0 : Jugadas.Puntos(j, t.que, t.papel));
             Debug.Log($"[NBP] travesura {j.numero}: culpada {culpada} · con pista {t.pista} · {E.cochina} de cochina");
             if (t.grupo > 0 && E.Molestar(t.grupo) % Jugadas.Paciencia == 0 && !E.trampas.Exists(x => x.id == Jugadas.Venganza && x.grupo == t.grupo))
             {
@@ -267,16 +307,19 @@ namespace Nbp
             if (ella != null && ella.PuedeNotar && ella.SeOye) ella.Sorprenderse(ControladorPrimeraPersona.I.transform.position, "companera-pista", asco: 0f);
         }
 
+        /// Para poder fotografiar el destello en las pruebas.
+        public static float Obturador { get; set; } = 1f;
+
         /// «¡Digan whisky!»
         IEnumerator Destello()
         {
             if (GestorZonas.I.SalaActual?.id != Agenda.Junta || Directora.I == null) yield break;
             var luz = new GameObject("flash").AddComponent<Light>();
             luz.type = LightType.Point;
-            luz.range = 9f;
-            luz.transform.position = Directora.I.transform.position + Vector3.up * 1.7f;
+            luz.range = 11f;
+            luz.transform.position = Directora.I.transform.position + new Vector3(0.3f, 2.25f, 1.7f);
             AudioSource.PlayClipAtPoint(Sonidos.Interruptor(), luz.transform.position, 0.7f);
-            for (float t = 0.25f; t > 0f; t -= Time.deltaTime) { luz.intensity = 26f * t / 0.25f; yield return null; }
+            for (float t = 0.25f; t > 0f; t -= Time.deltaTime * Obturador) { luz.intensity = 26f * t / 0.25f; yield return null; }
             Destroy(luz.gameObject);
         }
 
